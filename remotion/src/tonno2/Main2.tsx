@@ -4,7 +4,7 @@ import {C, FPS, loadFonts} from '../theme';
 import {Header, Progress, Subs} from '../Overlay';
 import {Outro} from '../Scenes';
 import {Swooshes} from '../tonno/ScenesB';
-import {Abbattitore, Can, Card2, Cucina2, Discesa, Ebcd, Hook2, Mappa2, Payoff, Poll2, Quote, Re2, Storia2, Tagli, Termico, w} from './S2';
+import {LightLeak, Abbattitore, Can, Card2, Cucina2, Discesa, Ebcd, Hook2, Mappa2, Payoff, Poll2, Quote, Re2, Storia2, Tagli, Termico, w} from './S2';
 import TL from './timeline.json';
 import words from './words.json';
 
@@ -37,6 +37,7 @@ export const Tonno2: React.FC = () => (
     <S k="quote" render={(d, t) => <Quote dur={d} t0={t} />} />
     <S k="cucina" render={(d, t) => <Cucina2 dur={d} t0={t} />} />
     <S k="abbatti" render={(d, t) => <Abbattitore dur={d} t0={t} />} />
+    <LightLeak />
     <Swooshes times={cuts} />
     <Subs groups={words as never} hide={HIDE} />
     <S k="poll" render={(d, t) => <Poll2 dur={d + 10} t0={t} />} />

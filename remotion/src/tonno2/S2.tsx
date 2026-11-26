@@ -4,6 +4,7 @@ import {C, H, W} from '../theme';
 import {Tuna, TC, TNAME, TLATIN, Species} from '../tonno/Tuna';
 import {BlurPhoto, Check, Chip, NavyBg, P, Person, Pill, SceneWrap, TopCard, WP, WideBase, clamp, fmt, lerpCam, sp, toS, useAt} from '../tonno/Kit';
 import WT from './wt.json';
+import {Sparkles} from '../rv/Fx';
 
 // tempo (s) della n-esima occorrenza di una parola nella voce finale
 export const w = (word: string, n = 1): number => {
@@ -26,6 +27,51 @@ export const Cine: React.FC<{src: string; tint: string; pos?: string; dark?: num
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,8,15,.85) 0%, rgba(5,8,15,0) 22%, rgba(5,8,15,0) 62%, rgba(5,8,15,.9) 100%)'}} />
       <Img src={staticFile('img/grain.png')} style={{position: 'absolute', width: W * 1.2, height: H * 1.2, left: -((f * 37) % 200), top: -((f * 53) % 300), opacity: 0.55, mixBlendMode: 'overlay'}} />
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%)'}} />
+    </AbsoluteFill>
+  );
+};
+
+
+// ---------- Sigillo di certificazione (generico, non logo ufficiale) ----------
+export const Seal: React.FC<{lf: number; top: string; mid: string; color?: string; x: number; y: number; size?: number}> = ({lf, top, mid, color = '#d4a63a', x, y, size = 260}) => {
+  if (lf < 0) return null;
+  const p = sp(lf, 8, 200);
+  const ring = (top + ' · ').repeat(3);
+  return (
+    <div style={{position: 'absolute', left: x, top: y, width: size, height: size, transform: `scale(${2.2 - 1.2 * Math.min(1, p)}) rotate(${-12 + (1 - p) * 40}deg)`, opacity: Math.min(1, lf / 4), filter: 'drop-shadow(0 18px 30px rgba(0,0,0,.6))'}}>
+      <svg width={size} height={size} viewBox="-100 -100 200 200">
+        <defs><path id={'sr' + top} d="M -72 0 A 72 72 0 1 1 72 0 A 72 72 0 1 1 -72 0" /><radialGradient id={'sg' + top}><stop offset="0%" stopColor="#fff3c4" /><stop offset="70%" stopColor={color} /><stop offset="100%" stopColor="#8a6418" /></radialGradient></defs>
+        {new Array(24).fill(0).map((_, i) => <path key={i} d="M0 -98 L8 -84 L-8 -84 Z" fill={color} transform={`rotate(${i * 15})`} />)}
+        <circle r="86" fill={`url(#sg${top})`} stroke="#fff6d8" strokeWidth="3" />
+        <circle r="58" fill="none" stroke="#5a3f0c" strokeWidth="2" strokeDasharray="3 4" />
+        <text fontFamily="Inter" fontWeight={900} fontSize="13" fill="#4a3208" letterSpacing="2" transform={`rotate(${lf * 1.5})`}><textPath href={'#sr' + top}>{ring}</textPath></text>
+        <text y="8" textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={mid.length > 6 ? 22 : 30} fill="#3a2606">{mid}</text>
+        <path d="M-22 22 l14 14 l30 -32" stroke="#3a2606" strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round" transform="translate(0 4) scale(.55)" />
+      </svg>
+    </div>
+  );
+};
+
+// ---------- Polaroid con nastro adesivo ----------
+export const Polaroid: React.FC<{lf: number; src: string; x: number; y: number; w?: number; rot?: number; caption?: string; pos?: string}> = ({lf, src, x, y, w: ww = 420, rot = -6, caption, pos = '50% 50%'}) => {
+  if (lf < 0) return null;
+  const p = sp(lf, 11, 150);
+  return (
+    <div style={{position: 'absolute', left: x, top: y, width: ww, padding: '16px 16px 0', background: '#fbfaf6', boxShadow: '0 30px 60px rgba(0,0,0,.55)', transform: `translateY(${(1 - p) * -500}px) rotate(${rot + (1 - p) * 25}deg)`, opacity: Math.min(1, lf / 3)}}>
+      <div style={{position: 'absolute', left: '50%', top: -18, width: 130, height: 38, marginLeft: -65, background: 'rgba(255,230,160,.75)', transform: 'rotate(-3deg)'}} />
+      <div style={{width: '100%', height: ww * 0.72, overflow: 'hidden'}}><Img src={staticFile(`img/${src}.jpg`)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: pos}} /></div>
+      <div style={{height: 70, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Inter', fontWeight: 900, fontSize: 30, color: '#1b2a44', letterSpacing: 1}}>{caption}</div>
+    </div>
+  );
+};
+
+// ---------- Luci da pellicola (light leak) ----------
+export const LightLeak: React.FC = () => {
+  const {f} = useAt(0);
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none', mixBlendMode: 'screen', opacity: 0.55}}>
+      <div style={{position: 'absolute', left: -300 + Math.sin(f / 70) * 260, top: 200 + Math.cos(f / 90) * 300, width: 900, height: 900, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,150,60,.35), rgba(255,150,60,0) 65%)'}} />
+      <div style={{position: 'absolute', right: -350 + Math.cos(f / 80) * 240, top: 900 + Math.sin(f / 60) * 280, width: 1000, height: 1000, borderRadius: '50%', background: 'radial-gradient(circle, rgba(60,200,255,.25), rgba(60,200,255,0) 65%)'}} />
     </AbsoluteFill>
   );
 };
@@ -231,6 +277,7 @@ export const Mappa2: React.FC<SP> = ({dur, t0}) => {
           <div style={{marginTop: -26, textAlign: 'center'}}><Pill txt="ANTICHE TONNARE" bg={C.orange} size={34} /></div>
         </div>
       )}
+      <Polaroid lf={f - at(w('peschiamo'))} src="tn_barche" x={70} y={950} w={320} rot={-7} caption="PESCA ITALIANA" />
       <TopCard txt={f >= at(w('peschiamo')) ? 'LO PESCHIAMO ANCHE IN ITALIA' : 'OGNI PRIMAVERA'} f={f - 2} />
     </SceneWrap>
   );
@@ -249,7 +296,7 @@ export const Storia2: React.FC<SP> = ({dur, t0}) => {
   const alarm = !up && f >= at(w('sparire')) ? 0.5 + 0.5 * Math.sin(f / 2.5) : 0;
   return (
     <SceneWrap dur={dur}>
-      <Cine src="tn_rosso_salto" tint={up ? '#0f5a3a' : '#5a1a1a'} dark={0.4} />
+      <Cine src="tn_portolano" tint={up ? '#0f5a3a' : '#5a1a1a'} dark={0.38} />
       <AbsoluteFill style={{background: `rgba(255,40,40,${alarm * 0.1})`}} />
       <TopCard txt={up ? 'È TORNATO!' : 'UNA VITA DIFFICILE'} f={f - 2} />
       <div style={{position: 'absolute', left: x0, top: 560, fontFamily: 'Inter', fontWeight: 900, fontSize: 32, color: '#9fb2cf'}}>TONNI ROSSI IN MARE (ANDAMENTO)</div>
@@ -262,6 +309,7 @@ export const Storia2: React.FC<SP> = ({dur, t0}) => {
       {!up && <Chip f={f - at(w('anni', 2))} txt="20 ANNI FA" y={640} bg={C.cream} size={42} />}
       {!up && f >= at(w('sparire')) && <div style={{position: 'absolute', left: 120, top: 740, transform: `scale(${sp(f - at(w('sparire')), 9, 220)}) rotate(-4deg)`}}><Pill txt="RISCHIAVA DI SPARIRE" bg="#ff5a4a" fg="#fff" size={48} /></div>}
       {f >= at(w('2006')) && <div style={{position: 'absolute', left: X(2006), top: 1250, transform: `translateX(-50%) scale(${sp(f - at(w('2006')))})`}}><Pill txt="2006 · REGOLE SEVERE" bg={C.orange} size={40} /></div>}
+      <Seal lf={f - at(w('severe'))} top="REGOLE UE · ICCAT" mid="2006" x={720} y={420} size={250} />
       {up && f >= at(w('popolare')) && (
         <div style={{position: 'absolute', right: 70, top: 640, transform: `scale(${2.2 - 1.2 * Math.min(1, sp(f - at(w('popolare')), 7, 260))}) rotate(-8deg)`}}>
           <div style={{border: '9px solid #3fd68a', borderRadius: 24, padding: '10px 26px', color: '#1d8f55', fontFamily: 'Inter', fontWeight: 900, fontSize: 60, background: 'rgba(255,255,255,.94)'}}>È TORNATO</div>
@@ -318,6 +366,7 @@ export const Ebcd: React.FC<SP> = ({dur, t0}) => {
           ))}
         </div>
       )}
+      <Seal lf={f - at(w("'identità"))} top="TRACCIABILE" mid="eBCD" color="#4fd1a0" x={760} y={560} size={230} />
       <TopCard txt="CHI CONTROLLA?" f={f - 2} />
     </SceneWrap>
   );
@@ -365,7 +414,7 @@ export const Discesa: React.FC<SP> = ({dur, t0}) => {
   const L = 1 - d;
   return (
     <SceneWrap dur={dur}>
-      <AbsoluteFill style={{background: `linear-gradient(180deg, rgb(${20 + 40 * L},${70 + 100 * L},${130 + 80 * L}), rgb(${4 + 10 * L},${10 + 30 * L},${30 + 50 * L}))`}} />
+      <AbsoluteFill style={{overflow: 'hidden'}}><Img src={staticFile('img/tn_sub.jpg')} style={{width: W, height: H, objectFit: 'cover', transform: `scale(${1.2 + d * 0.5})`, filter: `brightness(${1 - 0.8 * d}) saturate(${1.2 - 0.6 * d})`}} /></AbsoluteFill>
       <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 0%, rgba(220,245,255,${0.45 * L}), rgba(0,0,0,0) 60%)`}} />
       <div style={{position: 'absolute', left: ((f * 6) % 1400) - 300, top: 470 - d * 300, opacity: L}}><div style={{transform: 'scaleX(-1)'}}><Tuna sp="gialla" w={380} f={f} /></div></div>
       <div style={{position: 'absolute', left: 70, top: 470, width: 16, height: 760, borderRadius: 8, background: 'linear-gradient(180deg, #7fd0ff, #0b1a33)'}} />
@@ -406,6 +455,7 @@ export const Payoff: React.FC<SP> = ({dur, t0}) => {
           <div style={{position: 'absolute', left: 620, top: 470, width: 400, height: 280, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
             {reveal < 0 ? <div style={{fontFamily: 'Inter', fontWeight: 900, fontSize: 200, color: '#fff', transform: `rotate(${Math.sin(f / 5) * 6}deg)`}}>?</div> : <div style={{transform: `scale(${sp(reveal, 8, 200)})`}}><Tuna sp="rosso" w={400} f={f} glow="rgba(255,200,60,.7)" /></div>}
           </div>
+          {reveal >= 0 && <Sparkles cx={820} cy={610} r={230} n={10} />}
           {reveal >= 0 && <div style={{position: 'absolute', top: 860, width: '100%', textAlign: 'center', transform: `scale(${sp(reveal - 4, 8, 220)})`}}><Pill txt="È IL TONNO ROSSO!" bg={TC.rosso} fg="#fff" size={64} /></div>}
           <TopCard txt="LA PROMESSA" f={f - 2} />
         </>
@@ -416,6 +466,8 @@ export const Payoff: React.FC<SP> = ({dur, t0}) => {
           <Chip f={f - at(w('243'))} txt="243 KG" y={470} bg={C.cream} size={56} />
           {f >= at(w('milioni')) - 10 && <div style={{position: 'absolute', top: 640, width: '100%', textAlign: 'center'}}><div style={{display: 'inline-block', background: 'rgba(6,15,32,.85)', border: `4px solid ${C.orange}`, borderRadius: 24, padding: '14px 34px', fontFamily: 'Inter', fontWeight: 900, fontSize: 110, color: '#fff', fontVariantNumeric: 'tabular-nums'}}>$ {fmt(money)}</div></div>}
           {f >= at(w('lusso')) && f < at(w('record')) && <div style={{position: 'absolute', top: 860, width: '100%', textAlign: 'center', transform: `scale(${sp(f - at(w('lusso')), 9, 220)})`}}><Pill txt="= UNA VILLA DI LUSSO" bg="#ffd84a" size={52} /></div>}
+          <Polaroid lf={f - at(w('tokyo'))} src="tn_tokyo" x={720} y={430} w={290} rot={7} caption="TOKYO" />
+          {rec >= 0 && <Sparkles cx={W / 2} cy={900} r={330} n={12} />}
           {rec >= 0 && (
             <div style={{position: 'absolute', top: 860, width: '100%', textAlign: 'center', transform: `scale(${2.2 - 1.2 * Math.min(1, sp(rec, 7, 260))}) rotate(-6deg)`, opacity: Math.min(1, rec / 4)}}>
               <div style={{display: 'inline-block', border: `10px solid ${C.orange}`, borderRadius: 26, padding: '12px 36px', color: C.orange, fontFamily: 'Inter', fontWeight: 900, fontSize: 76, background: 'rgba(255,255,255,.95)'}}>RECORD STORICO</div>
@@ -430,15 +482,15 @@ export const Payoff: React.FC<SP> = ({dur, t0}) => {
 // ---------- 10. Giappone: akami, chutoro, otoro ----------
 export const Tagli: React.FC<SP> = ({dur, t0}) => {
   const {f, at} = useAt(t0);
+  const map = f < at(w('giapponesi'));
   const parts: [string, string, string, number, string][] = [
     ['AKAMI', 'MAGRO E ROSSO', '#c0262d', w('kami'), 'M70 70 C140 30 260 26 330 60 L330 92 C240 86 150 88 70 96 Z'],
     ['CHUTORO', 'SEMIGRASSO', '#e86a6a', w('shutoro'), 'M70 96 C150 88 240 86 330 92 L330 110 C250 118 150 122 80 116 Z'],
     ['OTORO', 'PANCIA, IL PIÙ PREGIATO', '#f6b3b3', w("'otoro"), 'M80 116 C150 122 250 118 330 110 C300 138 220 150 160 148 C120 146 92 136 80 116 Z'],
   ];
-  const map = f < at(w('giapponesi'));
   return (
     <SceneWrap dur={dur}>
-      <Cine src="tn_testa" tint="#5a1424" dark={0.42} />
+      <Cine src={map ? 'tn_tokyo' : 'tn_zakoba'} tint="#5a1424" dark={map ? 0.45 : 0.35} />
       {map ? (
         <>
           <div style={{position: 'absolute', top: 560, width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 60}}>
@@ -528,6 +580,7 @@ export const Abbattitore: React.FC<SP> = ({dur, t0}) => {
         return <div key={t} style={{position: 'absolute', left: 560, top: 560 + i * 140, display: 'flex', alignItems: 'center', gap: 16, transform: `translateX(${(1 - sp(lf, 12, 200)) * 600}px)`}}><Check lf={lf} color="#3fd68a" size={66} /><span style={{fontFamily: 'Inter', fontWeight: 900, fontSize: 40, color: '#fff', width: 380}}>{t}</span></div>;
       })}
       <Chip f={f - at(w('crudo', 2))} txt="SE LO MANGI CRUDO" y={1100} bg={C.cream} size={44} />
+      <Seal lf={f - at(w('hccp'))} top="SICUREZZA ALIMENTARE" mid="HACCP" color="#7fd0ff" x={600} y={980} size={240} />
     </SceneWrap>
   );
 };
@@ -563,6 +616,7 @@ export const Quote: React.FC<SP> = ({dur, t0}) => {
   return (
     <SceneWrap dur={dur}>
       <Cine src="tn_sashimi" tint="#4a1a10" dark={0.5} />
+      <Polaroid lf={f - at(w('tavola'))} src="tn_sushibox" x={60} y={1090} w={250} rot={-6} caption="QUALITÀ" />
       {lines.map(([t, k], i) => {
         let st = 0;
         try { st = at(w(k, occ[k] ?? 1)); } catch { st = 9999; }
