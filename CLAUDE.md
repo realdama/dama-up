@@ -126,6 +126,9 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
   Video riallineato alla nuova voce SENZA rifare il render: `pipeline/riallinea_video.py` (streaming fotogrammi, ancore
   su ogni parola; ffmpeg con centinaia di trim va fuori memoria). Whisper su audio lungo inventa parole ("cigno"):
   verificare i dubbi su clip corti prima di cambiare la voce.
+  v3 (APPROVATO come riferimento di ritmo): "più scorrevole ma non troppo veloce, disturbi e pause" → silenzi ≥0,18 s
+  accorciati a 0,12 / virgola 0,20 / fine frase 0,30, stacco tra vocali 0,28; respiri/rumori fuori dalle parole -14 dB;
+  atempo 1,03 (lieve, ok); musica SENZA ticchettio orologio, senza pop e senza riser di rumore (sembrano disturbi).
 - 2026-11-20 — Tonno v2: l'utente ha detto "troppo veloce": NIENTE atempo 1,04 (voce a velocità naturale), pause tra parole 0,16 s, virgola 0,26, fine frase 0,40; pause attenuate -10 dB (DNSMOS 3,19); musica 0,34. Video riallineato senza nuovo render con ffmpeg trim/setpts a tratti (ancore sulle frasi). Render veloce: niente blur CSS, --scale=0,75 + upscale lanczos.
 - 2026-11-20 — "Il tonno è tutto uguale?" (vocale "Via Paolo Buzzi 180 45"): 95,6 s, nessuna frase tagliata (tutto verificato:
   quota IT 2026-28 6.182,61 t/anno +17% sul 2025 = decreto Masaf 1/4/2026, 50% alla Sicilia; ICCAT piano 2006; asta Toyosu
