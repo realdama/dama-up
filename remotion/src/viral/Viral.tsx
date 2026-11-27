@@ -120,7 +120,7 @@ const Crown: React.FC<{lf: number; x: number; y: number; size?: number}> = ({lf,
   );
 };
 // tessera di una specie (foto vera o illustrazione) con nome
-const SpCard: React.FC<{lf: number; sp: Species; x: number; y: number; wd: number; h: number; n?: number; q?: boolean; dimmed?: boolean; pulse?: number}> = ({lf, sp: s, x, y, wd, h, n, q, dimmed, pulse}) => {
+const SpCard: React.FC<{lf: number; sp: Species; x: number; y: number; wd: number; h: number; n?: number; q?: boolean; dimmed?: boolean; pulse?: number; noName?: boolean}> = ({lf, sp: s, x, y, wd, h, n, q, dimmed, pulse, noName}) => {
   if (lf < 0) return null;
   const pu = pulse === undefined || pulse < 0 ? 0 : interpolate(pulse, [0, 4, 12], [0, 1, 0], clamp);
   const p = sp(lf, 13, 220) + 0.07 * pu;
@@ -131,7 +131,7 @@ const SpCard: React.FC<{lf: number; sp: Species; x: number; y: number; wd: numbe
     <div style={{position: 'absolute', left: x, top: y, width: wd, height: h, transform: `scale(${0.7 + 0.3 * Math.min(1.04, p)})`, opacity: Math.min(1, lf / 3), zIndex: 20}}>
       <div style={{position: 'absolute', inset: 0, borderRadius: 22, overflow: 'hidden', border: `5px solid ${TC[s]}`, background: '#0c2142', boxShadow: '0 16px 36px rgba(0,0,0,.5)'}}>
         <Img src={staticFile(`img/${img}`)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: pos, filter: dimmed ? 'brightness(.45)' : undefined}} />
-        <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, padding: '8px 18px', background: 'linear-gradient(0deg, rgba(3,10,22,.92), rgba(3,10,22,0))', fontFamily: 'Inter', fontWeight: 900, fontSize: Math.min(44, wd / 9), color: '#fff', letterSpacing: 1}}>{n ? <span style={{color: TC[s]}}>{n} · </span> : null}{name}</div>
+        {!noName && <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, padding: '8px 18px', background: 'linear-gradient(0deg, rgba(3,10,22,.92), rgba(3,10,22,0))', fontFamily: 'Inter', fontWeight: 900, fontSize: Math.min(44, wd / 9), color: '#fff', letterSpacing: 1}}>{n ? <span style={{color: TC[s]}}>{n} · </span> : null}{name}</div>}
       </div>
       {q && <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Inter', fontWeight: 900, fontSize: h * 0.62, color: ORANGE, textShadow: '0 6px 0 rgba(0,0,0,.4)'}}>?</div>}
     </div>
@@ -281,7 +281,8 @@ const SHOTS: Shot[] = [
     return (<>
       <AbsoluteFill style={{background: 'linear-gradient(180deg,#0a1f55,#06123a)'}} />
       <Tag lf={f} y={250} size={50}>TERMOCAMERA · ESEMPIO</Tag>
-      <div style={{position: 'absolute', left: 90, top: 620, filter: heat > 0 ? `hue-rotate(${-200 * heat}deg) saturate(${1 + 1.5 * heat}) brightness(${1 + 0.25 * heat})` : undefined}}><Tuna sp="rosso" w={900} f={f} glow={`rgba(255,120,40,${0.7 * heat})`} /></div>
+      <div style={{position: 'absolute', left: 90, top: 620}}><Tuna sp="rosso" w={900} f={f} /></div>
+      <div style={{position: 'absolute', left: 90, top: 620, opacity: heat, filter: 'hue-rotate(-200deg) saturate(2.5) brightness(1.25)'}}><Tuna sp="rosso" w={900} f={f} glow="rgba(255,120,40,.7)" /></div>
       <Big lf={f - at(w('sangue'))} y={1130} size={130} color="#ff8a3d">SANGUE CALDO</Big>
       <Small lf={f - at(w('caldo')) - 2} y={1215} size={40} color={GOLD_L}>FINO A +21 °C RISPETTO ALL'ACQUA</Small>
     </>);
@@ -302,7 +303,7 @@ const SHOTS: Shot[] = [
     <Tag lf={f} y={250} size={56}>IL CUGINO</Tag>
     <SpCard lf={f} sp="rosso" x={70} y={470} wd={940} h={330} />
     <div style={{position: 'absolute', left: 0, right: 0, top: 815, textAlign: 'center', fontFamily: 'Inter', fontWeight: 900, fontSize: 80, color: ORANGE, zIndex: 30, opacity: ease(f - 4, 0, 5)}}>+</div>
-    <SpCard lf={f - at(w('pinna')) + 10} sp="gialla" x={70} y={920} wd={940} h={330} n={2} />
+    {f < at(w('pinna')) - 1 ? <SpCard lf={f - 3} sp="gialla" x={70} y={920} wd={940} h={330} q dimmed noName /> : <SpCard lf={99} sp="gialla" x={70} y={920} wd={940} h={330} n={2} pulse={f - at(w('pinna')) + 1} />}
   </>)},
   // 14 · tonno pinna gialla vero
   {a: T('pinna') + 0.05, flash: true, render: (f, at, d) => (<>
@@ -331,7 +332,7 @@ const SHOTS: Shot[] = [
   {a: T('pinna', 2), flash: true, render: (f, at, d) => (<>
     <Photo src="tn_gialla_mare.jpg" dur={d} z0={1.0} z1={1.12} dim={0.08} pos="45% 50%" />
     <Shade />
-    <Tag lf={f - at(w('superficie')) + 4} y={250} size={56}>VICINO ALLA SUPERFICIE</Tag>
+    <Tag lf={f - at(w('nuota')) + 4} y={250} size={56}>VICINO ALLA SUPERFICIE</Tag>
     <Small lf={f + 6} y={1180} size={34} color={GOLD_L}>PINNA GIALLA A CACCIA IN SUPERFICIE</Small>
   </>)},
   // 19 · scendiamo in profondità (acqua fredda, poca luce)
