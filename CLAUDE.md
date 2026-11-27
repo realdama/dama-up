@@ -8,6 +8,10 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
 (ruoli nella sezione 0 della skill). Risposte all'utente: brevi, in italiano.
 
 ## Stile definitivo (riferimento: "Gambero rosso di Mazara", nov. 2026)
+- REGOLA 27/11/2026 (vale per tutti i video): concept grafico UNICO per ogni video, legato alla storia, ma SEMPRE in
+  STILE MARINO (blu notte/oceano/azzurro, corallo, ottone; carte nautiche, oblò, onde, corde, bandiere). Colori epici,
+  grafiche simpatiche, precise, professionali e realistiche: foto reali, certificazioni (timbri), esempi concreti, effetti vari.
+  Le regole sotto (marchio, sottotitoli, logo) restano; il resto del look cambia a ogni video.
 - 9:16, 1080×1920, 30 fps, ~60 s. Foto CC0/pubblico dominio + molte scene animate Remotion.
 - Marchio fisso in alto "DAMA RESERVÈE" (Cinzel) + "— EXCLUSIVE SEAFOOD —"; barra argento 8 px.
 - Titoli a etichetta (crema, testo blu notte, bordo arancione) a y≈318, entrano da sinistra.
@@ -114,6 +118,16 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
 - `videos/`: MP4 finali consegnati.
 
 ## Storico video
+- 2026-11-27 — "La famiglia del tonno" versione **Diario di bordo marino** (`remotion/src/tonno3/`, Composition Tonno3,
+  `videos/tonno-diario-marino.mp4`, 207,5 s). Voce v5: DFN24, "pescivendolo" ricostruito (sillaba "lo" da "guardarlo",
+  Whisper ok), tagli solo su silenzi veri, volume e VELOCITÀ pareggiati per frase (deviazione ritmo 0,58 → 0,25 sill/s),
+  DNSMOS 3,10 (orig. 3,04). Musica `pipeline/music_diario.py` (chitarra pizzicata, koto hirajoshi per il Giappone,
+  sfoglio pagine e timbri), mix -13,4 LUFS / TP -1,0. Grafica: carta nautica PRE-RENDERIZZATA (Still Tn3ChartA/B →
+  `img/tn3_chart_*.jpg`, senza questo il render passava da 30 min a 3,5 h), oblò d'ottone (`Porthole`), messaggio in
+  bottiglia (`Bottle`, promessa del finale), bandiere nautiche per capitoli, fascia blu notte con corda, mare in basso
+  con barchetta = avanzamento e tonni che saltano (`SeaBand`), rollio (`Rock`), mappa ICCAT Atlantico+Mediterraneo.
+  Prima versione seppia (`videos/tonno-diario-di-bordo.mp4`) mandata solo come anteprima audio: l'utente vuole stile marino.
+  Prove rapide: `node remotion/stills.mjs Tonno3 <dir> 0.4 <sec…>` (un bundle, tanti fotogrammi).
 - 2026-11-26 — "La famiglia del tonno" (12 vocali Tonno 1-12 uniti in ordine): 3:35, voce DNSMOS 3,12 (orig. 3,04), Whisper 0,969.
   Tolta solo "supera gli 80 km/h come un'autostrada" (non verificabile). Codice `remotion/src/tonno2/` (stile NUOVO: foto reali
   di sfondo `Cine` con grana/light leak, sigilli di certificazione `Seal`, `Polaroid`, telecamera termica, carta eBCD, tagli

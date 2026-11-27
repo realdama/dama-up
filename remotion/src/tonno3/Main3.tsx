@@ -6,7 +6,7 @@ import {w} from '../tonno2/S2';
 import TL from '../tonno2/timeline.json';
 import words from '../tonno2/words.json';
 import wide from '../tonno/wide.json';
-import {BLUE, GREEN, Leather, MapSvg3, RED, Ribbon, SubsMarker, loadFonts3} from './Kit3';
+import {BLUE, GOLD, GREEN, Leather, MapSvg3, NAVY, RED, Ribbon, Rock, SeaBand, SubsMarker, loadFonts3} from './Kit3';
 import {Abbatti3, Cucina3, Discesa3, Ebcd3, Gialla3, Hook3, Mappa3, Obeso3, Payoff3, Poll3, Quote3, Re3, Storia3, Tagli3, Termico3} from './Scenes3';
 
 loadFonts3();
@@ -20,7 +20,8 @@ const CH: [string, string, number][] = [
   ['CAPITOLO 1 · TONNO ROSSO', RED, w('partiamo')],
   ['CAPITOLO 2 · PINNA GIALLA', '#b88700', TL.scenes.gialla[0]],
   ['CAPITOLO 3 · TONNO OBESO', BLUE, TL.scenes.discesa[0]],
-  ['LA PROMESSA', '#7a4b1c', TL.scenes.payoff[0]],
+  ['LA PROMESSA', GOLD, TL.scenes.payoff[0]],
+  ['ROTTA PER IL GIAPPONE', '#a3201b', TL.scenes.tagli[0]],
   ['IN TAVOLA', GREEN, TL.scenes.quote[0]],
 ];
 const Chapter: React.FC = () => {
@@ -33,7 +34,8 @@ const Chapter: React.FC = () => {
 };
 
 export const Tonno3: React.FC = () => (
-  <AbsoluteFill style={{backgroundColor: '#2a1d12'}}>
+  <AbsoluteFill style={{backgroundColor: NAVY}}>
+    <Rock>
     {(Object.keys(TL.scenes) as K[]).map((k) => {
       const [a, b] = TL.scenes[k];
       const from = Math.max(0, fr(a) - 2);
@@ -41,6 +43,8 @@ export const Tonno3: React.FC = () => (
       const C = MAP[k];
       return <Sequence key={k} from={from} durationInFrames={dur}><C dur={dur} t0={from / FPS} /></Sequence>;
     })}
+    </Rock>
+    <SeaBand logoAt={TL.logo} jumps={[[w('partiamo') + 0.4, 'rosso'], [TL.scenes.gialla[0] + 0.5, 'gialla'], [TL.scenes.obeso[0] + 0.5, 'obeso'], [w('record') + 0.6, 'rosso']]} />
     <Chapter />
     <SubsMarker groups={words as never} hide={HIDE} />
     <Leather logoAt={TL.logo} total={TL.total} />
