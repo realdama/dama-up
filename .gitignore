@@ -4,3 +4,4 @@ remotion/data/*.geojson
 *.wav
 videos/tonno-famiglia.mp4
 videos/tonno-diario-marino.mp4
+remotion/public/vid/

@@ -118,6 +118,23 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
 - `videos/`: MP4 finali consegnati.
 
 ## Storico video
+- 2026-11-27 (pom.) — "La famiglia del tonno" **versione PREMIUM** (`remotion/src/tonno4/`, Composition Tonno4,
+  `videos/tonno-premium.mp4`). L'utente: "musica e grafica non professionali, canale di prodotti ittici di nicchia" +
+  "all'inizio 'il tonno è tutto uguale' non si capisce" + "sempre con esempi: distanze, grafici". Fatto:
+  - Voce v6: DeepFilterNet aveva CANCELLATO "Il" iniziale (-24 dB) → reinserito dall'originale a +14 dB, prima frase
+    rallentata 0,92; Whisper "tonno" 0,85 → 0,97. Tempi parola spostati di +0,38 s (wt/words/timeline rimappati).
+  - Musica Mixkit "Drawing the Sky" (id 606), allungata di 6 battute (loop allineato al battito) perché il finale cada
+    sul logo; mix `pipeline/mix_mixkit.py` → -13,4 LUFS, TP -1,0.
+  - Video reali Pexels (16 clip: tonno portato in spalla, taglio del tonno al mercato, sbarco, mercato, sashimi, scottato,
+    ghiaccio, mare, barche al tramonto, Tokyo, villa con piscina…) scaricati con `pipeline/stock_pexels.py`, tagliati in
+    verticale e corretti con `pipeline/grade_footage.py`. Rete: aperti videos.pexels.com, images.pexels.com,
+    cdn.pixabay.com, assets.mixkit.co. Wikimedia di nuovo in 429.
+  - Esempi: persona 1,75 m vs tonno 3 m in scala; 600 kg ≈ 8 persone; termocamera +21 °C sull'acqua (Block et al.);
+    rotta USA→Mediterraneo ≈ 7.750 km (haversine) su mappa notturna; tonnare storiche Carloforte e Favignana; grafico
+    andamento + quota Italia 2026 6.183 t (+17%); eBCD digitale; barre peso massimo FishBase (684/210/200 kg);
+    243 kg ≈ 3 persone, $3.000.000+ ≈ 510 mln yen ≈ 13.000 $/kg, sigillo record; Italia→Giappone ≈ 9.850 km;
+    tagli akami/chutoro/otoro su silhouette; abbattimento -20 °C per 24 h (Reg. CE 853/2004).
+  - La foto `tn_tonnara.jpg` NON è una tonnara (è il tonno che salta): non usarla come tonnara.
 - 2026-11-27 — "La famiglia del tonno" versione **Diario di bordo marino** (`remotion/src/tonno3/`, Composition Tonno3,
   `videos/tonno-diario-marino.mp4`, 207,5 s). Voce v5: DFN24, "pescivendolo" ricostruito (sillaba "lo" da "guardarlo",
   Whisper ok), tagli solo su silenzi veri, volume e VELOCITÀ pareggiati per frase (deviazione ritmo 0,58 → 0,25 sill/s),

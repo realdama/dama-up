@@ -11,6 +11,9 @@ Avvio: l'utente scrive "crea video" (o "genera video") e manda il vocale (o più
 Il progetto è pronto nel repo **realdama/dama-up**: `remotion/`, `pipeline/` e `CLAUDE.md` con tutte le note tecniche e lo storico. Va riusato, non si riparte da zero.
 
 ## 0. Le 5 richieste fisse dell'utente (le più importanti)
+0. **PROFESSIONALE** prima di tutto: è un canale di prodotti ittici di nicchia, di lusso. L'utente ha bocciato come "non
+   professionali" sia il "Diario di bordo" (carta, scrittura a mano, Post-it, omini) sia la musica sintetizzata in numpy.
+   Stile approvato da qui in poi: **documentario premium** (vedi sez. 4) con VIDEO REALI e musica professionale.
 1. **AUDIO perfetto** è la priorità numero uno. La voce deve essere uniforme, chiara e abbastanza alta, sempre la SUA. La musica sotto deve sentirsi. Niente disturbi, niente pause e nessuna parola tagliata. La velocità deve essere uniforme: né corsa né lenta.
 2. **Grafiche UNICHE per ogni video**, legate alla storia: ogni volta un concept nuovo, mai riciclare il look del video precedente.
 3. **Sempre in STILE MARINO**. Colori epici: blu notte, oceano, azzurro, corallo, ottone. Grafiche simpatiche, precise, professionali e realistiche.
@@ -56,35 +59,62 @@ Il progetto è pronto nel repo **realdama/dama-up**: `remotion/`, `pipeline/` e 
    - musica -25,5 LUFS integrati, con ducking di 5 dB guidato dalla voce;
    - SFX -32 LUFS;
    - finale portato a -13 LUFS con un guadagno, poi alimiter 0,89 → circa -13,4 LUFS e TP -1,0.
-10. **Musica originale** sintetizzata in numpy, adatta alla storia: es. pizzichi di chitarra Karplus-Strong, koto in scala hirajoshi per il Giappone, riverbero. VIETATI ticchettii, pop, riser di rumore e hi-hat (l'utente li sente come "disturbi").
+10. **Musica PROFESSIONALE** (non più sintetizzata): catalogo **Mixkit** (gratuita, anche commerciale, senza crediti).
+    - File diretti: `https://assets.mixkit.co/music/<id>/<id>.mp3`.
+    - `pipeline/mixkit_music.py`:
+      - `scan` cerca i titoli;
+      - `analyze` sceglie i brani da documentario cinematografico: poche percussioni, niente hi-hat, durata ≥ video;
+      - `loop` allunga il brano in modo che il finale cada sul logo.
+    - Usata nel tonno: "Drawing the Sky" (id 606). L'intro morbida lascia chiara la frase gancio.
+    - Mix: `pipeline/mix_mixkit.py`.
+    - VIETATI ticchettii, pop, riser di rumore e hi-hat.
+12. **Prime parole**: DeepFilterNet può cancellare un articolo debole a inizio frase. Nel tonno ha cancellato "Il" di "Il tonno è tutto uguale?", che non si capiva.
+    - Confrontare l'energia dell'originale con quella del file pulito sulle prime parole.
+    - Se manca qualcosa, reinserire il tratto originale a +14 dB.
+    - Verificare con Whisper su clip corto.
 11. **Misure obbligatorie**:
    - DNSMOS OVRL ≥ quello dell'originale;
    - chiarezza Whisper non peggiore;
    - nessun clipping;
    - deviazione del ritmo misurata e ridotta.
 
-## 4. Grafica — concept unico, sempre marino
-- Ogni video ha un'**idea visiva nuova** (cartella `remotion/src/<nome>/` + Composition in `Root.tsx`). Esempi già usati, da NON ripetere uguali:
-  - "Rosso o viola" (luce subacquea);
-  - "Tonno tutto uguale" (scene esempio);
-  - "Famiglia del tonno" v4 (foto cinema, sigilli);
-  - **"Diario di bordo marino"** (`remotion/src/tonno3/`): carta nautica azzurra con reticolo, rosa dei venti e scandagli; oblò d'ottone con foto reali; messaggio in bottiglia come promessa del finale; bandiere nautiche come capitoli; fascia del marchio in legno blu notte con corda; onde in basso con barchetta che avanza col video e tonni che saltano; rollio leggero della nave; pagine che si girano; timbri; scrittura a mano blu; Post-it; schede naturalistiche.
-- Idee per i prossimi: plancia di sommergibile o sonar, acquario, rete da pesca, mercato del pesce, cartolina di porto, faro.
-- Sempre presenti:
-  - **foto reali** (verificate per specie);
-  - **certificazioni** (timbri ICCAT/HACCP/eBCD/UE…);
-  - **esempi concreti**: persone in scala, oggetti di confronto, prezzi, termometri, mappe;
-  - **effetti vari**: stampi, inchiostro che si disegna, macchina da scrivere, ingrandimenti, splash.
+## 4. Grafica — DOCUMENTARIO PREMIUM con video reali (stile approvato, sempre marino)
+- **Video reali** a tutto schermo, presi da **Pexels** (gratuito, uso commerciale, senza crediti).
+  - Gli ID si trovano con la ricerca web limitata a pexels.com.
+  - Il file si scarica senza API con `pipeline/stock_pexels.py` (nomi standard su videos.pexels.com).
+  - Taglio verticale e correzione colore uniforme (ombre fredde, luci calde, vignettatura) con `pipeline/grade_footage.py` → `remotion/public/vid/` (fuori da git).
+  - Mai cartelloni pubblicitari o volti in primo piano.
+  - Video generici solo dove il testo è generico. Per le frasi su una specie: foto verificate.
+- Per ogni scena: 1–3 inquadrature (tagli ogni 4–8 s), cross-fade e lento zoom.
+- **Tipografia editoriale**:
+  - Playfair Display per i titoli, che salgono da una maschera;
+  - Inter per i testi;
+  - sopratitoli in maiuscoletto oro con trattino;
+  - oro champagne #d4b47a su blu notte;
+  - pannelli in "vetro scuro" con bordo oro sottile.
+- **Esempi concreti SEMPRE**:
+  - confronti in scala (persona 1,75 m contro tonno di 3 m; 600 kg ≈ 8 persone);
+  - distanze con contachilometri su mappa notturna (rotta dorata, ≈ km calcolati con haversine);
+  - grafici (andamento, barre FishBase);
+  - prezzi (€/$ al kg);
+  - temperature;
+  - norme (es. Reg. CE 853/2004: -20 °C per 24 h).
+- **Certificazioni**: sigilli circolari eleganti (ICCAT, record) e documento digitale (eBCD, marcato "ESEMPIO").
+- Codice di riferimento: `remotion/src/tonno4/` (Kit4: Footage, Glass, Stat, Frame, Feature, Seal, Head, Kicker, NightMap, Subs4, Brand; Scenes4: trittico delle specie, schede, esempi). Ogni video nuovo cambia storia ed esempi, non la qualità.
 - Marchio fisso in alto: "DAMA RESERVÈE" (Cinzel) + "— EXCLUSIVE SEAFOOD —" + barra argento 8 px.
-- Sottotitoli: 1–3 parole, Inter Black, parola attiva arancione #FFB447, y≈1400.
-  - Correggere a mano gli errori di trascrizione e tenere unite le coppie (TONNO ROSSO).
+- Sottotitoli: Inter Black bianco, parola attiva arancione #FFB447 al 115 %, y≈1400.
+  - Correggere a mano gli errori di trascrizione.
   - Nasconderli in hook, checklist, sondaggio e logo.
   - Niente testo sotto y 1550.
-- Hook nei primi 2 s: domanda forte + foto più spettacolare GRANDE. Promessa ("si apre alla fine del video…") mantenuta nel finale. CTA "scrivilo nei commenti".
-- **Tempi delle scene dalle PAROLE**: `w('parola', n)` su `wt.json`, mai tempi scritti a mano.
+- Hook nei primi 2 s: video più spettacolare + domanda grande. La promessa fatta all'inizio va mantenuta nel finale. CTA "scrivilo nei commenti".
+- **Tempi delle scene dalle PAROLE**: `w('parola', n)` su `wt.json`. Per parole ripetute usare `wa(parola, dopo_t)`.
+- Vecchi stili da NON riproporre: Diario di bordo / carta nautica disegnata (`tonno3`), giudicati non professionali.
 
 ## 5. Render (veloce e sicuro)
-- Niente blur CSS, filtri o mix-blend su elementi a tutto schermo ripetuti a ogni fotogramma. Gli sfondi statici vanno **pre-renderizzati** come immagine (Still → `public/img/*.jpg`): il render è passato da 3,5 h a ~30 min.
+- Niente blur CSS, filtri, mix-blend (anche la grana in overlay) né ombre molto sfumate su elementi a tutto schermo ripetuti a ogni fotogramma.
+- Sfumature e sfondi statici vanno **pre-renderizzati** come un'unica immagine (Still → `public/img/*.png|jpg`).
+  - Tonno4: 2,5 fotogrammi/s, ~40 min per 3,5 min di video.
+- **Disco**: ogni anteprima o render di Remotion copia `public/` (400 MB con i video) in `/tmp/remotion-*`. Cancellarle dopo le prove, altrimenti il render si blocca con "ran out of memory or disk space".
 - Prove: `node remotion/stills.mjs <Comp> <cartella> 0.4 <sec…>` (un solo bundle, molti fotogrammi) + griglia con ffmpeg tile.
 - Se cambia solo la voce: riallineare il video senza rifare il render (`pipeline/riallinea_video.py`, streaming di fotogrammi con ancore su ogni parola).
 - Se il render è lungo, mandare intanto un'anteprima per far controllare l'audio.
