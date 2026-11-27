@@ -13,7 +13,7 @@ import {TnCover} from './tonno/Cover';
 import {Tonno2, T2_TOTAL} from './tonno2/Main2';
 import {Map3Med, Map3World, Tn3Cover, Tonno3, T3_TOTAL} from './tonno3/Main3';
 import {ChartPaper} from './tonno3/Kit3';
-import {Map4Med, Map4World, Shade4Still, Tonno4, T4_TOTAL} from './tonno4/Main4';
+import {Map4Med, Map4World, Shade4Still, Tn4Cover, Tonno4, T4_TOTAL} from './tonno4/Main4';
 import {TnFinal, TN5_TOTAL} from './tonno/TnFinal';
 import {MapStill, MAPS} from './tonno/Kit';
 
@@ -29,6 +29,7 @@ export const Root: React.FC = () => (
     <Composition id="Tonno2" component={Tonno2} durationInFrames={Math.round(T2_TOTAL * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="Tonno3" component={Tonno3} durationInFrames={Math.round(T3_TOTAL * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="Tonno4" component={Tonno4} durationInFrames={Math.round(T4_TOTAL * FPS)} fps={FPS} width={W} height={H} />
+    <Still id="Tn4Cover" component={Tn4Cover} width={W} height={H} />
     <Still id="Tn4Shade" component={Shade4Still} width={W} height={H} />
     <Still id="Tn4MapWorld" component={Map4World} width={Math.round(MAPS.world.w * MAPS.world.k)} height={Math.round(MAPS.world.h * MAPS.world.k)} />
     <Still id="Tn4MapMed" component={Map4Med} width={Math.round(MAPS.med.w * MAPS.med.k)} height={Math.round(MAPS.med.h * MAPS.med.k)} />

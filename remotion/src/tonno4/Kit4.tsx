@@ -299,3 +299,20 @@ export const NightMap: React.FC<{cam: Cam}> = ({cam}) => {
     </AbsoluteFill>
   );
 };
+
+// ---------------- Riflesso di luce dorata che attraversa lo schermo (inizio capitolo) ----------------
+export const LightSweep: React.FC<{times: number[]}> = ({times}) => {
+  const f = useCurrentFrame();
+  for (const tm of times) {
+    const lf = f - Math.round(tm * FPS);
+    if (lf < 0 || lf > 26) continue;
+    const p = interpolate(lf, [0, 26], [0, 1], {easing: Easing.inOut(Easing.quad)});
+    const o = interpolate(lf, [0, 6, 20, 26], [0, 1, 1, 0], clamp);
+    return (
+      <AbsoluteFill style={{pointerEvents: 'none', opacity: o}}>
+        <AbsoluteFill style={{background: 'linear-gradient(115deg, rgba(255,236,190,0) 35%, rgba(255,236,190,.26) 47%, rgba(255,250,235,.42) 50%, rgba(255,236,190,.26) 53%, rgba(255,236,190,0) 65%)', transform: `translateX(${-110 + 220 * p}%)`}} />
+      </AbsoluteFill>
+    );
+  }
+  return null;
+};

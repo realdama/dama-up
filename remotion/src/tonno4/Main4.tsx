@@ -6,8 +6,8 @@ import {w} from '../tonno2/S2';
 import TL from '../tonno2/timeline.json';
 import words from '../tonno2/words.json';
 import wide from '../tonno/wide.json';
-import {Brand, FadeIn, MapSvg4, NAVY, Shade, ShadeLive, Subs4, loadFonts4} from './Kit4';
-import {Abbatti4, Cucina4, Discesa4, Ebcd4, Gialla4, Hook4, Mappa4, Obeso4, Payoff4, Poll4, Quote4, Re4, Storia4, Tagli4, Termico4} from './Scenes4';
+import {Brand, FadeIn, Footage, Head, LightSweep, MapSvg4, NAVY, Pill, Shade, ShadeLive, Subs4, loadFonts4} from './Kit4';
+import {Abbatti4, Cucina4, Discesa4, Ebcd4, Gialla4, Hook4, Mappa4, Obeso4, Payoff4, Poll4, Quote4, Re4, Storia4, Tagli4, Termico4, Trip} from './Scenes4';
 
 // "La famiglia del tonno" — versione DOCUMENTARIO PREMIUM (video reali, tipografia editoriale, esempi e grafici)
 loadFonts4();
@@ -32,6 +32,7 @@ export const Tonno4: React.FC = () => (
       );
     })}
     <Shade />
+    <LightSweep times={[w('partiamo'), w('incontriamo'), w('obeso'), w('gennaio')]} />
     <Subs4 groups={words as never} hide={HIDE} />
     <Brand logoAt={TL.logo} total={TL.total} />
     <Sequence from={fr(TL.logo) - 4}><FadeIn frames={8} zoom={false}><AbsoluteFill style={{backgroundColor: NAVY}} /><Outro /></FadeIn></Sequence>
@@ -40,3 +41,14 @@ export const Tonno4: React.FC = () => (
 export const Map4World: React.FC = () => <MapSvg4 m="world" d={wide} />;
 export const Map4Med: React.FC = () => <MapSvg4 m="med" d={wide} />;
 export const Shade4Still: React.FC = () => <ShadeLive />;
+// Copertina TikTok della versione premium
+export const Tn4Cover: React.FC = () => (
+  <AbsoluteFill style={{backgroundColor: NAVY}}>
+    <Sequence from={-150}><Footage src="rays" dur={400} dim={0.45} /></Sequence>
+    <Shade />
+    <Head lf={100} y={236} size={104} align="center" lines={['Il tonno è', 'tutto uguale?']} />
+    <Trip lf={100} y={530} h={720} />
+    <Pill lf={100} y={1300} align="center" size={38}>3 TONNI · 3 SEGRETI</Pill>
+    <Brand logoAt={999} total={999} />
+  </AbsoluteFill>
+);

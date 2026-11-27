@@ -55,11 +55,11 @@ const TunaShape: React.FC<{fill: string; stroke?: string; sw?: number; eye?: boo
 
 // ---------------- La famiglia: trittico con le tre specie ----------------
 const FAM = [
-  {src: 'tn_rosso_salto', pos: '57% 42%', name: 'TONNO ROSSO', lat: 'Thunnus thynnus', col: ROSSO, z: 1.25},
+  {src: 'tn_rosso_salto', pos: '70% 42%', name: 'TONNO ROSSO', lat: 'Thunnus thynnus', col: ROSSO, z: 1.15},
   {src: 'tn_gialla', pos: '92% 32%', name: 'PINNA GIALLA', lat: 'Thunnus albacares', col: GIALLA, z: 1},
-  {src: 'tn_obeso', pos: '32% 50%', name: 'TONNO OBESO', lat: 'Thunnus obesus', col: OBESO, z: 1.15},
+  {src: 'tn_obeso', pos: '24% 50%', name: 'TONNO OBESO', lat: 'Thunnus obesus', col: OBESO, z: 1.05},
 ];
-const Trip: React.FC<{lf: number; y?: number; h?: number; mystery?: number; focus?: number; fp?: number}> = ({lf, y = 360, h = 700, mystery = 0, focus = -1, fp = 0}) => {
+export const Trip: React.FC<{lf: number; y?: number; h?: number; mystery?: number; focus?: number; fp?: number}> = ({lf, y = 360, h = 700, mystery = 0, focus = -1, fp = 0}) => {
   if (lf < 0) return null;
   return (
     <>
@@ -292,8 +292,18 @@ export const Mappa4: React.FC<SP> = ({t0}) => {
       <svg width={W} height={1920} style={{position: 'absolute', left: 0, top: 0}}>
         <polyline points={pts} fill="none" stroke="rgba(243,226,184,.25)" strokeWidth={18} strokeLinecap="round" strokeLinejoin="round" />
         <polyline points={pts} fill="none" stroke={GOLD_L} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
-        {z2 < 0.5 && <circle cx={cur[0]} cy={cur[1]} r={12} fill="#fff" />}
-        {z2 < 0.5 && <circle cx={cur[0]} cy={cur[1]} r={24} fill="rgba(243,226,184,.35)" />}
+        {z2 < 0.5 && trail.length > 2 && (() => {
+          // tonno dorato che nuota lungo la rotta (orientato nella direzione del viaggio)
+          const a = trail[Math.max(0, trail.length - 3)], b = cur;
+          const ang = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
+          const wag = Math.sin(f / 3) * 4;
+          return (
+            <g transform={`translate(${cur[0]} ${cur[1]}) rotate(${ang}) scale(-0.12 0.12) rotate(${wag}) translate(-500 -200)`}>
+              <circle cx={500} cy={200} r={330} fill="rgba(243,226,184,.18)" />
+              <TunaShape fill={GOLD_L} eye={false} />
+            </g>
+          );
+        })()}
       </svg>
       {eggs >= 0 && z2 < 0.7 && new Array(26).fill(0).map((_, i) => {
         const s = toS([WP.sicilia[0] - 220 + (((i * 37) % 13) / 13 - 0.5) * 760, WP.sicilia[1] + 40 + (((i * 53) % 11) / 11 - 0.5) * 360] as P, cam);
