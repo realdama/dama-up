@@ -58,11 +58,16 @@ Il progetto è pronto nel repo **realdama/dama-up**: `remotion/`, `pipeline/` e 
    - ricostruire la sillaba con un pezzo della stessa voce, preso da un'altra parola (es. "lo" da "guardarlo");
    - pareggiare l'RMS e usare dissolvenze di 8 ms;
    - verificare con Whisper in 3 contesti.
+   - Ogni innesto (pezzo preso da un'altra versione) si taglia SOLO dentro silenzi veri trovati sul segnale
+     (chiusura di un'occlusiva, pausa), mai sui confini parola di Whisper, che sbagliano di 100-150 ms:
+     `pipeline/innesta_segmento.py` (rifiuta punti sopra -38 dB, durata invariata). Nel tonno un innesto sui tempi
+     di Whisper aveva tolto la vocale di "più" e lasciato una "a-" prima di "anche".
 9. **Livelli del mix**:
    - voce -16 LUFS;
    - musica -25,5 LUFS integrati, con ducking di 5 dB guidato dalla voce;
    - SFX -32 LUFS;
-   - finale portato a -13 LUFS con un guadagno, poi alimiter 0,89 → circa -13,4 LUFS e TP -1,0.
+   - finale portato a -13 LUFS con un guadagno, poi alimiter 0,87 → circa -13,3 LUFS e TP -1,2 anche dopo l'AAC
+     (`pipeline/mix_mixkit_v8.py`).
 10. **Musica PROFESSIONALE** (non più sintetizzata): catalogo **Mixkit** (gratuita, anche commerciale, senza crediti).
     - File diretti: `https://assets.mixkit.co/music/<id>/<id>.mp3`.
     - `pipeline/mixkit_music.py`:
@@ -80,7 +85,10 @@ Il progetto è pronto nel repo **realdama/dama-up**: `remotion/`, `pipeline/` e 
    - DNSMOS OVRL ≥ quello dell'originale;
    - chiarezza Whisper non peggiore;
    - nessun clipping;
-   - deviazione del ritmo misurata e ridotta.
+   - deviazione del ritmo misurata e ridotta;
+   - Whisper anche sul MIX (voce + musica) nei punti delicati, non solo sulla voce;
+   - l'audio dell'MP4 finale deve coincidere con il mix voluto SECONDO PER SECONDO (correlazione ≥ 0,9999):
+     nel tonno la correlazione totale 0,991 nascondeva un mix vecchio.
 
 ## 4. Grafica — DOCUMENTARIO PREMIUM con video reali (stile approvato, sempre marino)
 - **Video reali** a tutto schermo, presi da **Pexels** (gratuito, uso commerciale, senza crediti).

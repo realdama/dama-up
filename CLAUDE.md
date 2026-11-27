@@ -163,10 +163,19 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
       ogni clip fotogramma per fotogramma: specie e Paese.
     * Sottotitoli "attaccati": la parola attiva al 115 % invadeva la vicina → spazio per parola = 0,3 + 0,05×lettere em.
     * Audio finale v8: livellamento come v7 (pezzi ±9 dB + 1,2 s ±3 dB; quello a 0,6 s non migliorava e alzava il
-      fruscio). DNSMOS 3,03 (orig. 3,04: pari). La deformazione WSOLA aveva rovinato "pescivendolo" (Whisper di nuovo
-      "vendito"): reinserita la frase "spesso dal pescivendolo e" della v7 SENZA stiramento, da un punto di silenzio
-      prima di "spesso", differenza (38 ms) recuperata nella pausa → durata e tempi invariati; Whisper: "dal" 6/6,
-      "pescivendolo" 5/6 (v7 4/6). Mix finale mix12: -13,3 LUFS, LRA 2,1, TP -1,0.
+      fruscio). DNSMOS 3,03 (orig. 3,04: pari). Voce finale = `voice8e` SENZA innesti; mix `pipeline/mix_mixkit_v8.py`
+      (limiter 0,87): MP4 -13,3 LUFS, LRA 2,1, TP -1,2.
+    * ERRORI TROVATI NEL CONTROLLO FINALE (lezioni):
+      - L'innesto della frase v7 "spesso dal pescivendolo e" era stato tagliato sui confini parola di Whisper (sbagliano
+        di 100-150 ms): aveva TOLTO la vocale di "più" ("trovi spesso") e lasciato una "a-" prima di "anche". Gli innesti
+        si fanno SOLO dentro silenzi veri trovati sul segnale (chiusure delle occlusive, pause): `pipeline/innesta_segmento.py`
+        (rifiuta punti sopra -38 dB). Qui comunque la versione WSOLA era quasi identica alla v7 (stesso inviluppo) e nel
+        mix con la musica Whisper la capisce meglio (pescivendolo 4/6 contro 1/6; "più" e "dal" 6/6) → nessun innesto.
+      - L'MP4 consegnabile conteneva il mix VECCHIO (mix10) invece di mix12: la correlazione sul totale (0,991) nascondeva
+        2 s diversi. Dopo ogni montaggio confrontare l'audio dell'MP4 con il mix voluto SECONDO PER SECONDO (≥ 0,9999).
+      - Whisper va provato anche sul MIX (voce + musica), non solo sulla voce: i risultati cambiano.
+      - Tratto 199-201 s ("un piccolo consiglio") con voce senza testo: i sottotitoli si nascondono solo quando il titolo
+        della checklist è a schermo (HIDE da `wa('se', w('consiglio'))`, titolo che entra su "se").
 - 2026-11-27 — "La famiglia del tonno" versione **Diario di bordo marino** (`remotion/src/tonno3/`, Composition Tonno3,
   `videos/tonno-diario-marino.mp4`, 207,5 s). Voce v5: DFN24, "pescivendolo" ricostruito (sillaba "lo" da "guardarlo",
   Whisper ok), tagli solo su silenzi veri, volume e VELOCITÀ pareggiati per frase (deviazione ritmo 0,58 → 0,25 sill/s),
