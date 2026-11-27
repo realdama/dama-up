@@ -161,6 +161,11 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
       del luogo nominato (Tokyo, mercato di Tsukiji), dell'esempio (villa) o neutre (mare, luce subacquea). Controllare
       ogni clip fotogramma per fotogramma: specie e Paese.
     * Sottotitoli "attaccati": la parola attiva al 115 % invadeva la vicina → spazio per parola = 0,3 + 0,05×lettere em.
+    * Audio finale v8: livellamento come v7 (pezzi ±9 dB + 1,2 s ±3 dB; quello a 0,6 s non migliorava e alzava il
+      fruscio). DNSMOS 3,03 (orig. 3,04: pari). La deformazione WSOLA aveva rovinato "pescivendolo" (Whisper di nuovo
+      "vendito"): reinserita la frase "spesso dal pescivendolo e" della v7 SENZA stiramento, da un punto di silenzio
+      prima di "spesso", differenza (38 ms) recuperata nella pausa → durata e tempi invariati; Whisper: "dal" 6/6,
+      "pescivendolo" 5/6 (v7 4/6). Mix finale mix12: -13,3 LUFS, LRA 2,1, TP -1,0.
 - 2026-11-27 — "La famiglia del tonno" versione **Diario di bordo marino** (`remotion/src/tonno3/`, Composition Tonno3,
   `videos/tonno-diario-marino.mp4`, 207,5 s). Voce v5: DFN24, "pescivendolo" ricostruito (sillaba "lo" da "guardarlo",
   Whisper ok), tagli solo su silenzi veri, volume e VELOCITÀ pareggiati per frase (deviazione ritmo 0,58 → 0,25 sill/s),
