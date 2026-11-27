@@ -106,6 +106,9 @@ Il progetto è pronto nel repo **realdama/dama-up**: `remotion/`, `pipeline/` e 
   - Correggere a mano gli errori di trascrizione.
   - Nasconderli in hook, checklist, sondaggio e logo.
   - Niente testo sotto y 1550.
+- **Mai momenti vuoti**: in ogni istante deve esserci un titolo o un elemento legato a ciò che si sta dicendo. Mai 2–3 s di solo video di sfondo.
+  - Controllo finale con una griglia a 1 fotogramma/s del video renderizzato.
+  - Correzioni: rifare solo gli intervalli con `remotion/ranges.mjs` e reinserirli (trim + concat) invece di rifare tutto.
 - Hook nei primi 2 s: video più spettacolare + domanda grande. La promessa fatta all'inizio va mantenuta nel finale. CTA "scrivilo nei commenti".
 - **Tempi delle scene dalle PAROLE**: `w('parola', n)` su `wt.json`. Per parole ripetute usare `wa(parola, dopo_t)`.
 - Vecchi stili da NON riproporre: Diario di bordo / carta nautica disegnata (`tonno3`), giudicati non professionali.

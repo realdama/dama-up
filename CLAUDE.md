@@ -135,6 +135,12 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
     243 kg ≈ 3 persone, $3.000.000+ ≈ 510 mln yen ≈ 13.000 $/kg, sigillo record; Italia→Giappone ≈ 9.850 km;
     tagli akami/chutoro/otoro su silhouette; abbattimento -20 °C per 24 h (Reg. CE 853/2004).
   - La foto `tn_tonnara.jpg` NON è una tonnara (è il tonno che salta): non usarla come tonnara.
+  - Controllo finale secondo per secondo (`review.sh`, 1 fotogramma/s): trovati 6 "momenti vuoti" di 2-3 s (solo video
+    di sfondo) → titoli legati alle parole ("Ha un superpotere", "Una vita non facile", "Lasciamo il nostro mare",
+    "Vicino alla superficie", "Proprio in Giappone"). Rifatti SOLO quegli intervalli con `remotion/ranges.mjs`
+    (un bundle, più intervalli) e reinseriti nel render con `scratchpad/t12/splice.py` (trim per fotogramma + concat):
+    6 minuti invece di 45. Mix finale con spazio per la voce nella musica (-4 dB a 2,5 kHz), Whisper 0,954 come prima.
+  - ATTENZIONE: non cancellare /tmp/remotion-* mentre un render è in corso (il render usa quella cartella).
 - 2026-11-27 — "La famiglia del tonno" versione **Diario di bordo marino** (`remotion/src/tonno3/`, Composition Tonno3,
   `videos/tonno-diario-marino.mp4`, 207,5 s). Voce v5: DFN24, "pescivendolo" ricostruito (sillaba "lo" da "guardarlo",
   Whisper ok), tagli solo su silenzi veri, volume e VELOCITÀ pareggiati per frase (deviazione ritmo 0,58 → 0,25 sill/s),
