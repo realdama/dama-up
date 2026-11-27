@@ -1,9 +1,9 @@
 # Unione vocali v2: si accorciano SOLO le pause vere (silenzio < -42 dB per almeno 0,25 s). Le parole non si toccano.
 import json,re,numpy as np,soundfile as sf
-DROPT={1:[(29.2,40)],5:[(14.97,30)]}
+DROPT={1:[(29.2,40)]}
 OUT=[];WORDS=[];t0=0.0;GAPF=0.28;sr=48000
 for n in range(1,13):
-    y,sr=sf.read(f'd{n}_100.wav')
+    y,sr=sf.read(f'd{n}_24.wav')
     hop=int(0.01*sr);E=20*np.log10(np.sqrt(np.convolve(y**2,np.ones(hop)/hop,'same')[::hop])+1e-9)
     W=[w for s in json.load(open(f'tr{n}.json')) for w in s['words']]
     for k,w in enumerate(W): w['i']=k
@@ -50,5 +50,5 @@ for n in range(1,13):
         return s
     for w in Wk: WORDS.append({'w':w['w'],'s':round(t0+fwd(w['s']),3),'e':round(t0+fwd(w['e']),3),'f':n})
     OUT.append(seg);OUT.append(np.zeros(int(GAPF*sr)));t0+=len(seg)/sr+GAPF
-v=np.concatenate(OUT);sf.write('voice_raw3.wav',v.astype(np.float32),sr,subtype='FLOAT');json.dump(WORDS,open('words_map3.json','w'),ensure_ascii=False)
+v=np.concatenate(OUT);sf.write('vr_24.wav',v.astype(np.float32),sr,subtype='FLOAT');json.dump(WORDS,open('wm_24.json','w'),ensure_ascii=False)
 print('durata',round(len(v)/sr,1))
