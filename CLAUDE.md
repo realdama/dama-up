@@ -141,6 +141,15 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
     (un bundle, più intervalli) e reinseriti nel render con `scratchpad/t12/splice.py` (trim per fotogramma + concat):
     6 minuti invece di 45. Mix finale con spazio per la voce nella musica (-4 dB a 2,5 kHz), Whisper 0,954 come prima.
   - ATTENZIONE: non cancellare /tmp/remotion-* mentre un render è in corso (il render usa quella cartella).
+  - ULTIMA MODIFICA (voce v7, l'utente: "momenti troppo veloci e momenti molto piano, tutto uniforme; migliorare
+    pescivendolo"): (1) BUG trovato: i numeri in cifre (600, 2026, 243 kg) contavano 1 sillaba → le frasi con numeri
+    sembravano lente e venivano ACCELERATE. Ora numeri e sigle letti per esteso (`pipeline/voce_uniforme.py`, n2it).
+    (2) Velocità e volume pareggiati per PEZZO (tra pause/virgole, >= 1 s) invece che per frase: velocità dev
+    0,81 → 0,17 sill/s (atempo 0,78-1,18 per pezzo, tagli nelle pause), volume dev 2,95 → 0,56 dB (+ passata lenta
+    1,2 s ±3 dB). DNSMOS 3,08 (= v6). (3) "pescivendolo": nell'originale si dice davvero "pescivendito"; la correzione
+    precedente aveva il "lo" troppo forte (picco 0,88 vs 0,51 = colpo). Nuova: "ven-d-o" originale fino a 17,88 s +
+    "lo" di "guardarlo" con RMS pareggiato (`pipeline/ricostruisci_parola.py`, ricerca su 6 contesti Whisper: 5/6).
+    Video 3:34 (213,55 s), scene riallineate con `pipeline/rimappa_tempi.py`, musica allungata per finire sul logo.
 - 2026-11-27 — "La famiglia del tonno" versione **Diario di bordo marino** (`remotion/src/tonno3/`, Composition Tonno3,
   `videos/tonno-diario-marino.mp4`, 207,5 s). Voce v5: DFN24, "pescivendolo" ricostruito (sillaba "lo" da "guardarlo",
   Whisper ok), tagli solo su silenzi veri, volume e VELOCITÀ pareggiati per frase (deviazione ritmo 0,58 → 0,25 sill/s),

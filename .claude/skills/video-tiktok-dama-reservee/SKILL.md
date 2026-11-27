@@ -45,7 +45,11 @@ Il progetto è pronto nel repo **realdama/dama-up**: `remotion/`, `pipeline/` e 
    - MAI accorciare silenzi DENTRO le parole: le chiusure delle consonanti fanno sembrare le parole "tagliate".
 4. **Respiri e rumori** fuori dalle parole: -14 dB.
 5. **Volume per FRASE** (±6 dB, rampe morbide). Dispersione finale < 0,5 dB.
-6. **Velocità uniforme per FRASE**: si misurano le sillabe al secondo di ogni frase.
+6. **Velocità uniforme per PEZZO** (tra pause/virgole, ≥ 1 s), con `pipeline/voce_uniforme.py rate`.
+   - Le sillabe dei numeri e delle sigle si contano come si pronunciano: "600 kg" = sei-cen-to chi-li.
+   - Contarle in cifre fa accelerare per errore le frasi con numeri.
+   - Volume per pezzo con `voce_uniforme.py level`. Obiettivo: dev ≤ 0,2 sill/s e ≤ 0,6 dB.
+   - Vecchia regola (per frase intera), solo come storico: si misurano le sillabe al secondo di ogni frase.
    - Target = mediana × 1,03. Ogni frase va al target con un `atempo` da 0,92 a 1,12.
    - I tempi parola vanno ricalcolati.
    - MAI velocizzare tutto il video in blocco.

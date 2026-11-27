@@ -195,7 +195,7 @@ export const Re4: React.FC<SP> = ({dur, t0}) => {
   const L = at(w('lungo')), K = at(w('pesa')), A = at(w('vivere'));
   return (
     <AbsoluteFill>
-      <Footage src="rays" start={2} dur={dur} dim={0.38} />
+      <Footage src="rays" start={1} rate={0.95} dur={dur} dim={0.38} />
       <Profile f={f} at={at} kick="CAPITOLO I · IL CAPOFAMIGLIA" kickAt={at(w('partiamo'))} src="tn_rosso_salto" pos="57% 42%" zoom={1.2} name="Tonno rosso" nameAt={at(w('tonno', 2))} lat="Thunnus thynnus">
         <div style={{position: 'absolute', right: 22, top: 20, opacity: ease(f - at(w('re')), 0, 10)}}>
           <div style={{background: GOLD, color: '#0b1222', fontFamily: 'Inter', fontWeight: 800, fontSize: 24, letterSpacing: 3, padding: '8px 18px', borderRadius: 999}}>IL RE DEL MARE</div>
@@ -470,7 +470,7 @@ export const Gialla4: React.FC<SP> = ({dur, t0}) => {
   return (
     <AbsoluteFill>
       <Footage src="sea" start={10} dur={inc + 10} dim={0.25} />
-      <Shot from={inc} dur={dur - inc}><Footage src="rays" start={1} dur={dur - inc} dim={0.55} /></Shot>
+      <Shot from={inc} dur={dur - inc}><Footage src="rays" start={0} rate={0.85} dur={dur - inc} dim={0.55} /></Shot>
       <Between f={f} a={0} b={inc - 6}>
         <Kicker lf={f - 4} y={228}>CAPITOLO II</Kicker>
         <Between f={f} a={0} b={at(w('tropicali')) - 6}><Head lf={f - at(w('lasciamo'))} y={280} size={96} lines={['Lasciamo', 'il nostro mare']} /></Between>
@@ -530,7 +530,7 @@ export const Obeso4: React.FC<SP> = ({dur, t0}) => {
   const eye = at(w('occhi'));
   return (
     <AbsoluteFill>
-      <Footage src="school" start={0} dur={dur} dim={0.62} z0={1.25} z1={1.35} />
+      <Footage src="school" start={0} rate={0.8} dur={dur} dim={0.62} z0={1.25} z1={1.35} />
       <Profile f={f} at={at} kick="CAPITOLO III · IL MISTERIOSO" kickAt={-2} src="tn_obeso" pos="40% 50%" name="Tonno obeso" nameAt={4} lat="Thunnus obesus">
         {f >= eye && <div style={{position: 'absolute', left: 222 - 66, top: 205 - 66, width: 132, height: 132, borderRadius: '50%', border: `7px solid ${GOLD_L}`, boxShadow: `0 0 30px ${GOLD}, inset 0 0 20px ${GOLD}`, transform: `scale(${Math.min(1.1, sp(f - eye, 9, 200))})`}} />}
       </Profile>
@@ -554,7 +554,7 @@ export const Payoff4: React.FC<SP> = ({dur, t0}) => {
   return (
     <AbsoluteFill>
       <Footage src="rays" start={4} dur={gen + 10} dim={0.55} />
-      <Shot from={gen} dur={dur - gen}><Footage src="tokyo2" start={0} rate={0.6} dur={dur - gen} dim={0.5} /></Shot>
+      <Shot from={gen} dur={dur - gen}><Footage src="tokyo2" start={0} rate={0.55} dur={dur - gen} dim={0.5} /></Shot>
       <Between f={f} a={0} b={gen - 6}>
         <Kicker lf={f - 2} y={228} align="center">LA PROMESSA</Kicker>
         <Head lf={f - 4} y={272} size={74} align="center" lines={['Chi vale una villa?']} />
@@ -703,7 +703,7 @@ export const Cucina4: React.FC<SP> = ({dur, t0}) => {
   const vid = (src: string, start = 0) => <OffthreadVideo src={staticFile(`vid/${src}.mp4`)} startFrom={Math.round(start * FPS)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />;
   return (
     <AbsoluteFill>
-      <Footage src="sashimi" start={5} dur={dur} dim={0.7} />
+      <Footage src="sashimi" start={2} rate={0.9} dur={dur} dim={0.7} />
       <Kicker lf={f - 2} y={228}>IN CUCINA</Kicker>
       <Recipe lf={f - at(w('crudo')) + 4} y={290} who="TONNO ROSSO" how="Crudo" sub="la ventresca si scioglie in bocca" media={<Sequence from={at(w('crudo')) - 4}>{vid('sashimi', 2)}</Sequence>} />
       <Recipe lf={f - at(w('scottato')) + 4} y={610} who="PINNA GIALLA" how="Scottato" sub="in padella" media={<Sequence from={at(w('scottato')) - 4}>{vid('sear', 1)}</Sequence>} />
