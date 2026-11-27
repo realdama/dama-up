@@ -11,6 +11,7 @@ import {ObesoIll, TnMain} from './tonno/TnMain';
 import {TN_TOTAL} from './tonno/timeline';
 import {TnCover} from './tonno/Cover';
 import {Tonno2, T2_TOTAL} from './tonno2/Main2';
+import {Map3Med, Map3World, Tonno3, T3_TOTAL} from './tonno3/Main3';
 import {TnFinal, TN5_TOTAL} from './tonno/TnFinal';
 import {MapStill, MAPS} from './tonno/Kit';
 
@@ -24,6 +25,9 @@ export const Root: React.FC = () => (
     <Still id="TnMapMed" component={() => <MapStill m="med" />} width={Math.round(MAPS.med.w * MAPS.med.k)} height={Math.round(MAPS.med.h * MAPS.med.k)} />
     <Composition id="TonnoFinale" component={TnFinal} durationInFrames={Math.round(TN5_TOTAL * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="Tonno2" component={Tonno2} durationInFrames={Math.round(T2_TOTAL * FPS)} fps={FPS} width={W} height={H} />
+    <Composition id="Tonno3" component={Tonno3} durationInFrames={Math.round(T3_TOTAL * FPS)} fps={FPS} width={W} height={H} />
+    <Still id="Tn3MapWorld" component={Map3World} width={Math.round(MAPS.world.w * MAPS.world.k)} height={Math.round(MAPS.world.h * MAPS.world.k)} />
+    <Still id="Tn3MapMed" component={Map3Med} width={Math.round(MAPS.med.w * MAPS.med.k)} height={Math.round(MAPS.med.h * MAPS.med.k)} />
     <Still id="TnCover" component={TnCover} width={W} height={H} />
     <Still id="TnObesoIll" component={ObesoIll} width={W} height={H} />
     <Still id="RvCover" component={RvCover} width={W} height={H} />

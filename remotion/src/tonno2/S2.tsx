@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Img, interpolate, Easing, staticFile, random} from 'remotion';
 import {C, H, W} from '../theme';
 import {Tuna, TC, TNAME, TLATIN, Species} from '../tonno/Tuna';
-import {BlurPhoto, Check, Chip, NavyBg, P, Person, Pill, SceneWrap, TopCard, WP, WideBase, clamp, fmt, lerpCam, sp, toS, useAt} from '../tonno/Kit';
+import {BlurPhoto, Check, Chip, NavyBg, P, Person, Pill, SceneWrap, WP, WideBase, clamp, fmt, lerpCam, sp, toS, useAt} from '../tonno/Kit';
 import WT from './wt.json';
 import {Sparkles} from '../rv/Fx';
 
@@ -76,6 +76,22 @@ export const LightLeak: React.FC = () => {
   );
 };
 
+
+// Titolo di scena (stile esclusivo di questo video): testo grande su vetro scuro + linea d'oro che si disegna
+export const TopCard: React.FC<{txt: string; f: number}> = ({txt, f}) => {
+  if (f < 0) return null;
+  const p = sp(f, 14, 170);
+  const line = interpolate(f, [4, 18], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
+  return (
+    <div style={{position: 'absolute', top: 300, left: 60, right: 60, opacity: Math.min(1, f / 5), transform: `translateY(${(1 - p) * -30}px)`, zIndex: 5}}>
+      <div style={{display: 'inline-block', padding: '14px 26px 16px', background: 'linear-gradient(90deg, rgba(5,10,22,.82), rgba(5,10,22,.45))', borderRadius: 6, boxShadow: '0 18px 40px rgba(0,0,0,.45)'}}>
+        <div style={{fontFamily: 'Cinzel', fontWeight: 700, fontSize: 46, color: '#f7f1e3', letterSpacing: 3, lineHeight: 1.05}}>{txt}</div>
+        <div style={{height: 5, marginTop: 10, width: `${line * 100}%`, background: 'linear-gradient(90deg, #f6d27a, #c99a2e, rgba(201,154,46,0))', borderRadius: 3}} />
+      </div>
+    </div>
+  );
+};
+
 // ---------- Villa con piscina (SVG) ----------
 const Villa: React.FC<{size: number; f: number}> = ({size, f}) => (
   <svg width={size} height={size * 0.62} viewBox="0 0 300 186">
@@ -103,13 +119,11 @@ export const Hook2: React.FC<SP> = ({dur, t0}) => {
     <SceneWrap dur={dur}>
       <Cine src="tn_rosso_salto" tint="#1d3f7a" pos="55% 40%" />
       {SPC.map((s, i) => {
-        const p = sp(f - 4 - i * 5, 13, 150);
-        const y = 700 + i * 200;
         const dim = q ? interpolate(villa, [0, 8], [1, 0], clamp) : 1;
+        const ph = [['tn_rosso_salto', '55% 40%'], ['tn_gialla', '78% 45%'], ['tn_obeso', '50% 50%']][i];
         return (
-          <div key={s} style={{position: 'absolute', left: i % 2 ? 330 : 70, top: y, opacity: dim, transform: `translateX(${(1 - p) * (i % 2 ? 900 : -900)}px)`}}>
-            <Tuna sp={s} w={i === 0 ? 600 : 470} f={f + i * 9} glow={TC[s] + '66'} />
-            {fam >= i * 4 && <div style={{position: 'absolute', left: 30, top: -30, transform: `scale(${sp(fam - i * 4)})`}}><Pill txt={TNAME[s]} bg={TC[s]} fg={fg(s)} size={40} /></div>}
+          <div key={s} style={{opacity: dim}}>
+            <Polaroid lf={f - 6 - i * 6} src={ph[0]} pos={ph[1]} x={[40, 365, 690][i]} y={[730, 690, 750][i]} w={340} rot={[-7, 3, 8][i]} caption={fam >= i * 4 ? TNAME[s] : '?'} />
           </div>
         );
       })}
@@ -161,7 +175,7 @@ export const Re2: React.FC<SP> = ({dur, t0}) => {
         <svg width={120} height={84} viewBox="0 0 120 84" style={{display: 'block', margin: '0 auto'}}><path d="M8 76 L4 18 L34 44 L60 6 L86 44 L116 18 L112 76 Z" fill="#ffcc33" stroke="#fff3c4" strokeWidth="4" /><circle cx="60" cy="52" r="8" fill={TC.rosso} /></svg>
         <div style={{fontFamily: 'Inter', fontWeight: 900, fontSize: 80, color: '#fff', lineHeight: 1, textShadow: `0 0 40px ${TC.rosso}`}}>IL RE DEL MARE</div>
       </div>
-      <div style={{position: 'absolute', left: 230, top: 500}}><Tuna sp="rosso" w={620} f={f} glow="rgba(255,90,70,.45)" /></div>
+      <Polaroid lf={f - 4} src="tn_tsukiji" x={250} y={480} w={560} rot={-3} caption="TONNI ROSSI GIGANTI" />
       <div style={{position: 'absolute', top: 770, width: '100%', textAlign: 'center'}}>
         {[['3 M', K], ['600 KG', A]].map(([t, s]) => (f >= (s as number) ? <span key={t as string} style={{display: 'inline-flex', alignItems: 'center', gap: 10, margin: '0 12px', transform: `scale(${sp(f - (s as number))})`}}><Check lf={f - (s as number)} color={TC.rosso} size={42} /><span style={{fontFamily: 'Inter', fontWeight: 900, fontSize: 40, color: '#fff'}}>{t as string}</span></span> : null))}
       </div>
@@ -242,7 +256,7 @@ export const Mappa2: React.FC<SP> = ({dur, t0}) => {
   const cur = trail[trail.length - 1] ?? toS(WP.usa, cam);
   const eggs = f - at(w('uova'));
   const pins: [P, string, number][] = [[WP.sicilia, 'SICILIA', w('sicilia')], [[WP.sardegna[0] + 60, WP.sardegna[1]], 'SARDEGNA', w('sardegna')]];
-  const tn = f - at(w('tonnari'));
+  const tn = f - at(w('tonnare'));
   return (
     <SceneWrap dur={dur}>
       <WideBase cam={cam} />
@@ -428,7 +442,7 @@ export const Discesa: React.FC<SP> = ({dur, t0}) => {
           <div style={{position: 'absolute', top: 700, width: '100%', textAlign: 'center', transform: `scale(${sp(rev - 4, 8, 220)})`}}><Pill txt="IL MISTERIOSO: TONNO OBESO" bg={TC.obeso} fg="#fff" size={48} /></div>
         </>
       )}
-      <Chip f={f - at(w('fredda'))} txt="ACQUA FREDDA · POCA LUCE" y={420} bg={C.cream} size={42} />
+      <Chip f={f - at(w('fredda'))} txt="ACQUA FREDDA · POCA LUCE" y={330} bg={C.cream} size={42} />
     </SceneWrap>
   );
 };
@@ -486,7 +500,7 @@ export const Tagli: React.FC<SP> = ({dur, t0}) => {
   const parts: [string, string, string, number, string][] = [
     ['AKAMI', 'MAGRO E ROSSO', '#c0262d', w('kami'), 'M70 70 C140 30 260 26 330 60 L330 92 C240 86 150 88 70 96 Z'],
     ['CHUTORO', 'SEMIGRASSO', '#e86a6a', w('shutoro'), 'M70 96 C150 88 240 86 330 92 L330 110 C250 118 150 122 80 116 Z'],
-    ['OTORO', 'PANCIA, IL PIÙ PREGIATO', '#f6b3b3', w("'otoro"), 'M80 116 C150 122 250 118 330 110 C300 138 220 150 160 148 C120 146 92 136 80 116 Z'],
+    ['OTORO', 'PANCIA, IL PIÙ PREGIATO', '#f6b3b3', w('toro'), 'M80 116 C150 122 250 118 330 110 C300 138 220 150 160 148 C120 146 92 136 80 116 Z'],
   ];
   return (
     <SceneWrap dur={dur}>
