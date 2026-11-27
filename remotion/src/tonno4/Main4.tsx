@@ -7,7 +7,7 @@ import TL from '../tonno2/timeline.json';
 import words from '../tonno2/words.json';
 import wide from '../tonno/wide.json';
 import {Brand, FadeIn, Footage, Head, LightSweep, MapSvg4, NAVY, Pill, Shade, ShadeLive, Subs4, loadFonts4} from './Kit4';
-import {Abbatti4, Cucina4, Discesa4, Ebcd4, Gialla4, Hook4, Mappa4, Obeso4, Payoff4, Poll4, Quote4, Re4, Storia4, Tagli4, Termico4, Trip} from './Scenes4';
+import {Abbatti4, Cucina4, Discesa4, Ebcd4, Gialla4, Hook4, Mappa4, Obeso4, Payoff4, Poll4, Quote4, Re4, Storia4, Tagli4, Termico4, Trip, wa} from './Scenes4';
 
 // "La famiglia del tonno" — versione DOCUMENTARIO PREMIUM (video reali, tipografia editoriale, esempi e grafici)
 loadFonts4();
@@ -16,7 +16,7 @@ export const T4_TOTAL = TL.total;
 type K = keyof typeof TL.scenes;
 type SC = React.FC<{dur: number; t0: number}>;
 const MAP: Record<K, SC> = {hook: Hook4, re: Re4, termico: Termico4, mappa: Mappa4, storia: Storia4, ebcd: Ebcd4, gialla: Gialla4, discesa: Discesa4, obeso: Obeso4, payoff: Payoff4, tagli: Tagli4, quote: Quote4, cucina: Cucina4, abbatti: Abbatti4, poll: Poll4};
-const HIDE: [number, number][] = [[0, w('assolutamente') + 0.6], [TL.scenes.abbatti[0], TL.scenes.abbatti[1]], [TL.scenes.poll[0], 999]];
+const HIDE: [number, number][] = [[0, w('assolutamente') + 0.6], [wa('se', w('consiglio')) - 0.02, TL.scenes.abbatti[1]], [TL.scenes.poll[0], 999]];
 
 export const Tonno4: React.FC = () => (
   <AbsoluteFill style={{backgroundColor: NAVY}}>

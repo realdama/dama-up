@@ -16,7 +16,8 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
 - Marchio fisso in alto "DAMA RESERVÈE" (Cinzel) + "— EXCLUSIVE SEAFOOD —"; barra argento 8 px.
 - Titoli a etichetta (crema, testo blu notte, bordo arancione) a y≈318, entrano da sinistra.
 - Sottotitoli Inter Black ≤112 px, 1–2 parole, parola attiva arancione #FFB447 al 115 %, y≈1400.
-  Nascosti durante checklist, sondaggio e logo. Nessun testo sotto y 1550, lato destro libero.
+  Nascosti durante checklist, sondaggio e logo (ma solo da quando il titolo della checklist è a schermo: mai voce
+  senza testo, es. "un piccolo consiglio" prima del titolo). Nessun testo sotto y 1550, lato destro libero.
 - Scene: mappa viaggio (aereo Roma → luogo), mappa distanze (≈ KM + barche), contatore
   profondità, checklist ✓/✗, sondaggio finale a schermo diviso, logo con riflesso argento.
 - Hook nei primi 2 s (titolo grande + foto più spettacolare). CTA "scrivilo nei commenti" + logo.

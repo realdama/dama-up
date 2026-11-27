@@ -5,7 +5,7 @@ import {lerpCam, P, WP, toS} from '../tonno/Kit';
 import {w} from '../tonno2/S2';
 import WT from '../tonno2/wt.json';
 // prima occorrenza di una parola dopo l'istante t (evita omonimi più indietro nel testo)
-const wa = (word: string, t: number): number => (WT as {w: string; s: number}[]).find((x) => x.w === word && x.s >= t)!.s;
+export const wa = (word: string, t: number): number => (WT as {w: string; s: number}[]).find((x) => x.w === word && x.s >= t)!.s;
 import {Count, FadeIn, Feature, Footage, Frame, PhotoBg, GIALLA, GOLD, GOLD_GRAD, GOLD_L, Glass, Head, Kicker, NAVY, NightMap, OBESO, Pill, ROSSO, Rule, SILVER, Seal, Stat, TUNA_BODY, TUNA_FINLETS, TUNA_FINS, TUNA_PEC, TUNA_TAIL, clamp, ease, fmt, sp} from './Kit4';
 
 type SP = {dur: number; t0: number};
@@ -720,7 +720,7 @@ export const Abbatti4: React.FC<SP> = ({dur, t0}) => {
     <AbsoluteFill>
       <Footage src="sashimi" start={7} rate={0.7} dur={dur} dim={0.6} />
       <Kicker lf={f - 2} y={228}>UN PICCOLO CONSIGLIO</Kicker>
-      <Head lf={f - at(w('crudo', 2))} y={276} size={88} lines={['Se lo mangi crudo']} />
+      <Head lf={f - at(wa('se', w('consiglio')))} y={276} size={88} lines={['Se lo mangi crudo']} />
       <Glass lf={f - ab + 2} x={60} y={420} w={960} h={370} pad={0}>
         <Feature lf={f - ab} x={28} y={26} title="Abbattuto" sub="elimina i parassiti (anisakis)" />
         <Feature lf={f - at(w('freddo'))} x={28} y={140} title="Conservato al freddo" />
