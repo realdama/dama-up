@@ -119,6 +119,25 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
 - `videos/`: MP4 finali consegnati.
 
 ## Storico video
+- 2026-11-27 (sera) — "La famiglia del tonno" **versione VIRALE 74 s** (`remotion/src/viral/`, Composition TonnoViral,
+  `videos/tonno-virale.mp4`). L'utente: "lentissimo, deve andare virale; voce un po' più svelta e lineare col video;
+  immagini non veritiere". Fatto:
+  - Voce: 12 tratti scelti dalla v8 (`remotion/src/viral/frasi.txt`), tagli SOLO su silenzi veri misurati
+    (`pipeline/voce_virale.py`, errore se < 30 ms sotto -40 dB), +7% con atempo PER TRATTO. atempo sull'intera voce
+    impastava "sangue caldo" -> "d'alto" (5/6): quel tratto resta a tempo 1. WSOLA pytsmod peggiorava (DNSMOS 2,92).
+    DNSMOS 3,04 (= v8). Parole/sottotitoli mappati dai tempi originali, gruppi scritti a mano (`gruppi.txt`).
+  - Immagini: OGNI inquadratura mostra ciò che dice la voce in quel momento; tagli netti ogni 1,3-2,5 s con zoom.
+    Specie SOLO da iNaturalist "research grade" (API api.inaturalist.org, host aperto): CC0 dove c'è, altrimenti
+    CC BY con crediti piccoli sulla schermata del logo (mai nella descrizione). Elenco con fonti: `viral/media.json`.
+    ATTENZIONE: cercando "bigeye" escono Priacanthus (altro pesce); carcasse e scheletri da scartare a vista.
+    Openverse limita a 20 risultati e blocca per ~18 h dopo molte richieste; Flickr e Wikimedia in 429.
+  - Musica Mixkit "Uplift Me" (id 35, 117 bpm, poche alte = niente hi-hat), partenza a 23,78 s così il colpo finale
+    cade sul logo. Con musica ritmata Whisper sul MIX sbagliava ("buio" -> "video", "obeso" -> "peso"): musica -27 LUFS,
+    ducking 12 dB, incavo EQ 2,5 kHz -7 dB, e musica quasi muta sotto "tonno obeso" (`tagli.json` -> "muto").
+    Alzare la coda debole di "obeso" (+8 dB) PEGGIORAVA (1/6): il problema era la musica nella giunzione vocale.
+    Mix `pipeline/mix_virale.py`: -13,3 LUFS, LRA 2,0, TP -1,1; whoosh morbidi sui tagli, colpo basso sui numeri.
+  - Controllo: `pipeline/qa_voce.py` (Whisper large-v3 su finestre di 14 s vs testo atteso) + 6 contesti sulle parole
+    chiave del mix; audio MP4 = mix secondo per secondo; griglia 1 fotogramma/s. Testi grandi auto-adattati (max 940 px).
 - 2026-11-27 (pom.) — "La famiglia del tonno" **versione PREMIUM** (`remotion/src/tonno4/`, Composition Tonno4,
   `videos/tonno-premium.mp4`). L'utente: "musica e grafica non professionali, canale di prodotti ittici di nicchia" +
   "all'inizio 'il tonno è tutto uguale' non si capisce" + "sempre con esempi: distanze, grafici". Fatto:

@@ -1,0 +1,152 @@
+{
+ "_regola": "Ogni inquadratura mostra SOLO cio' che la voce dice in quel momento. Specie verificate (iNaturalist 'research grade' = identificazione confermata dalla comunita') o immagini neutre/di luogo.",
+ "tn_rosso_salto.jpg": {
+  "mostra": "tonno rosso (Thunnus thynnus) che salta fuori dall'acqua",
+  "tag": [
+   "tonno",
+   "rosso"
+  ],
+  "fonte": "iNaturalist oss. foto 60636394, research grade, CC0"
+ },
+ "tn_gialla.jpg": {
+  "mostra": "tonno pinna gialla (Thunnus albacares) tenuto in mano, pinne gialle lunghe; volto da escludere col taglio",
+  "tag": [
+   "tonno",
+   "gialla"
+  ],
+  "fonte": "iNaturalist foto 247699300 (Kailua-Kona), research grade, CC0"
+ },
+ "vr_gialla_barca.jpg": {
+  "mostra": "tonno pinna gialla sul ponte di una barca, pinnule gialle",
+  "tag": [
+   "tonno",
+   "gialla"
+  ],
+  "fonte": "iNaturalist foto 707243741, research grade, CC0"
+ },
+ "tn_gialla_mare.jpg": {
+  "mostra": "branco di pinna gialla che caccia in superficie",
+  "tag": [
+   "gialla",
+   "superficie",
+   "mare"
+  ],
+  "fonte": "iNaturalist foto 336837058, research grade, CC0"
+ },
+ "vr_scatoletta.jpg": {
+  "mostra": "scatoletta di tonno aperta",
+  "tag": [
+   "scatolette"
+  ],
+  "fonte": "Pexels 12001951 (licenza Pexels, senza crediti)"
+ },
+ "vr_scatoletta2.jpg": {
+  "mostra": "scatoletta di tonno aperta in mano",
+  "tag": [
+   "scatolette"
+  ],
+  "fonte": "Pexels 14426299"
+ },
+ "tn_asta.jpg": {
+  "mostra": "asta del tonno in Giappone (tonni congelati numerati, ispezione con torcia)",
+  "tag": [
+   "asta",
+   "giappone"
+  ],
+  "fonte": "archivio progetto"
+ },
+ "tn_sub.jpg": {
+  "mostra": "acqua profonda blu, poca luce",
+  "tag": [
+   "profondita",
+   "mare"
+  ],
+  "fonte": "archivio progetto"
+ },
+ "vid/cut.mp4": {
+  "mostra": "grande tonno tagliato (specie non dichiarata): solo per 'il tonno' generico",
+  "tag": [
+   "tonno"
+  ],
+  "fonte": "Pexels"
+ },
+ "vid/sear.mp4": {
+  "mostra": "trancio di tonno cotto in padella, carne chiara",
+  "tag": [
+   "carne"
+  ],
+  "fonte": "Pexels"
+ },
+ "vid/tokyo2.mp4": {
+  "mostra": "strada di Tokyo (Shinjuku) di notte",
+  "tag": [
+   "tokyo",
+   "giappone"
+  ],
+  "fonte": "Pexels"
+ },
+ "vid/villa.mp4": {
+  "mostra": "villa di lusso con piscina",
+  "tag": [
+   "villa"
+  ],
+  "fonte": "Pexels"
+ },
+ "vid/rays.mp4": {
+  "mostra": "luce sott'acqua (neutra)",
+  "tag": [
+   "mare"
+  ],
+  "fonte": "Pexels"
+ },
+ "vr2_rosso.jpg": {
+  "mostra": "tonno rosso (Thunnus thynnus) che salta, Øresund (Danimarca)",
+  "tag": [
+   "tonno",
+   "rosso"
+  ],
+  "fonte": "iNaturalist foto 318106996, research grade, CC BY - Thomas Stjernegaard Jeppesen"
+ },
+ "vr2_rosso3.jpg": {
+  "mostra": "tonno rosso che salta",
+  "tag": [
+   "tonno",
+   "rosso"
+  ],
+  "fonte": "iNaturalist foto 602084330, research grade, CC BY - Shane Austin"
+ },
+ "vr2_rosso_sub.jpg": {
+  "mostra": "tonno rosso sott'acqua, Provenza (Mediterraneo)",
+  "tag": [
+   "tonno",
+   "rosso",
+   "mare"
+  ],
+  "fonte": "iNaturalist foto 500252301, research grade, CC BY - Donald Davesne"
+ },
+ "vr2_gialla.jpg": {
+  "mostra": "tonno pinna gialla intero, pinne e pinnule gialle",
+  "tag": [
+   "tonno",
+   "gialla"
+  ],
+  "fonte": "iNaturalist foto 575332674, research grade, CC BY - Zac Peterson"
+ },
+ "vr2_gialla_porto.jpg": {
+  "mostra": "pinna gialla sul banco di pulizia del porto (Capo Verde)",
+  "tag": [
+   "gialla",
+   "pescivendolo"
+  ],
+  "fonte": "iNaturalist foto 312596346, research grade, CC BY - luluchouette"
+ },
+ "vr2_obeso.jpg": {
+  "mostra": "tonno obeso (Thunnus obesus) intero, occhio grande",
+  "tag": [
+   "tonno",
+   "obeso"
+  ],
+  "fonte": "iNaturalist foto 302883489, research grade, CC BY - Bobby McCabe"
+ },
+ "_crediti": "Le foto CC BY sono citate in piccolo sulla schermata del logo (obbligo di licenza), mai nella descrizione."
+}

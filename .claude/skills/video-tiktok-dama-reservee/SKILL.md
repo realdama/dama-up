@@ -89,6 +89,10 @@ Il progetto è pronto nel repo **realdama/dama-up**: `remotion/`, `pipeline/` e 
    - Whisper anche sul MIX (voce + musica) nei punti delicati, non solo sulla voce;
    - l'audio dell'MP4 finale deve coincidere con il mix voluto SECONDO PER SECONDO (correlazione ≥ 0,9999):
      nel tonno la correlazione totale 0,991 nascondeva un mix vecchio.
+   - formato virale (preferito per TikTok): 60-75 s, tagli netti ogni 1,5-2,5 s, ogni immagine = ciò che dice la voce;
+     accelerare la voce con atempo PER TRATTO (mai su tutta la voce: impasta le occlusive) e verificare con Whisper;
+     con musica ritmata abbassarla (-27 LUFS, ducking 12 dB) e controllare Whisper sul MIX (`pipeline/qa_voce.py`).
+   - foto di specie: iNaturalist "research grade" (CC0, oppure CC BY con crediti piccoli sul logo). Mai foto dubbie.
 
 ## 4. Grafica — DOCUMENTARIO PREMIUM con video reali (stile approvato, sempre marino)
 - **Video reali** a tutto schermo, presi da **Pexels** (gratuito, uso commerciale, senza crediti).

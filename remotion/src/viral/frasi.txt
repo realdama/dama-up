@@ -1,0 +1,13 @@
+# prime parole | ultime parole | pausa dopo (s, prima dell'accelerazione)
+il tonno è tutto uguale | tutto uguale | 0.30
+assolutamente no | assolutamente no | 0.22
+oggi ti presento | tre tonni diversi | 0.22
+uno di loro costa | con la piscina | 0.30
+partiamo dal capofamiglia | re del mare | 0.18
+è lungo più di | 40 anni | 0.24
+il tonno rosso ha anche un superpotere | a sangue caldo | 0.30 | 1.0
+se lasciamo il nostro mare | tonno pinna gialla | 0.20
+ha una carne chiara | nel buio | 0.30
+il tonno che vale una villa | milioni di dollari | 0.16
+ed è il record | della storia | 0.34
+e tu quali di questi | dama reservèe | 0.10
