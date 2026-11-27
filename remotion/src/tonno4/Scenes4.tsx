@@ -218,9 +218,10 @@ export const Termico4: React.FC<SP> = ({dur, t0}) => {
       <Footage src="rays" start={0} dur={fr + 10} dim={0.5} />
       <Shot from={fr} dur={oc - fr + 10}><Footage src="school" dur={oc - fr + 10} dim={0.35} /></Shot>
       <Shot from={oc} dur={dur - oc}><Footage src="sea" start={4} dur={dur - oc} dim={0.35} /></Shot>
-      <Kicker lf={f - at(w('superpotere'))} y={232}>IL SUPERPOTERE</Kicker>
-      <Head lf={f - at(w('sangue'))} y={282} size={118} gold lines={['Sangue caldo']} />
-      <Glass lf={f - at(w('sangue')) - 4} x={60} y={470} w={960} h={420} pad={24}>
+      <Kicker lf={f - 2} y={232}>IL SUPERPOTERE</Kicker>
+      <Between f={f} a={0} b={at(w('sangue')) - 6}><Head lf={f - at(w('anche')) + 2} y={282} size={96} lines={['Ha un superpotere']} /></Between>
+      <Between f={f} a={at(w('sangue'))}><Head lf={f - at(w('sangue'))} y={282} size={118} gold lines={['Sangue caldo']} /></Between>
+      <Glass lf={f - at(w('pochi'))} x={60} y={470} w={960} h={420} pad={24}>
         <div style={{fontFamily: 'Inter', fontWeight: 700, fontSize: 19, letterSpacing: 5, color: GOLD}}>TERMOCAMERA · ESEMPIO</div>
         <svg width={912} height={330} viewBox="0 0 1000 362" style={{position: 'absolute', left: 24, top: 60}}>
           <defs>
@@ -354,7 +355,8 @@ export const Storia4: React.FC<SP> = ({dur, t0}) => {
       <Footage src="drone" start={0} dur={y06 + 10} dim={0.42} />
       <Shot from={y06} dur={dur - y06}><Footage src="net" start={2} dur={dur - y06} dim={0.5} /></Shot>
       <Kicker lf={f - 2} y={228}>UN PO' DI STORIA</Kicker>
-      <Head lf={f - at(w('rischiava'))} y={276} size={92} lines={['Ha rischiato', 'di sparire']} />
+      <Between f={f} a={0} b={at(w('rischiava')) - 6}><Head lf={f - at(w('vita')) + 4} y={276} size={92} lines={['Una vita', 'non facile']} /></Between>
+      <Between f={f} a={at(w('rischiava'))}><Head lf={f - at(w('rischiava'))} y={276} size={92} lines={['Ha rischiato', 'di sparire']} /></Between>
       <Glass lf={f - 4} x={60} y={520} w={960} h={470} pad={22}>
         <div style={{fontFamily: 'Inter', fontWeight: 700, fontSize: 19, letterSpacing: 5, color: GOLD}}>TONNI ROSSI IN MARE · ANDAMENTO INDICATIVO</div>
         <svg width={916} height={400} style={{position: 'absolute', left: 22, top: 56}}>
@@ -470,8 +472,9 @@ export const Gialla4: React.FC<SP> = ({dur, t0}) => {
       <Footage src="sea" start={10} dur={inc + 10} dim={0.25} />
       <Shot from={inc} dur={dur - inc}><Footage src="rays" start={1} dur={dur - inc} dim={0.55} /></Shot>
       <Between f={f} a={0} b={inc - 6}>
-        <Kicker lf={f - 4} y={228}>LASCIAMO IL NOSTRO MARE</Kicker>
-        <Head lf={f - at(w('tropicali'))} y={280} size={96} lines={['Nei mari', 'tropicali']} />
+        <Kicker lf={f - 4} y={228}>CAPITOLO II</Kicker>
+        <Between f={f} a={0} b={at(w('tropicali')) - 6}><Head lf={f - at(w('lasciamo'))} y={280} size={96} lines={['Lasciamo', 'il nostro mare']} /></Between>
+        <Between f={f} a={at(w('tropicali'))}><Head lf={f - at(w('tropicali'))} y={280} size={96} gold lines={['Nei mari', 'tropicali']} /></Between>
       </Between>
       <Between f={f} a={inc}>
         <Profile f={f} at={at} kick="CAPITOLO II · IL CUGINO" kickAt={inc} src="tn_gialla" pos="85% 38%" name="Pinna gialla" nameAt={at(w('pinna'))} lat="Thunnus albacares" />
@@ -498,7 +501,8 @@ export const Discesa4: React.FC<SP> = ({dur, t0}) => {
     <AbsoluteFill>
       <Footage src="rays" start={8} dur={sc + 10} dim={0.35} />
       <Shot from={sc} dur={dur - sc}><Footage src="school" dur={dur - sc} dim={0.3 + 0.4 * d} z0={1.1} z1={1.3} /></Shot>
-      <Head lf={f - sc} y={276} size={92} lines={['Più in profondità']} />
+      <Between f={f} a={0} b={sc - 6}><Kicker lf={f - 2} y={228}>IL PINNA GIALLA NUOTA</Kicker><Head lf={f - at(w('vicino'))} y={276} size={92} lines={['Vicino alla', 'superficie']} /></Between>
+      <Between f={f} a={sc}><Head lf={f - sc} y={276} size={92} lines={['Più in profondità']} /></Between>
       <Pill lf={f - at(w('fredda'))} y={420} color="rgba(5,14,28,.85)" fg="#9cc7ff">ACQUA FREDDA</Pill>
       <Pill lf={f - at(w('luce'))} y={500} color="rgba(5,14,28,.85)" fg={GOLD_L}>POCA LUCE</Pill>
       {/* profondimetro */}
@@ -604,7 +608,8 @@ export const Tagli4: React.FC<SP> = ({dur, t0}) => {
       <Shot from={gp} dur={dur - gp}><Footage src="cut" start={0} dur={dur - gp} dim={0.62} /></Shot>
       <Between f={f} a={0} b={gp - 6}>
         <Kicker lf={f - 2} y={228}>GIAPPONE</Kicker>
-        <Head lf={f - at(w('paese'))} y={276} size={80} lines={['Il Paese che ama', 'di più il tonno rosso']} />
+        <Between f={f} a={0} b={at(w('paese')) - 6}><Head lf={f - at(wa('giappone', 145))} y={276} size={88} lines={['Proprio', 'in Giappone']} /></Between>
+        <Between f={f} a={at(w('paese'))}><Head lf={f - at(w('paese'))} y={276} size={80} lines={['Il Paese che ama', 'di più il tonno rosso']} /></Between>
         {route >= 0 && (
           <Glass lf={route} x={60} y={740} w={960} h={330} pad={26}>
             <div style={{fontFamily: 'Inter', fontWeight: 700, fontSize: 19, letterSpacing: 5, color: GOLD}}>DAI NOSTRI MARI ALLE TAVOLE GIAPPONESI</div>
@@ -716,7 +721,7 @@ export const Abbatti4: React.FC<SP> = ({dur, t0}) => {
       <Footage src="ice" start={0} dur={dur} dim={0.4} />
       <Kicker lf={f - 2} y={228}>UN PICCOLO CONSIGLIO</Kicker>
       <Head lf={f - at(w('crudo', 2))} y={276} size={88} lines={['Se lo mangi crudo']} />
-      <Glass lf={f - at(w('scegli'))} x={60} y={420} w={960} h={370} pad={0}>
+      <Glass lf={f - ab + 2} x={60} y={420} w={960} h={370} pad={0}>
         <Feature lf={f - ab} x={28} y={26} title="Abbattuto" sub="elimina i parassiti (anisakis)" />
         <Feature lf={f - at(w('freddo'))} x={28} y={140} title="Conservato al freddo" />
         <Feature lf={f - at(w('hccp'))} x={28} y={254} title="Regole HACCP" sub="sicurezza alimentare" />
