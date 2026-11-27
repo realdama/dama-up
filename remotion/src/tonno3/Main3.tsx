@@ -54,3 +54,17 @@ export const Tonno3: React.FC = () => (
 
 export const Map3World: React.FC = () => <MapSvg3 m="world" d={wide} />;
 export const Map3Med: React.FC = () => <MapSvg3 m="med" d={wide} />;
+
+// Copertina TikTok: l'apertura (titolo, timbro, tre oblò) congelata, con marchio e mare
+export const Tn3Cover: React.FC = () => (
+  <AbsoluteFill style={{backgroundColor: NAVY}}>
+    <Sequence from={-215}>
+      <Hook3 dur={2000} t0={0} />
+      <SeaBand logoAt={TL.logo} />
+    </Sequence>
+    <Leather logoAt={TL.logo} total={TL.total} />
+    <div style={{position: 'absolute', left: 0, right: 0, top: 1250, textAlign: 'center', zIndex: 66}}>
+      <span style={{display: 'inline-block', padding: '16px 34px 22px', background: 'linear-gradient(180deg, rgba(10,48,88,.96), rgba(5,27,52,.96))', borderRadius: 18, border: '4px solid #d4b47a', fontFamily: 'Inter', fontWeight: 900, fontSize: 78, color: '#fff', letterSpacing: 1, boxShadow: '0 14px 30px rgba(3,15,30,.45)'}}>3 TONNI, <span style={{color: '#FFB447'}}>3 SEGRETI</span></span>
+    </div>
+  </AbsoluteFill>
+);
