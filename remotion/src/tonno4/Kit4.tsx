@@ -117,7 +117,7 @@ export const Kicker: React.FC<{lf: number; children: React.ReactNode; x?: number
   );
 };
 // Titolo editoriale: ogni riga sale da una maschera
-export const Head: React.FC<{lf: number; lines: string[]; x?: number; y: number; size?: number; weight?: number; italic?: boolean; color?: string; gold?: boolean; align?: 'left' | 'center'; lh?: number; family?: string}> = ({lf, lines, x = 72, y, size = 96, weight = 700, italic, color = '#ffffff', gold, align = 'left', lh = 1.06, family = 'Play'}) => {
+export const Head: React.FC<{lf: number; lines: string[]; x?: number; y: number; size?: number; weight?: number; italic?: boolean; color?: string; gold?: boolean; align?: 'left' | 'center'; lh?: number; family?: string}> = ({lf, lines, x = 72, y, size = 96, weight = 700, italic, color = '#ffffff', gold, align = 'left', lh = 1.14, family = 'Play'}) => {
   if (lf < 0) return null;
   return (
     <div style={{position: 'absolute', left: align === 'center' ? 40 : x, right: align === 'center' ? 40 : undefined, top: y, textAlign: align}}>
@@ -125,7 +125,7 @@ export const Head: React.FC<{lf: number; lines: string[]; x?: number; y: number;
         const p = interpolate(lf - i * 4, [0, 16], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
         return (
           <div key={i} style={{overflow: 'hidden', height: size * lh + 6, marginBottom: -6}}>
-            <div style={{transform: `translateY(${(1 - p) * 105}%)`, fontFamily: family, fontWeight: weight, fontStyle: italic ? 'italic' : 'normal', fontSize: size, lineHeight: lh, color: gold ? 'transparent' : color, backgroundImage: gold ? GOLD_GRAD : undefined, WebkitBackgroundClip: gold ? 'text' : undefined, backgroundClip: gold ? 'text' : undefined, textShadow: gold ? undefined : '0 3px 12px rgba(0,0,0,.45)', whiteSpace: 'nowrap'}}>{l}</div>
+            <div style={{transform: `translateY(${(1 - p) * 105}%)`, fontFamily: family, fontWeight: weight, fontStyle: italic ? 'italic' : 'normal', fontSize: size, lineHeight: lh, letterSpacing: size * 0.012, color: gold ? 'transparent' : color, backgroundImage: gold ? GOLD_GRAD : undefined, WebkitBackgroundClip: gold ? 'text' : undefined, backgroundClip: gold ? 'text' : undefined, textShadow: gold ? undefined : '0 3px 12px rgba(0,0,0,.45)', whiteSpace: 'nowrap'}}>{l}</div>
           </div>
         );
       })}
@@ -253,8 +253,10 @@ export const Subs4: React.FC<{groups: Wd[][]; hide: [number, number][]}> = ({gro
   }
   if (gi < 0) return null;
   const g = groups[gi];
-  const len = g.map((w) => w.t).join(' ').length;
-  const fs = Math.min(92, 760 / (len * 0.62 + g.length * 0.9));
+  // spazio tra le parole proporzionale alla lunghezza: la parola attiva ingrandita al 115 % non tocca mai la vicina
+  const mg = (t: string) => 0.3 + 0.05 * t.length;
+  const em = g.reduce((a, w) => a + w.t.length * 0.64 + 2 * mg(w.t), 0);
+  const fs = Math.min(92, 1000 / em);
   const f = frame - Math.round((g[0].s - 0.03) * FPS);
   const pop = sp(f, 14, 260);
   return (
@@ -263,7 +265,7 @@ export const Subs4: React.FC<{groups: Wd[][]; hide: [number, number][]}> = ({gro
         const active = t >= w.s - 0.03 && (t < w.e + 0.08 || i === g.length - 1);
         const k = interpolate(frame - Math.round((w.s - 0.03) * FPS), [0, 4], [0, 1], clamp);
         return (
-          <span key={i} style={{display: 'inline-block', margin: '0 0.16em', fontFamily: 'Inter', fontWeight: 900, fontSize: fs, lineHeight: 1.08, color: active ? ORANGE : '#ffffff', transform: active ? `scale(${1 + 0.15 * k})` : undefined, textShadow: '0 4px 0 rgba(0,0,0,.45), 0 6px 14px rgba(0,0,0,.6)'}}>{w.t}</span>
+          <span key={i} style={{display: 'inline-block', margin: `0 ${mg(w.t)}em`, fontFamily: 'Inter', fontWeight: 900, fontSize: fs, lineHeight: 1.08, color: active ? ORANGE : '#ffffff', transform: active ? `scale(${1 + 0.15 * k})` : undefined, textShadow: '0 4px 0 rgba(0,0,0,.45), 0 6px 14px rgba(0,0,0,.6)'}}>{w.t}</span>
         );
       })}
     </div>

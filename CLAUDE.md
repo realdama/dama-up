@@ -150,6 +150,17 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
     precedente aveva il "lo" troppo forte (picco 0,88 vs 0,51 = colpo). Nuova: "ven-d-o" originale fino a 17,88 s +
     "lo" di "guardarlo" con RMS pareggiato (`pipeline/ricostruisci_parola.py`, ricerca su 6 contesti Whisper: 5/6).
     Video 3:34 (213,55 s), scene riallineate con `pipeline/rimappa_tempi.py`, musica allungata per finire sul logo.
+  - VERSIONE v8 (l'utente: "audio ancora non uniforme, pezzi veloci e lenti; testo tutto attaccato; foto non veritiere:
+    Thailandia, pesci spada, immagini che non c'entrano"):
+    * La misura che conta è la velocità LOCALE (finestre di 4 parole senza pause): v7 aveva dev 1,12 sill/s (p5 4,45 –
+      p95 8,30) anche se per pezzi sembrava 0,17. Ora deformazione CONTINUA del tempo parola per parola (WSOLA pytsmod
+      con ancore su ogni parola, ±2 parole, esponente 0,9, 0,72-1,40; pause invariate): dev 0,60 (p5 5,20 – p95 7,10),
+      DNSMOS 3,05 (= v7). Volume su 1,5 s: dev 0,96 dB (±1,5). `pipeline/voce_uniforme_parole.py`. Video 3:37.
+    * Immagini: TOLTI pesce spada ('carry'), sbarco e mercato asiatici, barche asiatiche/africane, sardine su ghiaccio,
+      banchi di pesciolini. REGOLA: solo immagini VERE del soggetto (tonno: taglio del tonno, sashimi e trancio di tonno),
+      del luogo nominato (Tokyo, mercato di Tsukiji), dell'esempio (villa) o neutre (mare, luce subacquea). Controllare
+      ogni clip fotogramma per fotogramma: specie e Paese.
+    * Sottotitoli "attaccati": la parola attiva al 115 % invadeva la vicina → spazio per parola = 0,3 + 0,05×lettere em.
 - 2026-11-27 — "La famiglia del tonno" versione **Diario di bordo marino** (`remotion/src/tonno3/`, Composition Tonno3,
   `videos/tonno-diario-marino.mp4`, 207,5 s). Voce v5: DFN24, "pescivendolo" ricostruito (sillaba "lo" da "guardarlo",
   Whisper ok), tagli solo su silenzi veri, volume e VELOCITÀ pareggiati per frase (deviazione ritmo 0,58 → 0,25 sill/s),

@@ -89,6 +89,13 @@ Il progetto è pronto nel repo **realdama/dama-up**: `remotion/`, `pipeline/` e 
   - Taglio verticale e correzione colore uniforme (ombre fredde, luci calde, vignettatura) con `pipeline/grade_footage.py` → `remotion/public/vid/` (fuori da git).
   - Mai cartelloni pubblicitari o volti in primo piano.
   - Video generici solo dove il testo è generico. Per le frasi su una specie: foto verificate.
+- **SOLO IMMAGINI VERITIERE**:
+  - il soggetto vero (la specie giusta);
+  - il luogo nominato;
+  - l'esempio citato;
+  - oppure immagini neutre (mare, luce subacquea).
+  - MAI pesci di altre specie (pesce spada, sardine, banchi generici), pescatori o mercati di altri Paesi (es. Thailandia) o immagini scollegate.
+  - Controllare ogni clip fotogramma per fotogramma (specie e Paese) prima di usarla.
 - Per ogni scena: 1–3 inquadrature (tagli ogni 4–8 s), cross-fade e lento zoom.
 - **Tipografia editoriale**:
   - Playfair Display per i titoli, che salgono da una maschera;

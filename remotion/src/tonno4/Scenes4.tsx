@@ -6,7 +6,7 @@ import {w} from '../tonno2/S2';
 import WT from '../tonno2/wt.json';
 // prima occorrenza di una parola dopo l'istante t (evita omonimi più indietro nel testo)
 const wa = (word: string, t: number): number => (WT as {w: string; s: number}[]).find((x) => x.w === word && x.s >= t)!.s;
-import {Count, FadeIn, Feature, Footage, Frame, GIALLA, GOLD, GOLD_GRAD, GOLD_L, Glass, Head, Kicker, NAVY, NightMap, OBESO, Pill, ROSSO, Rule, SILVER, Seal, Stat, TUNA_BODY, TUNA_FINLETS, TUNA_FINS, TUNA_PEC, TUNA_TAIL, clamp, ease, fmt, sp} from './Kit4';
+import {Count, FadeIn, Feature, Footage, Frame, PhotoBg, GIALLA, GOLD, GOLD_GRAD, GOLD_L, Glass, Head, Kicker, NAVY, NightMap, OBESO, Pill, ROSSO, Rule, SILVER, Seal, Stat, TUNA_BODY, TUNA_FINLETS, TUNA_FINS, TUNA_PEC, TUNA_TAIL, clamp, ease, fmt, sp} from './Kit4';
 
 type SP = {dur: number; t0: number};
 const useAt = (t0: number) => {
@@ -97,7 +97,7 @@ export const Hook4: React.FC<SP> = ({dur, t0}) => {
   const fam = at(w('famiglia')), uno = at(w('uno')), quindi = at(w('quindi'));
   return (
     <AbsoluteFill>
-      <Sequence durationInFrames={fam + 10}><Footage src="carry" dur={fam + 10} z0={1.02} z1={1.12} dim={0.12} /></Sequence>
+      <Sequence durationInFrames={fam + 10}><Footage src="cut" start={8} dur={fam + 10} z0={1.02} z1={1.1} dim={0.25} /></Sequence>
       <Shot from={fam} dur={uno - fam + 10}><Footage src="rays" dur={uno - fam + 10} dim={0.45} /></Shot>
       <Shot from={uno} dur={quindi - uno + 10}><Footage src="villa" dur={quindi - uno + 10} z0={1.14} z1={1.02} dim={0.22} /></Shot>
       <Shot from={quindi} dur={dur - quindi}><Footage src="rays" start={6} dur={dur - quindi} dim={0.5} /></Shot>
@@ -216,7 +216,7 @@ export const Termico4: React.FC<SP> = ({dur, t0}) => {
   return (
     <AbsoluteFill>
       <Footage src="rays" start={0} dur={fr + 10} dim={0.5} />
-      <Shot from={fr} dur={oc - fr + 10}><Footage src="school" dur={oc - fr + 10} dim={0.35} /></Shot>
+      <Shot from={fr} dur={oc - fr + 10}><Footage src="sea" start={20} dur={oc - fr + 10} dim={0.35} /></Shot>
       <Shot from={oc} dur={dur - oc}><Footage src="sea" start={4} dur={dur - oc} dim={0.35} /></Shot>
       <Kicker lf={f - 2} y={232}>IL SUPERPOTERE</Kicker>
       <Between f={f} a={0} b={at(w('sangue')) - 6}><Head lf={f - at(w('anche')) + 2} y={282} size={96} lines={['Ha un superpotere']} /></Between>
@@ -352,8 +352,8 @@ export const Storia4: React.FC<SP> = ({dur, t0}) => {
   for (let y = 2006.5; y <= toB; y += 0.25) pb.push(`${X(y).toFixed(1)},${Y(stock(y)).toFixed(1)}`);
   return (
     <AbsoluteFill>
-      <Footage src="drone" start={0} dur={y06 + 10} dim={0.42} />
-      <Shot from={y06} dur={dur - y06}><Footage src="net" start={2} dur={dur - y06} dim={0.5} /></Shot>
+      <Footage src="sea" start={0} dur={y06 + 10} dim={0.42} />
+      <Shot from={y06} dur={dur - y06}><Footage src="rays" start={3} rate={0.9} dur={dur - y06} dim={0.5} /></Shot>
       <Kicker lf={f - 2} y={228}>UN PO' DI STORIA</Kicker>
       <Between f={f} a={0} b={at(w('rischiava')) - 6}><Head lf={f - at(w('vita')) + 4} y={276} size={92} lines={['Una vita', 'non facile']} /></Between>
       <Between f={f} a={at(w('rischiava'))}><Head lf={f - at(w('rischiava'))} y={276} size={92} lines={['Ha rischiato', 'di sparire']} /></Between>
@@ -395,8 +395,8 @@ export const Ebcd4: React.FC<SP> = ({dur, t0}) => {
   const pr = interpolate(f, [at(w('cattura')), at(w('vendita')) + 10], [0, 1], clamp);
   return (
     <AbsoluteFill>
-      <Footage src="market" start={0} dur={doc + 10} dim={0.42} />
-      <Shot from={doc} dur={dur - doc}><Footage src="unload" start={3} dur={dur - doc} dim={0.62} /></Shot>
+      <Footage src="sea" start={12} dur={doc + 10} dim={0.45} />
+      <Shot from={doc} dur={dur - doc}><PhotoBg src="tn_tsukiji" dur={dur - doc} pos="50% 50%" z0={1.05} z1={1.15} dim={0.6} /></Shot>
       <Kicker lf={f - 2} y={228}>CHI CONTROLLA</Kicker>
       <Between f={f} a={0} b={doc - 6}>
         <Seal lf={f - at(w("'icat"))} x={540} y={540} size={320} top="COMMISSIONE INTERNAZIONALE" main="ICCAT" bottom="TONNI DELL'ATLANTICO" />
@@ -500,7 +500,7 @@ export const Discesa4: React.FC<SP> = ({dur, t0}) => {
   return (
     <AbsoluteFill>
       <Footage src="rays" start={8} dur={sc + 10} dim={0.35} />
-      <Shot from={sc} dur={dur - sc}><Footage src="school" dur={dur - sc} dim={0.3 + 0.4 * d} z0={1.1} z1={1.3} /></Shot>
+      <Shot from={sc} dur={dur - sc}><Footage src="rays" start={2} rate={0.8} dur={dur - sc} dim={0.35 + 0.45 * d} z0={1.1} z1={1.35} /></Shot>
       <Between f={f} a={0} b={sc - 6}><Kicker lf={f - 2} y={228}>IL PINNA GIALLA NUOTA</Kicker><Head lf={f - at(w('vicino'))} y={276} size={92} lines={['Vicino alla', 'superficie']} /></Between>
       <Between f={f} a={sc}><Head lf={f - sc} y={276} size={92} lines={['Più in profondità']} /></Between>
       <Pill lf={f - at(w('fredda'))} y={420} color="rgba(5,14,28,.85)" fg="#9cc7ff">ACQUA FREDDA</Pill>
@@ -530,7 +530,7 @@ export const Obeso4: React.FC<SP> = ({dur, t0}) => {
   const eye = at(w('occhi'));
   return (
     <AbsoluteFill>
-      <Footage src="school" start={0} rate={0.8} dur={dur} dim={0.62} z0={1.25} z1={1.35} />
+      <Footage src="rays" start={5} rate={0.75} dur={dur} dim={0.7} z0={1.25} z1={1.35} />
       <Profile f={f} at={at} kick="CAPITOLO III · IL MISTERIOSO" kickAt={-2} src="tn_obeso" pos="40% 50%" name="Tonno obeso" nameAt={4} lat="Thunnus obesus">
         {f >= eye && <div style={{position: 'absolute', left: 222 - 66, top: 205 - 66, width: 132, height: 132, borderRadius: '50%', border: `7px solid ${GOLD_L}`, boxShadow: `0 0 30px ${GOLD}, inset 0 0 20px ${GOLD}`, transform: `scale(${Math.min(1.1, sp(f - eye, 9, 200))})`}} />}
       </Profile>
@@ -603,9 +603,9 @@ export const Tagli4: React.FC<SP> = ({dur, t0}) => {
   ];
   return (
     <AbsoluteFill>
-      <Footage src="unload" start={2} dur={mo + 10} dim={0.45} />
+      <Footage src="tokyo2" start={0} rate={0.7} dur={mo + 10} dim={0.45} />
       <Shot from={mo} dur={gp - mo + 10}><Footage src="sea" start={16} dur={gp - mo + 10} dim={0.45} /></Shot>
-      <Shot from={gp} dur={dur - gp}><Footage src="cut" start={0} dur={dur - gp} dim={0.62} /></Shot>
+      <Shot from={gp} dur={dur - gp}><Footage src="cut" start={4} rate={0.9} dur={dur - gp} dim={0.62} /></Shot>
       <Between f={f} a={0} b={gp - 6}>
         <Kicker lf={f - 2} y={228}>GIAPPONE</Kicker>
         <Between f={f} a={0} b={at(w('paese')) - 6}><Head lf={f - at(wa('giappone', 145))} y={276} size={88} lines={['Proprio', 'in Giappone']} /></Between>
@@ -670,7 +670,7 @@ export const Quote4: React.FC<SP> = ({dur, t0}) => {
   return (
     <AbsoluteFill>
       <Footage src="sashimi" start={0} dur={an + 10} dim={0.5} />
-      <Shot from={an} dur={dur - an}><Footage src="boats" start={0} dur={dur - an} dim={0.35} /></Shot>
+      <Shot from={an} dur={dur - an}><Footage src="sea" start={6} dur={dur - an} dim={0.35} /></Shot>
       <Between f={f} a={0} b={an - 6}>
         <Head lf={f - at(w('compra'))} y={300} size={82} italic weight={600} lines={['Non si compra', 'per guardarlo,']} />
         <Head lf={f - at(w('gustarlo'))} y={500} size={96} italic weight={600} gold lines={['ma per gustarlo.']} />
@@ -718,7 +718,7 @@ export const Abbatti4: React.FC<SP> = ({dur, t0}) => {
   const ab = at(w('abbattuto'));
   return (
     <AbsoluteFill>
-      <Footage src="ice" start={0} dur={dur} dim={0.4} />
+      <Footage src="sashimi" start={7} rate={0.7} dur={dur} dim={0.6} />
       <Kicker lf={f - 2} y={228}>UN PICCOLO CONSIGLIO</Kicker>
       <Head lf={f - at(w('crudo', 2))} y={276} size={88} lines={['Se lo mangi crudo']} />
       <Glass lf={f - ab + 2} x={60} y={420} w={960} h={370} pad={0}>
