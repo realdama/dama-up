@@ -11,3 +11,9 @@
 Rifare tutto: `python3 pipeline/voce_serie.py <cartella con d01_24.wav… e tr01.json…>` →
 `python3 remotion/src/serie/prepara_serie.py <cartella>` → `python3 pipeline/serie_mix.py <cartella> <musica_estesa> <uscita>` →
 `npx remotion render src/index.ts SerieEp1 … --muted` → ffmpeg (x264 crf 20, maxrate 12M, AAC 256k, faststart).
+
+## Video intero v3 (29/11)
+- `mix_intero.flac`: mix esatto di `videos/tonno-intero.mp4`. Rifarlo con
+  `python3 pipeline/serie_mix.py <cartella_voce> media/tonno-completo/audio/musica_estesa.flac <uscita> intero`
+  (musica -23,5 LUFS, ducking per bande: alte -10 dB, bassi -3 dB; variabili MUS_LUFS, DUCK_DB, LO_DB, DIP, PESCI, CODA).
+- Video: `npx remotion render src/index.ts TonnoIntero … --muted` → `splice_ranges.py` per i tratti rifatti → AAC 256k.

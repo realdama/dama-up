@@ -47,7 +47,7 @@ const Stamp: React.FC<{lf: number; text: string; y: number; color?: string}> = (
 const SHOTS: Shot[] = [
   // GANCIO: foto vera spettacolare + domanda grande
   {a: 0, render: (f) => (<>
-    <FullPhoto lf={f} src="vr2_rosso.jpg" dim={0.15} z={[1.12, 1.25]} dur={40} pos="60% 50%" />
+    <FullPhoto lf={f} src="serie/gancio_rosso_mediterraneo.jpg" dim={0.12} z={[1.03, 1.12]} dur={40} />
     <Big3D lf={f} y={640} size={150}>IL TONNO</Big3D>
     <Big3D lf={f - 4} y={820} size={112} gold>È TUTTO UGUALE?</Big3D>
   </>)},
@@ -90,7 +90,7 @@ const SHOTS: Shot[] = [
   </>)},
   {a: T('che', 2), render: (f, at) => (<>
     <OceanBack />
-    <Card3D lf={f} src="vr2_rosso3.jpg" y={400} h={660} pos="74% 52%" cap="Tonno rosso che salta fuori dall'acqua" />
+    <Card3D lf={f} src="serie/rosso_adulto.jpg" y={380} h={720} pos="50% 42%" cap="Un tonno rosso adulto, foto reale" />
     {f >= at(w('re')) && <Big3D lf={f - at(w('re'))} y={1190} size={96} gold>👑 IL RE DEL MARE</Big3D>}
   </>)},
   {a: T('lungo') - 0.05, flash: true, render: (f) => (<>
@@ -170,7 +170,7 @@ const SHOTS: Shot[] = [
   </>)},
   {a: T('tornato'), flash: true, render: (f) => (<>
     <OceanBack />
-    <Card3D lf={f} src="tn_rosso_salto.jpg" y={420} h={640} cap="Tonno rosso che salta" />
+    <Card3D lf={f} src="serie/rosso_provenza.jpg" y={420} h={640} pos="56% 42%" origin="56% 42%" zoom={[1.55, 1.75]} cap="Tonno rosso nel Mediterraneo (Provenza, Francia)" />
     <Tag lf={f}>A POPOLARE I NOSTRI MARI</Tag>
   </>)},
   {a: wa('a', 62.0) - 0.13, flash: true, render: (f, at) => (<>
@@ -209,7 +209,7 @@ const SHOTS: Shot[] = [
 ];
 
 export const Ep1: React.FC = () => (
-  <Episodio shots={SHOTS} credits="Foto: iNaturalist CC BY T. S. Jeppesen, S. Austin, scaup, K. Haddad · Tonnara di Portoscuso: Marco C., Wikimedia Commons CC BY-SA 4.0 · Pexels" G={G} logoAt={E1_LOGO} total={E1_TOTAL} n={1} title="IL RE DEL MARE"
+  <Episodio shots={SHOTS} credits="Foto: iNaturalist CC BY J. Renoult, D. Davesne, scaup, K. Haddad · Tonnara di Portoscuso: Marco C., Wikimedia Commons CC BY-SA 4.0 · Pexels" G={G} logoAt={E1_LOGO} total={E1_TOTAL} n={1} title="IL RE DEL MARE"
     hide={[[0, w('assolutamente') - 0.05], [E1_LOGO, 999]]} />
 );
 

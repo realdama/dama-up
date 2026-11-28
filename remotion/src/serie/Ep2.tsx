@@ -40,7 +40,7 @@ const Meat: React.FC<{lf: number; items: {label: string; col: string; fat?: bool
 const SHOTS: Shot[] = [
   // GANCIO: foto vera + domanda
   {a: 0, render: (f) => (<>
-    <FullPhoto lf={f} src="tn_gialla_mare.jpg" dim={0.15} z={[1.1, 1.22]} dur={45} />
+    <FullPhoto lf={f} src="serie/gialla_superficie.jpg" dim={0.15} z={[1.1, 1.22]} dur={45} />
     <Big3D lf={f} y={620} size={120} gold>IL TONNO</Big3D>
     <Big3D lf={f - 4} y={790} size={104}>CHE MANGI DI PIÙ</Big3D>
   </>)},
@@ -78,7 +78,7 @@ const SHOTS: Shot[] = [
   {a: T('tonno', 3), render: (f, at) => (<>
     <OceanBack />
     <Tag lf={f}>IL PIÙ COMUNE</Tag>
-    <Card3D lf={f} src="tn_gialla.jpg" y={420} h={620} pos="50% 50%" cap="Pinna gialla appena pescato" />
+    <Card3D lf={f} src="serie/gialla_pescato.jpg" y={440} h={520} pos="50% 50%" cap="Pinna gialla appena pescato (Baja California, Messico)" />
     {f >= at(wa('dal', 14.5)) && <Small lf={f - at(wa('dal', 14.5))} y={1180} size={50} color={GOLD_L}>DAL PESCIVENDOLO</Small>}
   </>)},
   {a: T('anche'), flash: true, render: (f) => (<>
@@ -87,8 +87,9 @@ const SHOTS: Shot[] = [
     <Tag lf={f}>E IN SCATOLETTA</Tag>
   </>)},
   {a: wa('il', 17.5) - 0.08, flash: true, render: (f, at, d) => (<>
-    <FullPhoto lf={f} src="tn_gialla_mare.jpg" dim={0.1} dur={d} />
-    <Tag lf={f} sub="foto reale · pinna gialla a caccia">VICINO ALLA SUPERFICIE</Tag>
+    <OceanBack />
+    <Card3D lf={f} src="serie/gialla_superficie.jpg" dur={d} y={420} h={660} pos="55% 40%" cap="Pinna gialla in superficie (Galápagos)" />
+    <Tag lf={f}>VICINO ALLA SUPERFICIE</Tag>
   </>)},
   {a: T('ma'), flash: true, render: (f) => (<>
     <OceanBack />
@@ -129,7 +130,7 @@ const SHOTS: Shot[] = [
 ];
 
 export const Ep2: React.FC = () => (
-  <Episodio shots={SHOTS} credits="Foto: iNaturalist CC BY Z. Peterson, B. McCabe · iNaturalist CC0 · Pexels" G={G} logoAt={E2_LOGO} total={E2_TOTAL} n={2} title="IL CUGINO TROPICALE"
+  <Episodio shots={SHOTS} credits="Foto: iNaturalist CC BY Z. Peterson, B. McCabe, J. C. Caicedo Hernández · iNaturalist CC0 · Pexels" G={G} logoAt={E2_LOGO} total={E2_TOTAL} n={2} title="IL CUGINO TROPICALE"
     hide={[[E2_NEXT, 999]]} />
 );
 

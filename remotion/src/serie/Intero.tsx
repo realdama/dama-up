@@ -23,7 +23,7 @@ const G = [...E1_G, ...E2_G.map((g) => g.map((x) => ({...x, s: x.s + O2, e: x.e 
 const p1 = parole(E1_P as Wd[]), p3 = parole(E3_P as Wd[]);
 export const INT_LOGO = O3 + p3.w('Dama Reservèe') - 0.12;
 export const INT_TOTAL = INT_LOGO + 2.6;
-const CREDITI = 'Foto: iNaturalist CC BY T. S. Jeppesen, S. Austin, scaup, K. Haddad, Z. Peterson, B. McCabe · iNaturalist CC0 · Wikimedia Commons: '
+const CREDITI = 'Foto: iNaturalist CC BY J. Renoult, D. Davesne, scaup, K. Haddad, Z. Peterson, B. McCabe, J. C. Caicedo Hernández, C. Wolf · Wikimedia Commons: '
   + '江戸村のとくぞう e 武藏 (Toyosu) CC BY-SA 4.0, Marco C. (tonnara) CC BY-SA 4.0, gerard cohen (ventresca) CC BY-SA 3.0 · Pexels';
 
 export const TonnoIntero: React.FC = () => (

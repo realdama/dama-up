@@ -46,7 +46,7 @@ const Subs: React.FC<{G: {t: string; s: number; e: number}[][]; hide: [number, n
       {g.map((x, i) => {
         const active = t >= x.s - 0.03 && (t < x.e + 0.08 || i === g.length - 1);
         const k = interpolate(frame - Math.round((x.s - 0.03) * FPS), [0, 4], [0, 1], clamp);
-        return <span key={i} style={{display: 'inline-block', margin: `0 ${mg(x.t)}em`, fontFamily: 'Inter', fontWeight: 900, fontSize: fs, lineHeight: 1.08, color: active ? ORANGE : '#fff', transform: active ? `scale(${1 + 0.15 * k})` : undefined, textShadow: '0 5px 0 rgba(0,0,0,.5), 0 8px 18px rgba(0,0,0,.65)', WebkitTextStroke: '2px rgba(0,0,0,.35)'}}>{x.t}</span>;
+        return <span key={i} style={{display: 'inline-block', margin: `0 ${mg(x.t)}em`, fontFamily: 'Inter', fontWeight: 900, fontSize: fs, lineHeight: 1.08, color: active ? ORANGE : '#fff', transform: active ? `scale(${1 + 0.15 * k})` : undefined, textShadow: '0 0 3px rgba(0,0,0,.55), 0 5px 0 rgba(0,0,0,.5), 0 8px 18px rgba(0,0,0,.65)'}}>{x.t}</span>;
       })}
     </div>
   );

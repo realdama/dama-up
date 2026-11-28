@@ -84,9 +84,12 @@ Ordine di lavoro fisso (mai saltare un passo, mai rifare il render completo più
 11. **SFX**: whoosh morbidi sui tagli, colpo basso sui numeri, onde/acqua; ElevenLabs `text_to_sound_effects` per suoni
     marini veri (onde, gabbiani, sartie, ghiaccio). Mai SFX sopra parole delicate (un whoosh sul "-lo" faceva sentire
     "pescivennilo").
-12. **Mix**: voce -16 LUFS, musica -25,5…-27 LUFS con ducking guidato dalla voce (più profondo se la musica è ritmata),
-    musica quasi muta sotto le parole delicate, finale -13,3 LUFS, LRA ≤ 2,5, TP -1,2 dopo l'AAC
-    (`pipeline/mix_mixkit_v8.py`, `pipeline/mix_virale.py`).
+12. **Mix**: voce -16 LUFS, musica -23,5 LUFS con ducking PER BANDE guidato dalla voce (sopra 300 Hz -10 dB, bassi solo
+    -3 dB: la musica si sente SEMPRE, le parole restano chiare; chiavi `split`, `lo_db`, `mus_lufs`, `duck_db` nel json di
+    `pipeline/mix_virale.py`), voce sopra la musica ≈ 14 dB (mediana, `DUMP_MUS=1` + controllo per secondo). Sotto le
+    parole delicate solo un calo breve con rampe (0,3; "obeso" 0,12 anche sui bassi), a zero solo sotto parole ricostruite.
+    VIETATO il vecchio schema musica -27 + ducking 12 dB + 16 buchi: l'utente "la musica non si sente sempre" (29/11).
+    Finale -13,3 LUFS, LRA ≤ 2,5, TP -1,2 dopo l'AAC. Whisper su ogni parola delicata del MIX = come sulla voce sola.
 
 ## 4. Foto e video (SOLO immagini VERITIERE)
 - Ogni inquadratura mostra: il soggetto vero (la specie giusta), il luogo nominato, l'esempio citato, oppure immagini
@@ -98,6 +101,11 @@ Ordine di lavoro fisso (mai saltare un passo, mai rifare il render completo più
 - **Specie**: iNaturalist "research grade" (api.inaturalist.org; CC0, oppure CC BY con crediti piccoli sulla schermata
   del logo, mai nella descrizione). Altre fonti: Openverse (poche query), images.rawpixel.com, Pixabay, Wikimedia
   (spesso 429). Se manca una specie: illustrazione SVG invece di foto dubbie.
+- **Foto che non lasciano dubbi** (l'utente 29/11: "alcune foto ho dubbi che siano reali"): soggetto INTERO, nitido e
+  riconoscibile, meglio con persone/barca/banco del pesce per la scala. SCARTARE: pesci che saltano fuori dall'acqua
+  (sembrano fotomontaggi/IA), schizzi lontani e sfocati, ritagli dove si vede solo metà pesce o una mano, foto con
+  watermark/firma di un altro fotografo (licenza incerta). Foto orizzontali nel gancio: comporre una verticale in PIL
+  (foto intera + acqua estesa sopra/sotto), mai `cover` che taglia il pesce.
 - Registrare tutto in `media.json` (file, fonte, licenza, cosa mostra, controllato sì/no).
 
 ## 5. Grafica — DOCUMENTARIO PREMIUM MARINO (moderno e virale)
@@ -113,6 +121,8 @@ Ordine di lavoro fisso (mai saltare un passo, mai rifare il render completo più
 - Sottotitoli: Inter Black bianco, 1–2 parole, parola attiva arancione #FFB447 al 115 %, y≈1400, spazio per parola
   0,3 + 0,05×lettere em (mai "attaccati"), errori di trascrizione corretti a mano, nascosti in hook/checklist/sondaggio/
   logo (solo da quando il titolo è a schermo: mai voce senza testo). Niente testo sotto y 1550, lato destro libero.
+  MAI `WebkitTextStroke` sui testi Inter Black: disegna rettangolini dentro A, P, R (contorni sovrapposti del font);
+  per il contorno usare solo `textShadow`.
 - **Mai momenti vuoti**: in ogni istante un titolo o un elemento legato a ciò che si dice.
 - Hook nei primi 2 s: immagine più spettacolare + domanda grande. La promessa iniziale va mantenuta nel finale.
   CTA "scrivilo nei commenti" + logo.

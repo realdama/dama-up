@@ -136,6 +136,15 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
 - `videos/`: MP4 finali consegnati.
 
 ## Storico video
+- 2026-11-28 (notte) — "La famiglia del tonno" INTERO v3 (`videos/tonno-intero.mp4`). L'utente: "la musica non si sente
+  sempre e alcune foto ho dubbi che siano reali". Fatto: musica -23,5 LUFS con ducking PER BANDE (alte -10 dB, bassi -3 dB)
+  invece di -27 + 12 dB + 16 buchi; voce sopra musica 14 dB (mediana); cali brevi solo sulle parole delicate; Whisper sul
+  mix = voce sola ("buio/fredda" ok solo dopo aver aggiunto "fredda" ai cali). Foto: tolti i 3 tonni che saltano e gli
+  schizzi sfocati del pinna gialla → gancio con tonno rosso subacqueo nitido (iNat J. Renoult, Linguadoca), tonno rosso
+  adulto (iNat K. Haddad), tonno rosso nel Mediterraneo (iNat D. Davesne, Provenza), pinna gialla in superficie (iNat
+  J. C. Caicedo, Galápagos), pinna gialla tenuto in barca (iNat C. Wolf, Baja California). Scartata una foto iNat con
+  watermark di un altro fotografo. BUG trovato anche nel video consegnato prima: `WebkitTextStroke` sui sottotitoli
+  disegnava rettangolini dentro A/P/R → tolto. Render completo 8 min + 2 tratti rifatti con `ranges.mjs`/`splice_ranges.py`.
 - 2026-11-28 (sera) — "La famiglia del tonno" VIDEO INTERO 3:29 (`remotion/src/serie/Intero.tsx`, Composition TonnoIntero,
   `videos/tonno-intero.mp4`). L'utente: "il video deve essere INTERO, immagini veritiere, audio buono, niente sovrapposizioni,
   velocità uniforme da TikTok, veloce e senza sprecare crediti". Fatto riusando le scene delle 3 parti (già controllate a
