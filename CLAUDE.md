@@ -136,6 +136,17 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
 - `videos/`: MP4 finali consegnati.
 
 ## Storico video
+- 2026-11-28 (sera) — "La famiglia del tonno" VIDEO INTERO 3:29 (`remotion/src/serie/Intero.tsx`, Composition TonnoIntero,
+  `videos/tonno-intero.mp4`). L'utente: "il video deve essere INTERO, immagini veritiere, audio buono, niente sovrapposizioni,
+  velocità uniforme da TikTok, veloce e senza sprecare crediti". Fatto riusando le scene delle 3 parti (già controllate a
+  1 fps) spostate nel tempo: voce = ep1 + 0,28 s + ep2 + 0,28 s + ep3 (`voce_serie.py` → intero.wav/intero.json), aperture
+  delle parti 2-3 sostituite (mappa "Il nostro mare"; famiglia), mix `serie_mix.py ... intero` (whoosh solo sui tagli con
+  flash). -13,2 LUFS, LRA 1,8, TP -1,1, volume dev 0,67 dB. Render 473 s.
+  - "pescivendolo" RICOSTRUITO (l'utente non ha mandato il vocale): "pescivend" del vocale 5 fino a 17,88 s + "-lo" di
+    "guardarlo" (vocale 9, 3,94-4,12 s, livello 0,85) + ripresa 18,06 s; quella frase resta a velocità naturale; musica a
+    ZERO ±0,3 s sulla parola (anche al 6% copriva la "d"). Whisper: 6/6 sul tratto isolato, ~3/4 nel video finale
+    (a volte "pescivennolo": la "d" originale è debole). Rinforzare la "d" (+5/+8 dB) peggiora. Gemini giudica male
+    (critica la "sc", che è la pronuncia originale). Per una parola perfetta serve un nuovo vocale dell'utente.
 - 2026-11-28 (pom.) — "La famiglia del tonno" in SERIE DI 3 VIDEO (`remotion/src/serie/`, Composition SerieEp1/2/3, Still
   SerieCover). L'utente sul Tonno completo: "audio pessimo, fasi iper lente e fasi veloci; grafiche da rifare; pieno di errori;
   voglio video virali" → scelte sue: 3 video con frasi INTERE, "pescivendolo" giusto, INFOGRAFICA 3D MARINA + immagini

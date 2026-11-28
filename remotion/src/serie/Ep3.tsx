@@ -191,3 +191,5 @@ export const Ep3: React.FC = () => (
   <Episodio shots={SHOTS} G={G} logoAt={E3_LOGO} total={E3_TOTAL} n={3} title="IL TONNO DA 3 MILIONI"
     hide={[[T('tu') - 0.15, 999]]} credits={CREDITI} />
 );
+
+export {SHOTS as E3_SHOTS, G as E3_G, P as E3_P};

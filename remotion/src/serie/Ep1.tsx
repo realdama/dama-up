@@ -212,3 +212,5 @@ export const Ep1: React.FC = () => (
   <Episodio shots={SHOTS} credits="Foto: iNaturalist CC BY T. S. Jeppesen, S. Austin, scaup, K. Haddad · Tonnara di Portoscuso: Marco C., Wikimedia Commons CC BY-SA 4.0 · Pexels" G={G} logoAt={E1_LOGO} total={E1_TOTAL} n={1} title="IL RE DEL MARE"
     hide={[[0, w('assolutamente') - 0.05], [E1_LOGO, 999]]} />
 );
+
+export {SHOTS as E1_SHOTS, G as E1_G, P as E1_P};

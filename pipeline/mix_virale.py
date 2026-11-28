@@ -56,9 +56,10 @@ def main():
         p = g[i - 1] if i else 0; g[i] = p + (act[i] - p) * (aa if act[i] > p else ar)
     duck = np.repeat(10 ** (-DUCK_DB * g / 20), hop)[:len(v)]; duck = np.pad(duck, (0, len(v) - len(duck)), 'edge')
     # musica quasi muta sotto parole delicate (es. "tonno obeso": con la musica Whisper sentiva "tono peso")
-    for a, b in json.load(open(sys.argv[5])).get('muto', []):
+    for mu in json.load(open(sys.argv[5])).get('muto', []):
+        a, b = mu[0], mu[1]; q = mu[2] if len(mu) > 2 else 0.06  # terzo valore: livello della musica (0 = silenzio)
         A, B, R = int(a * SR), int(b * SR), int(0.08 * SR)
-        duck[A:B] *= 0.06; duck[A - R:A] *= np.linspace(1, 0.06, R); duck[B:B + R] *= np.linspace(0.06, 1, R)
+        duck[A:B] *= q; duck[A - R:A] *= np.linspace(1, q, R); duck[B:B + R] *= np.linspace(q, 1, R)
     # coda senza voce (cartolina dell'episodio successivo, logo): musica più alta, così il volume resta costante (LRA)
     for a, b, db in json.load(open(sys.argv[5])).get('boost', []):
         A, B, R = int(a * SR), min(len(duck), int(b * SR)), int(0.3 * SR)

@@ -1,7 +1,7 @@
 # Mix dei 3 episodi della serie: legge i tempi dei tagli direttamente da remotion/src/serie/Ep{n}.tsx (stesse ancore
 # sulle parole), mette i whoosh morbidi sui tagli, i colpi bassi sulle cifre, la musica quasi muta sotto le parole delicate
 # e fa cadere il colpo finale del brano ("Uplift Me", Mixkit 35, versione estesa) sul logo di ogni episodio.
-# Uso: python3 serie_mix.py <cartella_voce (ep1.wav...)> <musica_estesa.flac> <cartella_uscita>
+# Uso: python3 serie_mix.py <cartella_voce (ep1.wav...)> <musica_estesa.flac> <cartella_uscita> [intero]
 import json, os, re, subprocess, sys
 
 VOCE, MUS, OUT = sys.argv[1:4]
@@ -24,19 +24,42 @@ def carica(n):
     last = P[-1]['e']
     env = {'w': w, 'wa': wa, 'T': T, 'E1_NEXT': last + 0.35, 'E2_NEXT': last + 0.35}
     src = open(f'{SERIE}/Ep{n}.tsx').read()
-    cuts = []
-    for m in re.finditer(r"\{a: ([^,]+?(?:\([^)]*\)[^,]*?)*?), (?:flash|render)", src):
-        try: cuts.append(round(float(eval(m.group(1), {}, env)), 3))
+    cuts, flash = [], []
+    for m in re.finditer(r"\{a: ([^,]+?(?:\([^)]*\)[^,]*?)*?), (flash|render)", src):
+        try:
+            c = round(float(eval(m.group(1), {}, env)), 3); cuts.append(c)
+            if m.group(2) == 'flash': flash.append(c)
         except Exception as e: print('ancora non valutata:', m.group(1), e)
     if n in (1, 2): logo = last + 0.35; total = logo + 2.5
     else: logo = w('Dama Reservèe') - 0.12; total = logo + 2.6
     colpi = [w(a, k) for a, k in COLPI[n]]
     muto = [(x['s'] - 0.06, x['e'] + 0.08) for x in P if x['w'] in DELICATE[n]]
+    # parola ricostruita: musica a ZERO con margine largo (la sua "d" è debole e la musica la copriva)
+    muto += [(x['s'] - 0.3, x['e'] + 0.35, 0.0) for x in P if x['w'] == 'pescivendolo']
     # niente whoosh a meno di 0,4 s da una parola delicata
-    wh = [c for c in sorted(set(cuts)) if c > 0.3 and not any(a - 0.4 < c < b + 0.1 for a, b in muto)]
+    wh = [c for c in sorted(set(flash)) if c > 0.3 and not any(m[0] - 0.4 < c < m[1] + 0.3 for m in muto)]
     boost = [[P[-1]['e'] + 0.15, total, 9.0]]
     return dict(tagli=sorted(set(cuts)), whoosh=wh, colpi=colpi, logo=logo, muto=muto, boost=boost), total
 
+
+if len(sys.argv) > 4 and sys.argv[4] == 'intero':
+    OFF = json.load(open(f'{SERIE}/intero.json')); O = {1: 0.0, 2: OFF['O2'], 3: OFF['O3']}
+    J = {}
+    for n in (1, 2, 3): J[n], _ = carica(n)
+    sh = lambda L, o: [round(x + o, 3) for x in L]
+    t3 = sorted(J[3]['tagli'])
+    cj = dict(tagli=sorted(set(J[1]['tagli'] + sh(J[2]['tagli'], O[2]) + sh([0.0] + t3[2:], O[3]))),
+              whoosh=sorted(set(J[1]['whoosh'] + sh(J[2]['whoosh'], O[2]) + sh([c for c in J[3]['whoosh'] if c > t3[1] + 0.01], O[3]))),
+              colpi=J[1]['colpi'] + sh(J[2]['colpi'], O[2]) + sh(J[3]['colpi'], O[3]),
+              muto=[[m[0] + O[n], m[1] + O[n], *m[2:]] for n in (1, 2, 3) for m in J[n]['muto']], logo=J[3]['logo'] + O[3])
+    total = cj['logo'] + 2.6
+    last = json.load(open(f'{SERIE}/ep3_parole.json'))[-1]['e'] + O[3]
+    cj['boost'] = [[last + 0.15, total, 9.0]]
+    jp = f'{OUT}/intero_tagli.json'; json.dump(cj, open(jp, 'w'), indent=1)
+    off = HIT - cj['logo']
+    print(f'intero: {len(cj["tagli"])} tagli, {len(cj["whoosh"])} whoosh, logo {cj["logo"]:.2f}s, totale {total:.2f}s, musica da {off:.2f}s')
+    subprocess.run(['python3', f'{ROOT}/pipeline/mix_virale.py', f'{VOCE}/intero.wav', MUS, f'{off:.3f}', f'{total:.3f}', jp, f'{OUT}/intero_mix.wav'], check=True)
+    sys.exit()
 
 for n in (1, 2, 3):
     cj, total = carica(n)

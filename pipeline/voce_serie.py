@@ -58,6 +58,24 @@ def velocita(y, a, b):
 RIMETTI = {1: (2.22, 2.50, 12.0)}
 
 
+# "pescivendolo": nel vocale 5 l'utente dice "pescivendi-to". Si tiene "pescivend-" (fino a 17,88 s, dopo il rilascio della d)
+# e si mette il "-lo" finale di "guardarlo" (vocale 9, 3,94-4,12 s), livello pareggiato, ripresa a 18,06 s ("e anche...").
+# Scelto tra 46 prove: Whisper large-v3 sente "pescivendolo" in 6 contesti su 6 (28/11/2026).
+INNESTO = {5: dict(fino=17.88, donatore=9, da=3.94, a=4.12, ripresa=18.06, gain=0.85)}
+
+
+def innesta(y, n):
+    c = INNESTO[n]; g, _ = sf.read(f'{D}/d{c["donatore"]:02d}_24.wav')
+    S = lambda src, a, b: src[int(a * SR):int(b * SR)].copy()
+    rms = lambda v: np.sqrt(np.mean(v ** 2) + 1e-12)
+    lo = S(g, c['da'], c['a']); lo *= rms(S(y, c['fino'] - 0.08, c['fino'])) / rms(S(g, 3.975, 4.07)) * c['gain']
+    parts, nf = [S(y, 0, c['fino']), lo, S(y, c['ripresa'], len(y) / SR)], int(0.006 * SR)
+    out = parts[0]
+    for q in parts[1:]:
+        w = np.linspace(0, np.pi / 2, nf); out = np.concatenate([out[:-nf], out[-nf:] * np.cos(w) + q[:nf] * np.sin(w), q[nf:]])
+    return out, c['ripresa'] - c['fino'] - (c['a'] - c['da']) + 2 * 0.006 * 0  # secondi tolti dopo il punto
+
+
 def carica(n):
     y, sr = sf.read(f'{D}/d{n:02d}_24.wav'); assert sr == SR
     if n in RIMETTI:
@@ -66,6 +84,16 @@ def carica(n):
         seg = o[A:B] * 10 ** (g / 20); r = np.linspace(0, 1, F)
         y = y.copy(); y[A:A + F] = y[A:A + F] * (1 - r) + seg[:F] * r; y[A + F:B - F] = seg[F:-F]; y[B - F:B] = seg[-F:] * (1 - r) + y[B - F:B] * r
     W = [dict(w) for s in json.load(open(f'{D}/tr{n:02d}.json')) for w in s['words']]
+    if n in INNESTO:
+        W0 = [dict(w) for s_ in json.load(open(f'{D}/tr{n:02d}.json')) for w in s_['words']]
+        y, tolto = innesta(y, n)
+        fino = INNESTO[n]['fino']
+        W = []
+        for w in W0:
+            if w['s'] > fino: w['s'] -= tolto; w['e'] -= tolto
+            elif w['e'] > fino: w['e'] = max(w['s'], w['e'] - tolto); w['w'] = 'pescivendolo' if w['w'].lower().startswith('pesciv') else w['w']
+            W.append(w)
+        return y, W
     if n in TOGLI:
         a, b = TOGLI[n]
         k = next(i for i in range(len(W) - 1) if W[i]['w'].strip(' ,.') == a and W[i + 1]['w'].strip(' ,.').lower() == b)
@@ -174,6 +202,8 @@ def main():
                 if r and STRETCH != 'none':
                     f = float(np.clip((target / r) ** EXP, LO, HI))
                     if abs(f - 1) < SOGLIA: f = 1.0
+                    # la frase con la parola ricostruita resta a velocità naturale (lo stiramento indeboliva la "d")
+                    if any(w['w'].lower().startswith('pescivend') for w in ws): f = 1.0
                 if abs(f - 1) > 0.015:
                     sf.write(f'{D}/_s.wav', seg, SR, subtype='FLOAT')
                     if STRETCH == 'atempo':
@@ -227,5 +257,19 @@ def main():
               f'(min {ra.min():.2f}, max {ra.max():.2f}), pause >0,35 s: {int(np.sum(gaps > 0.35))}')
 
 
+def intero():
+    import pyloudnorm as pyln
+    m = pyln.Meter(SR); parti = [sf.read(f'{D}/ep{e}.wav')[0] for e in (1, 2, 3)]
+    L = [m.integrated_loudness(p) for p in parti]; ref = float(np.median(L))
+    parti = [p * 10 ** ((ref - l) / 20) for p, l in zip(parti, L)]
+    gap = np.zeros(int(0.28 * SR)); x = np.concatenate([parti[0], gap, parti[1], gap, parti[2]])
+    x = x / (np.max(np.abs(x)) + 1e-9) * 0.89
+    sf.write(f'{D}/intero.wav', x, SR, subtype='FLOAT')
+    O2 = len(parti[0]) / SR + 0.28; O3 = O2 + len(parti[1]) / SR + 0.28
+    json.dump({'O2': round(O2, 4), 'O3': round(O3, 4)}, open(f'{D}/intero.json', 'w'))
+    print(f'intero: {len(x) / SR:.2f} s, loudness parti {[round(v, 1) for v in L]} -> {ref:.1f}, O2 {O2:.3f}, O3 {O3:.3f}')
+
+
 if __name__ == '__main__':
     main()
+    intero()

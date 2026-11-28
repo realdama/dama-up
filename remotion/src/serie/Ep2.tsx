@@ -132,3 +132,6 @@ export const Ep2: React.FC = () => (
   <Episodio shots={SHOTS} credits="Foto: iNaturalist CC BY Z. Peterson, B. McCabe · iNaturalist CC0 · Pexels" G={G} logoAt={E2_LOGO} total={E2_TOTAL} n={2} title="IL CUGINO TROPICALE"
     hide={[[E2_NEXT, 999]]} />
 );
+
+export {SHOTS as E2_SHOTS, G as E2_G, P as E2_P};
+export const E2_MED = MED;

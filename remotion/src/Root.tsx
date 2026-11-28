@@ -24,6 +24,7 @@ import {E1_TOTAL, Ep1} from './serie/Ep1';
 import {E2_TOTAL, Ep2} from './serie/Ep2';
 import {E3_TOTAL, Ep3} from './serie/Ep3';
 import {Copertina} from './serie/Copertina';
+import {INT_TOTAL, TonnoIntero} from './serie/Intero';
 
 export const Root: React.FC = () => (
   <>
@@ -41,6 +42,7 @@ export const Root: React.FC = () => (
     <Composition id="SerieEp1" component={Ep1} durationInFrames={Math.round(E1_TOTAL * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="SerieEp2" component={Ep2} durationInFrames={Math.round(E2_TOTAL * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="SerieEp3" component={Ep3} durationInFrames={Math.round(E3_TOTAL * FPS)} fps={FPS} width={W} height={H} />
+    <Composition id="TonnoIntero" component={TonnoIntero} durationInFrames={Math.round(INT_TOTAL * FPS)} fps={FPS} width={W} height={H} />
     <Still id="SerieCover" component={Copertina} width={W} height={H} defaultProps={{n: 1}} />
     <Composition id="Asset3D" component={Asset3D} durationInFrames={48} fps={FPS} width={1080} height={640} defaultProps={{sp: 'rosso' as const, mode: 'swim' as const}} />
     <Composition id="Test3D" component={Test3D} durationInFrames={90} fps={FPS} width={W} height={H} />
