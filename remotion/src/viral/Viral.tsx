@@ -27,13 +27,13 @@ const T = (word: string, n = 1) => w(word, n) - 0.08; // il taglio cade un attim
 export const VR_LOGO = w('Dama Reservèe') - 0.12;
 export const VR_TOTAL = VR_LOGO + 2.5;
 
-const CREAM = '#f4f1ea';
-const INK = '#0b1a33';
-const RED = '#e2452f';
+export const CREAM = '#f4f1ea';
+export const INK = '#0b1a33';
+export const RED = '#e2452f';
 
 // ---------- elementi grafici ----------
 // etichetta del marchio: crema, testo blu notte, bordo arancione, entra da sinistra (y≈318)
-const Tag: React.FC<{lf: number; children: React.ReactNode; y?: number; size?: number; sub?: string}> = ({lf, children, y = 300, size = 54, sub}) => {
+export const Tag: React.FC<{lf: number; children: React.ReactNode; y?: number; size?: number; sub?: string}> = ({lf, children, y = 300, size = 54, sub}) => {
   if (lf < 0) return null;
   const p = sp(lf, 15, 210);
   return (
@@ -44,7 +44,7 @@ const Tag: React.FC<{lf: number; children: React.ReactNode; y?: number; size?: n
   );
 };
 // testo gigante centrale (numeri, parole chiave)
-const Big: React.FC<{lf: number; children: React.ReactNode; y: number; size?: number; color?: string; gold?: boolean}> = ({lf, children, y, size: size0 = 170, color = '#fff', gold}) => {
+export const Big: React.FC<{lf: number; children: React.ReactNode; y: number; size?: number; color?: string; gold?: boolean}> = ({lf, children, y, size: size0 = 170, color = '#fff', gold}) => {
   if (lf < 0) return null;
   const size = typeof children === 'string' ? Math.min(size0, 940 / (children.length * 0.6)) : size0;
   const p = sp(lf, 11, 230);
@@ -54,11 +54,11 @@ const Big: React.FC<{lf: number; children: React.ReactNode; y: number; size?: nu
     </div>
   );
 };
-const Small: React.FC<{lf: number; children: React.ReactNode; y: number; size?: number; color?: string}> = ({lf, children, y, size = 40, color = '#e8eef8'}) => (lf < 0 ? null : (
+export const Small: React.FC<{lf: number; children: React.ReactNode; y: number; size?: number; color?: string}> = ({lf, children, y, size = 40, color = '#e8eef8'}) => (lf < 0 ? null : (
   <div style={{position: 'absolute', left: 40, right: 40, top: y, textAlign: 'center', zIndex: 30, opacity: ease(lf, 0, 6), transform: `translateY(${(1 - ease(lf, 0, 8)) * 20}px)`, fontFamily: 'Inter', fontWeight: 800, fontSize: size, letterSpacing: 2, color, textShadow: '0 3px 10px rgba(0,0,0,.8)'}}>{children}</div>
 ));
 // timbro (es. NO!, RECORD)
-const Stamp: React.FC<{lf: number; txt: string; x: number; y: number; color?: string; size?: number; rot?: number}> = ({lf, txt, x, y, color = RED, size = 150, rot = -12}) => {
+export const Stamp: React.FC<{lf: number; txt: string; x: number; y: number; color?: string; size?: number; rot?: number}> = ({lf, txt, x, y, color = RED, size = 150, rot = -12}) => {
   if (lf < 0) return null;
   const p = sp(lf, 9, 260);
   return (
@@ -68,7 +68,7 @@ const Stamp: React.FC<{lf: number; txt: string; x: number; y: number; color?: st
   );
 };
 // sfondo: video reale verticale
-const Clip: React.FC<{src: string; start?: number; rate?: number; dur: number; z0?: number; z1?: number; dim?: number; pos?: string}> = ({src, start = 0, rate = 1, dur, z0 = 1.0, z1 = 1.1, dim = 0.18, pos = '50% 50%'}) => {
+export const Clip: React.FC<{src: string; start?: number; rate?: number; dur: number; z0?: number; z1?: number; dim?: number; pos?: string}> = ({src, start = 0, rate = 1, dur, z0 = 1.0, z1 = 1.1, dim = 0.18, pos = '50% 50%'}) => {
   const f = useCurrentFrame();
   const p = interpolate(f, [0, dur], [0, 1], clamp);
   return (
@@ -79,7 +79,7 @@ const Clip: React.FC<{src: string; start?: number; rate?: number; dur: number; z
   );
 };
 // sfondo: foto a tutto schermo
-const Photo: React.FC<{src: string; dur: number; z0?: number; z1?: number; dim?: number; pos?: string}> = ({src, dur, z0 = 1.02, z1 = 1.14, dim = 0.15, pos = '50% 50%'}) => {
+export const Photo: React.FC<{src: string; dur: number; z0?: number; z1?: number; dim?: number; pos?: string}> = ({src, dur, z0 = 1.02, z1 = 1.14, dim = 0.15, pos = '50% 50%'}) => {
   const f = useCurrentFrame();
   const p = interpolate(f, [0, dur], [0, 1], clamp);
   return (
@@ -90,7 +90,7 @@ const Photo: React.FC<{src: string; dur: number; z0?: number; z1?: number; dim?:
   );
 };
 // foto orizzontale in verticale: sfondo sfocato pre-renderizzato + foto nitida al centro
-const PhotoCard: React.FC<{src: string; bg: string; dur: number; y?: number; wd?: number; ratio: number; z0?: number; z1?: number; pos?: string; children?: React.ReactNode}> = ({src, bg, dur, y = 560, wd = 1000, ratio, z0 = 1.0, z1 = 1.12, pos = '50% 50%', children}) => {
+export const PhotoCard: React.FC<{src: string; bg: string; dur: number; y?: number; wd?: number; ratio: number; z0?: number; z1?: number; pos?: string; children?: React.ReactNode}> = ({src, bg, dur, y = 560, wd = 1000, ratio, z0 = 1.0, z1 = 1.12, pos = '50% 50%', children}) => {
   const f = useCurrentFrame();
   const p = interpolate(f, [0, dur], [0, 1], clamp);
   const h = wd / ratio;
@@ -105,9 +105,9 @@ const PhotoCard: React.FC<{src: string; bg: string; dur: number; y?: number; wd?
   );
 };
 // sfondo blu notte con luce
-const Navy: React.FC<{tint?: string}> = ({tint = '#163a6e'}) => <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 40%, ${tint} 0%, #081631 55%, #030a16 100%)`}} />;
+export const Navy: React.FC<{tint?: string}> = ({tint = '#163a6e'}) => <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 40%, ${tint} 0%, #081631 55%, #030a16 100%)`}} />;
 // corona del re
-const Crown: React.FC<{lf: number; x: number; y: number; size?: number}> = ({lf, x, y, size = 220}) => {
+export const Crown: React.FC<{lf: number; x: number; y: number; size?: number}> = ({lf, x, y, size = 220}) => {
   if (lf < 0) return null;
   const p = sp(lf, 10, 200);
   return (
@@ -120,7 +120,7 @@ const Crown: React.FC<{lf: number; x: number; y: number; size?: number}> = ({lf,
   );
 };
 // tessera di una specie (foto vera o illustrazione) con nome
-const SpCard: React.FC<{lf: number; sp: Species; x: number; y: number; wd: number; h: number; n?: number; q?: boolean; dimmed?: boolean; pulse?: number; noName?: boolean}> = ({lf, sp: s, x, y, wd, h, n, q, dimmed, pulse, noName}) => {
+export const SpCard: React.FC<{lf: number; sp: Species; x: number; y: number; wd: number; h: number; n?: number; q?: boolean; dimmed?: boolean; pulse?: number; noName?: boolean}> = ({lf, sp: s, x, y, wd, h, n, q, dimmed, pulse, noName}) => {
   if (lf < 0) return null;
   const pu = pulse === undefined || pulse < 0 ? 0 : interpolate(pulse, [0, 4, 12], [0, 1, 0], clamp);
   const p = sp(lf, 13, 220) + 0.07 * pu;
@@ -138,7 +138,7 @@ const SpCard: React.FC<{lf: number; sp: Species; x: number; y: number; wd: numbe
   );
 };
 // icone persone (confronti di peso)
-const People: React.FC<{lf: number; n: number; y: number; h?: number}> = ({lf, n, y, h = 170}) => (lf < 0 ? null : (
+export const People: React.FC<{lf: number; n: number; y: number; h?: number}> = ({lf, n, y, h = 170}) => (lf < 0 ? null : (
   <div style={{position: 'absolute', left: 0, right: 0, top: y, display: 'flex', justifyContent: 'center', gap: 14, zIndex: 25}}>
     {Array.from({length: n}).map((_, i) => <div key={i} style={{opacity: ease(lf - i * 2, 0, 5), transform: `translateY(${(1 - ease(lf - i * 2, 0, 6)) * 30}px)`}}><Person h={h} color={CREAM} /></div>)}
   </div>
@@ -173,9 +173,9 @@ const Subs: React.FC<{hide: [number, number][]}> = ({hide}) => {
 };
 
 // ---------- inquadrature ----------
-type ShotFn = (f: number, at: (t: number) => number, dur: number) => React.ReactNode;
-type Shot = {a: number; render: ShotFn; flash?: boolean};
-const Punch: React.FC<{children: React.ReactNode; flash?: boolean}> = ({children, flash}) => {
+export type ShotFn = (f: number, at: (t: number) => number, dur: number) => React.ReactNode;
+export type Shot = {a: number; render: ShotFn; flash?: boolean};
+export const Punch: React.FC<{children: React.ReactNode; flash?: boolean}> = ({children, flash}) => {
   const f = useCurrentFrame();
   const s = interpolate(f, [0, 7], [1.07, 1], {...clamp, easing: Easing.out(Easing.cubic)});
   return (
@@ -185,7 +185,7 @@ const Punch: React.FC<{children: React.ReactNode; flash?: boolean}> = ({children
     </AbsoluteFill>
   );
 };
-const Local: React.FC<{a: number; dur: number; render: ShotFn}> = ({a, dur, render}) => {
+export const Local: React.FC<{a: number; dur: number; render: ShotFn}> = ({a, dur, render}) => {
   const f = useCurrentFrame();
   return <>{render(f, (t) => fr(t) - fr(a), dur)}</>;
 };
