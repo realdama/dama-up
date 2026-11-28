@@ -121,6 +121,15 @@ Ordine di lavoro fisso (mai saltare un passo, mai rifare il render completo più
 - Sottotitoli: Inter Black bianco, 1–2 parole, parola attiva arancione #FFB447 al 115 %, y≈1400, spazio per parola
   0,3 + 0,05×lettere em (mai "attaccati"), errori di trascrizione corretti a mano, nascosti in hook/checklist/sondaggio/
   logo (solo da quando il titolo è a schermo: mai voce senza testo). Niente testo sotto y 1550, lato destro libero.
+  Ogni gruppo resta a schermo ALMENO 0,3 s (sotto sembra una parola saltata: l'utente "il testo deve essere completo"):
+  i gruppi troppo brevi si uniscono al vicino fino a 3 parole/13 lettere (eccezione 16 lettere o 4 parole corte), vedi
+  `remotion/src/serie/prepara_serie.py`. Controllo automatico: testo dei sottotitoli = parole della voce (tranne
+  correzioni volute) e durata minima. Le correzioni di testo valgono SOLO nel loro contesto (bug 29/11: "il paese
+  chiama" → "CHE AMA" applicato anche a "si chiama così" → sottotitolo "SI CHE AMA PROPRIO COSÌ").
+  IMPAGINAZIONE (controllo 29/11): oggetti 3D larghi al massimo 900 px (il muso non deve uscire), testo sull'arco dei
+  sigilli ≤ 14 caratteri, cifre grandi ≤ 940 px di larghezza, niente sotto y 1330 oltre ai sottotitoli, schede foto
+  almeno 20 px sotto il titolo (e sotto il suo sottotitolo in corsivo) e didascalia staccata dalle scritte sotto.
+  Controllo a vista OBBLIGATORIO: un fotogramma per inquadratura (all'80% della durata) a 480 px, fogli 4x3.
   MAI `WebkitTextStroke` sui testi Inter Black: disegna rettangolini dentro A, P, R (contorni sovrapposti del font);
   per il contorno usare solo `textShadow`.
 - **Mai momenti vuoti**: in ogni istante un titolo o un elemento legato a ciò che si dice.

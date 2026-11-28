@@ -64,7 +64,7 @@ const SHOTS: Shot[] = [
   </>)},
   {a: T('più') - 0.05, flash: true, render: (f) => (<>
     <OceanBack />
-    <Big3D lf={f} y={720} size={150} gold>$ <Count lf={f} to={3000000} frames={26} />+</Big3D>
+    <Big3D lf={f} y={720} size={126} gold>$ <Count lf={f} to={3000000} frames={26} />+</Big3D>
     <Small lf={f - 14} y={850} size={44} color="#fff">510 MILIONI DI YEN</Small>
   </>)},
   {a: wa('è', 16.4) - 0.13, flash: true, render: (f, at, d) => (<>
@@ -112,7 +112,7 @@ const SHOTS: Shot[] = [
   </>)},
   {a: wa('un', 43.5) - 0.08, flash: true, render: (f) => (<>
     <OceanBack />
-    <Card3D lf={f} src="serie/rosso_appeso.jpg" y={380} h={760} pos="50% 40%" cap="Tonno rosso gigante vero (Nuova Scozia, Canada)" />
+    <Card3D lf={f} src="serie/rosso_appeso.jpg" y={405} h={720} pos="50% 40%" cap="Tonno rosso gigante vero (Nuova Scozia, Canada)" />
     <Tag lf={f}>NON SI COMPRA PER GUARDARLO</Tag>
   </>)},
   {a: T('ma') - 0.05, flash: true, render: (f, at, d) => (<>
@@ -127,7 +127,7 @@ const SHOTS: Shot[] = [
   {a: wa('ma', 52.5) - 0.08, flash: true, render: (f, at, d) => (<>
     <FullClip lf={f} src="rays" start={3} dim={0.1} dur={d} />
     <Tag lf={f}>ANNI DI OCEANO</Tag>
-    <Tuna lf={f + 6} sp3="rosso" x={W / 2} y={880} w={980} />
+    <Tuna lf={f + 6} sp3="rosso" x={W / 2} y={880} w={900} />
   </>)},
   {a: T('secoli'), flash: true, render: (f) => (<>
     <OceanBack />
@@ -157,7 +157,7 @@ const SHOTS: Shot[] = [
   {a: T('mentre'), flash: true, render: (f, at) => (<>
     <OceanBack />
     <Tag lf={f}>TONNO OBESO</Tag>
-    <Tuna lf={f + 8} sp3="obeso" x={W / 2} y={720} w={920} />
+    <Tuna lf={f + 8} sp3="obeso" x={W / 2} y={720} w={900} />
     {f >= at(w('sushi')) && <Big3D lf={f - at(w('sushi'))} y={1080} size={96} gold>SUSHI E TARTARE</Big3D>}
   </>)},
   {a: wa('un', 70.8) - 0.08, flash: true, render: (f) => (<>

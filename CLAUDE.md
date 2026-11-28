@@ -145,6 +145,14 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
   J. C. Caicedo, Galápagos), pinna gialla tenuto in barca (iNat C. Wolf, Baja California). Scartata una foto iNat con
   watermark di un altro fotografo. BUG trovato anche nel video consegnato prima: `WebkitTextStroke` sui sottotitoli
   disegnava rettangolini dentro A/P/R → tolto. Render completo 8 min + 2 tratti rifatti con `ranges.mjs`/`splice_ranges.py`.
+  - v4 ("ricontrolla immagini e testo, tutto deve essere completo"): confronto automatico sottotitoli/parole → ERRORE vero:
+    "SI CHE AMA PROPRIO COSÌ" (la correzione "paese che ama" valeva per ogni "chiama") → corretto; 43 gruppi restavano a
+    schermo 0,09-0,25 s (parole che sembravano saltate) → uniti, ora minimo 0,30 s, mediana 0,62 s. Scritte a schermo
+    rilette tutte dal codice; un fotogramma per inquadratura a 480 px controllato a vista (`pipeline/shot_sheets.py`:
+    80% di ogni inquadratura, fogli 4x3) → altri 7 difetti corretti: testo del sigillo ICCAT tagliato dall'arco
+    ("ATLANTICO · MEDITERRANEO" → "PER I TONNI"), tonni 3D larghi 980-1060 px col muso fuori dal bordo (ora max 900),
+    "OGNUNO CON I SUOI SEGRETI" sopra il primo tonno, schede foto che toccavano titoli/didascalie, scala della profondità
+    che finiva sotto i sottotitoli, "$ 3.000.000+" largo quanto lo schermo.
 - 2026-11-28 (sera) — "La famiglia del tonno" VIDEO INTERO 3:29 (`remotion/src/serie/Intero.tsx`, Composition TonnoIntero,
   `videos/tonno-intero.mp4`). L'utente: "il video deve essere INTERO, immagini veritiere, audio buono, niente sovrapposizioni,
   velocità uniforme da TikTok, veloce e senza sprecare crediti". Fatto riusando le scene delle 3 parti (già controllate a

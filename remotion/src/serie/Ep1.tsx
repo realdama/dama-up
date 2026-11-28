@@ -64,8 +64,8 @@ const SHOTS: Shot[] = [
   {a: T('tre'), render: (f, at) => (<>
     <OceanBack />
     <Big3D lf={f} y={430} size={170} gold>3 TONNI</Big3D>
-    <Lineup lf={f + 14} y={890} labels={false} gap={250} w={640} />
-    <Small lf={f - at(w('ognuno'))} y={540} size={44}>OGNUNO CON I SUOI SEGRETI</Small>
+    <Lineup lf={f + 14} y={955} labels={false} gap={245} w={620} />
+    <Small lf={f - at(w('ognuno'))} y={530} size={44}>OGNUNO CON I SUOI SEGRETI</Small>
   </>)},
   {a: T('uno'), render: (f) => (<>
     <OceanBack dark={0.35} />
@@ -85,12 +85,12 @@ const SHOTS: Shot[] = [
   {a: T('partiamo'), flash: true, render: (f, at) => (<>
     <OceanBack />
     <Tag lf={f} sub="Thunnus thynnus">1 · IL TONNO ROSSO</Tag>
-    <Tuna lf={f + 10} sp3="rosso" x={W / 2} y={880} w={1060} />
+    <Tuna lf={f + 10} sp3="rosso" x={W / 2} y={880} w={900} />
     <Small lf={f - at(w('capofamiglia'))} y={1150} size={48} color={GOLD_L}>IL CAPOFAMIGLIA</Small>
   </>)},
   {a: T('che', 2), render: (f, at) => (<>
     <OceanBack />
-    <Card3D lf={f} src="serie/rosso_adulto.jpg" y={380} h={720} pos="50% 42%" cap="Un tonno rosso adulto, foto reale" />
+    <Card3D lf={f} src="serie/rosso_adulto.jpg" y={370} h={640} pos="50% 42%" cap="Un tonno rosso adulto, foto reale" />
     {f >= at(w('re')) && <Big3D lf={f - at(w('re'))} y={1190} size={96} gold>👑 IL RE DEL MARE</Big3D>}
   </>)},
   {a: T('lungo') - 0.05, flash: true, render: (f) => (<>
@@ -105,19 +105,19 @@ const SHOTS: Shot[] = [
   </>)},
   {a: T('può'), render: (f, at) => (<>
     <OceanBack />
-    <Card3D lf={f} src="serie/rosso_appeso.jpg" y={330} h={720} pos="50% 40%" cap="Un tonno rosso gigante vero (Nuova Scozia, Canada)" />
+    <Card3D lf={f} src="serie/rosso_appeso.jpg" y={330} h={670} pos="50% 40%" cap="Un tonno rosso gigante vero (Nuova Scozia, Canada)" />
     {f >= at(w('40')) - 4 && <Big3D lf={f - at(w('40')) + 4} y={1200} size={130} gold>FINO A 40 ANNI</Big3D>}
   </>)},
   // SUPERPOTERE
   {a: T('il', 4), flash: true, render: (f, at) => (<>
     <OceanBack />
     <Tag lf={f}>IL SUPERPOTERE</Tag>
-    <Tuna lf={f + 10} sp3="rosso" x={W / 2} y={860} w={1060} glow={f > at(w('superpotere')) ? 'rgba(255,180,71,.55)' : undefined} />
+    <Tuna lf={f + 10} sp3="rosso" x={W / 2} y={860} w={900} glow={f > at(w('superpotere')) ? 'rgba(255,180,71,.55)' : undefined} />
   </>)},
   {a: T('pochi'), flash: true, render: (f) => (<>
     <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 45%, #1a1660 0%, #070726 70%)'}} />
     <Tag lf={f} sub="termocamera · esempio">SANGUE CALDO</Tag>
-    <Tuna lf={f + 10} sp3="rosso" mode="thermal" x={W / 2} y={860} w={1060} />
+    <Tuna lf={f + 10} sp3="rosso" mode="thermal" x={W / 2} y={860} w={900} />
   </>)},
   {a: T('il', 5), render: (f) => (<>
     <OceanBack />
@@ -151,7 +151,7 @@ const SHOTS: Shot[] = [
   {a: T('il', 7), render: (f) => (<>
     <OceanBack dark={0.45} />
     <Tag lf={f}>UNA VITA NON FACILE</Tag>
-    <Tuna lf={f + 10} sp3="rosso" x={W / 2} y={880} w={980} />
+    <Tuna lf={f + 10} sp3="rosso" x={W / 2} y={880} w={900} />
   </>)},
   {a: T('circa'), flash: true, render: (f) => (<>
     <OceanBack dark={0.3} />
@@ -176,7 +176,7 @@ const SHOTS: Shot[] = [
   {a: wa('a', 62.0) - 0.13, flash: true, render: (f, at) => (<>
     <OceanBack />
     <Tag lf={f}>A CONTROLLARE TUTTO</Tag>
-    <SealFlip lf={f + 2} x={540} y={850} size={420} top="COMMISSIONE" main="ICCAT" bottom="ATLANTICO · MEDITERRANEO" />
+    <SealFlip lf={f + 2} x={540} y={850} size={420} top="COMMISSIONE" main="ICCAT" bottom="PER I TONNI" />
   </>)},
   {a: T('protegge') - 0.4, render: (f, at) => (<>
     <Map3D f={f} at={at} camA={{cx: -2400, cy: -4300, w: 13000}} pins={[{k: 'atl', label: 'ATLANTICO', t: w("dell'atlantico"), side: 'l'}, {k: 'med', label: 'MEDITERRANEO', t: w('mediterraneo'), side: 'l'}]} />
@@ -184,7 +184,7 @@ const SHOTS: Shot[] = [
   </>)},
   {a: T('ogni', 2), flash: true, render: (f) => (<>
     <OceanBack />
-    <Card3D lf={f} src="serie/rosso_pescato.jpg" y={380} h={780} pos="50% 40%" cap="Tonno rosso appena pescato" />
+    <Card3D lf={f} src="serie/rosso_pescato.jpg" y={405} h={740} pos="50% 40%" cap="Tonno rosso appena pescato" />
     <Tag lf={f}>OGNI TONNO ROSSO PESCATO</Tag>
   </>)},
   {a: T('chiamato'), flash: true, render: (f) => (<>

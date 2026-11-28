@@ -229,18 +229,18 @@ export const Depth: React.FC<{lf: number; to: number; marks?: {m: number; label:
   return (
     <>
       <AbsoluteFill style={{background: `rgba(1,5,12,${0.75 * p})`, zIndex: 18}} />
-      <div style={{position: 'absolute', right: 120, top: 360, width: 10, height: 1000, background: 'rgba(255,255,255,.25)', zIndex: 26}}>
+      <div style={{position: 'absolute', right: 120, top: 380, width: 10, height: 800, background: 'rgba(255,255,255,.25)', zIndex: 26}}>
         {[0, 0.25, 0.5, 0.75, 1].map((q) => (
-          <div key={q} style={{position: 'absolute', left: -20, top: 1000 * q, width: 50, height: 3, background: 'rgba(255,255,255,.5)'}}>
+          <div key={q} style={{position: 'absolute', left: -20, top: 800 * q, width: 50, height: 3, background: 'rgba(255,255,255,.5)'}}>
             <div style={{position: 'absolute', right: 60, top: -18, fontFamily: 'Inter', fontWeight: 700, fontSize: 30, color: '#cfe3f7', whiteSpace: 'nowrap'}}>{Math.round(to * q)} m</div>
           </div>
         ))}
-        <div style={{position: 'absolute', left: -14, top: 1000 * p - 19, width: 38, height: 38, borderRadius: 19, background: ORANGE, border: '4px solid #fff', boxShadow: '0 0 20px rgba(255,180,71,.9)'}} />
+        <div style={{position: 'absolute', left: -14, top: 800 * p - 19, width: 38, height: 38, borderRadius: 19, background: ORANGE, border: '4px solid #fff', boxShadow: '0 0 20px rgba(255,180,71,.9)'}} />
         {marks.map((mk, i) => (
-          <div key={i} style={{position: 'absolute', right: 40, top: (1000 * mk.m) / to - 26, whiteSpace: 'nowrap', background: CREAM, color: INK, border: `3px solid ${mk.color}`, borderRadius: 10, padding: '4px 12px', fontFamily: 'Inter', fontWeight: 900, fontSize: 30, opacity: p * to >= mk.m ? 1 : 0}}>{mk.label}</div>
+          <div key={i} style={{position: 'absolute', right: 40, top: (800 * mk.m) / to - 26, whiteSpace: 'nowrap', background: CREAM, color: INK, border: `3px solid ${mk.color}`, borderRadius: 10, padding: '4px 12px', fontFamily: 'Inter', fontWeight: 900, fontSize: 30, opacity: p * to >= mk.m ? 1 : 0}}>{mk.label}</div>
         ))}
       </div>
-      <div style={{position: 'absolute', left: 70, top: 1180, fontFamily: 'Inter', fontWeight: 900, fontSize: 120, color: '#fff', textShadow: extrude('#1b3a5a', 7), zIndex: 26}}>-{fmt(m)} m</div>
+      <div style={{position: 'absolute', left: 70, top: 1050, fontFamily: 'Inter', fontWeight: 900, fontSize: 110, color: '#fff', textShadow: extrude('#1b3a5a', 7), zIndex: 26}}>-{fmt(m)} m</div>
     </>
   );
 };

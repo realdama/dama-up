@@ -56,7 +56,7 @@ const SHOTS: Shot[] = [
   </>)},
   {a: T('il', 3), flash: true, render: (f) => (<>
     <OceanBack />
-    <Card3D lf={f} src="vr2_gialla.jpg" y={430} h={560} pos="50% 50%" cap="Pinna gialla vero: pinne e pinnule gialle" />
+    <Card3D lf={f} src="vr2_gialla.jpg" y={460} h={560} pos="50% 50%" cap="Pinna gialla vero: pinne e pinnule gialle" />
     <Tag lf={f} sub="Thunnus albacares">2 · PINNA GIALLA</Tag>
   </>)},
   {a: T('è'), flash: true, render: (f) => (<>
@@ -67,7 +67,7 @@ const SHOTS: Shot[] = [
   {a: T('si'), flash: true, render: (f, at) => (<>
     <OceanBack />
     <Tag lf={f}>SI RICONOSCE FACILMENTE</Tag>
-    <Tuna lf={f + 10} sp3="gialla" x={W / 2} y={860} w={1060} glow={f > at(w('pinne')) ? 'rgba(242,194,48,.7)' : undefined} />
+    <Tuna lf={f + 10} sp3="gialla" x={W / 2} y={860} w={900} glow={f > at(w('pinne')) ? 'rgba(242,194,48,.7)' : undefined} />
     {f >= at(w('pinne')) && <Small lf={f - at(w('pinne'))} y={1150} size={52} color={C_GIALLA}>↑ PINNE GIALLE ↓</Small>}
   </>)},
   {a: T('ha'), flash: true, render: (f) => (<>
@@ -99,12 +99,12 @@ const SHOTS: Shot[] = [
   {a: T('troviamo'), render: (f) => (<>
     <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 50%, #0b2a4a 0%, #01060d 70%)'}} />
     <Tag lf={f}>IL PIÙ MISTERIOSO</Tag>
-    <div style={{opacity: 0.45}}><Tuna lf={f + 10} sp3="obeso" x={W / 2} y={880} w={1000} /></div>
+    <div style={{opacity: 0.45}}><Tuna lf={f + 10} sp3="obeso" x={W / 2} y={880} w={900} /></div>
     <Big3D lf={f - 10} y={880} size={240} color="#ffd46b">?</Big3D>
   </>)},
   {a: wa('il', 26.9) - 0.08, flash: true, render: (f, at) => (<>
     <OceanBack />
-    <Card3D lf={f} src="vr2_obeso.jpg" y={430} h={520} pos="50% 50%" cap="Tonno obeso vero: occhio grande, corpo alto" />
+    <Card3D lf={f} src="vr2_obeso.jpg" y={460} h={520} pos="50% 50%" cap="Tonno obeso vero: occhio grande, corpo alto" />
     <Tag lf={f} sub="Thunnus obesus · in inglese «bigeye»">3 · TONNO OBESO</Tag>
     {f >= at(w('chiama')) && <Small lf={f - at(w('chiama'))} y={1120} size={50} color={GOLD_L}>SI CHIAMA DAVVERO COSÌ</Small>}
   </>)},

@@ -45,7 +45,7 @@ def prepara(n):
             Dd[k:k + 2] = [{'w': 'sai', 't': 'SAI', 's': Dd[k]['s'], 'e': Dd[k + 1]['e']}]
         elif a == 'perché' and b == 'il' and c == 'paese':
             Dd[k].update(t='PERCHÉ È')
-        elif a == 'chiama':
+        elif a == 'chiama' and k >= 1 and Dd[k - 1]['w'] == 'paese':  # SOLO "il paese che ama" (non "si chiama così")
             Dd[k:k + 1] = [{'w': 'che', 't': 'CHE', 's': Dd[k]['s'], 'e': round((Dd[k]['s'] + Dd[k]['e']) / 2, 3)},
                            {'w': 'ama', 't': 'AMA', 's': round((Dd[k]['s'] + Dd[k]['e']) / 2, 3), 'e': Dd[k]['e']}]
         elif a == 'i' and b == 'sashimi':
@@ -64,6 +64,31 @@ def prepara(n):
                 G.append([a]); k += 1; continue
             G.append([a, b]); k += 2; continue
         G.append([a]); k += 1
+    # 29/11 ("il testo deve essere completo"): nessun gruppo deve restare a schermo meno di MINVIS s, altrimenti le parole
+    # passano troppo in fretta e sembrano saltate. Un gruppo troppo breve si unisce al successivo (o al precedente) se il
+    # risultato resta corto: al massimo 3 parole e 13 lettere (es. "CHE È IL"); il carattere resta ≥ 78 px.
+    MINVIS = 0.3
+    def vis(i):
+        nx = G[i + 1][0]['s'] if i + 1 < len(G) else 1e9
+        return min(nx, G[i][-1]['e'] + 0.4) - (G[i][0]['s'] - 0.03)
+    for LET in (13, 16):  # prima unioni corte; solo per i casi rimasti fino a 16 lettere (carattere ≈ 68 px)
+        ok = lambda g: (len(g) <= 3 and sum(len(x['t']) for x in g) <= LET) or (len(g) == 4 and sum(len(x['t']) for x in g) <= 11)
+        changed = True
+        while changed:
+            changed = False
+            for i in range(len(G)):
+                if vis(i) >= MINVIS: continue
+                if i + 1 < len(G) and ok(G[i] + G[i + 1]) and G[i + 1][0]['s'] - G[i][-1]['e'] < 0.25:
+                    G[i:i + 2] = [G[i] + G[i + 1]]; changed = True; break
+                if i > 0 and ok(G[i - 1] + G[i]) and G[i][0]['s'] - G[i - 1][-1]['e'] < 0.25:
+                    G[i - 1:i + 1] = [G[i - 1] + G[i]]; changed = True; break
+                # prende in prestito la prima parola del gruppo dopo (es. "HA DUE" + "OCCHI" | "ENORMI")
+                if i + 1 < len(G) and len(G[i + 1]) >= 2 and ok(G[i] + G[i + 1][:1]) and G[i + 1][0]['s'] - G[i][-1]['e'] < 0.25:
+                    old = [list(G[i]), list(G[i + 1])]; G[i] = G[i] + G[i + 1][:1]; G[i + 1] = G[i + 1][1:]
+                    if vis(i) >= MINVIS - 0.05 and vis(i + 1) >= MINVIS: changed = True; break
+                    G[i], G[i + 1] = old
+    corti = [(round(G[i][0]['s'], 2), ' '.join(x['t'] for x in G[i]), round(vis(i), 2)) for i in range(len(G)) if vis(i) < MINVIS]
+    if corti: print(f'ep{n}: gruppi ancora brevi', corti)
     json.dump([[{'t': x['t'], 's': x['s'], 'e': x['e']} for x in g] for g in G], open(f'{HERE}/ep{n}_gruppi.json', 'w'), ensure_ascii=False, indent=0)
     print(f'ep{n}: {len(out)} parole, {len(G)} gruppi | ' + ' '.join(x['t'] for x in Dd)[:400])
 
