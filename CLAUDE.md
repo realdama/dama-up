@@ -136,6 +136,34 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
 - `videos/`: MP4 finali consegnati.
 
 ## Storico video
+- 2026-11-28 (pom.) — "La famiglia del tonno" in SERIE DI 3 VIDEO (`remotion/src/serie/`, Composition SerieEp1/2/3, Still
+  SerieCover). L'utente sul Tonno completo: "audio pessimo, fasi iper lente e fasi veloci; grafiche da rifare; pieno di errori;
+  voglio video virali" → scelte sue: 3 video con frasi INTERE, "pescivendolo" giusto, INFOGRAFICA 3D MARINA + immagini
+  REALI + esempi REALISTICI; poi "leva le scritte episodio": MAI "EP. 1/3", "EPISODIO 2", "segui la serie" a schermo.
+  - Cause dell'audio "a scatti": 14 pause da 0,7-1,5 s tra i tratti (video fermo) + vocali registrati a velocità diverse
+    (Tonno 8/10/11 ≈ 4,7 sill/s, Tonno 3/12 ≈ 6,3). Nuova voce `pipeline/voce_serie.py` dai 12 vocali ORIGINALI:
+    DFN24 → pause solo su silenzio vero o tratto debole ≥0,22 s vicino a punteggiatura (fine frase 0,28 / virgola 0,17 /
+    parola 0,09, tra vocali 0,18) → velocità per frase misurata sul SEGNALE (nuclei sillabici), atempo leggero 0,94-1,08
+    (esponente 0,6, solo oltre il 4%) → volume per frase ±6 dB + passata lenta 1,2 s ±3 dB. Risultato: pause 0,25-0,36 s,
+    velocità dev 0,24-0,39 sill/s, volume voce dev 0,6-0,7 dB su 3 s, mix LRA 1,8-2,0, -13,2 LUFS.
+    Provati e SCARTATI: atempo forte (DNSMOS -0,12), Rubber Band R2/R3 (peggio di atempo).
+  - DNSMOS dopo l'accorciamento dei respiri scende di ~0,1 rispetto all'originale con pause lunghe: è l'effetto delle pause,
+    non di artefatti (Whisper uguale). "donnare", "tonno beso", "Dama Reserva" sono la pronuncia ORIGINALE (verificato).
+  - "pescivendolo": nel vocale Tonno 5 l'utente dice davvero "pescivendito". 41 innesti provati (pescivend + "olo" di
+    "piccolo", su voce pulita e grezza): Whisper sente "pescivello/pescivillo". Serve una nuova registrazione della frase.
+  - 3D: tonni procedurali three.js (`serie/Tuna3D.tsx`, anatomia per specie) PRE-RENDERIZZATI una volta (`serie/Asset3D.tsx`
+    → `public/s3d/*_swim.webm` VP9 con alfa, `*_side.png`, termocamera). Render 3D di tutto il video: 1,6 s/fotogramma
+    (troppo); con le clip pre-renderizzate il video torna a ~0,5 s/fotogramma. WebGL: `CHROMIUM_WEBGL_RENDERER=lavapipe`
+    + `--gl=angle` (lavapipe più veloce di swangle). Mappe "3D" con prospettiva CSS (`Map3D`, `GlobeMap`).
+  - La mappa del mondo del progetto (`tn_map_world.png`) NON arriva al Giappone: nuova `img/serie/mondo_asia.png`
+    (Natural Earth 50m, equirettangolare -100..160°, 20 px/grado; raw.githubusercontent.com ok, github.com/raw 403).
+  - Foto reali nuove (verificate): tonni rossi giganti appesi accanto a persone (iNaturalist research grade, Nuova Scozia e
+    Massachusetts, CC BY), mucca adulta (Pexels, esempio "600 kg"), tonnara di Portoscuso, asta del tonno a Toyosu (foto
+    dalla galleria visitatori), ventresca (Wikimedia CC BY-SA → crediti sul logo). Il "Valencia Public Market" di Commons
+    è nelle FILIPPINE: scartato. Numeri a schermo verificati: muscoli fino a +21 °C (tonni grandi), obeso di giorno
+    300-500 m, Roma-Tokyo ≈ 9.850 km, traversata oltre 6.000 km, record precedente 2019 = 334 mln yen.
+  - Rete: Openverse bloccato ~4 h dopo 4 query; API Commons in 429 (le anteprime upload.wikimedia.org vanno solo a
+    larghezze standard 960/1280); Perplexity, Tavily e Firecrawl rispondono 401 (chiavi da rifare), WebSearch funziona.
 - 2026-11-28 — Strumenti salvati: script dell'ambiente dama-up ora installa anche faster-whisper, speechmos, librosa,
   soundfile, yt-dlp, pytsmod (--no-deps, altrimenti abbassa numpy/librosa e librosa non si importa), `npm ci` di
   remotion e il plugin claude-video-vision (backend "gemini-api" nel config: GEMINI_API_KEY nell'ambiente, host

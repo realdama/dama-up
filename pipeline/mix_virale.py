@@ -59,6 +59,11 @@ def main():
     for a, b in json.load(open(sys.argv[5])).get('muto', []):
         A, B, R = int(a * SR), int(b * SR), int(0.08 * SR)
         duck[A:B] *= 0.06; duck[A - R:A] *= np.linspace(1, 0.06, R); duck[B:B + R] *= np.linspace(0.06, 1, R)
+    # coda senza voce (cartolina dell'episodio successivo, logo): musica più alta, così il volume resta costante (LRA)
+    for a, b, db in json.load(open(sys.argv[5])).get('boost', []):
+        A, B, R = int(a * SR), min(len(duck), int(b * SR)), int(0.3 * SR)
+        gg = np.ones(len(duck)); gg[A:B] = 10 ** (db / 20); gg[A:A + R] = np.linspace(1, 10 ** (db / 20), R)
+        duck = duck * gg
     # effetti
     cj = json.load(open(cj)); fx = np.zeros(len(v)); rng = np.random.default_rng(7)
     # whoosh sui tagli, ma MAI sopra le parole delicate (un whoosh sul "-lo" faceva sentire "pescivennilo")

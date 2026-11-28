@@ -18,6 +18,12 @@ import {TnFinal, TN5_TOTAL} from './tonno/TnFinal';
 import {TonnoViral, VR_TOTAL} from './viral/Viral';
 import {TonnoCompleto, TC_TOTAL} from './completo/Completo';
 import {MapStill, MAPS} from './tonno/Kit';
+import {Test3D} from './serie/Test3D';
+import {Asset3D} from './serie/Asset3D';
+import {E1_TOTAL, Ep1} from './serie/Ep1';
+import {E2_TOTAL, Ep2} from './serie/Ep2';
+import {E3_TOTAL, Ep3} from './serie/Ep3';
+import {Copertina} from './serie/Copertina';
 
 export const Root: React.FC = () => (
   <>
@@ -32,6 +38,12 @@ export const Root: React.FC = () => (
     <Composition id="Tonno3" component={Tonno3} durationInFrames={Math.round(T3_TOTAL * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="Tonno4" component={Tonno4} durationInFrames={Math.round(T4_TOTAL * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="TonnoViral" component={TonnoViral} durationInFrames={Math.round(VR_TOTAL * FPS)} fps={FPS} width={W} height={H} />
+    <Composition id="SerieEp1" component={Ep1} durationInFrames={Math.round(E1_TOTAL * FPS)} fps={FPS} width={W} height={H} />
+    <Composition id="SerieEp2" component={Ep2} durationInFrames={Math.round(E2_TOTAL * FPS)} fps={FPS} width={W} height={H} />
+    <Composition id="SerieEp3" component={Ep3} durationInFrames={Math.round(E3_TOTAL * FPS)} fps={FPS} width={W} height={H} />
+    <Still id="SerieCover" component={Copertina} width={W} height={H} defaultProps={{n: 1}} />
+    <Composition id="Asset3D" component={Asset3D} durationInFrames={48} fps={FPS} width={1080} height={640} defaultProps={{sp: 'rosso' as const, mode: 'swim' as const}} />
+    <Composition id="Test3D" component={Test3D} durationInFrames={90} fps={FPS} width={W} height={H} />
     <Composition id="TonnoCompleto" component={TonnoCompleto} durationInFrames={Math.round(TC_TOTAL * FPS)} fps={FPS} width={W} height={H} />
     <Still id="Tn4Cover" component={Tn4Cover} width={W} height={H} />
     <Still id="Tn4Shade" component={Shade4Still} width={W} height={H} />

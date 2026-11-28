@@ -49,6 +49,14 @@ Ordine di lavoro fisso (mai saltare un passo, mai rifare il render completo più
   tenerlo e segnalarlo. Le cifre a schermo devono coincidere con la fonte (arrotondamenti dichiarati con "≈").
 - Fatti già verificati sono in `CLAUDE.md` (gambero rosso/viola, tonno: ICCAT 2006, eBCD, quote 2026-28, Toyosu 2026…).
 
+## 2-bis. Regole aggiunte il 28/11/2026 (serie del tonno)
+- MAI scritte tipo "EP. 1/3", "EPISODIO 2", "segui la serie" nel video: deve sembrare un video professionale unico.
+- Stile scelto dall'utente: INFOGRAFICA 3D MARINA + foto/video REALI + esempi REALISTICI (es. 600 kg = una mucca vera;
+  tonno gigante vero accanto a persone; villa vera; asta vera di Toyosu). Kit: `remotion/src/serie/Kit5.tsx`.
+- Voce: usare `pipeline/voce_serie.py` (vedi CLAUDE.md): niente pause lunghe, velocità uniforme per frase misurata sul segnale.
+- Se nel vocale una parola è pronunciata male, chiedere SUBITO all'utente un vocale corto con la frase giusta: gli innesti
+  di sillabe non hanno funzionato ("pescivendolo").
+
 ## 3. Audio — catena ATTUALE (approvata con "La famiglia del tonno")
 1. **Più vocali** → unirli in ordine numerico (`pipeline/unisci_vocali.py`), stacco 0,28 s, livello pareggiato per file.
 2. **Pulizia**: DeepFilterNet3 (`pipeline/dfn_run.py`, `atten_lim 24`). In alternativa da CONFRONTARE (mai alla cieca):
