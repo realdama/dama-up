@@ -90,7 +90,11 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
   skill di progetto `8-bit-orbit-video-template` (open-design, stile pixel). Plugin/connettori (watch-video, letmewatch,
   earshot, Adobe/Firefly, HyperFrames by HeyGen) si attivano SOLO dall'utente su claude.ai (Personalizza); `/plugin` non
   esiste nelle sessioni cloud. claude-video-vision (GitHub jordanrendric) va installato da Claude Code sul computer
-  dell'utente: qui l'avvio del suo server è stato bloccato dal controllo di sicurezza. mlx-whisper solo su Mac Apple.
+  dell'utente; ora è installato anche nel PROGETTO (`.claude/settings.json`, comando `claude plugin install ... --scope
+  project`): si carica dalla sessione successiva, ma il suo server chiede Node 24 (qui Node 22) e un motore audio
+  (whisper.cpp o chiave Gemini). Connettore HyperFrames by HeyGen collegato (da Claude Code compose/render sono disattivati:
+  usare le skill locali `hyperframes`, `hyperframes-cli`, `media-use`, `remotion-to-hyperframes` in `.claude/skills`).
+  mlx-whisper solo su Mac Apple.
   OpenMontage non è su npm; `headroom-ai` è un
   compressore di contesto per LLM (non serve al montaggio). yt-dlp installato ma non usato:
   i video YouTube non sono CC0.
