@@ -14,6 +14,11 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
 - File pesanti (vocali, voce, mix, MP4) da salvare in `media/<video>/` (FLAC, MP4 in pezzi da 95 MB): il contenitore
   cloud si cancella. Il 28/11 l'MP4 di "Tonno completo", voce e mix erano solo nel contenitore della sessione precedente.
 
+## VIDEO DI SUCCESSO (28/11/2026, indicato dall'utente): "Rosso o viola?" (18/11, 76 s, `videos/rosso-o-viola.mp4`)
+- È il modello da seguire: gancio a dilemma A vs B con due foto vere, un'infografica per ogni frase che si costruisce
+  sulle parole, informazioni utili per chi compra (dove, calibro, perché costa, aste vicine), finale TEAM A / TEAM B
+  con "scrivilo nei commenti". Dettagli nella skill, sez. 0-bis. (Il tonno intero è 3:29: quasi 3 volte più lungo.)
+
 ## Stile definitivo (riferimento: "Gambero rosso di Mazara", nov. 2026)
 - REGOLA 27/11/2026 (vale per tutti i video): concept grafico UNICO per ogni video, legato alla storia, ma SEMPRE in
   STILE MARINO (blu notte/oceano/azzurro, corallo, ottone; carte nautiche, oblò, onde, corde, bandiere). Colori epici,

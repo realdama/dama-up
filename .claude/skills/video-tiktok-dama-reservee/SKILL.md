@@ -25,6 +25,23 @@ Ordine di lavoro fisso (mai saltare un passo, mai rifare il render completo più
 7. **Controllo finale** (sez. 9) sull'MP4 vero, poi consegna con un unico messaggio (MP4 + copertina + didascalia + esito dei controlli).
 8. **Salvare i file pesanti** (sez. 10) prima di chiudere: il contenitore cloud si cancella e con lui voce, mix e MP4.
 
+## 0-bis. LA FORMULA CHE HA FUNZIONATO (video di successo indicato dall'utente il 28/11: "Rosso o viola?", 76 s)
+Usarla come modello per ogni nuovo video (`videos/rosso-o-viola.mp4`, codice `remotion/src/rv/`):
+1. **Durata ~75 s**, un solo tema. Contenuti lunghi (es. il tonno 3:29) restano possibili se l'utente li chiede, ma il
+   formato che ha avuto successo è corto.
+2. **Gancio = DILEMMA A vs B** nei primi 2 s: due foto VERE a schermo diviso con "VS", domanda ("QUALE SCEGLI?") e due
+   scritte in sequenza ("SEMBRANO CUGINI…" → "MA NON SONO UGUALI!").
+3. **Ogni frase ha la sua infografica che si costruisce SULLE PAROLE** (un elemento nuovo circa ogni secondo): carta
+   identikit con foto vera + nome latino + ✓ che compaiono sulle parole; mappe con segnaposti che si accendono quando
+   la voce nomina il luogo; vassoio 1 KG per il calibro; barra UE con STOP + calendario giorni; anno + barra -6 %;
+   catena "meno pesca → meno prodotto → prezzi più alti"; timbri RARO / SELVAGGIO / PROTETTO.
+4. **Informazioni utili a chi compra**: dove si pesca e dove si trova, come si sceglie (calibro = pezzi/kg), perché
+   costa (quote UE, giorni di pesca), dove comprarlo VICINO allo spettatore (aste del Lazio: Civitavecchia, Fiumicino,
+   Anzio), per chi è ("per chi ama il crudo").
+5. **Finale che fa commentare**: schermo diviso TEAM A / TEAM B con "?" + "SCRIVILO NEI COMMENTI", poi logo.
+6. Voce continua (~3 parole/s, nessuna pausa oltre 0,35 s), sottotitoli 1-2 parole, transizioni a scia diagonale nei
+   colori dei due protagonisti, foto vere sullo sfondo.
+
 ## 1. Le richieste fisse dell'utente
 0. **PROFESSIONALE e di lusso**. Bocciati come "non professionali": "Diario di bordo" (carta, scrittura a mano, Post-it,
    omini), stile pixel/8-bit, musica sintetizzata in numpy. Stile approvato: **documentario premium marino** (sez. 5).
