@@ -7,6 +7,13 @@ claude.ai in `skills-upload/video-tiktok-dama-reservee.zip`: la skill è il rias
 Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, yt-dlp, headroom
 (ruoli nella sezione 0 della skill). Risposte all'utente: brevi, in italiano.
 
+## REGOLA 28/11/2026 — GIUSTO AL PRIMO COLPO (la più importante)
+- L'utente: "non voglio 200 modifiche e crediti sprecati, ma video in cui verifichi che informazioni e foto siano giuste,
+  spettacolari e con audio lineare". Il primo video consegnato deve essere quello definitivo: ordine di lavoro e
+  controllo finale obbligatorio nella skill (sez. 0 e 9). Strumenti e quando usarli: skill sez. 11.
+- File pesanti (vocali, voce, mix, MP4) da salvare in `media/<video>/` (FLAC, MP4 in pezzi da 95 MB): il contenitore
+  cloud si cancella. Il 28/11 l'MP4 di "Tonno completo", voce e mix erano solo nel contenitore della sessione precedente.
+
 ## Stile definitivo (riferimento: "Gambero rosso di Mazara", nov. 2026)
 - REGOLA 27/11/2026 (vale per tutti i video): concept grafico UNICO per ogni video, legato alla storia, ma SEMPRE in
   STILE MARINO (blu notte/oceano/azzurro, corallo, ottone; carte nautiche, oblò, onde, corde, bandiere). Colori epici,
@@ -129,6 +136,10 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
 - `videos/`: MP4 finali consegnati.
 
 ## Storico video
+- 2026-11-28 — Strumenti salvati: script dell'ambiente dama-up ora installa anche faster-whisper, speechmos, librosa,
+  soundfile, yt-dlp, pytsmod (--no-deps, altrimenti abbassa numpy/librosa e librosa non si importa), `npm ci` di
+  remotion e il plugin claude-video-vision (backend Gemini: GEMINI_API_KEY nell'ambiente, host
+  generativelanguage.googleapis.com aperto). download.pytorch.org è chiuso: DeepFilterNet solo su richiesta.
 - 2026-11-28 — "La famiglia del tonno" **versione COMPLETA veloce** (`remotion/src/completo/`, Composition TonnoCompleto,
   `videos/tonno-completo.mp4`, 3:31). L'utente: la versione corta aveva saltato troppe frasi → TUTTE le frasi, voce +5%
   (+7% abbassava la DNSMOS), ritmo uniforme (95 inquadrature, media 2,2 s, quasi tutte 1,5-3 s), immagini veritiere.
