@@ -92,7 +92,8 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
   esiste nelle sessioni cloud. claude-video-vision (GitHub jordanrendric) va installato da Claude Code sul computer
   dell'utente; ora è installato anche nel PROGETTO (`.claude/settings.json`, comando `claude plugin install ... --scope
   project`): si carica dalla sessione successiva, ma il suo server chiede Node 24 (qui Node 22) e un motore audio
-  (whisper.cpp o chiave Gemini). Connettore HyperFrames by HeyGen collegato (da Claude Code compose/render sono disattivati:
+  (whisper.cpp o chiave Gemini). Node 24 ora è quello predefinito (`/opt/node24`, collegato come /opt/node22/bin/node;
+  originale in node22.orig; lo script dell'ambiente lo reinstalla): Remotion, TypeScript e HyperFrames provati ok. ffmpeg 6.1 di sistema. Connettore HyperFrames by HeyGen collegato (da Claude Code compose/render sono disattivati:
   usare le skill locali `hyperframes`, `hyperframes-cli`, `media-use`, `remotion-to-hyperframes` in `.claude/skills`).
   mlx-whisper solo su Mac Apple.
   OpenMontage non è su npm; `headroom-ai` è un
