@@ -129,7 +129,7 @@ export const Small: React.FC<{lf: number; children: React.ReactNode; y: number; 
 };
 
 // ---------- mappa inclinata (tavolo 3D) con segnaposto in piedi e rotta ----------
-export type Pin = {k?: keyof typeof WP; p?: P2; label: string; t?: number; color?: string};
+export type Pin = {k?: keyof typeof WP; p?: P2; label: string; t?: number; color?: string; side?: 'l' | 'r'};
 export const Map3D: React.FC<{f: number; at: (t: number) => number; camA: Cam; camB?: Cam; zA?: number; zB?: number; tropics?: number; pins?: Pin[]; route?: {from: P2; to: P2; t: number; bend?: number; km?: string}; tilt?: number}> = ({f, at, camA, camB, zA = 0, zB = 0, tropics = 0, pins = [], route, tilt = 32}) => {
   const z = camB ? interpolate(f, [zA, Math.max(zA + 1, zB)], [0, 1], {...clamp, easing: Easing.inOut(Easing.cubic)}) : 0;
   const cam = camB ? lerpCam(camA, camB, z) : camA;
@@ -165,7 +165,7 @@ export const Map3D: React.FC<{f: number; at: (t: number) => number; camA: Cam; c
               <div style={{position: 'absolute', left: 0, top: 0, transform: `rotateX(${-tl}deg)`, transformOrigin: '0 0'}}>
                 <div style={{position: 'absolute', left: -3, top: -90 * Math.min(1, k), width: 6, height: 90 * Math.min(1, k), background: `linear-gradient(${pn.color ?? ORANGE}, rgba(255,255,255,.2))`}} />
                 <div style={{position: 'absolute', left: -16, top: -106 * Math.min(1, k), width: 32, height: 32, borderRadius: 16, background: pn.color ?? ORANGE, border: '4px solid #fff', boxShadow: '0 0 20px rgba(255,180,71,.9)'}} />
-                <div style={{position: 'absolute', ...(s[0] > 640 ? {right: 26} : {left: 26}), top: -128 * Math.min(1, k), whiteSpace: 'nowrap', background: CREAM, color: INK, border: `3px solid ${pn.color ?? ORANGE}`, borderRadius: 10, padding: '4px 14px', fontFamily: 'Inter', fontWeight: 900, fontSize: 34, opacity: Math.min(1, lf / 5), boxShadow: '0 6px 0 rgba(0,0,0,.3)'}}>{pn.label}</div>
+                <div style={{position: 'absolute', ...((pn.side ? pn.side === 'l' : s[0] > 640) ? {right: 26} : {left: 26}), top: -128 * Math.min(1, k), whiteSpace: 'nowrap', background: CREAM, color: INK, border: `3px solid ${pn.color ?? ORANGE}`, borderRadius: 10, padding: '4px 14px', fontFamily: 'Inter', fontWeight: 900, fontSize: 34, opacity: Math.min(1, lf / 5), boxShadow: '0 6px 0 rgba(0,0,0,.3)'}}>{pn.label}</div>
               </div>
             </div>
           );

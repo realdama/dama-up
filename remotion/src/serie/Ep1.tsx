@@ -90,7 +90,7 @@ const SHOTS: Shot[] = [
   </>)},
   {a: T('che', 2), render: (f, at) => (<>
     <OceanBack />
-    <Card3D lf={f} src="vr2_rosso_sub.jpg" y={400} h={660} cap="Tonno rosso nel Mediterraneo (Provenza)" />
+    <Card3D lf={f} src="vr2_rosso3.jpg" y={400} h={660} pos="74% 52%" cap="Tonno rosso che salta fuori dall'acqua" />
     {f >= at(w('re')) && <Big3D lf={f - at(w('re'))} y={1190} size={96} gold>👑 IL RE DEL MARE</Big3D>}
   </>)},
   {a: T('lungo') - 0.05, flash: true, render: (f) => (<>
@@ -179,12 +179,12 @@ const SHOTS: Shot[] = [
     <SealFlip lf={f + 2} x={540} y={850} size={420} top="COMMISSIONE" main="ICCAT" bottom="ATLANTICO · MEDITERRANEO" />
   </>)},
   {a: T('protegge') - 0.4, render: (f, at) => (<>
-    <Map3D f={f} at={at} camA={{cx: -2400, cy: -4300, w: 13000}} pins={[{k: 'atl', label: 'ATLANTICO', t: w("dell'atlantico")}, {k: 'med', label: 'MEDITERRANEO', t: w('mediterraneo')}]} />
+    <Map3D f={f} at={at} camA={{cx: -2400, cy: -4300, w: 13000}} pins={[{k: 'atl', label: 'ATLANTICO', t: w("dell'atlantico"), side: 'l'}, {k: 'med', label: 'MEDITERRANEO', t: w('mediterraneo'), side: 'l'}]} />
     <Tag lf={f}>PROTEGGE I TONNI</Tag>
   </>)},
   {a: T('ogni', 2), flash: true, render: (f) => (<>
     <OceanBack />
-    <Card3D lf={f} src="serie/rosso_molo.jpg" y={380} h={780} pos="50% 30%" cap="Tonno rosso appena pescato (Massachusetts, USA)" />
+    <Card3D lf={f} src="serie/rosso_pescato.jpg" y={380} h={780} pos="50% 40%" cap="Tonno rosso appena pescato" />
     <Tag lf={f}>OGNI TONNO ROSSO PESCATO</Tag>
   </>)},
   {a: T('chiamato'), flash: true, render: (f) => (<>
@@ -209,6 +209,6 @@ const SHOTS: Shot[] = [
 ];
 
 export const Ep1: React.FC = () => (
-  <Episodio shots={SHOTS} credits="Foto: iNaturalist CC BY T. S. Jeppesen, D. Davesne, scaup, A. Kneidel · Tonnara di Portoscuso: Marco C., Wikimedia Commons CC BY-SA 4.0 · Pexels" G={G} logoAt={E1_LOGO} total={E1_TOTAL} n={1} title="IL RE DEL MARE"
+  <Episodio shots={SHOTS} credits="Foto: iNaturalist CC BY T. S. Jeppesen, S. Austin, scaup, K. Haddad · Tonnara di Portoscuso: Marco C., Wikimedia Commons CC BY-SA 4.0 · Pexels" G={G} logoAt={E1_LOGO} total={E1_TOTAL} n={1} title="IL RE DEL MARE"
     hide={[[0, w('assolutamente') - 0.05], [E1_LOGO, 999]]} />
 );

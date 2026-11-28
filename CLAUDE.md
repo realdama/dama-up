@@ -162,6 +162,12 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
     dalla galleria visitatori), ventresca (Wikimedia CC BY-SA → crediti sul logo). Il "Valencia Public Market" di Commons
     è nelle FILIPPINE: scartato. Numeri a schermo verificati: muscoli fino a +21 °C (tonni grandi), obeso di giorno
     300-500 m, Roma-Tokyo ≈ 9.850 km, traversata oltre 6.000 km, record precedente 2019 = 334 mln yen.
+  - Controllo finale: la foto di un tonno rosso appeso PER LA CODA a un palo (Massachusetts) è stata letta da Gemini come
+    "marlin col rostro" (era il palo del paranco): anche se la specie è giusta, le foto AMBIGUE si sostituiscono. Gemini
+    segnala come errore "gennaio 2026" (non conosce l'asta): ignorare. "DNSMOS", Whisper e griglia 1 fps restano i controlli
+    decisivi; Gemini Pro spesso 429 (quota), Flash a volte 503: usare `gemini_review.py` su copia 540x960 in streaming.
+  - DeepFilterNet ha cancellato di nuovo l'"Il" iniziale (vocale 1, -22 dB): `voce_serie.py` RIMETTI lo reinserisce
+    dall'originale (+12 dB, stessa durata). Controllare SEMPRE l'inizio di ogni vocale (script nel log del 28/11).
   - Rete: Openverse bloccato ~4 h dopo 4 query; API Commons in 429 (le anteprime upload.wikimedia.org vanno solo a
     larghezze standard 960/1280); Perplexity, Tavily e Firecrawl rispondono 401 (chiavi da rifare), WebSearch funziona.
 - 2026-11-28 — Strumenti salvati: script dell'ambiente dama-up ora installa anche faster-whisper, speechmos, librosa,

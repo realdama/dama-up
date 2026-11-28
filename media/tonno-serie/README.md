@@ -1,0 +1,13 @@
+# La famiglia del tonno — serie di 3 video (28/11/2026)
+
+- `voce_ep1-3.flac`: voce finale di ogni video (da `pipeline/voce_serie.py` sui 12 vocali originali in
+  `media/tonno-completo/vocali/`, puliti con DeepFilterNet3 atten 24).
+- `mix_ep1-3.flac`: mix esatto degli MP4 (`pipeline/serie_mix.py`, musica Mixkit "Uplift Me" estesa,
+  `media/tonno-completo/audio/musica_estesa.flac`, colpo finale sul logo).
+- `ep*_tagli.json`: tagli, colpi, parole delicate (musica muta), coda alzata; `ep*_parole.json`: tempi parola.
+- Video finali: `videos/tonno-serie-1.mp4` e `videos/tonno-serie-3.mp4` (+ copertine e didascalie).
+- Video 2: pronto ma in attesa di un nuovo vocale per "pescivendolo" (nell'originale Tonno 5 si sente "pescivendito").
+
+Rifare tutto: `python3 pipeline/voce_serie.py <cartella con d01_24.wav… e tr01.json…>` →
+`python3 remotion/src/serie/prepara_serie.py <cartella>` → `python3 pipeline/serie_mix.py <cartella> <musica_estesa> <uscita>` →
+`npx remotion render src/index.ts SerieEp1 … --muted` → ffmpeg (x264 crf 20, maxrate 12M, AAC 256k, faststart).

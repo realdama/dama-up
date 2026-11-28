@@ -53,8 +53,18 @@ def velocita(y, a, b):
     return len(nuclei(seg)) / max(talk, 0.3)
 
 
+# parole deboli a inizio vocale che DeepFilterNet cancella: si rimette il tratto ORIGINALE (stessa durata) con guadagno.
+# Vocale 1: "Il" di "Il tonno è tutto uguale?" (-22 dB dopo la pulizia; nell'originale è già 20 dB sotto "tonno").
+RIMETTI = {1: (2.22, 2.50, 12.0)}
+
+
 def carica(n):
     y, sr = sf.read(f'{D}/d{n:02d}_24.wav'); assert sr == SR
+    if n in RIMETTI:
+        a, b, g = RIMETTI[n]; o, _ = sf.read(f'{D}/o{n:02d}.wav')
+        A, B, F = int(a * SR), int(b * SR), int(0.015 * SR)
+        seg = o[A:B] * 10 ** (g / 20); r = np.linspace(0, 1, F)
+        y = y.copy(); y[A:A + F] = y[A:A + F] * (1 - r) + seg[:F] * r; y[A + F:B - F] = seg[F:-F]; y[B - F:B] = seg[-F:] * (1 - r) + y[B - F:B] * r
     W = [dict(w) for s in json.load(open(f'{D}/tr{n:02d}.json')) for w in s['words']]
     if n in TOGLI:
         a, b = TOGLI[n]

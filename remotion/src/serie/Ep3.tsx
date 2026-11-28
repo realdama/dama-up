@@ -112,7 +112,7 @@ const SHOTS: Shot[] = [
   </>)},
   {a: wa('un', 43.5) - 0.08, flash: true, render: (f) => (<>
     <OceanBack />
-    <Card3D lf={f} src="serie/rosso_molo.jpg" y={380} h={760} pos="50% 30%" cap="Tonno rosso vero appena pescato" />
+    <Card3D lf={f} src="serie/rosso_appeso.jpg" y={380} h={760} pos="50% 40%" cap="Tonno rosso gigante vero (Nuova Scozia, Canada)" />
     <Tag lf={f}>NON SI COMPRA PER GUARDARLO</Tag>
   </>)},
   {a: T('ma') - 0.05, flash: true, render: (f, at, d) => (<>
@@ -125,8 +125,9 @@ const SHOTS: Shot[] = [
     {f >= at(w('qualità')) && <SealFlip lf={f - at(w('qualità'))} x={540} y={880} size={380} top="TONNO ROSSO" main="QUALITÀ" bottom="DAMA RESERVÈE" />}
   </>)},
   {a: wa('ma', 52.5) - 0.08, flash: true, render: (f, at, d) => (<>
-    <FullPhoto lf={f} src="vr2_rosso_sub.jpg" dim={0.1} dur={d} />
-    <Tag lf={f} sub="foto reale · Mediterraneo">ANNI DI OCEANO</Tag>
+    <FullClip lf={f} src="rays" start={3} dim={0.1} dur={d} />
+    <Tag lf={f}>ANNI DI OCEANO</Tag>
+    <Tuna lf={f + 6} sp3="rosso" x={W / 2} y={880} w={980} />
   </>)},
   {a: T('secoli'), flash: true, render: (f) => (<>
     <OceanBack />
@@ -164,7 +165,7 @@ const SHOTS: Shot[] = [
     <Big3D lf={f} y={700} size={130} gold>💡</Big3D>
     <Big3D lf={f - 4} y={880} size={104}>UN PICCOLO CONSIGLIO</Big3D>
   </>)},
-  {a: T('scegli'), flash: true, render: (f, at) => (<>
+  {a: wa('se', 72.2) - 0.08, flash: true, render: (f, at) => (<>
     <OceanBack />
     <Tag lf={f}>SE LO MANGI CRUDO</Tag>
     <Big3D lf={f - at(w('abbattuto')) + 4} y={700} size={170} color="#bfe8ff">-20 °C</Big3D>
@@ -173,7 +174,7 @@ const SHOTS: Shot[] = [
   </>)},
   {a: T('come'), flash: true, render: (f) => (<>
     <OceanBack />
-    <SealFlip lf={f} x={540} y={800} size={440} top="SICUREZZA ALIMENTARE" main="HACCP" bottom="REG. CE 853/2004" />
+    <SealFlip lf={f} x={540} y={800} size={440} top="SICUREZZA" main="HACCP" bottom="ALIMENTARE" />
   </>)},
   {a: T('tu') - 0.15, flash: true, render: (f) => (<>
     <OceanBack />
@@ -184,7 +185,7 @@ const SHOTS: Shot[] = [
   </>)},
 ];
 
-const CREDITI = "Foto: iNaturalist CC BY D. Davesne, A. Kneidel · Wikimedia Commons: 江戸村のとくぞう e 武藏 (Toyosu) CC BY-SA 4.0, Marco C. (tonnara) CC BY-SA 4.0, gerard cohen (ventresca) CC BY-SA 3.0 · video Pexels";
+const CREDITI = "Foto: iNaturalist CC BY scaup · Wikimedia Commons: 江戸村のとくぞう e 武藏 (Toyosu) CC BY-SA 4.0, Marco C. (tonnara) CC BY-SA 4.0, gerard cohen (ventresca) CC BY-SA 3.0 · video Pexels";
 
 export const Ep3: React.FC = () => (
   <Episodio shots={SHOTS} G={G} logoAt={E3_LOGO} total={E3_TOTAL} n={3} title="IL TONNO DA 3 MILIONI"

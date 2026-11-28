@@ -1,6 +1,6 @@
 # Revisione di un video con Gemini (stessa idea del plugin claude-video-vision, ma dallo script).
 # Carica l'MP4 con la Files API, aspetta che sia ACTIVE e chiede una revisione con i tempi (mm:ss).
-# Uso: python3 gemini_review.py video.mp4 [testo_atteso.txt] [modello]
+# Uso: python3 gemini_review.py video.mp4 [testo_atteso.txt] [modello]   (meglio una copia leggera 540x960)
 # Chiave: variabile GEMINI_API_KEY (ambiente dama-up). Host: generativelanguage.googleapis.com.
 import json, os, sys, time, urllib.request
 
@@ -59,13 +59,23 @@ def main():
             'generationConfig': {'temperature': 0.2}}
     for m in models:
         try:
-            _, out = req(f'{BASE}/v1beta/models/{m}:generateContent', json.dumps(body).encode(),
-                         {'Content-Type': 'application/json'})
-            d = json.loads(out)
-            print(f'== {m}\n' + ''.join(p.get('text', '') for p in d['candidates'][0]['content']['parts']))
+            # risposta in streaming (SSE): con le risposte lunghe la connessione normale veniva chiusa dal proxy
+            r = urllib.request.Request(f'{BASE}/v1beta/models/{m}:streamGenerateContent?alt=sse', json.dumps(body).encode(),
+                                       {'x-goog-api-key': KEY, 'Content-Type': 'application/json'})
+            txt = []
+            with urllib.request.urlopen(r, timeout=900) as fh:
+                for line in fh:
+                    line = line.decode('utf-8', 'ignore').strip()
+                    if line.startswith('data:'):
+                        d = json.loads(line[5:])
+                        for c in d.get('candidates', []):
+                            txt += [p.get('text', '') for p in c.get('content', {}).get('parts', [])]
+            print(f'== {m}\n' + ''.join(txt))
             break
         except urllib.error.HTTPError as e:
             print(f'{m}: HTTP {e.code} {e.read()[:200]!r}', file=sys.stderr)
+        except Exception as e:
+            print(f'{m}: {e!r}', file=sys.stderr)
     try:
         req(f"{BASE}/v1beta/{f['name']}", method='DELETE')
     except Exception:
