@@ -145,6 +145,12 @@ Sul file MP4 finale, non sui pezzi:
       tutto il video: modelli gemini-3.1-pro-preview / gemini-3.8-flash; i 2.5 non sono più disponibili) oppure il
       plugin **claude-video-vision** (`/watch-video`). Ogni segnalazione di Gemini va CONTROLLATA A VISTA sul
       fotogramma: nella prova del 28/11 ha scambiato un pinna gialla per un tonnetto striato.
+      Testo: confrontare parola per parola la trascrizione di Gemini (`video_analyze` con `transcription`) con i
+      sottotitoli (difflib). Dove Gemini e Whisper non concordano decide il SEGNALE (Whisper large-v3 su clip corte con e
+      senza prompt, conteggio delle S): Gemini "corregge" con quello che sa (2026 → 2024, "secondo record", il marchio
+      diventa "d'Amare Chef"), Whisper sbaglia le parole corte ("si sa" invece di "sai", "i" invece di "il" sashimi:
+      errori VERI trovati così nel Tonno completo). Le correzioni solo di testo vanno in `prepara_parole.py`
+      (fase di visualizzazione): `parole.json` non si tocca, sposterebbe le ancore `w()`.
 - [ ] **Misure automatiche**: `python3 pipeline/qa_finale.py videos/<file>.mp4 <dir> media/<video>/mix.flac`
       (formato, loudness, stabilità del volume, MP4 = mix secondo per secondo, griglie 1 fotogramma/s).
 - [ ] **Voce**: DNSMOS OVRL ≥ originale (`pipeline/mos.py`); velocità locale dev ≤ 0,6 sill/s; volume dev ≤ 1 dB.
@@ -183,6 +189,6 @@ Nella risposta all'utente: cosa contiene il video, frasi tolte e perché (con fo
   soundfile`), solo quando si fa una voce nuova (download.pytorch.org è chiuso: torch arriva da PyPI, pesante).
 - Plugin video-vision: `claude plugin marketplace add https://github.com/jordanrendric/claude-video-vision.git` e
   `claude plugin install claude-video-vision@claude-video-vision --scope project`; config `~/.claude-video-vision/config.json`
-  con `"backend": "gemini"`. Si carica dalla sessione successiva all'installazione.
+  con `"backend": "gemini-api"`. Si carica dalla sessione successiva all'installazione.
 - Plugin/connettori di claude.ai (watch-video, letmewatch, earshot, Adobe/Firefly, HyperFrames by HeyGen) si attivano
   solo dall'utente su claude.ai; da Claude Code compose/render di HeyGen sono disattivati (usare le skill locali).
