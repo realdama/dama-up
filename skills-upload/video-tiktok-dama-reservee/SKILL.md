@@ -141,8 +141,12 @@ Sul file MP4 finale, non sui pezzi:
 - [ ] **Immagini**: griglia 1 fotogramma/s di tutto il video (ffmpeg `fps=1,scale=270:-1,tile=6x5`), guardata tutta:
       specie giusta, luogo giusto, nessuna immagine estranea, nessun momento vuoto, testi dentro lo schermo, niente
       sovrapposizioni con il marchio o i sottotitoli.
-- [ ] **Visione completa**: plugin **claude-video-vision** (`/watch-video videos/<file>.mp4 "controlla errori di
-      immagini, testi e audio"`, backend Gemini, chiave `GEMINI_API_KEY` nell'ambiente) come secondo paio d'occhi.
+- [ ] **Visione completa**: `python3 pipeline/gemini_review.py videos/<file>.mp4 testo.txt` (Gemini guarda e ascolta
+      tutto il video: modelli gemini-3.1-pro-preview / gemini-3.8-flash; i 2.5 non sono più disponibili) oppure il
+      plugin **claude-video-vision** (`/watch-video`). Ogni segnalazione di Gemini va CONTROLLATA A VISTA sul
+      fotogramma: nella prova del 28/11 ha scambiato un pinna gialla per un tonnetto striato.
+- [ ] **Misure automatiche**: `python3 pipeline/qa_finale.py videos/<file>.mp4 <dir> media/<video>/mix.flac`
+      (formato, loudness, stabilità del volume, MP4 = mix secondo per secondo, griglie 1 fotogramma/s).
 - [ ] **Voce**: DNSMOS OVRL ≥ originale (`pipeline/mos.py`); velocità locale dev ≤ 0,6 sill/s; volume dev ≤ 1 dB.
 - [ ] **Parole**: Whisper large-v3 sul MIX (voce + musica) per finestre di 14 s contro il testo atteso
       (`pipeline/qa_voce.py`) + 6 contesti sulle parole delicate: nessuna parola persa o storpiata.
