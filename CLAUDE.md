@@ -86,7 +86,12 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
   Render completo ~50 min su 4 core (blur CSS costosi).
 - Mappe: Natural Earth (ne_10m_land, ne_50m_admin_0_countries) da raw.githubusercontent.com,
   pre-proiettate in km con `remotion/scripts/prep-map.mjs` → `src/mapdata.json`.
-- HyperFrames (npm `hyperframes`) esiste; OpenMontage non è su npm; `headroom-ai` è un
+- HyperFrames: CLI installata dallo script dell'ambiente in `/opt/agent-tools/hyperframes` (npm `hyperframes` 0.9.x);
+  skill di progetto `8-bit-orbit-video-template` (open-design, stile pixel). Plugin/connettori (watch-video, letmewatch,
+  earshot, Adobe/Firefly, HyperFrames by HeyGen) si attivano SOLO dall'utente su claude.ai (Personalizza); `/plugin` non
+  esiste nelle sessioni cloud. claude-video-vision (GitHub jordanrendric) va installato da Claude Code sul computer
+  dell'utente: qui l'avvio del suo server è stato bloccato dal controllo di sicurezza. mlx-whisper solo su Mac Apple.
+  OpenMontage non è su npm; `headroom-ai` è un
   compressore di contesto per LLM (non serve al montaggio). yt-dlp installato ma non usato:
   i video YouTube non sono CC0.
 - LOGO UFFICIALE (sempre, in ogni video): `assets/DAMA_Reservee_BRUT_logo_1080.png`
