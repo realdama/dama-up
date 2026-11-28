@@ -61,7 +61,8 @@ def main():
         duck[A:B] *= 0.06; duck[A - R:A] *= np.linspace(1, 0.06, R); duck[B:B + R] *= np.linspace(0.06, 1, R)
     # effetti
     cj = json.load(open(cj)); fx = np.zeros(len(v)); rng = np.random.default_rng(7)
-    for t in cj['tagli']:
+    # whoosh sui tagli, ma MAI sopra le parole delicate (un whoosh sul "-lo" faceva sentire "pescivennilo")
+    for t in cj.get('whoosh', cj['tagli']):
         if t > 0.3: add(fx, whoosh(rng), t - 0.26, 0.10)
     for t in cj['colpi']: add(fx, thump(), t, 0.30)
     add(fx, thump(0.9), cj['logo'] + 0.05, 0.38); add(fx, shimmer(), cj['logo'] + 0.55, 0.07)

@@ -119,6 +119,19 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
 - `videos/`: MP4 finali consegnati.
 
 ## Storico video
+- 2026-11-28 — "La famiglia del tonno" **versione COMPLETA veloce** (`remotion/src/completo/`, Composition TonnoCompleto,
+  `videos/tonno-completo.mp4`, 3:31). L'utente: la versione corta aveva saltato troppe frasi → TUTTE le frasi, voce +5%
+  (+7% abbassava la DNSMOS), ritmo uniforme (95 inquadrature, media 2,2 s, quasi tutte 1,5-3 s), immagini veritiere.
+  - Voce: `voce_virale.py` su tutti i 27 tratti; il tratto di "pescivendolo" a +3% con la pausa successiva accorciata
+    della stessa quantità (tempi dopo invariati): a +5% Whisper sentiva "pescivennido" 0/6.
+  - Parole e sottotitoli: `completo/prepara_parole.py` (unioni, ICCAT, chutoro, "si sa", "il sushi"; gruppi con coppie
+    protette, mai a capo: larghezza Inter Black ≈ 0,74 em per lettera).
+  - Musica "Uplift Me" allungata con `pipeline/estendi_musica.py` (blocco di 64 colpi ripetuto 4 volte, somiglianza 0,95),
+    colpo finale sul logo. Mix: musica quasi muta sotto obeso, pescivendolo, buio, superpotere; NIENTE whoosh sopra le
+    parole delicate (un whoosh sul "-lo" faceva sentire "pescivennilo"). Whisper sul mix: pescivendolo 5/6, obeso 5/6,
+    caldo 6/6, buio 6/6. -13,3 LUFS, LRA 2,2, TP -1,1.
+  - Controllo: tempi delle 95 inquadrature calcolati prima del render (ordine, durate); trovato un taglio sulla "pinna"
+    sbagliata (3ª invece della 2ª) che avrebbe rotto 87 s di video. Griglia 1 fotogramma/s su tutto il video.
 - 2026-11-27 (sera) — "La famiglia del tonno" **versione VIRALE 74 s** (`remotion/src/viral/`, Composition TonnoViral,
   `videos/tonno-virale.mp4`). L'utente: "lentissimo, deve andare virale; voce un po' più svelta e lineare col video;
   immagini non veritiere". Fatto:

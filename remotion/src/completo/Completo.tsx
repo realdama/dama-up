@@ -452,7 +452,7 @@ const SHOTS: Shot[] = [
   {a: T('documento') - 0.3, render: (f, at) => (<>
     <Navy tint="#16406f" />
     <Tag lf={f} y={250} size={50}>DOCUMENTO ELETTRONICO</Tag>
-    <Doc lf={f - at(w('ebcd')) + 6} title="eBCD" rows={['Specie: tonno rosso', 'Cattura: zona e data', 'Peso', 'Vendita']} />
+    <Doc lf={f + 2} title="eBCD" rows={['Specie: tonno rosso', 'Cattura: zona e data', 'Peso', 'Vendita']} />
   </>)},
   {a: wa('segue', w('ebcd')) - 0.2, flash: true, render: (f) => (<>
     <Navy tint="#1b4a86" />
@@ -462,7 +462,7 @@ const SHOTS: Shot[] = [
   {a: T('pratica') - 0.2, render: (f, at) => (<>
     <Navy tint="#16406f" />
     <Tag lf={f} y={250} size={50}>CARTA D'IDENTITÀ</Tag>
-    <Doc lf={f - at(w("d'identità")) + 6} title="CARTA D'IDENTITÀ" photo="vr2_rosso.jpg" rows={['Tonno rosso', 'Pescato in mare', 'Tracciato']} y={520} />
+    <Doc lf={f + 2} title="CARTA D'IDENTITÀ" photo="vr2_rosso.jpg" rows={['Tonno rosso', 'Pescato in mare', 'Tracciato']} y={520} />
   </>)},
   {a: wa('così', w("d'identità")) - 0.1, flash: true, render: (f, at) => (<>
     <MapView f={f} at={at} camA={ITA} pins={[{k: 'sicilia', label: 'ZONA DI PESCA ✓', t: w('arriva') - 0.4}]} />

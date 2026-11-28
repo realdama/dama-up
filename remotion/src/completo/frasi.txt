@@ -11,7 +11,7 @@ a controllare tutto | è l 'icat | 0.12
 la commissione internazionale | da dove arriva | 0.34
 se lasciamo il | tonno pinna gialla | 0.1
 è il più | sue pinne gialle | 0.14
-ha una carne | anche nelle scatolette | 0.34
+ha una carne | anche nelle scatolette | 0.2141 | 1.03
 il pinna gialla | vedere nel buio | 0.17
 siccome vive nell | per i sashimi | 0.34
 adesso che conosci | proprio il re | 0.14
