@@ -158,6 +158,9 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
     sottotitolo "PER I" → "PER IL" sashimi. Rifatti solo i fotogrammi 2506-2594 e 3736-3760, rimontati con
     `splice_ranges.py` (segs_all + segs_fix). Errori di Gemini (non del video): "2024", "secondo record". Il nero di
     0,27 s prima del logo è voluto (fadeBlack di Outro).
+  - File sorgente nel repo (l'utente ha detto sì, 28/11): `media/tonno-completo/` (MP4 in pezzi da 95 MB + SHA256SUMS,
+    mix FLAC identico bit per bit, voce finale FLAC −6 dB, voce sorgente v8e WAV float ESATTA (una copia FLAC cambiava i
+    tagli di voce_virale), musica, 12 vocali, tempi parola, 6 clip Pexels + clips.json, README con i comandi).
 - 2026-11-27 (sera) — "La famiglia del tonno" **versione VIRALE 74 s** (`remotion/src/viral/`, Composition TonnoViral,
   `videos/tonno-virale.mp4`). L'utente: "lentissimo, deve andare virale; voce un po' più svelta e lineare col video;
   immagini non veritiere". Fatto:

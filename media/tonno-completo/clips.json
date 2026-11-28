@@ -1,0 +1,62 @@
+[
+ {
+  "nome": "cut",
+  "file": "clips/cut.mp4",
+  "pexels_id": "8351811",
+  "url": "https://www.pexels.com/video/8351811/",
+  "contenuto": "taglio del tonno",
+  "byte": 18482779,
+  "licenza": "Pexels License (uso gratuito anche commerciale, crediti non obbligatori)",
+  "uso": "remotion/public/vid/cut.mp4, usata in Completo.tsx con CL('cut', ...)"
+ },
+ {
+  "nome": "villa",
+  "file": "clips/villa.mp4",
+  "pexels_id": "16580831",
+  "url": "https://www.pexels.com/video/16580831/",
+  "contenuto": "villa con piscina (esempio del prezzo)",
+  "byte": 33066453,
+  "licenza": "Pexels License (uso gratuito anche commerciale, crediti non obbligatori)",
+  "uso": "remotion/public/vid/villa.mp4, usata in Completo.tsx con CL('villa', ...)"
+ },
+ {
+  "nome": "rays",
+  "file": "clips/rays.mp4",
+  "pexels_id": "2632737",
+  "url": "https://www.pexels.com/video/2632737/",
+  "contenuto": "luce subacquea (mare)",
+  "byte": 11629973,
+  "licenza": "Pexels License (uso gratuito anche commerciale, crediti non obbligatori)",
+  "uso": "remotion/public/vid/rays.mp4, usata in Completo.tsx con CL('rays', ...)"
+ },
+ {
+  "nome": "sear",
+  "file": "clips/sear.mp4",
+  "pexels_id": "10432087",
+  "url": "https://www.pexels.com/video/10432087/",
+  "contenuto": "tonno scottato in padella",
+  "byte": 8318249,
+  "licenza": "Pexels License (uso gratuito anche commerciale, crediti non obbligatori)",
+  "uso": "remotion/public/vid/sear.mp4, usata in Completo.tsx con CL('sear', ...)"
+ },
+ {
+  "nome": "tokyo2",
+  "file": "clips/tokyo2.mp4",
+  "pexels_id": "18662589",
+  "url": "https://www.pexels.com/video/18662589/",
+  "contenuto": "Tokyo",
+  "byte": 13069452,
+  "licenza": "Pexels License (uso gratuito anche commerciale, crediti non obbligatori)",
+  "uso": "remotion/public/vid/tokyo2.mp4, usata in Completo.tsx con CL('tokyo2', ...)"
+ },
+ {
+  "nome": "sashimi",
+  "file": "clips/sashimi.mp4",
+  "pexels_id": "10432018",
+  "url": "https://www.pexels.com/video/10432018/",
+  "contenuto": "sashimi di tonno",
+  "byte": 9976975,
+  "licenza": "Pexels License (uso gratuito anche commerciale, crediti non obbligatori)",
+  "uso": "remotion/public/vid/sashimi.mp4, usata in Completo.tsx con CL('sashimi', ...)"
+ }
+]
