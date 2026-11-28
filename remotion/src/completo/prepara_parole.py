@@ -27,6 +27,16 @@ for k in range(1, len(out) - 1):
     if out[k]['w'] == 'le' and out[k + 1]['w'] == 'sushi': out[k].update(w='il', t='IL')
     if out[k]['w'] == 'e' and out[k + 1]['w'] == 'il' and k + 2 < len(out) and out[k + 2]['w'] == 'prezzo': out[k].update(w='è', t='È')
 json.dump(out, open('parole.json', 'w'), ensure_ascii=False, indent=0)
+# parole.json resta com'è (serve alle ancore w()/wa(): cambiare parole sposterebbe i conteggi). Le correzioni che
+# riguardano SOLO il testo a schermo vanno qui sotto, verificate sul segnale e con Gemini (claude-video-vision):
+# "si è/sa sempre" in realtà è "SAI sempre" (una sola S prima di "sempre"); "per i sashimi" è "per IL sashimi".
+D = [dict(x) for x in out]; k = 0
+while k < len(D) - 2:
+    if D[k]['w'] == 'si' and D[k + 1]['w'] == 'sa' and D[k + 2]['w'] == 'sempre':
+        D[k:k + 2] = [{'w': 'sai', 't': 'SAI', 's': D[k]['s'], 'e': D[k + 1]['e']}]
+    if D[k]['w'] == 'i' and D[k + 1]['w'] == 'sashimi': D[k].update(w='il', t='IL')
+    k += 1
+out = D
 
 FUN = set('il lo la i gli le un una uno di da dal del della dei delle nel nei nelle alla al a e ed che è se ma per con ha hai tu ti si in sono più sua suo suoi questi così anche non'.split())
 PROT = {('tonno', 'rosso'), ('pinna', 'gialla'), ('tonno', 'obeso'), ('sangue', 'caldo'), ('tre', 'metri'), ('600', 'kg'), ('243', 'kg'), ('3', 'milioni'),

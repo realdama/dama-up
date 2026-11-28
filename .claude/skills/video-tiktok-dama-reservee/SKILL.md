@@ -131,6 +131,12 @@ Il progetto è pronto nel repo **realdama/dama-up**: `remotion/`, `pipeline/` e 
   - Niente testo sotto y 1550.
 - **Mai momenti vuoti**: in ogni istante deve esserci un titolo o un elemento legato a ciò che si sta dicendo. Mai 2–3 s di solo video di sfondo.
   - Controllo finale con una griglia a 1 fotogramma/s del video renderizzato.
+  - Poi controllo con Gemini (plugin claude-video-vision, `video_analyze` con `transcription`, chiave GEMINI_API_KEY
+    nell'ambiente): confrontare parola per parola il suo testo con i sottotitoli (difflib). Dove Gemini e Whisper non
+    concordano si decide sul SEGNALE (Whisper large-v3 su clip corte con e senza prompt, conteggio delle S, formanti):
+    Gemini "corregge" con quello che sa (2026 → 2024, aggiunge "secondo record", il marchio diventa "d'Amare Chef"),
+    Whisper sbaglia le parole corte ("si è" per "sai", "i" per "il"). Le correzioni solo di testo vanno nella fase
+    di visualizzazione di `prepara_parole.py`: parole.json non si tocca (sposterebbe le ancore `w()`).
   - Correzioni: rifare solo gli intervalli con `remotion/ranges.mjs` e reinserirli (trim + concat) invece di rifare tutto.
 - Hook nei primi 2 s: video più spettacolare + domanda grande. La promessa fatta all'inizio va mantenuta nel finale. CTA "scrivilo nei commenti".
 - **Tempi delle scene dalle PAROLE**: `w('parola', n)` su `wt.json`. Per parole ripetute usare `wa(parola, dopo_t)`.

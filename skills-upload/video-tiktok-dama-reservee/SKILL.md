@@ -58,11 +58,16 @@ Il progetto è pronto nel repo **realdama/dama-up**: `remotion/`, `pipeline/` e 
    - ricostruire la sillaba con un pezzo della stessa voce, preso da un'altra parola (es. "lo" da "guardarlo");
    - pareggiare l'RMS e usare dissolvenze di 8 ms;
    - verificare con Whisper in 3 contesti.
+   - Ogni innesto (pezzo preso da un'altra versione) si taglia SOLO dentro silenzi veri trovati sul segnale
+     (chiusura di un'occlusiva, pausa), mai sui confini parola di Whisper, che sbagliano di 100-150 ms:
+     `pipeline/innesta_segmento.py` (rifiuta punti sopra -38 dB, durata invariata). Nel tonno un innesto sui tempi
+     di Whisper aveva tolto la vocale di "più" e lasciato una "a-" prima di "anche".
 9. **Livelli del mix**:
    - voce -16 LUFS;
    - musica -25,5 LUFS integrati, con ducking di 5 dB guidato dalla voce;
    - SFX -32 LUFS;
-   - finale portato a -13 LUFS con un guadagno, poi alimiter 0,89 → circa -13,4 LUFS e TP -1,0.
+   - finale portato a -13 LUFS con un guadagno, poi alimiter 0,87 → circa -13,3 LUFS e TP -1,2 anche dopo l'AAC
+     (`pipeline/mix_mixkit_v8.py`).
 10. **Musica PROFESSIONALE** (non più sintetizzata): catalogo **Mixkit** (gratuita, anche commerciale, senza crediti).
     - File diretti: `https://assets.mixkit.co/music/<id>/<id>.mp3`.
     - `pipeline/mixkit_music.py`:
@@ -80,7 +85,14 @@ Il progetto è pronto nel repo **realdama/dama-up**: `remotion/`, `pipeline/` e 
    - DNSMOS OVRL ≥ quello dell'originale;
    - chiarezza Whisper non peggiore;
    - nessun clipping;
-   - deviazione del ritmo misurata e ridotta.
+   - deviazione del ritmo misurata e ridotta;
+   - Whisper anche sul MIX (voce + musica) nei punti delicati, non solo sulla voce;
+   - l'audio dell'MP4 finale deve coincidere con il mix voluto SECONDO PER SECONDO (correlazione ≥ 0,9999):
+     nel tonno la correlazione totale 0,991 nascondeva un mix vecchio.
+   - formato virale (preferito per TikTok): 60-75 s, tagli netti ogni 1,5-2,5 s, ogni immagine = ciò che dice la voce;
+     accelerare la voce con atempo PER TRATTO (mai su tutta la voce: impasta le occlusive) e verificare con Whisper;
+     con musica ritmata abbassarla (-27 LUFS, ducking 12 dB) e controllare Whisper sul MIX (`pipeline/qa_voce.py`).
+   - foto di specie: iNaturalist "research grade" (CC0, oppure CC BY con crediti piccoli sul logo). Mai foto dubbie.
 
 ## 4. Grafica — DOCUMENTARIO PREMIUM con video reali (stile approvato, sempre marino)
 - **Video reali** a tutto schermo, presi da **Pexels** (gratuito, uso commerciale, senza crediti).
@@ -119,6 +131,12 @@ Il progetto è pronto nel repo **realdama/dama-up**: `remotion/`, `pipeline/` e 
   - Niente testo sotto y 1550.
 - **Mai momenti vuoti**: in ogni istante deve esserci un titolo o un elemento legato a ciò che si sta dicendo. Mai 2–3 s di solo video di sfondo.
   - Controllo finale con una griglia a 1 fotogramma/s del video renderizzato.
+  - Poi controllo con Gemini (plugin claude-video-vision, `video_analyze` con `transcription`, chiave GEMINI_API_KEY
+    nell'ambiente): confrontare parola per parola il suo testo con i sottotitoli (difflib). Dove Gemini e Whisper non
+    concordano si decide sul SEGNALE (Whisper large-v3 su clip corte con e senza prompt, conteggio delle S, formanti):
+    Gemini "corregge" con quello che sa (2026 → 2024, aggiunge "secondo record", il marchio diventa "d'Amare Chef"),
+    Whisper sbaglia le parole corte ("si è" per "sai", "i" per "il"). Le correzioni solo di testo vanno nella fase
+    di visualizzazione di `prepara_parole.py`: parole.json non si tocca (sposterebbe le ancore `w()`).
   - Correzioni: rifare solo gli intervalli con `remotion/ranges.mjs` e reinserirli (trim + concat) invece di rifare tutto.
 - Hook nei primi 2 s: video più spettacolare + domanda grande. La promessa fatta all'inizio va mantenuta nel finale. CTA "scrivilo nei commenti".
 - **Tempi delle scene dalle PAROLE**: `w('parola', n)` su `wt.json`. Per parole ripetute usare `wa(parola, dopo_t)`.

@@ -91,8 +91,8 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
   earshot, Adobe/Firefly, HyperFrames by HeyGen) si attivano SOLO dall'utente su claude.ai (Personalizza); `/plugin` non
   esiste nelle sessioni cloud. claude-video-vision (GitHub jordanrendric) va installato da Claude Code sul computer
   dell'utente; ora è installato anche nel PROGETTO (`.claude/settings.json`, comando `claude plugin install ... --scope
-  project`): si carica dalla sessione successiva, ma il suo server chiede Node 24 (qui Node 22) e un motore audio
-  (whisper.cpp o chiave Gemini). Node 24 ora è quello predefinito (`/opt/node24`, collegato come /opt/node22/bin/node;
+  project`) e FUNZIONA: Node 24 + variabile d'ambiente GEMINI_API_KEY + host generativelanguage.googleapis.com
+  (config `~/.claude-video-vision/config.json`: backend gemini-api; i fotogrammi li guarda Claude, Gemini fa solo l'audio). Node 24 ora è quello predefinito (`/opt/node24`, collegato come /opt/node22/bin/node;
   originale in node22.orig; lo script dell'ambiente lo reinstalla): Remotion, TypeScript e HyperFrames provati ok. ffmpeg 6.1 di sistema. Connettore HyperFrames by HeyGen collegato (da Claude Code compose/render sono disattivati:
   usare le skill locali `hyperframes`, `hyperframes-cli`, `media-use`, `remotion-to-hyperframes` in `.claude/skills`).
   mlx-whisper solo su Mac Apple.
@@ -142,6 +142,11 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
     caldo 6/6, buio 6/6. -13,3 LUFS, LRA 2,2, TP -1,1.
   - Controllo: tempi delle 95 inquadrature calcolati prima del render (ordine, durate); trovato un taglio sulla "pinna"
     sbagliata (3ª invece della 2ª) che avrebbe rotto 87 s di video. Griglia 1 fotogramma/s su tutto il video.
+  - Verifica con Gemini (claude-video-vision, 28/11 notte): testo uguale al 98,7%. Errori VERI trovati e corretti: scritta e
+    sottotitolo "SI SA" → "SAI" (una sola S prima di "sempre": la mia regola "si è" → "si sa" era sbagliata) e
+    sottotitolo "PER I" → "PER IL" sashimi. Rifatti solo i fotogrammi 2506-2594 e 3736-3760, rimontati con
+    `splice_ranges.py` (segs_all + segs_fix). Errori di Gemini (non del video): "2024", "secondo record". Il nero di
+    0,27 s prima del logo è voluto (fadeBlack di Outro).
 - 2026-11-27 (sera) — "La famiglia del tonno" **versione VIRALE 74 s** (`remotion/src/viral/`, Composition TonnoViral,
   `videos/tonno-virale.mp4`). L'utente: "lentissimo, deve andare virale; voce un po' più svelta e lineare col video;
   immagini non veritiere". Fatto:

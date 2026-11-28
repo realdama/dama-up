@@ -466,7 +466,7 @@ const SHOTS: Shot[] = [
   </>)},
   {a: wa('così', w("d'identità")) - 0.1, flash: true, render: (f, at) => (<>
     <MapView f={f} at={at} camA={ITA} pins={[{k: 'sicilia', label: 'ZONA DI PESCA ✓', t: w('arriva') - 0.4}]} />
-    <Tag lf={f} y={250} size={50}>SI SA DA DOVE ARRIVA</Tag>
+    <Tag lf={f} y={250} size={50}>SAI DA DOVE ARRIVA</Tag>
   </>)},
   // ===== PINNA GIALLA =====
   {a: T('lasciamo'), render: (f, at) => (<>
