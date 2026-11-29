@@ -8,7 +8,7 @@ VOCE, MUS, OUT = sys.argv[1:4]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SERIE = os.path.join(ROOT, 'remotion/src/serie')
 HIT = 223.771  # colpo finale nella musica estesa (logo del Tonno completo 208,891 s + offset 14,88 s)
-COLPI = {1: [('kg', 1), ('40', 1), ('2006', 1)], 2: [('piccolo', 1), ('enormi', 1)], 3: [('243', 1), ('milioni', 1), ('record', 1), ('haccp', 1)]}
+COLPI = {1: [('assolutamente', 1), ('kg', 1), ('40', 1), ('2006', 1)], 2: [('piccolo', 1), ('enormi', 1)], 3: [('243', 1), ('milioni', 1), ('record', 1), ('haccp', 1)]}
 DELICATE = {1: ['sangue', 'caldo', 'superpotere', 'tonnare'], 2: ['obeso', 'buio', 'fredda', 'pescivendito', 'pescivendolo', 'pinna'], 3: ['obeso', 'sushi', 'tartare', 'chutoro', "l'otoro", "l'akami"]}
 
 

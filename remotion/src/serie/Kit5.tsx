@@ -18,11 +18,21 @@ export const C_OBESO = '#5b8def';
 export type P2 = [number, number];
 
 // ---------- sfondo oceano: gradiente + raggi di luce + particelle (solo CSS, nessun blur) ----------
+// sezione corrente del video (colore della specie + foto vera sfocata di sfondo): la fornisce Episodio con la prop `sez`
+export type Sez = {t: number; col: string; bg?: string};
+export const SezCtx = React.createContext<Sez | null>(null);
+
 export const OceanBack: React.FC<{dark?: number}> = ({dark = 0}) => {
   const f = useCurrentFrame();
   const rays = [0, 1, 2, 3, 4];
+  const sez = React.useContext(SezCtx);
   return (
     <AbsoluteFill style={{background: 'linear-gradient(180deg, #0e5a88 0%, #073157 34%, #04182f 70%, #020a16 100%)'}}>
+      {sez?.bg && <>
+        <Img src={staticFile(`img/serie/${sez.bg}.jpg`)} style={{position: 'absolute', width: W, height: H, objectFit: 'cover', transform: `scale(${1.05 + 0.03 * Math.sin(f / 90)})`}} />
+        <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,30,60,.62) 0%, rgba(4,20,44,.72) 40%, rgba(2,10,24,.88) 100%)'}} />
+        <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 38%, ${sez.col}33 0%, ${sez.col}00 60%)`}} />
+      </>}
       {rays.map((i) => (
         <div key={i} style={{position: 'absolute', top: -200, left: 120 + i * 210 + Math.sin(f / 55 + i) * 40, width: 120 + (i % 2) * 70, height: 1500,
           background: 'linear-gradient(180deg, rgba(190,235,255,.20), rgba(190,235,255,0) 85%)', transform: `rotate(${14 + i * 3}deg)`,
@@ -98,13 +108,16 @@ export const FullPhoto: React.FC<{lf: number; src: string; dim?: number; z?: [nu
 
 // ---------- titolo a etichetta (regola del marchio: crema, testo blu notte, bordo arancione, entra da sinistra) ----------
 export const Tag: React.FC<{lf: number; children: React.ReactNode; y?: number; size?: number; sub?: string}> = ({lf, children, y = 300, size: s0 = 54, sub}) => {
+  const sez = React.useContext(SezCtx);
   if (lf < 0) return null;
   // mai oltre il bordo: Inter Black maiuscolo ≈ 0,68 em per carattere + bordi
   const size = typeof children === 'string' ? Math.min(s0, 900 / (children.length * 0.68 + 1.2)) : s0;
   const p = sp(lf, 15, 210);
   return (
     <div style={{position: 'absolute', left: 54, top: y, transform: `translateX(${(1 - Math.min(1, p)) * -760}px)`, zIndex: 40}}>
-      <div style={{display: 'inline-block', background: CREAM, color: INK, border: `5px solid ${ORANGE}`, borderRadius: 14, padding: `${size * 0.18}px ${size * 0.42}px`, fontFamily: 'Inter', fontWeight: 900, fontSize: size, lineHeight: 1.05, boxShadow: '0 8px 0 #b56d14, 0 14px 30px rgba(0,0,0,.45)', whiteSpace: 'nowrap'}}>{children}</div>
+      <div style={{display: 'inline-block', position: 'relative', background: CREAM, color: INK, border: `5px solid ${ORANGE}`, borderRadius: 14, padding: `${size * 0.18}px ${size * 0.42}px`, paddingLeft: sez ? size * 0.42 + 12 : undefined, fontFamily: 'Inter', fontWeight: 900, fontSize: size, lineHeight: 1.05, boxShadow: '0 8px 0 #b56d14, 0 14px 30px rgba(0,0,0,.45)', whiteSpace: 'nowrap', overflow: 'hidden'}}>
+        {sez && <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: 12, background: sez.col}} />}
+        {children}</div>
       {sub && <div style={{marginTop: 14, marginLeft: 6, fontFamily: 'Inter', fontWeight: 700, fontStyle: 'italic', fontSize: 30, color: '#e8eef8', textShadow: '0 2px 8px rgba(0,0,0,.8)'}}>{sub}</div>}
     </div>
   );

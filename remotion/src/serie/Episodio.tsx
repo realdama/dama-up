@@ -4,7 +4,7 @@ import {AbsoluteFill, interpolate, Sequence, useCurrentFrame} from 'remotion';
 import {FPS, W} from '../theme';
 import {Brand} from '../tonno4/Kit4';
 import {Outro} from '../Scenes';
-import {Credits, EpBadge, ORANGE, clamp, sp} from './Kit5';
+import {Credits, EpBadge, ORANGE, Sez, SezCtx, clamp, sp} from './Kit5';
 
 export type Wd = {w: string; t: string; s: number; e: number};
 export type ShotFn = (f: number, at: (t: number) => number, d: number) => React.ReactNode;
@@ -52,6 +52,28 @@ const Subs: React.FC<{G: {t: string; s: number; e: number}[][]; hide: [number, n
   );
 };
 
+// transizione a scia diagonale nel colore della specie (come in "Rosso o viola?")
+const Scia: React.FC = () => {
+  const f = useCurrentFrame();
+  const sez = React.useContext(SezCtx);
+  if (!sez || f > 10) return null;
+  const x = interpolate(f, [0, 10], [-1500, 1700], clamp);
+  const o = interpolate(f, [0, 2, 8, 10], [0, 1, 1, 0], clamp);
+  return (
+    <AbsoluteFill style={{zIndex: 60, pointerEvents: 'none', opacity: o}}>
+      <div style={{position: 'absolute', top: -400, left: x, width: 260, height: 2800, background: sez.col, transform: 'rotate(18deg)', boxShadow: `0 0 80px ${sez.col}`}} />
+      <div style={{position: 'absolute', top: -400, left: x - 170, width: 90, height: 2800, background: 'rgba(255,255,255,.85)', transform: 'rotate(18deg)'}} />
+      <div style={{position: 'absolute', top: -400, left: x + 300, width: 50, height: 2800, background: ORANGE, transform: 'rotate(18deg)', opacity: 0.85}} />
+    </AbsoluteFill>
+  );
+};
+
+const SezRoot: React.FC<{sez?: Sez[]; children: React.ReactNode}> = ({sez, children}) => {
+  const t = useCurrentFrame() / FPS;
+  const cur = sez ? [...sez].reverse().find((s) => t >= s.t - 1e-3) ?? null : null;
+  return <SezCtx.Provider value={cur}>{children}</SezCtx.Provider>;
+};
+
 const Flash: React.FC = () => {
   const f = useCurrentFrame();
   const o = interpolate(f, [0, 1, 5], [0.55, 0.35, 0], clamp);
@@ -65,7 +87,8 @@ const Punch: React.FC<{children: React.ReactNode}> = ({children}) => {
   return <AbsoluteFill style={{transform: `scale(${s})`}}>{children}</AbsoluteFill>;
 };
 
-export const Episodio: React.FC<{shots: Shot[]; G: {t: string; s: number; e: number}[][]; hide: [number, number][]; logoAt: number; total: number; n: number; title: string; extra?: React.ReactNode; credits?: string}> = ({shots, G, hide, logoAt, total, n, title, extra, credits}) => (
+export const Episodio: React.FC<{shots: Shot[]; G: {t: string; s: number; e: number}[][]; hide: [number, number][]; logoAt: number; total: number; n: number; title: string; extra?: React.ReactNode; credits?: string; sez?: Sez[]}> = ({shots, G, hide, logoAt, total, n, title, extra, credits, sez}) => (
+  <SezRoot sez={sez}>
   <AbsoluteFill style={{background: '#020a16', overflow: 'hidden', width: W}}>
     {shots.map((s, i) => {
       const from = fr(s.a);
@@ -75,7 +98,7 @@ export const Episodio: React.FC<{shots: Shot[]; G: {t: string; s: number; e: num
       return (
         <Sequence key={i} from={from} durationInFrames={to - from} layout="none">
           <Punch><ShotView fn={s.render} at={at} d={to - from} /></Punch>
-          {s.flash && <Flash />}
+          {s.flash && (sez ? <Scia /> : <Flash />)}
         </Sequence>
       );
     })}
@@ -85,6 +108,7 @@ export const Episodio: React.FC<{shots: Shot[]; G: {t: string; s: number; e: num
     <Sequence from={fr(logoAt)} layout="none"><Outro /></Sequence>
     {credits && <Sequence from={fr(logoAt) + 10} layout="none"><Credits lf={20} text={credits} /></Sequence>}
   </AbsoluteFill>
+  </SezRoot>
 );
 
 const ShotView: React.FC<{fn: ShotFn; at: (t: number) => number; d: number}> = ({fn, at, d}) => {

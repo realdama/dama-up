@@ -4,6 +4,8 @@ import {AbsoluteFill} from 'remotion';
 import {W} from '../theme';
 import {GlobeMap, Bars3D, C_GIALLA, C_OBESO, C_ROSSO, Card3D, Depth, FullPhoto, GOLD_L, Map3D, NextEp, OceanBack, Small, Big3D, Tag, Tuna, ease, sp} from './Kit5';
 import {Episodio, Shot, Wd, parole} from './Episodio';
+import {Gancio3, Identikit, Team3, TimbroSolo, Timbri} from './Speciale';
+
 import P from './ep2_parole.json';
 import G from './ep2_gruppi.json';
 
@@ -54,22 +56,11 @@ const SHOTS: Shot[] = [
     <Tuna lf={f + 8} sp3="rosso" x={W / 2} y={700} w={820} />
     <Tuna lf={f - 4} sp3="gialla" x={W / 2} y={1080} w={820} flip />
   </>)},
-  {a: T('il', 3), flash: true, render: (f) => (<>
-    <OceanBack />
-    <Card3D lf={f} src="vr2_gialla.jpg" y={460} h={560} pos="50% 50%" cap="Pinna gialla vero: pinne e pinnule gialle" />
-    <Tag lf={f} sub="Thunnus albacares">2 · PINNA GIALLA</Tag>
-  </>)},
-  {a: T('è'), flash: true, render: (f) => (<>
-    <OceanBack />
-    <Tag lf={f}>IL PIÙ PICCOLO</Tag>
-    <Bars3D lf={f + 6} y={500} unit="KG" note="peso massimo registrato · FishBase" items={[{label: 'TONNO ROSSO', v: 684, color: C_ROSSO}, {label: 'TONNO OBESO', v: 210, color: C_OBESO}, {label: 'PINNA GIALLA', v: 200, color: C_GIALLA}]} />
-  </>)},
-  {a: T('si'), flash: true, render: (f, at) => (<>
-    <OceanBack />
-    <Tag lf={f}>SI RICONOSCE FACILMENTE</Tag>
-    <Tuna lf={f + 10} sp3="gialla" x={W / 2} y={860} w={900} glow={f > at(w('pinne')) ? 'rgba(242,194,48,.7)' : undefined} />
-    {f >= at(w('pinne')) && <Small lf={f - at(w('pinne'))} y={1150} size={52} color={C_GIALLA}>↑ PINNE GIALLE ↓</Small>}
-  </>)},
+  // IDENTIKIT 02
+  {a: T('il', 3), flash: true, render: (f, at) => (
+    <Identikit f={f} at={at} s="gialla" num="02" latin="THUNNUS ALBACARES" foto="vr2_gialla.jpg" pos="50% 50%"
+      righe={[['IL PIÙ PICCOLO', w('piccolo'), 'peso massimo circa 200 kg (il rosso 684 kg) · FishBase'], ['PINNE GIALLE', w('pinne')]]} />
+  )},
   {a: T('ha'), flash: true, render: (f) => (<>
     <OceanBack />
     <Tag lf={f}>CARNE CHIARA E MAGRA</Tag>
@@ -102,17 +93,11 @@ const SHOTS: Shot[] = [
     <div style={{opacity: 0.45}}><Tuna lf={f + 10} sp3="obeso" x={W / 2} y={880} w={900} /></div>
     <Big3D lf={f - 10} y={880} size={240} color="#ffd46b">?</Big3D>
   </>)},
-  {a: wa('il', 26.9) - 0.08, flash: true, render: (f, at) => (<>
-    <OceanBack />
-    <Card3D lf={f} src="vr2_obeso.jpg" y={460} h={520} pos="50% 50%" cap="Tonno obeso vero: occhio grande, corpo alto" />
-    <Tag lf={f} sub="Thunnus obesus · in inglese «bigeye»">3 · TONNO OBESO</Tag>
-    {f >= at(w('chiama')) && <Small lf={f - at(w('chiama'))} y={1120} size={50} color={GOLD_L}>SI CHIAMA DAVVERO COSÌ</Small>}
-  </>)},
-  {a: T('due') - 0.1, flash: true, render: (f) => (<>
-    <OceanBack />
-    <Card3D lf={f} src="vr2_obeso.jpg" y={420} h={700} pos="86% 33%" origin="86% 33%" zoom={[1.7, 2.4]} cap="L'occhio grande del tonno obeso" />
-    <Tag lf={f}>OCCHI ENORMI</Tag>
-  </>)},
+  // IDENTIKIT 03
+  {a: wa('il', 26.9) - 0.08, flash: true, render: (f, at) => (
+    <Identikit f={f} at={at} s="obeso" num="03" latin="THUNNUS OBESUS" pos="62% 50%"
+      righe={[['SI CHIAMA DAVVERO COSÌ', w('chiama'), 'in inglese «bigeye»: occhio grande'], ['OCCHI ENORMI', w('occhi')], ['PER VEDERE NEL BUIO', w('buio')]]} />
+  )},
   {a: T('siccome'), flash: true, render: (f) => (<>
     <OceanBack dark={0.2} />
     <Tag lf={f}>CARNE PIÙ GRASSA</Tag>

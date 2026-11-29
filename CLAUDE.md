@@ -141,6 +141,17 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
 - `videos/`: MP4 finali consegnati.
 
 ## Storico video
+- 2026-11-29 — "La famiglia del tonno" INTERO **versione SPECIALE** (`videos/tonno-intero.mp4`, 3:29, copertina
+  `videos/tonno-intero-copertina.png`). L'utente: "deve essere un video speciale, bello, fatto bene, che va virale, come
+  Rosso o viola, ma con le caratteristiche di prima" (intero, foto vere, audio buono, infografica 3D marina). Stessa voce e
+  stesse informazioni; aggiunta la formula del successo (`remotion/src/serie/Speciale.tsx`): gancio a tre bande con foto vere
+  + "IL TONNO È TUTTO UGUALE?" + timbro "ASSOLUTAMENTE NO!" (colpo basso nel mix); identikit 01/02/03 con ✓ sulle parole
+  (sostituiscono 2-3 inquadrature ciascuno); colore per specie (rosso/giallo/blu) su striscia delle etichette e transizioni a
+  scia diagonale (`Scia` in Episodio, al posto del lampo bianco); sfondi = foto vere sfocate della sezione (`SezCtx` in Kit5,
+  prop `sez` di Episodio, immagini `img/serie/bg_*.jpg` già sfocate in PIL: niente blur CSS); timbri TRACCIATO (eBCD) e
+  PREGIATO/TRACCIATO/CONTROLLATO; finale TEAM ROSSO / TEAM PINNA GIALLA / TEAM OBESO con bande che entrano su "quali / questi
+  / tonni" e "SCRIVILO NEI COMMENTI". 76 inquadrature controllate a vista; -13,2 LUFS, LRA 1,7, MP4 = mix. MP4 95,8 MB
+  (gli sfondi fotografici pesano: sotto i 100 MB di GitHub per poco).
 - 2026-11-28 (notte) — "La famiglia del tonno" INTERO v3 (`videos/tonno-intero.mp4`). L'utente: "la musica non si sente
   sempre e alcune foto ho dubbi che siano reali". Fatto: musica -23,5 LUFS con ducking PER BANDE (alte -10 dB, bassi -3 dB)
   invece di -27 + 12 dB + 16 buchi; voce sopra musica 14 dB (mediana); cali brevi solo sulle parole delicate; Whisper sul

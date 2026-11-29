@@ -5,6 +5,8 @@ import {W} from '../theme';
 import {Person, WP} from '../tonno/Kit';
 import {GlobeMap, Big3D, Card3D, Count, Credits, Cutaway, FullClip, FullPhoto, GOLD_L, Lineup, Map3D, OceanBack, ORANGE, P2, SealFlip, Small, Tag, Tuna, ease, fmt, sp} from './Kit5';
 import {Episodio, Shot, Wd, parole} from './Episodio';
+import {Gancio3, Identikit, Team3, TimbroSolo, Timbri} from './Speciale';
+
 import P from './ep3_parole.json';
 import G from './ep3_gruppi.json';
 
@@ -134,11 +136,10 @@ const SHOTS: Shot[] = [
     <Card3D lf={f} src="serie/tonnara_portoscuso.jpg" y={420} h={640} cap="Tonnara di Portoscuso (Sardegna)" />
     <Tag lf={f}>SECOLI DI TRADIZIONE</Tag>
   </>)},
-  {a: wa('e', 56.5) - 0.08, flash: true, render: (f) => (<>
-    <OceanBack />
-    <SealFlip lf={f} x={540} y={760} size={420} top="ECCELLENZA" main="PRESTIGIO" bottom="AL MONDO" />
-    <Tuna lf={f + 6} sp3="rosso" x={W / 2} y={1150} w={760} glow="rgba(243,226,184,.6)" />
-  </>)},
+  {a: wa('e', 56.5) - 0.08, flash: true, render: (f, at) => (
+    <Timbri f={f} at={at} foto="serie/toyosu.jpg" titolo="PRESTIGIO MONDIALE"
+      items={[['PREGIATO', w('uno'), 540, 640, '#c9962f'], ['TRACCIATO', w('prodotti'), 540, 880, '#e0453a'], ['CONTROLLATO', w('prestigiosi'), 540, 1120, '#2f9e6b']]} />
+  )},
   {a: wa('il', 59.2) - 0.08, flash: true, render: (f, at, d) => (<>
     <OceanBack />
     <Card3D lf={f} src="sashimi" video={{start: 6}} dur={d} y={420} h={700} badge="VIDEO REALE" cap="Tonno crudo" />
@@ -176,13 +177,8 @@ const SHOTS: Shot[] = [
     <OceanBack />
     <SealFlip lf={f} x={540} y={800} size={440} top="SICUREZZA" main="HACCP" bottom="ALIMENTARE" />
   </>)},
-  {a: T('tu') - 0.15, flash: true, render: (f) => (<>
-    <OceanBack />
-    <Big3D lf={f} y={330} size={92}>E TU, QUALE HAI</Big3D>
-    <Big3D lf={f - 3} y={430} size={92}>ASSAGGIATO?</Big3D>
-    <Lineup lf={f + 14} y={890} gap={240} w={600} />
-    {f > 40 && <Big3D lf={f - 40} y={1430} size={76} gold>SCRIVILO NEI COMMENTI 👇</Big3D>}
-  </>)},
+  // FINALE (formula del video di successo): TEAM ROSSO / TEAM PINNA GIALLA / TEAM OBESO + "scrivilo nei commenti"
+  {a: T('tu') - 0.15, flash: true, render: (f, at) => <Team3 f={f} at={at} tb={[w('quali'), w('questi'), w('tonni')]} scrivi={w('scrivilo')} />},
 ];
 
 const CREDITI = "Foto: iNaturalist CC BY scaup · Wikimedia Commons: 江戸村のとくぞう e 武藏 (Toyosu) CC BY-SA 4.0, Marco C. (tonnara) CC BY-SA 4.0, gerard cohen (ventresca) CC BY-SA 3.0 · video Pexels";

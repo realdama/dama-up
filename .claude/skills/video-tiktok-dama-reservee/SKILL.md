@@ -41,6 +41,9 @@ Usarla come modello per ogni nuovo video (`videos/rosso-o-viola.mp4`, codice `re
 5. **Finale che fa commentare**: schermo diviso TEAM A / TEAM B con "?" + "SCRIVILO NEI COMMENTI", poi logo.
 6. Voce continua (~3 parole/s, nessuna pausa oltre 0,35 s), sottotitoli 1-2 parole, transizioni a scia diagonale nei
    colori dei due protagonisti, foto vere sullo sfondo.
+7. Componenti pronti: `remotion/src/rv/Scenes.tsx` (2 protagonisti) e `remotion/src/serie/Speciale.tsx` (3 protagonisti:
+   `Gancio3`, `Identikit`, `Timbri`, `TimbroSolo`, `Team3`) + sezioni colore/sfondo (`sez` di Episodio, `bg_*.jpg` sfocati
+   prima in PIL). L'utente (29/11): ogni video deve essere "speciale" a questo livello, anche quando è lungo.
 
 ## 1. Le richieste fisse dell'utente
 0. **PROFESSIONALE e di lusso**. Bocciati come "non professionali": "Diario di bordo" (carta, scrittura a mano, Post-it,

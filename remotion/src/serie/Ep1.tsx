@@ -5,6 +5,8 @@ import {W} from '../theme';
 import {WP} from '../tonno/Kit';
 import {Big3D, Bars3D, C_ROSSO, Card3D, Count, CREAM, Doc3D, Flow3D, FullClip, FullPhoto, GOLD_L, INK, Lineup, Map3D, NextEp, OceanBack, ORANGE, P2, Scale3D, SealFlip, Small, Tag, Thermo, Tuna, clamp, ease, sp} from './Kit5';
 import {Episodio, Shot, Wd, parole} from './Episodio';
+import {Gancio3, Identikit, Team3, TimbroSolo, Timbri} from './Speciale';
+
 import P from './ep1_parole.json';
 import G from './ep1_gruppi.json';
 
@@ -45,17 +47,8 @@ const Stamp: React.FC<{lf: number; text: string; y: number; color?: string}> = (
 };
 
 const SHOTS: Shot[] = [
-  // GANCIO: foto vera spettacolare + domanda grande
-  {a: 0, render: (f) => (<>
-    <FullPhoto lf={f} src="serie/gancio_rosso_mediterraneo.jpg" dim={0.12} z={[1.03, 1.12]} dur={40} />
-    <Big3D lf={f} y={640} size={150}>IL TONNO</Big3D>
-    <Big3D lf={f - 4} y={820} size={112} gold>È TUTTO UGUALE?</Big3D>
-  </>)},
-  {a: T('assolutamente'), flash: true, render: (f) => (<>
-    <OceanBack />
-    <Lineup lf={f + 12} y={820} />
-    <Stamp lf={f - 8} text="NO!" y={330} />
-  </>)},
+  // GANCIO (formula del video di successo): tre tonni veri a confronto + "È TUTTO UGUALE?" + timbro "ASSOLUTAMENTE NO!"
+  {a: 0, render: (f, at) => <Gancio3 f={f} no={at(w('assolutamente'))} />},
   {a: T('oggi'), render: (f) => (<>
     <OceanBack />
     <Tag lf={f}>LA FAMIGLIA DEL TONNO</Tag>
@@ -82,17 +75,10 @@ const SHOTS: Shot[] = [
     <Tag lf={f}>QUALE DEI TRE?</Tag>
     <Lineup lf={f + 14} y={820} />
   </>)},
-  {a: T('partiamo'), flash: true, render: (f, at) => (<>
-    <OceanBack />
-    <Tag lf={f} sub="Thunnus thynnus">1 · IL TONNO ROSSO</Tag>
-    <Tuna lf={f + 10} sp3="rosso" x={W / 2} y={880} w={900} />
-    <Small lf={f - at(w('capofamiglia'))} y={1150} size={48} color={GOLD_L}>IL CAPOFAMIGLIA</Small>
-  </>)},
-  {a: T('che', 2), render: (f, at) => (<>
-    <OceanBack />
-    <Card3D lf={f} src="serie/rosso_adulto.jpg" y={370} h={640} pos="50% 42%" cap="Un tonno rosso adulto, foto reale" />
-    {f >= at(w('re')) && <Big3D lf={f - at(w('re'))} y={1190} size={96} gold>👑 IL RE DEL MARE</Big3D>}
-  </>)},
+  // IDENTIKIT 01: foto vera + nome + ✓ sulle parole
+  {a: T('partiamo'), flash: true, render: (f, at) => (
+    <Identikit f={f} at={at} s="rosso" num="01" latin="THUNNUS THYNNUS" righe={[['IL CAPOFAMIGLIA', w('capofamiglia')], ['IL RE DEL MARE 👑', w('re')]]} />
+  )},
   {a: T('lungo') - 0.05, flash: true, render: (f) => (<>
     <OceanBack />
     <Tag lf={f}>PIÙ DI 3 METRI</Tag>
@@ -182,10 +168,11 @@ const SHOTS: Shot[] = [
     <Map3D f={f} at={at} camA={{cx: -2400, cy: -4300, w: 13000}} pins={[{k: 'atl', label: 'ATLANTICO', t: w("dell'atlantico"), side: 'l'}, {k: 'med', label: 'MEDITERRANEO', t: w('mediterraneo'), side: 'l'}]} />
     <Tag lf={f}>PROTEGGE I TONNI</Tag>
   </>)},
-  {a: T('ogni', 2), flash: true, render: (f) => (<>
+  {a: T('ogni', 2), flash: true, render: (f, at) => (<>
     <OceanBack />
     <Card3D lf={f} src="serie/rosso_pescato.jpg" y={405} h={740} pos="50% 40%" cap="Tonno rosso appena pescato" />
     <Tag lf={f}>OGNI TONNO ROSSO PESCATO</Tag>
+    <TimbroSolo lf={f - at(w('documento'))} text="TRACCIATO" x={640} y={880} col="#e0453a" />
   </>)},
   {a: T('chiamato'), flash: true, render: (f) => (<>
     <OceanBack />
