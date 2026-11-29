@@ -17,3 +17,9 @@ Rifare tutto: `python3 pipeline/voce_serie.py <cartella con d01_24.wav… e tr01
   `python3 pipeline/serie_mix.py <cartella_voce> media/tonno-completo/audio/musica_estesa.flac <uscita> intero`
   (musica -23,5 LUFS, ducking per bande: alte -10 dB, bassi -3 dB; variabili MUS_LUFS, DUCK_DB, LO_DB, DIP, PESCI, CODA).
 - Video: `npx remotion render src/index.ts TonnoIntero … --muted` → `splice_ranges.py` per i tratti rifatti → AAC 256k.
+
+## Versione finale (29/11, "migliora di poco l'audio con poca musica")
+- `voce_intero.flac` = voce di `voce_serie.py` + EQ leggera (DNSMOS OVRL 3,02 → 3,06):
+  `highpass=f=75,equalizer=f=250:t=q:w=1.0:g=-2,equalizer=f=3500:t=q:w=1.0:g=2.5,highshelf=f=8500:g=1.5,deesser=i=0.3`
+- Mix: `MUS_LUFS=-26.5 python3 pipeline/serie_mix.py <cartella con intero.wav> media/tonno-completo/audio/musica_estesa.flac <uscita> intero`
+  (voce sopra la musica 17 dB di mediana, musica presente per tutto il video).

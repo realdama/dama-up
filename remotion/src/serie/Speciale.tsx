@@ -169,3 +169,30 @@ export const Team3: React.FC<{f: number; at: (t: number) => number; tb: [number,
     </AbsoluteFill>
   );
 };
+
+// ---------- LA FAMIGLIA con FOTO VERE (29/11, l'utente: "alcune immagini non sembrano vere"): tre strisce fotografiche
+// al posto dei tre tonni disegnati. dim = specie in secondo piano, corona = il re (tonno rosso), q = punto di domanda.
+export const Famiglia: React.FC<{lf: number; y0?: number; h?: number; labels?: boolean; dim?: Sp[]; corona?: boolean; q?: boolean}> = ({lf, y0 = 420, h = 900, labels = true, dim = [], corona = false, q = false}) => {
+  const gap = 22, hh = (h - 2 * gap) / 3;
+  const POS: Record<Sp, string> = {rosso: '50% 48%', gialla: '50% 50%', obeso: '55% 50%'};
+  return (
+    <>
+      {ORD.map((s, i) => {
+        const k = SPECIE[s], p = sp(lf - 5 * i, 14, 170), y = y0 + i * (hh + gap);
+        if (lf - 5 * i < 0) return null;
+        const scuro = dim.includes(s);
+        return (
+          <div key={s} style={{position: 'absolute', left: 70, top: y, width: 940, height: hh, borderRadius: 20, overflow: 'hidden', border: `5px solid ${k.col}`,
+            boxShadow: `0 0 40px ${k.col}44, 0 20px 50px rgba(0,0,0,.55)`, transform: `translateX(${(1 - Math.min(1, p)) * (i % 2 ? 1 : -1) * 1100}px)`, opacity: scuro ? 0.35 : 1, zIndex: 20}}>
+            <Img src={staticFile(`img/${k.foto}`)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: POS[s], transform: `scale(${1.04 + lf * 0.0008})`, filter: scuro ? 'grayscale(.7)' : undefined}} />
+            {labels && <div style={{position: 'absolute', left: 16, bottom: 30}}><Pill txt={k.nome} bg={k.col} fg={s === 'gialla' ? INK : '#fff'} size={36} /></div>}
+            <Credito src={k.foto} style={{left: undefined, right: 14, bottom: 8}} />
+          </div>
+        );
+      })}
+      {corona && lf > 12 && <div style={{position: 'absolute', left: 880, top: y0 - 60, fontSize: 110, transform: `rotate(18deg) scale(${Math.min(1, sp(lf - 12, 9, 220))})`, zIndex: 30}}>👑</div>}
+      {q && lf > 8 && <div style={{position: 'absolute', left: 0, right: 0, top: y0 + h / 2 - 170, textAlign: 'center', fontFamily: 'Inter', fontWeight: 900, fontSize: 300, color: '#ffd46b',
+        textShadow: '0 10px 0 #8a5a12, 0 20px 50px rgba(0,0,0,.7)', transform: `scale(${Math.min(1, sp(lf - 8, 9, 220))})`, zIndex: 30}}>?</div>}
+    </>
+  );
+};

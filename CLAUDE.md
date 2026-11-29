@@ -141,6 +141,13 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
 - `videos/`: MP4 finali consegnati.
 
 ## Storico video
+- 2026-11-29 (3) — Tonno speciale, ultimo giro prima della pubblicazione. L'utente: "alcune immagini non sembrano vere;
+  migliora di poco l'audio con poca musica". Fatto: i tonni 3D disegnati usati come "il tonno" (famiglia schierata ×6,
+  superpotere, vita non facile, cugino, misterioso, anni di oceano, sushi e tartare) → FOTO VERE verificate (`Famiglia` in
+  Speciale.tsx = tre strisce fotografiche; nuove: rosso_barca oss. 89243903 M. Honskus 3 ID, rosso_cassa oss. 181594467
+  B. McCabe). Restano disegnate solo le infografiche dichiarate (termocamera "esempio", scala 3 m, tagli, 243 kg).
+  Audio: EQ leggera sulla voce (DNSMOS 3,02 → 3,06), musica -26,5 LUFS (voce sopra musica 17 dB, prima 14).
+  REGOLA: i tonni disegnati sembrano "non veri" all'utente: per mostrare UNA specie usare sempre una foto vera.
 - 2026-11-29 (2) — Tonno speciale, correzioni dell'utente: "nella parte finale ci sono scritte sotto Dama Reservèe, molto
   spesso sottotitoli doppi, controlla che ogni tonno sia giusto". Fatto: (1) logo finale PULITO (niente paragrafo di
   crediti): i crediti obbligatori CC BY / CC BY-SA ora sono minuscoli SULLA foto (`CREDITO`/`Credito` in Kit5, 17 px);

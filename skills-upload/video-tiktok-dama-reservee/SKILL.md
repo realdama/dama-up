@@ -104,7 +104,8 @@ Usarla come modello per ogni nuovo video (`videos/rosso-o-viola.mp4`, codice `re
 11. **SFX**: whoosh morbidi sui tagli, colpo basso sui numeri, onde/acqua; ElevenLabs `text_to_sound_effects` per suoni
     marini veri (onde, gabbiani, sartie, ghiaccio). Mai SFX sopra parole delicate (un whoosh sul "-lo" faceva sentire
     "pescivennilo").
-12. **Mix**: voce -16 LUFS, musica -23,5 LUFS con ducking PER BANDE guidato dalla voce (sopra 300 Hz -10 dB, bassi solo
+12. **Mix**: voce -16 LUFS (EQ leggera: -2 dB 250 Hz, +2,5 dB 3,5 kHz, shelf +1,5 dB 8,5 kHz, de-esser 0,3; DNSMOS da
+    misurare: non deve scendere), musica -26,5 LUFS (l'utente 29/11: "poca musica"; -23,5 era troppo) con ducking PER BANDE guidato dalla voce (sopra 300 Hz -10 dB, bassi solo
     -3 dB: la musica si sente SEMPRE, le parole restano chiare; chiavi `split`, `lo_db`, `mus_lufs`, `duck_db` nel json di
     `pipeline/mix_virale.py`), voce sopra la musica ≈ 14 dB (mediana, `DUMP_MUS=1` + controllo per secondo). Sotto le
     parole delicate solo un calo breve con rampe (0,3; "obeso" 0,12 anche sui bassi), a zero solo sotto parole ricostruite.
@@ -150,6 +151,8 @@ Usarla come modello per ogni nuovo video (`videos/rosso-o-viola.mp4`, codice `re
   sigilli ≤ 14 caratteri, cifre grandi ≤ 940 px di larghezza, niente sotto y 1330 oltre ai sottotitoli, schede foto
   almeno 20 px sotto il titolo (e sotto il suo sottotitolo in corsivo) e didascalia staccata dalle scritte sotto.
   Controllo a vista OBBLIGATORIO: un fotogramma per inquadratura (all'80% della durata) a 480 px, fogli 4x3.
+  MAI animali DISEGNATI/3D al posto della foto quando si mostra una specie (l'utente: "non sembrano vere"): solo foto vere;
+  disegni solo nelle infografiche dichiarate (scala, tagli, termocamera "esempio", confronti di peso).
   SOTTOTITOLI DOPPI VIETATI (29/11): se le stesse parole sono già scritte vicino ai sottotitoli (numero grande, scritta
   centrale, riga identikit, timbro, sigillo) il sottotitolo si nasconde (`remotion/src/serie/doppi.py`). Etichette in alto ok.
   LOGO FINALE PULITO: solo logo + "SEGUI PER ALTRE ECCELLENZE"; i crediti CC BY vanno minuscoli sulla foto stessa.

@@ -25,7 +25,8 @@ export const CREDITO: Record<string, string> = {
   'serie/gialla_superficie.jpg': 'J. C. Caicedo Hernández · iNaturalist CC BY', 'serie/rosso_provenza.jpg': 'D. Davesne · iNaturalist CC BY',
   'serie/rosso_pescato.jpg': 'K. Haddad · iNaturalist CC BY', 'serie/rosso_appeso.jpg': 'scaup · iNaturalist CC BY',
   'serie/toyosu.jpg': '江戸村のとくぞう · Wikimedia CC BY-SA 4.0', 'serie/asta_tokyo.jpg': '武藏 · Wikimedia CC BY-SA 4.0',
-  'serie/tonnara_portoscuso.jpg': 'Marco C. · Wikimedia CC BY-SA 4.0', 'serie/ventresca.jpg': 'gerard cohen · Wikimedia CC BY-SA 3.0',
+  'serie/tonnara_portoscuso.jpg': 'Marco C. · Wikimedia CC BY-SA 4.0', 'serie/rosso_barca.jpg': 'M. Honskus · iNaturalist CC BY',
+  'serie/rosso_cassa.jpg': 'B. McCabe · iNaturalist CC BY', 'serie/ventresca.jpg': 'gerard cohen · Wikimedia CC BY-SA 3.0',
 };
 export const Credito: React.FC<{src: string; style?: React.CSSProperties}> = ({src, style}) => CREDITO[src] ? (
   <div style={{position: 'absolute', left: 14, bottom: 10, fontFamily: 'Inter', fontWeight: 600, fontSize: 17, color: 'rgba(255,255,255,.72)', textShadow: '0 1px 3px rgba(0,0,0,.95)', whiteSpace: 'nowrap', zIndex: 6, ...style}}>foto: {CREDITO[src]}</div>

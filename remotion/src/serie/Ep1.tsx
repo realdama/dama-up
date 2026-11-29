@@ -5,7 +5,7 @@ import {W} from '../theme';
 import {WP} from '../tonno/Kit';
 import {Big3D, Bars3D, C_ROSSO, Card3D, Count, CREAM, Doc3D, Flow3D, FullClip, FullPhoto, GOLD_L, INK, Lineup, Map3D, NextEp, OceanBack, ORANGE, P2, Scale3D, SealFlip, Small, Tag, Thermo, Tuna, clamp, ease, sp} from './Kit5';
 import {Episodio, Shot, Wd, parole} from './Episodio';
-import {Gancio3, Identikit, Team3, TimbroSolo, Timbri} from './Speciale';
+import {Famiglia, Gancio3, Identikit, Team3, TimbroSolo, Timbri} from './Speciale';
 
 import P from './ep1_parole.json';
 import G from './ep1_gruppi.json';
@@ -52,19 +52,18 @@ const SHOTS: Shot[] = [
   {a: T('oggi'), render: (f) => (<>
     <OceanBack />
     <Tag lf={f}>LA FAMIGLIA DEL TONNO</Tag>
-    <Lineup lf={f + 14} y={820} />
+    <Famiglia lf={f + 6} />
   </>)},
   {a: T('tre'), render: (f, at) => (<>
     <OceanBack />
     <Big3D lf={f} y={430} size={170} gold>3 TONNI</Big3D>
-    <Lineup lf={f + 14} y={955} labels={false} gap={245} w={620} />
+    <Famiglia lf={f + 6} y0={640} h={680} labels={false} />
     <Small lf={f - at(w('ognuno'))} y={530} size={44}>OGNUNO CON I SUOI SEGRETI</Small>
   </>)},
   {a: T('uno'), render: (f) => (<>
     <OceanBack dark={0.35} />
     <Tag lf={f}>UNO COSTA PIÙ DI…</Tag>
-    <Lineup lf={f + 14} y={820} labels={false} />
-    <Big3D lf={f - 6} y={860} size={260} color="#ffd46b">?</Big3D>
+    <Famiglia lf={f + 6} labels={false} q />
   </>)},
   {a: T('villa') - 0.2, flash: true, render: (f, at, d) => (<>
     <FullClip lf={f} src="villa" start={8} dim={0.2} dur={d} />
@@ -73,7 +72,7 @@ const SHOTS: Shot[] = [
   {a: T('quindi'), render: (f) => (<>
     <OceanBack />
     <Tag lf={f}>QUALE DEI TRE?</Tag>
-    <Lineup lf={f + 14} y={820} />
+    <Famiglia lf={f + 6} />
   </>)},
   // IDENTIKIT 01: foto vera + nome + ✓ sulle parole
   {a: T('partiamo'), flash: true, render: (f, at) => (
@@ -98,7 +97,7 @@ const SHOTS: Shot[] = [
   {a: T('il', 4), flash: true, render: (f, at) => (<>
     <OceanBack />
     <Tag lf={f}>IL SUPERPOTERE</Tag>
-    <Tuna lf={f + 10} sp3="rosso" x={W / 2} y={860} w={900} glow={f > at(w('superpotere')) ? 'rgba(255,180,71,.55)' : undefined} />
+    <Card3D lf={f} src="serie/rosso_barca.jpg" y={430} h={600} pos="68% 50%" cap="Un tonno rosso vero, accanto alla barca" />
   </>)},
   {a: T('pochi'), flash: true, render: (f) => (<>
     <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 45%, #1a1660 0%, #070726 70%)'}} />
@@ -137,7 +136,7 @@ const SHOTS: Shot[] = [
   {a: T('il', 7), render: (f) => (<>
     <OceanBack dark={0.45} />
     <Tag lf={f}>UNA VITA NON FACILE</Tag>
-    <Tuna lf={f + 10} sp3="rosso" x={W / 2} y={880} w={900} />
+    <Card3D lf={f} src="serie/rosso_cassa.jpg" y={430} h={640} pos="62% 52%" cap="Tonno rosso pescato (Connecticut, USA)" />
   </>)},
   {a: T('circa'), flash: true, render: (f) => (<>
     <OceanBack dark={0.3} />

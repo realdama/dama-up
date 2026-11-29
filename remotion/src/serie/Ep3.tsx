@@ -5,7 +5,7 @@ import {W} from '../theme';
 import {Person, WP} from '../tonno/Kit';
 import {GlobeMap, Big3D, Card3D, Count, Credits, Cutaway, FullClip, FullPhoto, GOLD_L, Lineup, Map3D, OceanBack, ORANGE, P2, SealFlip, Small, Tag, Tuna, ease, fmt, sp} from './Kit5';
 import {Episodio, Shot, Wd, parole} from './Episodio';
-import {Gancio3, Identikit, Team3, TimbroSolo, Timbri} from './Speciale';
+import {Famiglia, Gancio3, Identikit, Team3, TimbroSolo, Timbri} from './Speciale';
 
 import P from './ep3_parole.json';
 import G from './ep3_gruppi.json';
@@ -32,7 +32,7 @@ const SHOTS: Shot[] = [
   {a: T('tutta') - 0.2, flash: true, render: (f) => (<>
     <OceanBack />
     <Tag lf={f}>ORA CONOSCI LA FAMIGLIA</Tag>
-    <Lineup lf={f + 14} y={820} />
+    <Famiglia lf={f + 6} />
   </>)},
   {a: T('mantenere') - 0.1, render: (f) => (<>
     <OceanBack />
@@ -46,7 +46,7 @@ const SHOTS: Shot[] = [
   {a: T('proprio') - 0.05, flash: true, render: (f) => (<>
     <OceanBack />
     <Tag lf={f}>È PROPRIO IL RE</Tag>
-    <Lineup lf={f + 20} y={840} crown={0} dim={['gialla', 'obeso']} />
+    <Famiglia lf={f + 6} dim={['gialla', 'obeso']} corona />
   </>)},
   {a: T('a'), flash: true, render: (f, at) => (<>
     <FullPhoto lf={f} src="serie/toyosu.jpg" dim={0.15} dur={80} />
@@ -129,7 +129,7 @@ const SHOTS: Shot[] = [
   {a: wa('ma', 52.5) - 0.08, flash: true, render: (f, at, d) => (<>
     <FullClip lf={f} src="rays" start={3} dim={0.1} dur={d} />
     <Tag lf={f}>ANNI DI OCEANO</Tag>
-    <Tuna lf={f + 6} sp3="rosso" x={W / 2} y={880} w={900} />
+    <Card3D lf={f} src="serie/rosso_provenza.jpg" y={420} h={620} pos="56% 42%" origin="56% 42%" zoom={[1.45, 1.6]} cap="Tonno rosso nel Mediterraneo (Provenza, Francia)" />
   </>)},
   {a: T('secoli'), flash: true, render: (f) => (<>
     <OceanBack />
@@ -158,7 +158,7 @@ const SHOTS: Shot[] = [
   {a: T('mentre'), flash: true, render: (f, at) => (<>
     <OceanBack />
     <Tag lf={f}>TONNO OBESO</Tag>
-    <Tuna lf={f + 8} sp3="obeso" x={W / 2} y={720} w={900} />
+    <Card3D lf={f} src="vr2_obeso.jpg" y={420} h={540} pos="60% 50%" cap="Tonno obeso, foto reale" />
     {f >= at(w('sushi')) && <Big3D lf={f - at(w('sushi'))} y={1080} size={96} gold>SUSHI E TARTARE</Big3D>}
   </>)},
   {a: wa('un', 70.8) - 0.08, flash: true, render: (f) => (<>

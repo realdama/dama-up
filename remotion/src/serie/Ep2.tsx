@@ -4,7 +4,7 @@ import {AbsoluteFill} from 'remotion';
 import {W} from '../theme';
 import {GlobeMap, Bars3D, C_GIALLA, C_OBESO, C_ROSSO, Card3D, Depth, FullPhoto, GOLD_L, Map3D, NextEp, OceanBack, Small, Big3D, Tag, Tuna, ease, sp} from './Kit5';
 import {Episodio, Shot, Wd, parole} from './Episodio';
-import {Gancio3, Identikit, Team3, TimbroSolo, Timbri} from './Speciale';
+import {Famiglia, Gancio3, Identikit, Team3, TimbroSolo, Timbri} from './Speciale';
 
 import P from './ep2_parole.json';
 import G from './ep2_gruppi.json';
@@ -53,8 +53,8 @@ const SHOTS: Shot[] = [
   {a: T('incontriamo'), render: (f, at) => (<>
     <OceanBack />
     <Tag lf={f}>IL CUGINO DEL TONNO ROSSO</Tag>
-    <Tuna lf={f + 8} sp3="rosso" x={W / 2} y={700} w={820} />
-    <Tuna lf={f - 4} sp3="gialla" x={W / 2} y={1080} w={820} flip />
+    <Card3D lf={f} src="serie/rosso_linguadoca.jpg" y={420} h={360} pos="50% 48%" cap="Tonno rosso" />
+    <Card3D lf={f - 6} src="vr2_gialla.jpg" y={870} h={360} pos="50% 50%" cap="Tonno pinna gialla" />
   </>)},
   // IDENTIKIT 02
   {a: T('il', 3), flash: true, render: (f, at) => (
@@ -90,8 +90,8 @@ const SHOTS: Shot[] = [
   {a: T('troviamo'), render: (f) => (<>
     <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 50%, #0b2a4a 0%, #01060d 70%)'}} />
     <Tag lf={f}>IL PIÙ MISTERIOSO</Tag>
-    <div style={{opacity: 0.45}}><Tuna lf={f + 10} sp3="obeso" x={W / 2} y={880} w={900} /></div>
-    <Big3D lf={f - 10} y={880} size={240} color="#ffd46b">?</Big3D>
+    <div style={{filter: 'brightness(.45) saturate(.6)'}}><Card3D lf={f} src="vr2_obeso.jpg" y={520} h={560} pos="62% 50%" badge="" /></div>
+    <Big3D lf={f - 10} y={680} size={240} color="#ffd46b">?</Big3D>
   </>)},
   // IDENTIKIT 03
   {a: wa('il', 26.9) - 0.08, flash: true, render: (f, at) => (
