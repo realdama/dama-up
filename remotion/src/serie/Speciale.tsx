@@ -4,11 +4,11 @@
 import React from 'react';
 import {AbsoluteFill, Easing, Img, interpolate, staticFile} from 'remotion';
 import {H, W} from '../theme';
-import {C_GIALLA, C_OBESO, C_ROSSO, CREAM, INK, ORANGE, OceanBack, clamp, sp} from './Kit5';
+import {C_GIALLA, C_OBESO, C_ROSSO, CREAM, INK, ORANGE, OceanBack, Credito, clamp, sp} from './Kit5';
 
 export const SPECIE = {
   rosso: {col: C_ROSSO, nome: 'TONNO ROSSO', foto: 'serie/rosso_linguadoca.jpg', pos: '50% 8%'},
-  gialla: {col: C_GIALLA, nome: 'PINNA GIALLA', foto: 'serie/gialla_pescato.jpg', pos: '55% 52%'},
+  gialla: {col: C_GIALLA, nome: 'PINNA GIALLA', foto: 'vr2_gialla.jpg', pos: '50% 50%'},
   obeso: {col: C_OBESO, nome: 'TONNO OBESO', foto: 'vr2_obeso.jpg', pos: '78% 50%'},
 } as const;
 type Sp = keyof typeof SPECIE;
@@ -26,6 +26,7 @@ const Banda: React.FC<{s: Sp; y: number; h: number; p: number; from: 1 | -1; f: 
       <Img src={staticFile(`img/${k.foto}`)} style={{width: W, height: h, objectFit: 'cover', objectPosition: k.pos, transform: `scale(${1.04 + f * 0.0012})`, filter: 'contrast(1.06) saturate(1.12)'}} />
       <AbsoluteFill style={{background: `linear-gradient(180deg, rgba(4,12,28,${dim + 0.25}) 0%, rgba(4,12,28,${dim}) 40%, rgba(4,12,28,${dim + 0.2}) 100%)`}} />
       {label && <div style={{position: 'absolute', left: 60, top: labelY}}><Pill txt={label} bg={k.col} fg={s === 'gialla' ? INK : '#fff'} size={56} /></div>}
+      <Credito src={k.foto} style={y + h > 1600 ? {left: undefined, right: 16, bottom: undefined, top: 14} : {}} />
     </div>
   );
 };
@@ -48,7 +49,7 @@ export const Gancio3: React.FC<{f: number; no: number}> = ({f, no}) => {
         <Banda key={s} s={s} y={i * bh} h={bh} p={sp(f - i * 3, 14, 170)} from={i % 2 ? 1 : -1} f={f} label={SPECIE[s].nome} labelY={i === 0 ? 470 : 40} />
       ))}
       <Divisori p={sp(f - 9, 12, 200)} ys={[bh, 2 * bh]} />
-      <div style={{position: 'absolute', top: 128, width: '100%', textAlign: 'center', zIndex: 40, opacity: Math.min(1, q * 2), transform: `scale(${0.7 + 0.3 * q})`}}>
+      <div style={{position: 'absolute', top: 175, width: '100%', textAlign: 'center', zIndex: 40, opacity: Math.min(1, q * 2), transform: `scale(${0.7 + 0.3 * q})`}}>
         <Pill txt="IL TONNO È TUTTO UGUALE?" bg={ORANGE} size={58} />
       </div>
       {st >= 0 && (
@@ -76,6 +77,7 @@ export const Identikit: React.FC<{f: number; at: (t: number) => number; s: Sp; n
         <Img src={staticFile(`img/${foto ?? k.foto}`)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: pos ?? k.pos, transform: `scale(${1.06 + f * 0.0008})`}} />
         <div style={{position: 'absolute', right: 18, top: 16, fontFamily: 'Inter', fontWeight: 900, fontSize: 30, color: s === 'gialla' ? INK : '#fff', background: k.col, padding: '6px 16px', borderRadius: 10, letterSpacing: 3}}>IDENTIKIT {num}</div>
         <div style={{position: 'absolute', left: 16, top: 16, fontFamily: 'Inter', fontWeight: 800, fontSize: 22, color: '#fff', background: 'rgba(5,12,24,.65)', padding: '5px 12px', borderRadius: 8, letterSpacing: 2}}>FOTO REALE</div>
+        <Credito src={foto ?? k.foto} />
       </div>
       <div style={{position: 'absolute', left: 80, top: 795, opacity: nm, transform: `translateY(${(1 - nm) * 30}px)`, zIndex: 25}}>
         <div style={{fontFamily: 'Inter', fontWeight: 900, fontSize: 88, color: k.col, lineHeight: 1, textShadow: '0 6px 30px rgba(0,0,0,.6)'}}>{k.nome}</div>
@@ -112,6 +114,7 @@ export const Timbri: React.FC<{f: number; at: (t: number) => number; foto: strin
         <Img src={staticFile(`img/${foto}`)} style={{width: W, height: H, objectFit: 'cover', objectPosition: pos, transform: `scale(${1.1 + f * 0.0015})`, filter: 'contrast(1.06) saturate(1.1) brightness(.7)'}} />
       </AbsoluteFill>
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(4,12,28,.85), rgba(4,12,28,.25) 30%, rgba(4,12,28,.35) 70%, rgba(4,12,28,.9))'}} />
+      <Credito src={foto} style={{left: 54, bottom: undefined, top: 1500}} />
       <div style={{position: 'absolute', left: 54, top: 300, transform: `translateX(${(1 - Math.min(1, tk)) * -760}px)`, zIndex: 40}}>
         <div style={{display: 'inline-block', background: CREAM, color: INK, border: `5px solid ${ORANGE}`, borderRadius: 14, padding: '10px 24px', fontFamily: 'Inter', fontWeight: 900, fontSize: 50, boxShadow: '0 8px 0 #b56d14, 0 14px 30px rgba(0,0,0,.45)', whiteSpace: 'nowrap'}}>{titolo}</div>
       </div>
@@ -153,7 +156,7 @@ export const Team3: React.FC<{f: number; at: (t: number) => number; tb: [number,
         return <Banda key={s} s={s} y={i * bh} h={bh} p={sp(lf, 14, 170)} from={i % 2 ? 1 : -1} f={f} label={'TEAM ' + SPECIE[s].nome.replace('TONNO ', '')} labelY={i === 0 ? 470 : 40} dim={0.3} />;
       })}
       <Divisori p={sp(f - at(tb[1]), 12, 200)} ys={[bh, 2 * bh]} />
-      <div style={{position: 'absolute', top: 150, width: '100%', textAlign: 'center', zIndex: 40, opacity: Math.min(1, q * 2), transform: `scale(${0.75 + 0.25 * q})`}}>
+      <div style={{position: 'absolute', top: 185, width: '100%', textAlign: 'center', zIndex: 40, opacity: Math.min(1, q * 2), transform: `scale(${0.75 + 0.25 * q})`}}>
         <Pill txt="E TU, QUALE HAI ASSAGGIATO?" bg={CREAM} size={50} />
       </div>
       {f >= at(scrivi) && (

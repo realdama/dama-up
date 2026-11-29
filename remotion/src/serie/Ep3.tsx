@@ -171,7 +171,7 @@ const SHOTS: Shot[] = [
     <Tag lf={f}>SE LO MANGI CRUDO</Tag>
     <Big3D lf={f - at(w('abbattuto')) + 4} y={700} size={170} color="#bfe8ff">-20 °C</Big3D>
     <Small lf={f - at(w('abbattuto')) - 6} y={820} size={46}>PER ALMENO 24 ORE (ABBATTUTO)</Small>
-    {f >= at(w('freddo')) && <Small lf={f - at(w('freddo'))} y={920} size={46} color={GOLD_L}>POI CONSERVATO AL FREDDO</Small>}
+    {f >= at(w('conservato')) && <Small lf={f - at(w('conservato'))} y={920} size={46} color={GOLD_L}>POI CONSERVATO AL FREDDO</Small>}
   </>)},
   {a: T('come'), flash: true, render: (f) => (<>
     <OceanBack />

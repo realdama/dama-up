@@ -18,6 +18,19 @@ export const C_OBESO = '#5b8def';
 export type P2 = [number, number];
 
 // ---------- sfondo oceano: gradiente + raggi di luce + particelle (solo CSS, nessun blur) ----------
+// crediti obbligatori delle foto CC BY / CC BY-SA: minuscoli SULLA foto (l'utente non vuole scritte sotto il logo finale)
+export const CREDITO: Record<string, string> = {
+  'serie/rosso_linguadoca.jpg': 'J. Renoult · iNaturalist CC BY', 'vr2_gialla.jpg': 'Z. Peterson · iNaturalist CC BY',
+  'vr2_obeso.jpg': 'B. McCabe · iNaturalist CC BY', 'serie/gialla_padon.jpg': 'L. Padon · iNaturalist CC BY',
+  'serie/gialla_superficie.jpg': 'J. C. Caicedo Hernández · iNaturalist CC BY', 'serie/rosso_provenza.jpg': 'D. Davesne · iNaturalist CC BY',
+  'serie/rosso_pescato.jpg': 'K. Haddad · iNaturalist CC BY', 'serie/rosso_appeso.jpg': 'scaup · iNaturalist CC BY',
+  'serie/toyosu.jpg': '江戸村のとくぞう · Wikimedia CC BY-SA 4.0', 'serie/asta_tokyo.jpg': '武藏 · Wikimedia CC BY-SA 4.0',
+  'serie/tonnara_portoscuso.jpg': 'Marco C. · Wikimedia CC BY-SA 4.0', 'serie/ventresca.jpg': 'gerard cohen · Wikimedia CC BY-SA 3.0',
+};
+export const Credito: React.FC<{src: string; style?: React.CSSProperties}> = ({src, style}) => CREDITO[src] ? (
+  <div style={{position: 'absolute', left: 14, bottom: 10, fontFamily: 'Inter', fontWeight: 600, fontSize: 17, color: 'rgba(255,255,255,.72)', textShadow: '0 1px 3px rgba(0,0,0,.95)', whiteSpace: 'nowrap', zIndex: 6, ...style}}>foto: {CREDITO[src]}</div>
+) : null;
+
 // sezione corrente del video (colore della specie + foto vera sfocata di sfondo): la fornisce Episodio con la prop `sez`
 export type Sez = {t: number; col: string; bg?: string};
 export const SezCtx = React.createContext<Sez | null>(null);
@@ -85,6 +98,7 @@ export const Card3D: React.FC<{lf: number; src: string; x?: number; y: number; w
           <Img src={staticFile(`img/${src}`)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: pos, transform: `scale(${z})`, transformOrigin: origin}} />
         )}
         <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(115deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,0) 35%)'}} />
+        {!video && <Credito src={src} />}
         {badge && <div style={{position: 'absolute', left: 18, top: 16, background: 'rgba(5,14,28,.78)', color: GOLD_L, fontFamily: 'Inter', fontWeight: 800, fontSize: 22, letterSpacing: 3, padding: '6px 14px', borderRadius: 8, border: `1.5px solid ${GOLD}`}}>{badge}</div>}
       </div>
       {cap && <div style={{position: 'absolute', left: 8, top: h + 22, right: 8, textAlign: 'center', fontFamily: 'Inter', fontWeight: 700, fontSize: 28, color: '#dbe7f5', textShadow: '0 2px 8px rgba(0,0,0,.9)', opacity: Math.min(1, Math.max(0, lf - 6) / 6)}}>{cap}</div>}
@@ -103,6 +117,7 @@ export const FullPhoto: React.FC<{lf: number; src: string; dim?: number; z?: [nu
   <AbsoluteFill style={{overflow: 'hidden'}}>
     <Img src={staticFile(`img/${src}`)} style={{width: W, height: H, objectFit: 'cover', objectPosition: pos, transform: `scale(${interpolate(lf, [0, dur], z, clamp)})`}} />
     <AbsoluteFill style={{background: `linear-gradient(180deg, rgba(2,10,22,${dim + 0.3}) 0%, rgba(2,10,22,${dim}) 35%, rgba(2,10,22,${dim + 0.4}) 100%)`}} />
+    <Credito src={src} style={{left: 54, bottom: undefined, top: 1500}} />
   </AbsoluteFill>
 );
 

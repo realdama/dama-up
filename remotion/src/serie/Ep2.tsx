@@ -69,7 +69,7 @@ const SHOTS: Shot[] = [
   {a: T('tonno', 3), render: (f, at) => (<>
     <OceanBack />
     <Tag lf={f}>IL PIÙ COMUNE</Tag>
-    <Card3D lf={f} src="serie/gialla_pescato.jpg" y={440} h={520} pos="50% 50%" cap="Pinna gialla appena pescato (Baja California, Messico)" />
+    <Card3D lf={f} src="serie/gialla_padon.jpg" y={440} h={480} pos="50% 45%" cap="Pinna gialla appena pescato (Oceano Pacifico)" />
     {f >= at(wa('dal', 14.5)) && <Small lf={f - at(wa('dal', 14.5))} y={1180} size={50} color={GOLD_L}>DAL PESCIVENDOLO</Small>}
   </>)},
   {a: T('anche'), flash: true, render: (f) => (<>

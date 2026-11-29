@@ -150,6 +150,11 @@ Usarla come modello per ogni nuovo video (`videos/rosso-o-viola.mp4`, codice `re
   sigilli ≤ 14 caratteri, cifre grandi ≤ 940 px di larghezza, niente sotto y 1330 oltre ai sottotitoli, schede foto
   almeno 20 px sotto il titolo (e sotto il suo sottotitolo in corsivo) e didascalia staccata dalle scritte sotto.
   Controllo a vista OBBLIGATORIO: un fotogramma per inquadratura (all'80% della durata) a 480 px, fogli 4x3.
+  SOTTOTITOLI DOPPI VIETATI (29/11): se le stesse parole sono già scritte vicino ai sottotitoli (numero grande, scritta
+  centrale, riga identikit, timbro, sigillo) il sottotitolo si nasconde (`remotion/src/serie/doppi.py`). Etichette in alto ok.
+  LOGO FINALE PULITO: solo logo + "SEGUI PER ALTRE ECCELLENZE"; i crediti CC BY vanno minuscoli sulla foto stessa.
+  SPECIE: verificarle con l'ID dell'OSSERVAZIONE iNaturalist (community taxon + identificazioni), mai con l'ID della foto;
+  scartare gli esemplari giovani o ambigui (pinna gialla giovane ≈ tonno obeso): servono i tratti distintivi visibili.
   MAI `WebkitTextStroke` sui testi Inter Black: disegna rettangolini dentro A, P, R (contorni sovrapposti del font);
   per il contorno usare solo `textShadow`.
 - **Mai momenti vuoti**: in ogni istante un titolo o un elemento legato a ciò che si dice.

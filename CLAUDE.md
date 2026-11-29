@@ -141,6 +141,16 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
 - `videos/`: MP4 finali consegnati.
 
 ## Storico video
+- 2026-11-29 (2) — Tonno speciale, correzioni dell'utente: "nella parte finale ci sono scritte sotto Dama Reservèe, molto
+  spesso sottotitoli doppi, controlla che ogni tonno sia giusto". Fatto: (1) logo finale PULITO (niente paragrafo di
+  crediti): i crediti obbligatori CC BY / CC BY-SA ora sono minuscoli SULLA foto (`CREDITO`/`Credito` in Kit5, 17 px);
+  domanda del gancio/finale staccata dal marchio in alto. (2) Sottotitoli doppi: `serie/doppi.py` nasconde il gruppo
+  quando le stesse parole sono già scritte vicino ai sottotitoli (numeri grandi, scritte centrali, righe identikit,
+  timbri, sigilli, contatori): 44 gruppi su 328. Le etichette in alto NON contano (in "Rosso o viola?" c'erano sempre).
+  (3) Specie: controllate su iNaturalist con l'ID dell'OSSERVAZIONE (non della foto: `vr2_obeso` = oss. 174351283,
+  T. obesus, 2 ID concordi). Il pinna gialla GIOVANE in barca (oss. 61917732) era quasi identico al tonno obeso → sostituito
+  con adulti dalle lunghe pinne gialle (vr2_gialla oss. 318343688; gialla_padon oss. 202528220). Tolto anche `rosso_adulto`
+  (pinna pettorale dubbia) dallo sfondo sfocato.
 - 2026-11-29 — "La famiglia del tonno" INTERO **versione SPECIALE** (`videos/tonno-intero.mp4`, 3:29, copertina
   `videos/tonno-intero-copertina.png`). L'utente: "deve essere un video speciale, bello, fatto bene, che va virale, come
   Rosso o viola, ma con le caratteristiche di prima" (intero, foto vere, audio buono, infografica 3D marina). Stessa voce e

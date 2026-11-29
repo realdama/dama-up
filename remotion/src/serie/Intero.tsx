@@ -8,6 +8,7 @@ import {E1_G, E1_P, E1_SHOTS} from './Ep1';
 import {E2_G, E2_MED, E2_P, E2_SHOTS} from './Ep2';
 import {E3_G, E3_P, E3_SHOTS} from './Ep3';
 import OFF from './intero.json';
+import DOPPI from './intero_doppi.json'; // sottotitoli già scritti a schermo vicino (doppi.py)
 
 const O2 = OFF.O2, O3 = OFF.O3;
 const sposta = (shots: Shot[], O: number): Shot[] => shots.map((s) => ({...s, a: s.a + O, render: (f, at, d) => s.render(f, (t) => at(t + O), d)}));
@@ -37,11 +38,9 @@ const SEZ: Sez[] = [
 ];
 export const INT_LOGO = O3 + p3.w('Dama Reservèe') - 0.12;
 export const INT_TOTAL = INT_LOGO + 2.6;
-const CREDITI = 'Foto: iNaturalist CC BY J. Renoult, D. Davesne, scaup, K. Haddad, Z. Peterson, B. McCabe, J. C. Caicedo Hernández, C. Wolf · Wikimedia Commons: '
-  + '江戸村のとくぞう e 武藏 (Toyosu) CC BY-SA 4.0, Marco C. (tonnara) CC BY-SA 4.0, gerard cohen (ventresca) CC BY-SA 3.0 · Pexels';
 
 export const TonnoIntero: React.FC = () => (
-  <Episodio shots={SHOTS} G={G} logoAt={INT_LOGO} total={INT_TOTAL} n={0} title="" credits={CREDITI} sez={SEZ}
-    hide={[[0, p1.T('oggi') - 0.03], [O3 + p3.T('tu') - 0.15, 9999]]} />
+  <Episodio shots={SHOTS} G={G} logoAt={INT_LOGO} total={INT_TOTAL} n={0} title="" sez={SEZ}
+    hide={[[0, p1.T('oggi') - 0.03], [O3 + p3.T('tu') - 0.15, 9999], ...(DOPPI as [number, number][])]} />
 );
 export const INT_TAGLI = SHOTS.map((s) => ({a: s.a, flash: !!s.flash}));
