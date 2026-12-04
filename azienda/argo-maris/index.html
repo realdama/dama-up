@@ -118,6 +118,12 @@ input[type=range]{min-height:36px;padding:0;border:0;background:transparent;box-
 .ti svg{width:29px;height:29px}
 .tile b{font:italic 800 21px/1.05 var(--f1);display:block}
 .tile small{display:block;font-size:13px;font-weight:700;opacity:.95;margin-top:4px;position:relative;z-index:1}
+.addc{display:flex;align-items:center;gap:14px;width:100%;min-height:86px;padding:14px 16px;text-align:left;border:2px dashed color-mix(in srgb,var(--c) 60%,var(--line));border-radius:18px;background:color-mix(in srgb,var(--c) 8%,var(--card));color:var(--ink);cursor:pointer}
+.addc .pl{width:48px;height:48px;border-radius:15px;flex:none;display:grid;place-items:center;color:var(--tc);background:linear-gradient(135deg,var(--c),var(--c2))}
+.addc .pl svg{width:26px;height:26px}
+.addc b{display:block;font-size:17px}
+.addc small{display:block;font-size:14px;color:var(--dim);font-weight:600}
+.addc:hover{background:color-mix(in srgb,var(--c) 14%,var(--card))}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px}
 .ports{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .port{display:flex;flex-direction:column;gap:7px;border-top:6px solid #8899ad}
@@ -360,34 +366,6 @@ function pasqua(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=
 const FISSE={'01-01':'Capodanno','01-06':'Epifania','04-25':'Liberazione','05-01':'Festa del lavoro','06-02':'Festa della Repubblica','08-15':'Ferragosto','11-01':'Ognissanti','12-08':'Immacolata','12-25':'Natale','12-26':'Santo Stefano'};
 function festa(s){if(FISSE[s.slice(5)])return FISSE[s.slice(5)];const p=pasqua(+s.slice(0,4));if(s===ymd(p))return 'Pasqua';p.setDate(p.getDate()+1);return s===ymd(p)?'Pasquetta':''}
 
-/*SAMPLE*/
-function sample(t){
- const y=addD(t,-1),y2=addD(t,-2),E=true,o={forn:{},listini:{},clienti:{},ordini:{},note:{},acquisti:{},vendita:{},config:{}};
- o.forn['ex-f1']={nome:'Peschereccio Santa Rita',zona:'Anzio',tel:'333 123 4567',prodotti:'Triglie, calamari, mazzancolle',note:'Consegna al porto dopo le 17',esempio:E};
- o.forn['ex-f2']={nome:'Coop. Mare Nostrum',zona:'Terracina',tel:'0773 555 210',prodotti:'Alici, seppie, spigole',note:'',esempio:E};
- o.forn['ex-f3']={nome:'Ingrosso Il Faro',zona:'Fiumicino',tel:'06 555 0188',prodotti:'Gamberi rossi, orate, polpi',note:'Pagamento a 30 giorni',esempio:E};
- const L=(f,d,r)=>{o.listini[f+'_'+d]={fid:f,data:d,righe:r.map(([p,e])=>({p,e})),esempio:E}};
- L('ex-f1',t,[['Triglia',14],['Calamaro',19.5],['Mazzancolla',24]]);L('ex-f1',y,[['Triglia',13.5],['Calamaro',20],['Mazzancolla',24]]);
- L('ex-f2',t,[['Alici',6.5],['Seppia',13],['Spigola',18]]);L('ex-f2',y,[['Alici',7],['Seppia',12.5],['Spigola',18]]);
- L('ex-f3',t,[['Gambero rosso',48],['Orata',16.5],['Polpo',17]]);L('ex-f3',y2,[['Gambero rosso',50],['Orata',16.5],['Polpo',16.5]]);
- const Q=(k,d,r)=>{o.acquisti[k+'_'+d]={porto:k,data:d,righe:r.map(([p,kg,e])=>({p,kg,e})),esempio:E}};
- Q('fiu',t,[['Triglia',12,13.2],['Triglia',8,14.1],['Calamaro',6,18.8],['Alici',25,5.9]]);
- Q('anz',y,[['Seppia',10,12],['Mazzancolla',4,22.5],['Seppia',6,12.6]]);
- [['Triglia',18.5],['Calamaro',25],['Alici',9],['Seppia',17],['Spigola',23],['Gambero rosso',62],['Orata',21],['Polpo',22.5],['Mazzancolla',31]].forEach(([n,e])=>{o.vendita[vid(n)]={nome:n,e,data:y,esempio:E}});
- o.clienti['ex-c1']={nome:'Ristorante Il Gabbiano',tipo:'Ristorante',tel:'06 555 0101',ind:'Lungomare, Ostia',note:'Consegna entro le 11',esempio:E};
- o.clienti['ex-c2']={nome:'Trattoria Da Bruno',tipo:'Ristorante',tel:'06 555 0142',ind:'Trastevere, Roma',note:'',esempio:E};
- o.clienti['ex-c3']={nome:'Pescheria La Lampara',tipo:'Pescheria',tel:'06 555 0175',ind:'Anzio',note:'',esempio:E};
- const O=(id,c,d,r,cons,pag,nota)=>{o.ordini[id]={cid:c,data:d,righe:r.map(([p,kg,e])=>({p,kg,e})),consegnato:cons,pagato:pag,nota:nota||'',ts:pd(d).getTime(),esempio:E}};
- O('ex-o1','ex-c1',t,[['Triglia',3,18.5],['Calamaro',2,25],['Gambero rosso',1,62]],false,false,'Consegna entro le 11');
- O('ex-o2','ex-c1',y2,[['Spigola',4,23]],true,true);
- O('ex-o3','ex-c2',y,[['Alici',5,9],['Seppia',3,17]],true,false);
- O('ex-o4','ex-c3',t,[['Orata',6,21],['Polpo',3,22.5]],false,false);
- const N=(id,tx,col,pin,d)=>{o.note[id]={t:tx,col,pin,data:d,ts:pd(d).getTime(),esempio:E}};
- N('ex-n1','Chiamare Bruno per l’ordine di sabato: vuole 2 kg di gamberi rossi.','g',true,t);
- N('ex-n2','Ghiaccio: ordinare 20 sacchi per lunedì.','a',false,y);
- N('ex-n3','Chiedere alla cooperativa di Terracina le date del prossimo fermo pesca.','r',false,y2);
- return o}
-/*END*/
 
 /* ---------- dati ---------- */
 const COLS=['forn','listini','clienti','ordini','note','acquisti','vendita','config'];
@@ -396,7 +374,7 @@ let db=null,mode='wait',LS=null,dict=null,dictOn=false;
 const LSK='argo-maris-dati-v1';
 function fromLocal(){COLS.forEach(c=>{S[c]=Object.entries(LS[c]||{}).map(([id,d])=>({...d,id}))})}
 function saveLocal(){try{localStorage.setItem(LSK,JSON.stringify(LS))}catch(e){}}
-function local(){let j=null;try{j=JSON.parse(localStorage.getItem(LSK)||'null')}catch(e){}LS=j||sample(today());if(!j)saveLocal();mode='local';fromLocal();setSync('local');render()}
+function local(){let j=null;try{j=JSON.parse(localStorage.getItem(LSK)||'null')}catch(e){}LS=j||{};mode='local';fromLocal();setSync('local');render()}
 async function put(col,id,data){const d={...data};delete d.id;
  if(db){try{await db.doc(col+'/'+id).set(d)}catch(e){toast(e&&e.code==='quota_exceeded'?'Spazio dati pieno: elimina qualche voce':'Salvataggio non riuscito, riprova')}}
  else if(LS){(LS[col]=LS[col]||{})[id]=d;saveLocal();fromLocal();schedule()}}
@@ -460,8 +438,8 @@ const SEC={home:'aste',aste:'aste',calcolo:'calcolo',prezzi:'prezzi',fornitori:'
 const wait=m=>mode==='wait'?'<p class="empty">Carico i dati…</p>':`<p class="empty">${m}</p>`;
 const ph=(c,t,act='',back='#home',bl='Home')=>`<div class="ph"><a class="back" href="${back}">${ic('back')}${bl}</a><h1><span class="badge">${ic(c)}</span>${t}</h1><div class="pa">${act}</div></div>`;
 const exTag=x=>x.esempio?'<span class="tagx">esempio</span>':'';
-const hasEx=()=>COLS.some(c=>S[c].some(x=>x.esempio));
 const V={};
+const addc=(a,t,sub='')=>`<button class="addc" data-a="${a}"><span class="pl">${ic('plus')}</span><span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span></button>`;
 
 V.home=()=>{
  const P=porti(),t=today(),h=new Date().getHours(),st=P.map(p=>stato(p));
@@ -470,14 +448,13 @@ V.home=()=>{
  const lotti=S.acquisti.filter(a=>a.data===t).reduce((a,x)=>a+(x.righe||[]).length,0);
  const T=[['aste','Aste',live?plural(live,'asta in corso','aste in corso'):oggi?plural(oggi,'asta oggi','aste oggi'):'Oggi niente aste'],
   ['calcolo','Prezzo medio',lotti?plural(lotti,'lotto segnato oggi','lotti segnati oggi'):'Pesce, kg e €/kg'],
-  ['prezzi','Prezzi',plural(prodotti().length,'prodotto','prodotti')],
-  ['fornitori','Fornitori',plural(S.forn.length,'fornitore','fornitori')],
-  ['clienti','Clienti',ordOggi?plural(ordOggi,'ordine oggi','ordini oggi'):plural(S.clienti.length,'cliente','clienti')],
+  ['prezzi','Prezzi',prodotti().length?plural(prodotti().length,'prodotto','prodotti'):'Tocca per iniziare'],
+  ['fornitori','Fornitori',S.forn.length?plural(S.forn.length,'fornitore','fornitori'):'Crea la prima scheda'],
+  ['clienti','Clienti',ordOggi?plural(ordOggi,'ordine oggi','ordini oggi'):S.clienti.length?plural(S.clienti.length,'cliente','clienti'):'Crea la prima scheda'],
   ['incassi','Incassi',daInc?eur(daInc)+' da incassare':'Tutto incassato'],
   ['ricarico','Ricarico','Prezzo di vendita'],
-  ['note','Note',plural(S.note.length,'nota','note')]];
- return `${hasEx()?`<div class="ex"><span>Stai vedendo dati di esempio, segnati “esempio”.</span><button data-a="pulisci">Elimina esempi</button></div>`:''}
- <div class="hello"><h1>${h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera'}</h1><span class="muted">${cap(dLong(t))}</span></div>
+  ['note','Note',S.note.length?plural(S.note.length,'nota','note'):'Scrivi la prima nota']];
+ return `<div class="hello"><h1>${h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera'}</h1><span class="muted">${cap(dLong(t))}</span></div>
  <div class="home">
   <section class="card board" aria-label="Aste di oggi">
    <div class="bh"><h2>Aste di oggi</h2><a href="#aste">Settimana ›</a></div>
@@ -541,17 +518,17 @@ V.prezzi=()=>{
  return `${ph('prezzi','Prezzi',`<button class="btn" data-a="newV">${ic('plus')}Prezzo di vendita</button><button class="btn gh" data-a="copyList">${ic('copy')}Copia listino</button>`)}
  <div class="stats"><div class="stat"><small>Prodotti</small><b>${all.length}</b></div><div class="stat"><small>Con prezzo di vendita</small><b>${conV}</b></div><div class="stat"><small>Ricarico medio</small><b>${rm===null?'—':pct(rm)}</b></div></div>
  <input id="qp" class="search" data-q="p" type="search" placeholder="Cerca un pesce" aria-label="Cerca un pesce" value="${esc(Q.p)}">
- ${L.length?`<div class="prods">${L.map(o=>`<button class="card prod" data-a="prod" data-v="${esc(o.k)}"><span class="pn">${esc(o.nome)}</span>
+ ${mode==='wait'&&!all.length?wait(''):`<div class="prods">${q?'':addc('newV','Nuova scheda prezzo','Il tuo prezzo di vendita al kg per un pesce')}${L.map(o=>`<button class="card prod" data-a="prod" data-v="${esc(o.k)}"><span class="pn">${esc(o.nome)}</span>
   <span class="fig"><small>Asta</small><b>${o.asta?eur(o.asta.e):'—'}</b><em>${o.asta?esc(rel(o.asta.data)+' · '+pname(o.asta.porto)):'&nbsp;'}</em></span>
   <span class="fig"><small>Fornitori</small><b>${o.forn?eur(o.forn.e):'—'}</b><em>${o.forn?esc(rel(o.forn.data)+' · '+fname(o.forn.fid)):'&nbsp;'}</em></span>
-  <span class="fig sell"><small>Vendita</small><b>${o.vend?eur(o.vend.e):'—'}</b><em>${o.ric===null?(o.vend?'':'tocca per metterlo'):`<span class="rc ${o.ric<0?'neg':''}">ricarico ${pct(o.ric)}</span>`}</em></span></button>`).join('')}</div>`:wait(q?'Nessun pesce trovato.':'I prezzi arrivano da Prezzo medio (aste) e dai fornitori. Puoi anche aggiungere un prezzo di vendita.')}
+  <span class="fig sell"><small>Vendita</small><b>${o.vend?eur(o.vend.e):'—'}</b><em>${o.ric===null?(o.vend?'':'tocca per metterlo'):`<span class="rc ${o.ric<0?'neg':''}">ricarico ${pct(o.ric)}</span>`}</em></span></button>`).join('')}</div>${q&&!L.length?'<p class="empty">Nessun pesce trovato.</p>':''}`}
  <p class="muted mt">Asta = media ponderata dell’ultimo giorno segnato. Fornitori = prezzo più basso dell’ultimo giorno. Ricarico calcolato sul costo più recente.</p>`};
 
 V.fornitori=()=>{
  const q=key(Q.f),L=S.forn.filter(f=>!q||key([f.nome,f.zona,f.prodotti].join(' ')).includes(q)).sort((a,b)=>String(a.nome).localeCompare(b.nome,'it'));
  return `${ph('fornitori','Fornitori',`<button class="btn" data-a="fForm">${ic('plus')}Nuovo fornitore</button>`)}
  <input id="qf" class="search" data-q="f" type="search" placeholder="Cerca per nome, porto o pesce" aria-label="Cerca fornitore" value="${esc(Q.f)}">
- ${L.length?`<div class="list">${L.map(f=>{const l=S.listini.filter(x=>x.fid===f.id).sort((a,b)=>b.data.localeCompare(a.data))[0];return `<a class="card item" href="#fornitore-${esc(f.id)}"><span class="av">${esc(cap(f.nome).charAt(0))}</span><span class="tx"><b>${esc(f.nome)}${exTag(f)}</b><span class="muted">${esc([f.zona,f.prodotti].filter(Boolean).join(' · '))}</span><span class="muted">${l?(l.data===today()?'Prezzi di oggi: '+plural((l.righe||[]).length,'prodotto','prodotti'):'Ultimi prezzi: '+rel(l.data)):'Nessun prezzo ancora'}</span></span>${ic('next')}</a>`}).join('')}</div>`:wait(q?'Nessun fornitore trovato.':'Aggiungi il primo fornitore con “Nuovo fornitore”.')}`};
+ ${mode==='wait'&&!S.forn.length?wait(''):`<div class="list">${q?'':addc('fForm','Nuova scheda fornitore','Nome, telefono, porto e cosa vende')}${L.map(f=>{const l=S.listini.filter(x=>x.fid===f.id).sort((a,b)=>b.data.localeCompare(a.data))[0];return `<a class="card item" href="#fornitore-${esc(f.id)}"><span class="av">${esc(cap(f.nome).charAt(0))}</span><span class="tx"><b>${esc(f.nome)}${exTag(f)}</b><span class="muted">${esc([f.zona,f.prodotti].filter(Boolean).join(' · '))}</span><span class="muted">${l?(l.data===today()?'Prezzi di oggi: '+plural((l.righe||[]).length,'prodotto','prodotti'):'Ultimi prezzi: '+rel(l.data)):'Nessun prezzo ancora'}</span></span>${ic('next')}</a>`}).join('')}</div>${q&&!L.length?'<p class="empty">Nessun fornitore trovato.</p>':''}`}`};
 
 V.fornitore=()=>{
  const f=S.forn.find(x=>x.id===arg);
@@ -575,7 +552,7 @@ V.clienti=()=>{
  const q=key(Q.c),L=S.clienti.filter(c=>!q||key([c.nome,c.tipo,c.ind].join(' ')).includes(q)).sort((a,b)=>String(a.nome).localeCompare(b.nome,'it'));
  return `${ph('clienti','Clienti',`<button class="btn" data-a="cForm">${ic('plus')}Nuovo cliente</button>`)}
  <input id="qc" class="search" data-q="c" type="search" placeholder="Cerca cliente" aria-label="Cerca cliente" value="${esc(Q.c)}">
- ${L.length?`<div class="list">${L.map(c=>{const O=S.ordini.filter(o=>o.cid===c.id),due=O.filter(o=>!o.pagato).reduce((a,o)=>a+tot(o),0),last=O.map(o=>o.data).sort().pop();return `<a class="card item" href="#cliente-${esc(c.id)}"><span class="av">${esc(cap(c.nome).charAt(0))}</span><span class="tx"><b>${esc(c.nome)}${exTag(c)}</b><span class="muted">${esc([c.tipo,c.ind].filter(Boolean).join(' · '))}</span><span class="muted">${last?'Ultimo ordine: '+rel(last):'Nessun ordine'}</span></span>${due?`<span class="amt due">${eur(due)}</span>`:ic('next')}</a>`}).join('')}</div>`:wait(q?'Nessun cliente trovato.':'Aggiungi il primo cliente con “Nuovo cliente”.')}`};
+ ${mode==='wait'&&!S.clienti.length?wait(''):`<div class="list">${q?'':addc('cForm','Nuova scheda cliente','Ristorante, pescheria, hotel o privato')}${L.map(c=>{const O=S.ordini.filter(o=>o.cid===c.id),due=O.filter(o=>!o.pagato).reduce((a,o)=>a+tot(o),0),last=O.map(o=>o.data).sort().pop();return `<a class="card item" href="#cliente-${esc(c.id)}"><span class="av">${esc(cap(c.nome).charAt(0))}</span><span class="tx"><b>${esc(c.nome)}${exTag(c)}</b><span class="muted">${esc([c.tipo,c.ind].filter(Boolean).join(' · '))}</span><span class="muted">${last?'Ultimo ordine: '+rel(last):'Nessun ordine'}</span></span>${due?`<span class="amt due">${eur(due)}</span>`:ic('next')}</a>`}).join('')}</div>${q&&!L.length?'<p class="empty">Nessun cliente trovato.</p>':''}`}`};
 
 V.cliente=()=>{
  const c=S.clienti.find(x=>x.id===arg);
@@ -585,8 +562,8 @@ V.cliente=()=>{
  return `${ph('clienti',esc(c.nome),`<button class="btn" data-a="oNew">${ic('plus')}Nuovo ordine</button>`,'#clienti','Clienti')}
  <div class="two"><section>
   <div class="stats" style="margin-top:0"><div class="stat"><small>Ordini</small><b>${O.length}</b></div><div class="stat"><small>Totale ordini</small><b>${eur(all)}</b></div><div class="stat"><small>Da incassare</small><b style="color:${due?'var(--bad)':'inherit'}">${eur(due)}</b></div></div>
-  ${O.length?`<div class="list" style="grid-template-columns:minmax(0,1fr)">${O.map(o=>`<article class="card oc"><div class="oh"><div><b>${esc(cap(dLong(o.data)))}</b><span class="ol">${esc((o.righe||[]).map(r=>cap(r.p)+' '+kgf(r.kg)).join(', '))}</span></div><span class="amt">${eur(tot(o))}</span></div>${o.nota?`<p class="muted">${esc(o.nota)}</p>`:''}
-   <div class="tg"><button class="tgb ${o.consegnato?'on':'no'}" data-a="tgl" data-v="${esc(o.id)}|consegnato">${o.consegnato?ic('check')+'Consegnato':'Da consegnare'}</button><button class="tgb ${o.pagato?'on':'no'}" data-a="tgl" data-v="${esc(o.id)}|pagato">${o.pagato?ic('check')+'Pagato':'Da pagare'}</button><button class="tgb" data-a="oEdit" data-v="${esc(o.id)}">${ic('edit')}Modifica</button><button class="tgb" data-a="oCopy" data-v="${esc(o.id)}">${ic('copy')}Copia</button></div></article>`).join('')}</div>`:'<p class="empty">Nessun ordine. Tocca “Nuovo ordine”.</p>'}
+  <div class="list" style="grid-template-columns:minmax(0,1fr)">${addc('oNew','Nuovo ordine','Prodotti, kg e prezzo: il totale si fa da solo')}${O.map(o=>`<article class="card oc"><div class="oh"><div><b>${esc(cap(dLong(o.data)))}</b><span class="ol">${esc((o.righe||[]).map(r=>cap(r.p)+' '+kgf(r.kg)).join(', '))}</span></div><span class="amt">${eur(tot(o))}</span></div>${o.nota?`<p class="muted">${esc(o.nota)}</p>`:''}
+   <div class="tg"><button class="tgb ${o.consegnato?'on':'no'}" data-a="tgl" data-v="${esc(o.id)}|consegnato">${o.consegnato?ic('check')+'Consegnato':'Da consegnare'}</button><button class="tgb ${o.pagato?'on':'no'}" data-a="tgl" data-v="${esc(o.id)}|pagato">${o.pagato?ic('check')+'Pagato':'Da pagare'}</button><button class="tgb" data-a="oEdit" data-v="${esc(o.id)}">${ic('edit')}Modifica</button><button class="tgb" data-a="oCopy" data-v="${esc(o.id)}">${ic('copy')}Copia</button></div></article>`).join('')}</div>
  </section>
  <section class="card"><div class="info"><span class="av">${esc(cap(c.nome).charAt(0))}</span><div class="tx"><h2>${esc(c.nome)}${exTag(c)}</h2>${c.tipo?`<span class="muted">${esc(c.tipo)}</span>`:''}${c.tel?`<a href="tel:${esc(String(c.tel).replace(/\s/g,''))}"><b>Tel. ${esc(c.tel)}</b></a>`:''}${c.ind?`<span>${esc(c.ind)}</span>`:''}${c.note?`<span class="muted">${esc(c.note)}</span>`:''}</div></div>
   <div class="acts mt"><button class="btn gh" data-a="cForm" data-v="${esc(c.id)}">${ic('edit')}Modifica</button><button class="btn gh" data-a="cDel">${ic('trash')}Elimina</button></div></section></div>`};
@@ -627,7 +604,7 @@ V.note=()=>{
   <div class="acts">${dict?`<button type="button" id="micb" class="btn gh mic${dictOn?' on':''}" data-a="dict">${ic('mic')}<span>${dictOn?' Ferma':' Detta'}</span></button>`:''}${e?'<button type="button" class="btn gh" data-a="nCancel">Annulla</button>':''}<button class="btn">${ic('check')}Salva</button></div></div>
  </form>
  <input id="qn" class="search mt" data-q="n" type="search" placeholder="Cerca nelle note" aria-label="Cerca nelle note" value="${esc(Q.n)}">
- ${L.length?`<div class="notes">${L.map(n=>`<article class="nc n-${esc(n.col||'g')}"><p>${esc(n.t)}</p><div class="nf"><span>${esc(rel(n.data||today()))}${n.ora?' · '+esc(n.ora):''}${exTag(n)}</span><span><button class="ib ${n.pin?'on':''}" data-a="nPin" data-v="${esc(n.id)}" aria-label="${n.pin?'Togli in alto':'Metti in alto'}">${ic('pin')}</button><button class="ib" data-a="nEdit" data-v="${esc(n.id)}" aria-label="Modifica">${ic('edit')}</button><button class="ib" data-a="nDel" data-v="${esc(n.id)}" aria-label="Elimina">${ic('trash')}</button></span></div></article>`).join('')}</div>`:wait(q?'Nessuna nota trovata.':'Nessuna nota. Scrivi la prima qui sopra.')}`};
+ ${L.length?`<div class="notes">${L.map(n=>`<article class="nc n-${esc(n.col||'g')}"><p>${esc(n.t)}</p><div class="nf"><span>${esc(rel(n.data||today()))}${n.ora?' · '+esc(n.ora):''}${exTag(n)}</span><span><button class="ib ${n.pin?'on':''}" data-a="nPin" data-v="${esc(n.id)}" aria-label="${n.pin?'Togli in alto':'Metti in alto'}">${ic('pin')}</button><button class="ib" data-a="nEdit" data-v="${esc(n.id)}" aria-label="Modifica">${ic('edit')}</button><button class="ib" data-a="nDel" data-v="${esc(n.id)}" aria-label="Elimina">${ic('trash')}</button></span></div></article>`).join('')}</div>`:wait(q?'Nessuna nota trovata.':'Nessuna nota: scrivi la prima qui sopra e tocca Salva.')}`};
 
 function ricCalc(){const c=num(RC.c),r=num(RC.r),s=Math.min(num(RC.s),95),i=num(RC.i),cr=c/(1-s/100),net=cr*(1+r/100),iv=net*(1+i/100),g=net-cr,v=num(RC.v);return{c,r,s,i,cr,net,iv,g,m:net?g/net*100:0,v,rv:v&&cr?(v/cr-1)*100:null,mv:v?(v-cr)/v*100:null}}
 function updRic(){const x=ricCalc(),R=$('#rres'),O=$('#rvo');if(!R)return;
@@ -670,8 +647,6 @@ const A={},Hs={},CHG={};
 A.close=()=>closeSheet();
 A.ok=async()=>{const f=okFn;okFn=null;closeSheet();if(f)await f()};
 A.undo=()=>{const f=toastUndo;$('#toast').hidden=true;toastUndo=null;if(f)f()};
-A.pulisci=()=>confirmS('Eliminare gli esempi?','Restano solo i dati che hai inserito tu. Gli orari delle aste non cambiano.','Elimina esempi',async()=>{const fx=new Set(S.forn.filter(x=>x.esempio).map(x=>x.id)),cx=new Set(S.clienti.filter(x=>x.esempio).map(x=>x.id));
- for(const c of COLS)for(const x of S[c].filter(x=>x.esempio||(c==='listini'&&fx.has(x.fid))||(c==='ordini'&&cx.has(x.cid))))await del(c,x.id,false);toast('Esempi eliminati')});
 A.backup=()=>openSheet('Backup dati',`<p>Copia tutti i dati e incollali in una mail o in un messaggio a te stesso: così hai sempre una copia.</p><button class="btn" data-a="copyBk">${ic('copy')}Copia tutti i dati</button><hr><form data-s="restore" class="fgrid"><label>Ripristina: incolla qui un backup<textarea id="bk"></textarea></label><button class="btn gh">Ripristina</button></form>`);
 A.copyBk=()=>{const o={};COLS.forEach(c=>o[c]=S[c]);copy(JSON.stringify({app:'argo-maris',v:1,data:o}),'Dati copiati')};
 Hs.restore=async()=>{let j;try{j=JSON.parse(g('bk'))}catch(e){return toast('Testo non valido')}const d=j&&j.data;if(!d)return toast('Non è un backup di Argo Maris');closeSheet();let n=0;for(const c of COLS)for(const x of(d[c]||[]))if(x&&typeof x.id==='string'&&/^[A-Za-z0-9_.~:@+-]{1,120}$/.test(x.id)){await put(c,x.id,x);n++}toast(n+' voci ripristinate')};
