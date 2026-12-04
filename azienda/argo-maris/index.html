@@ -38,6 +38,10 @@ svg{width:22px;height:22px}
 .c-incassi{--c:#ff4f6e;--c2:#c81e45;--tc:#fff}
 .c-ricarico{--c:#9061ff;--c2:#5f2fdc;--tc:#fff}
 .c-note{--c:#ef50b2;--c2:#bb2383;--tc:#fff}
+.c-online{--c:#12b5a5;--c2:#08767f;--tc:#fff}
+.c-riepilogo{--c:#22b8f0;--c2:#0a6fb8;--tc:#fff}
+.c-soci{--c:#6a6cf6;--c2:#3b32b0;--tc:#fff}
+.c-impostazioni{--c:#7b8aa0;--c2:#3c4a5e;--tc:#fff}
 .top{position:relative;color:#fff;background:radial-gradient(110% 160% at 88% -30%,#1257b8 0,transparent 55%),radial-gradient(80% 140% at -5% 130%,#0b3f85 0,transparent 60%),var(--navy);padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 22px max(16px,env(safe-area-inset-left))}
 .tin{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .logo{display:block;flex:none}
@@ -46,6 +50,7 @@ svg{width:22px;height:22px}
 #clock{font:italic 800 17px var(--f1);color:#fff}
 .sync{display:inline-flex;align-items:center;gap:6px}
 .sync::before{content:"";width:9px;height:9px;border-radius:50%;background:#94a3b8;flex:none}
+.sync[hidden]{display:none}
 .sync.live::before{background:#34d399}
 .sync.local::before,.sync.slow::before{background:#fbbf24}
 .sync.err::before{background:#f87171}
@@ -124,6 +129,21 @@ input[type=range]{min-height:36px;padding:0;border:0;background:transparent;box-
 .addc b{display:block;font-size:17px}
 .addc small{display:block;font-size:14px;color:var(--dim);font-weight:600}
 .addc:hover{background:color-mix(in srgb,var(--c) 14%,var(--card))}
+.btn.wa{background:linear-gradient(135deg,#25d366,#10874a);color:#fff}
+.cli{max-width:680px;margin:0 auto;display:grid;gap:14px}
+.cli .hero h1{font-size:clamp(32px,7vw,46px);margin:4px 0 6px}
+.coline{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 44px;gap:8px;align-items:center}
+.pay{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
+.pay img{width:150px;height:150px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+@media(max-width:460px){.pay{grid-template-columns:1fr;justify-items:center;text-align:center}.pay img{width:220px;height:220px}}
+.pay .acts{margin-top:10px}
+@media(max-width:460px){.pay .acts{justify-content:center}}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;font:600 14px/1.5 var(--f2);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.linkbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.linkbox code{flex:1 1 240px;padding:11px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+.steps{margin:0;padding-left:22px;display:grid;gap:6px}
+.danger{border:2px solid color-mix(in srgb,#e11d48 45%,var(--line))}
+.who{display:grid;gap:8px}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px}
 .ports{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .port{display:flex;flex-direction:column;gap:7px;border-top:6px solid #8899ad}
@@ -234,6 +254,7 @@ table{border-collapse:collapse;width:100%}
 .tg{display:flex;gap:8px;flex-wrap:wrap}
 .tgb{min-height:42px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:800;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .tgb svg{width:17px;height:17px}
+a.tgb{text-decoration:none;color:var(--ink)}
 .tgb.on{background:color-mix(in srgb,#10b981 15%,var(--card));border-color:#10b981;color:var(--ok)}
 .tgb.no{background:color-mix(in srgb,#e11d48 9%,var(--card));border-color:color-mix(in srgb,#e11d48 45%,transparent);color:var(--bad)}
 .olines{display:grid;gap:10px}
@@ -319,6 +340,12 @@ table{border-collapse:collapse;width:100%}
     <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V5a1 1 0 011-1h11"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-online" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3h11A2.5 2.5 0 0120 5.5v8a2.5 2.5 0 01-2.5 2.5H10l-4.5 4v-4h-1A.5.5 0 014 15.5z"/><path d="M8.5 8.5h7M8.5 12h4.5"/></symbol>
+    <symbol id="i-riepilogo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 15.5l2.2-2.6 2 1.6 3-3.6"/></symbol>
+    <symbol id="i-soci" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20.5a6.5 6.5 0 0113 0M19 8v6M16 11h6"/></symbol>
+    <symbol id="i-impostazioni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></symbol>
+    <symbol id="i-pay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></symbol>
   </defs>
 </svg>
 <script>
@@ -354,6 +381,12 @@ const plural=(n,a,b)=>n+' '+(n===1?a:b);
 const ic=(n,c='')=>`<svg class="${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const tot=o=>(o.righe||[]).reduce((a,r)=>a+num(r.kg)*num(r.e),0);
 const BASE=['Alici','Sarde','Triglia','Nasello','Merluzzo','Calamaro','Totano','Seppia','Polpo','Moscardini','Gambero rosa','Gambero rosso','Mazzancolla','Scampo','Canocchia','Spigola','Orata','Ricciola','Dentice','Pagello','Sogliola','Rombo','Pesce spada','Tonno','Palamita','Sgombro','Cefalo','Pesce San Pietro','Rana pescatrice','Gallinella','Scorfano','Cozze','Vongole','Lupini','Ostriche'];
+const APPURL='https://claude.ai/artifact/X864DCzhmt74vT6Z3TQMFP';
+const WA_DEF='3455769696',PP='manueldesio',PPQR='https://www.paypal.com/qrcodes/p2pqrc/F3N6ESKYQL85N';
+const waNum=t=>{let d=String(t||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.length>=6&&d.length<=10&&/^[03]/.test(d))d='39'+d;return d};
+const waLink=(t,txt)=>'https://wa.me/'+waNum(t)+'?text='+encodeURIComponent(txt);
+const ppLink=e=>'https://paypal.me/'+PP+(e>0?'/'+(+e).toFixed(2)+'EUR':'');
+const telTxt=t=>{const d=waNum(t);return d.startsWith('39')?'+39 '+d.slice(2).replace(/^(\d{3})(\d{3})(\d+)$/,'$1 $2 $3'):d};
 
 /* Orari indicativi da fonti pubbliche (lun-ven, pomeriggio). Si correggono dall'app. */
 const PDEF=[
@@ -368,13 +401,13 @@ function festa(s){if(FISSE[s.slice(5)])return FISSE[s.slice(5)];const p=pasqua(+
 
 
 /* ---------- dati ---------- */
-const COLS=['forn','listini','clienti','ordini','note','acquisti','vendita','config'];
+const COLS=['forn','listini','clienti','ordini','note','acquisti','vendita','config','pub'];
 const S={};COLS.forEach(c=>S[c]=[]);
-let db=null,mode='wait',LS=null,dict=null,dictOn=false;
+let db=null,mode='wait',LS=null,dict=null,dictOn=false,role='',owner=false;
 const LSK='argo-maris-dati-v1';
 function fromLocal(){COLS.forEach(c=>{S[c]=Object.entries(LS[c]||{}).map(([id,d])=>({...d,id}))})}
 function saveLocal(){try{localStorage.setItem(LSK,JSON.stringify(LS))}catch(e){}}
-function local(){let j=null;try{j=JSON.parse(localStorage.getItem(LSK)||'null')}catch(e){}LS=j||{};mode='local';fromLocal();setSync('local');render()}
+function local(){let j=null;try{j=JSON.parse(localStorage.getItem(LSK)||'null')}catch(e){}LS=j||{};mode='local';role='team';owner=true;fromLocal();setSync('local');route()}
 async function put(col,id,data){const d={...data};delete d.id;
  if(db){try{await db.doc(col+'/'+id).set(d)}catch(e){toast(e&&e.code==='quota_exceeded'?'Spazio dati pieno: elimina qualche voce':'Salvataggio non riuscito, riprova')}}
  else if(LS){(LS[col]=LS[col]||{})[id]=d;saveLocal();fromLocal();schedule()}}
@@ -382,15 +415,20 @@ async function del(col,id,undo=true){const old=S[col].find(x=>x.id===id);
  if(db){try{await db.doc(col+'/'+id).delete()}catch(e){toast('Eliminazione non riuscita');return}}
  else if(LS){if(LS[col])delete LS[col][id];saveLocal();fromLocal();schedule()}
  if(undo&&old)toast('Eliminato',()=>put(col,id,old))}
-function setSync(s){if(s!=='slow')mode=s;const e=$('#sync');e.className='sync '+s;e.textContent={wait:'Collegamento…',live:'Dati sincronizzati',slow:'Collegamento lento',err:'Dati non raggiungibili',local:'Salvati su questo dispositivo'}[s]||''}
+function setSync(s){if(s!=='slow')mode=s;const e=$('#sync');e.hidden=role==='cliente';e.className='sync '+s;e.textContent={wait:'Collegamento…',live:'Dati sincronizzati',slow:'Collegamento lento',err:'Dati non raggiungibili',local:'Salvati su questo dispositivo'}[s]||''}
 async function init(){
  let n=0;while(!(window.claude&&window.claude.use)&&n<20){await new Promise(r=>setTimeout(r,100));n++}
  if(!(window.claude&&window.claude.use)){local();return}
  setSync('wait');
- window.claude.use('dictation').then(d=>{if(!d)return;dict=d;try{d.onFinal(({text})=>{const t=$('#nt');if(t&&text){t.value=(t.value?t.value.trimEnd()+' ':'')+text}const p=$('#npart');if(p)p.textContent=''});d.onPartial(({text})=>{const p=$('#npart');if(p)p.textContent=text||''});d.onState(({state})=>{dictOn=state==='listening';const b=$('#micb');if(b){b.classList.toggle('on',dictOn);b.lastChild.textContent=dictOn?' Ferma':' Detta'}})}catch(e){}if(view==='note')render()}).catch(()=>{});
+ let u=null,known=false;try{u=await window.claude.use('user')}catch(e){}
+ if(u){const ask=f=>Promise.resolve().then(f).catch(()=>null);const own=await ask(()=>u.isOwner()),ed=await ask(()=>u.canEdit()),w=await ask(()=>u.can('data.write'));
+  owner=own===true;if(own||ed||w===true){role='team';known=true}else if(w===false){role='cliente';known=true}}
  let d=null;try{d=await window.claude.use('db')}catch(e){}
- if(!d){local();return}
- db=d;
+ if(!d){if(known&&role==='team'){local();return}role='cliente';mode='off';setSync('off');route();return}
+ if(!role)role='team';
+ db=d;route();
+ if(role==='cliente'){db.collection('pub').onSnapshot(snap=>{S.pub=snap.docs.map(x=>({...x.data(),id:x.id}));setSync('live');schedule()},()=>{});return}
+ window.claude.use('dictation').then(d=>{if(!d)return;dict=d;try{d.onFinal(({text})=>{const t=$('#nt');if(t&&text){t.value=(t.value?t.value.trimEnd()+' ':'')+text}const p=$('#npart');if(p)p.textContent=''});d.onPartial(({text})=>{const p=$('#npart');if(p)p.textContent=text||''});d.onState(({state})=>{dictOn=state==='listening';const b=$('#micb');if(b){b.classList.toggle('on',dictOn);b.lastChild.textContent=dictOn?' Ferma':' Detta'}})}catch(e){}if(view==='note')render()}).catch(()=>{});
  const pend=new Set(COLS);
  const tm=setTimeout(()=>{if(pend.size)setSync('slow')},10000);
  COLS.forEach(c=>db.collection(c).onSnapshot(snap=>{
@@ -402,6 +440,8 @@ async function init(){
 /* ---------- aste: orari e stato del giorno ---------- */
 const porti=()=>{const o=(S.config.find(x=>x.id==='orari')||{}).porti||{};return PDEF.map(p=>({...p,...(o[p.k]||{})}))};
 const pname=k=>(PDEF.find(p=>p.k===k)||{nome:k}).nome;
+const info=()=>{const i=S.pub.find(x=>x.id==='info')||{};return{wa:i.wa||WA_DEF,msg:i.msg||'',disp:i.disp||''}};
+const dispL=()=>info().disp.split(/[,\n;]+/).map(x=>cap(x)).filter(Boolean).slice(0,30);
 const chiusure=()=>(S.config.find(x=>x.id==='chiusure')||{}).lista||[];
 const chiusa=(k,s)=>chiusure().find(c=>(c.porto==='tutti'||c.porto===k)&&s>=c.da&&s<=(c.a||c.da));
 function stato(p,s=today()){
@@ -434,7 +474,7 @@ const vendOf=n=>{const v=S.vendita.find(x=>key(x.nome)===key(n));return v?num(v.
 let nCol='g',view='home',arg='',lastView='',wk=0,cP=null,cD=today(),fD=today(),ord=null,ctx={},nEdit=null,toastUndo=null,okFn=null,rq=0;
 const Q={p:'',f:'',c:'',n:''};
 const RC={c:'',r:'30',s:'0',i:'10',v:''};
-const SEC={home:'aste',aste:'aste',calcolo:'calcolo',prezzi:'prezzi',fornitori:'fornitori',fornitore:'fornitori',clienti:'clienti',cliente:'clienti',incassi:'incassi',ricarico:'ricarico',note:'note'};
+const SEC={home:'aste',aste:'aste',calcolo:'calcolo',prezzi:'prezzi',fornitori:'fornitori',fornitore:'fornitori',clienti:'clienti',cliente:'clienti',incassi:'incassi',ricarico:'ricarico',note:'note',online:'online',ordina:'online',riepilogo:'riepilogo',soci:'soci',impostazioni:'impostazioni'};
 const wait=m=>mode==='wait'?'<p class="empty">Carico i dati…</p>':`<p class="empty">${m}</p>`;
 const ph=(c,t,act='',back='#home',bl='Home')=>`<div class="ph"><a class="back" href="${back}">${ic('back')}${bl}</a><h1><span class="badge">${ic(c)}</span>${t}</h1><div class="pa">${act}</div></div>`;
 const exTag=x=>x.esempio?'<span class="tagx">esempio</span>':'';
@@ -452,8 +492,12 @@ V.home=()=>{
   ['fornitori','Fornitori',S.forn.length?plural(S.forn.length,'fornitore','fornitori'):'Crea la prima scheda'],
   ['clienti','Clienti',ordOggi?plural(ordOggi,'ordine oggi','ordini oggi'):S.clienti.length?plural(S.clienti.length,'cliente','clienti'):'Crea la prima scheda'],
   ['incassi','Incassi',daInc?eur(daInc)+' da incassare':'Tutto incassato'],
+  ['online','Ordini clienti','Link, WhatsApp e PayPal'],
   ['ricarico','Ricarico','Prezzo di vendita'],
-  ['note','Note',S.note.length?plural(S.note.length,'nota','note'):'Scrivi la prima nota']];
+  ['note','Note',S.note.length?plural(S.note.length,'nota','note'):'Scrivi la prima nota'],
+  ['riepilogo','Riepilogo','Lo stato di oggi'],
+  ['soci','Soci','Invita chi lavora con te'],
+  ['impostazioni','Impostazioni','Backup e cancella dati']];
  return `<div class="hello"><h1>${h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera'}</h1><span class="muted">${cap(dLong(t))}</span></div>
  <div class="home">
   <section class="card board" aria-label="Aste di oggi">
@@ -463,7 +507,7 @@ V.home=()=>{
   </section>
   <nav class="tiles" aria-label="Pagine">${T.map(([k,n,s])=>`<a class="tile c-${k}" href="#${k}"><span class="ti">${ic(k)}</span><span><b>${n}</b><small>${esc(s)}</small></span></a>`).join('')}</nav>
  </div>
- <div class="foot"><button class="btn gh" data-a="backup">${ic('copy')}Backup dati</button><span class="muted">${mode==='live'?'I dati sono salvati e uguali su telefono e computer.':mode==='local'?'I dati restano su questo dispositivo.':''}</span></div>`};
+ <div class="foot"><span class="muted">${mode==='live'?'I dati sono salvati e uguali su telefono e computer.':mode==='local'?'I dati restano su questo dispositivo.':''}</span></div>`};
 
 V.aste=()=>{
  const P=porti(),t=today();
@@ -563,7 +607,7 @@ V.cliente=()=>{
  <div class="two"><section>
   <div class="stats" style="margin-top:0"><div class="stat"><small>Ordini</small><b>${O.length}</b></div><div class="stat"><small>Totale ordini</small><b>${eur(all)}</b></div><div class="stat"><small>Da incassare</small><b style="color:${due?'var(--bad)':'inherit'}">${eur(due)}</b></div></div>
   <div class="list" style="grid-template-columns:minmax(0,1fr)">${addc('oNew','Nuovo ordine','Prodotti, kg e prezzo: il totale si fa da solo')}${O.map(o=>`<article class="card oc"><div class="oh"><div><b>${esc(cap(dLong(o.data)))}</b><span class="ol">${esc((o.righe||[]).map(r=>cap(r.p)+' '+kgf(r.kg)).join(', '))}</span></div><span class="amt">${eur(tot(o))}</span></div>${o.nota?`<p class="muted">${esc(o.nota)}</p>`:''}
-   <div class="tg"><button class="tgb ${o.consegnato?'on':'no'}" data-a="tgl" data-v="${esc(o.id)}|consegnato">${o.consegnato?ic('check')+'Consegnato':'Da consegnare'}</button><button class="tgb ${o.pagato?'on':'no'}" data-a="tgl" data-v="${esc(o.id)}|pagato">${o.pagato?ic('check')+'Pagato':'Da pagare'}</button><button class="tgb" data-a="oEdit" data-v="${esc(o.id)}">${ic('edit')}Modifica</button><button class="tgb" data-a="oCopy" data-v="${esc(o.id)}">${ic('copy')}Copia</button></div></article>`).join('')}</div>
+   <div class="tg"><button class="tgb ${o.consegnato?'on':'no'}" data-a="tgl" data-v="${esc(o.id)}|consegnato">${o.consegnato?ic('check')+'Consegnato':'Da consegnare'}</button><button class="tgb ${o.pagato?'on':'no'}" data-a="tgl" data-v="${esc(o.id)}|pagato">${o.pagato?ic('check')+'Pagato':'Da pagare'}</button><button class="tgb" data-a="oEdit" data-v="${esc(o.id)}">${ic('edit')}Modifica</button><button class="tgb" data-a="oCopy" data-v="${esc(o.id)}">${ic('copy')}Copia</button><a class="tgb" href="${esc(waLink(c.tel,prezzoMsg(o,c)))}" target="_blank" rel="noopener noreferrer">${ic('send')}Prezzo su WhatsApp</a></div></article>`).join('')}</div>
  </section>
  <section class="card"><div class="info"><span class="av">${esc(cap(c.nome).charAt(0))}</span><div class="tx"><h2>${esc(c.nome)}${exTag(c)}</h2>${c.tipo?`<span class="muted">${esc(c.tipo)}</span>`:''}${c.tel?`<a href="tel:${esc(String(c.tel).replace(/\s/g,''))}"><b>Tel. ${esc(c.tel)}</b></a>`:''}${c.ind?`<span>${esc(c.ind)}</span>`:''}${c.note?`<span class="muted">${esc(c.note)}</span>`:''}</div></div>
   <div class="acts mt"><button class="btn gh" data-a="cForm" data-v="${esc(c.id)}">${ic('edit')}Modifica</button><button class="btn gh" data-a="cDel">${ic('trash')}Elimina</button></div></section></div>`};
@@ -611,6 +655,115 @@ function updRic(){const x=ricCalc(),R=$('#rres'),O=$('#rvo');if(!R)return;
  R.innerHTML=x.c?`<small>Prezzo di vendita, IVA esclusa</small><div class="k">${eur(x.net)}<span>/kg</span></div><p class="s">${x.i?`Con IVA ${x.i}%: ${eur(x.iv)}/kg`:'Senza IVA'}</p><div class="mt"><div class="rl"><span>Costo vero${x.s?` (scarto ${pct(x.s)})`:''}</span><b>${eur(x.cr)}/kg</b></div><div class="rl"><span>Guadagno al kg</span><b>${eur(x.g)}</b></div><div class="rl"><span>Margine sul prezzo</span><b>${pct(x.m)}</b></div><div class="rl"><span>Su 10 kg guadagni</span><b>${eur(x.g*10)}</b></div></div>`:'<small>Prezzo di vendita</small><div class="k">—</div><p class="s">Scrivi il costo al kg: il prezzo giusto appare qui.</p>';
  if(O)O.innerHTML=x.v&&x.c?`Ricarico ${pct(x.rv)} · margine ${pct(x.mv)} · guadagno ${eur(x.v-x.cr)}/kg`:''}
 
+const A={},Hs={},CHG={};
+/* ---------- clienti: pagina per ordinare ---------- */
+const COK='argo-maris-ordine';
+let CO=null;
+const dmy=s=>{const d=pd(s);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()};
+function coLoad(){if(CO)return;let j=null;try{j=JSON.parse(localStorage.getItem(COK)||'null')}catch(e){}
+ CO=j&&Array.isArray(j.righe)&&j.righe.length?j:{nome:'',tel:'',per:'',righe:[{p:'',kg:''}],note:''};if(!CO.per||CO.per<today())CO.per=addD(today(),1)}
+function coSave(){try{localStorage.setItem(COK,JSON.stringify(CO))}catch(e){}}
+const coQ=r=>{const q=String(r.kg||'').trim();return !q?'quantità da definire':/^[\d.,]+$/.test(q)?q+' kg':q};
+function coText(){const R=CO.righe.filter(r=>String(r.p).trim());
+ return['ORDINE ARGO MARIS','Cliente: '+(CO.nome.trim()||'—'),CO.tel.trim()?'Telefono: '+CO.tel.trim():'','Per: '+cap(dLong(CO.per))+' ('+dmy(CO.per)+')',...R.map(r=>'- '+cap(r.p)+': '+coQ(r)),CO.note.trim()?'Note: '+CO.note.trim():''].filter(Boolean).join('\n')}
+function coUpd(){const a=$('#cowa'),m=$('#comsg');if(a)a.href=waLink(info().wa,coText());if(m)m.textContent=coText()}
+V.ordina=()=>{coLoad();const i=info(),D=dispL();
+ return `<div class="cli">
+ ${role==='team'?`<div class="ex"><span>Anteprima: questa è la pagina che vedono i clienti.</span><a class="btn gh" href="#online">Torna all’app</a></div>`:''}
+ <section class="hero"><small>Argo Maris · pesce fresco</small><h1>Ordina il pesce</h1><p class="s">${esc(i.msg||'Scrivi chi sei e cosa ti serve: ti rispondiamo su WhatsApp con il prezzo.')}</p></section>
+ <form data-s="coSend" class="card fgrid">
+  <div class="f2"><label>Chi sei (nome o locale)<input id="con" data-co="nome" value="${esc(CO.nome)}" autocomplete="name" placeholder="Es. Ristorante Da Mario"></label><label>Il tuo telefono<input id="cot" data-co="tel" inputmode="tel" autocomplete="tel" value="${esc(CO.tel)}"></label></div>
+  <label>Per quando<input type="date" id="cop" data-co="per" min="${today()}" value="${esc(CO.per)}"></label>
+  ${D.length?`<div><p class="muted">Pesce disponibile oggi: tocca per aggiungerlo</p><div class="tg mt" style="margin-top:6px">${D.map(n=>`<button type="button" class="tgb" data-a="coChip" data-v="${esc(n)}">${ic('plus')}${esc(n)}</button>`).join('')}</div></div>`:''}
+  <div class="olines">${CO.righe.map((r,k)=>`<div class="coline"><input data-ci="${k}" data-cf="p" list="pesci" autocomplete="off" placeholder="Pesce" value="${esc(r.p)}" aria-label="Pesce"><input data-ci="${k}" data-cf="kg" inputmode="decimal" placeholder="Kg" value="${esc(r.kg)}" aria-label="Chili"><button type="button" class="ib" data-a="coDel" data-v="${k}" aria-label="Togli">${ic('x')}</button></div>`).join('')}</div>
+  <button type="button" class="btn gh" data-a="coAdd">${ic('plus')}Aggiungi pesce</button>
+  <label>Note<input id="coo" data-co="note" value="${esc(CO.note)}" placeholder="Es. consegna entro le 11, pesce pulito"></label>
+  <p class="muted">Il messaggio che ci arriva:</p><pre class="msg" id="comsg">${esc(coText())}</pre>
+  <a id="cowa" class="btn wa" href="${esc(waLink(i.wa,coText()))}" target="_blank" rel="noopener noreferrer">${ic('send')}Invia l’ordine su WhatsApp</a>
+  <button type="button" class="btn gh" data-a="coCopy">${ic('copy')}Copia il messaggio</button>
+  <p class="muted">Si apre WhatsApp con l’ordine già scritto: premi Invia. Il nostro numero: <b class="num">${esc(telTxt(i.wa))}</b></p>
+ </form>
+ <section class="card"><h2>Pagamento</h2><div class="pay mt"><img src="paypal-qr.png" alt="Codice QR PayPal di Argo Maris" width="560" height="560"><div><p>Quando ti mandiamo il prezzo, paga con PayPal: inquadra il codice o usa il pulsante.</p><p class="mt"><b>PayPal @${PP}</b></p><div class="acts"><a class="btn" href="${ppLink(0)}" target="_blank" rel="noopener noreferrer">${ic('pay')}Paga con PayPal</a><a class="btn gh" href="${PPQR}" target="_blank" rel="noopener noreferrer">Apri il codice QR</a></div></div></div></section>
+ </div>`};
+A.coAdd=()=>{CO.righe.push({p:'',kg:''});coSave();render();const x=app.querySelectorAll('[data-cf="p"]');x.length&&x[x.length-1].focus()};
+A.coDel=k=>{CO.righe.splice(+k,1);if(!CO.righe.length)CO.righe.push({p:'',kg:''});coSave();render()};
+A.coChip=n=>{let k=CO.righe.findIndex(r=>!String(r.p).trim());if(k<0){CO.righe.push({p:'',kg:''});k=CO.righe.length-1}CO.righe[k].p=n;coSave();render();const x=app.querySelector(`[data-ci="${k}"][data-cf="kg"]`);x&&x.focus()};
+const coOk=()=>{if(!CO.nome.trim()){toast('Scrivi chi sei');const e=$('#con');e&&e.focus();return false}if(!CO.righe.some(r=>String(r.p).trim())){toast('Aggiungi almeno un pesce');return false}return true};
+A.coCopy=()=>{if(coOk())copy(coText(),'Messaggio copiato: incollalo su WhatsApp al '+telTxt(info().wa))};
+Hs.coSend=()=>{if(coOk())toast('Tocca il pulsante verde per aprire WhatsApp')};
+
+/* ---------- ordini dai clienti (lato Argo Maris) ---------- */
+function prezzoMsg(o,c){const t=tot(o);return[`Ciao ${c?c.nome:''}, ecco il tuo ordine Argo Maris per ${dLong(o.data)}:`,...(o.righe||[]).map(r=>`- ${cap(r.p)}: ${num(r.kg)?kgf(r.kg):'quantità da concordare'}${num(r.e)&&num(r.kg)?` × ${eur(r.e)} = ${eur(num(r.kg)*num(r.e))}`:''}`),t?`Totale: ${eur(t)}`:'Totale: da definire','',t?`Paga con PayPal: ${ppLink(t)}`:`PayPal: ${ppLink(0)}`,`(oppure cerca @${PP} su PayPal, o usa il codice QR: ${PPQR})`,'Grazie!'].join('\n')}
+function parseOrd(t){const o={nome:'',tel:'',data:'',righe:[],note:''};
+ String(t||'').split(/\r?\n/).forEach(l=>{l=l.trim().replace(/^\*+|\*+$/g,'');let m;
+  if(m=l.match(/^cliente\s*:\s*(.+)$/i))o.nome=cap(m[1]);
+  else if(m=l.match(/^telefono\s*:\s*(.+)$/i))o.tel=m[1].trim();
+  else if(m=l.match(/^per\s*:.*?(\d{1,2})\/(\d{1,2})\/(\d{4})/i))o.data=m[3]+'-'+pad(+m[2])+'-'+pad(+m[1]);
+  else if(m=l.match(/^note\s*:\s*(.+)$/i))o.note=m[1].trim();
+  else if(m=l.match(/^[-•–*]\s*(.+?)\s*:\s*(.*)$/)){const k=m[2].match(/^([\d.,]+)\s*kg\b/i);o.righe.push({p:cap(m[1]),kg:k?num(k[1]):0,x:k?'':m[2].trim()})}});
+ if(o.nome==='—')o.nome='';return o}
+V.online=()=>{const i=info(),L=APPURL+'#ordina';
+ return `${ph('online','Ordini dai clienti',`<a class="btn" href="#ordina">Vedi la pagina clienti</a>`)}
+ <div class="two"><section class="card fgrid"><h2>Manda il link ai clienti</h2>
+  <p>Il cliente apre il link, scrive chi è e cosa vuole: l’ordine ti arriva su WhatsApp al <b class="num">${esc(telTxt(i.wa))}</b>. Vede solo la pagina per ordinare e pagare: niente prezzi d’acquisto, fornitori o altri clienti.</p>
+  <div class="linkbox"><code>${esc(L)}</code><button class="btn gh" data-a="copyCli">${ic('copy')}Copia</button></div>
+  <a class="btn wa" href="${esc(waLink('','Ciao! Da oggi puoi ordinare il pesce da Argo Maris qui: '+L))}" target="_blank" rel="noopener noreferrer">${ic('send')}Manda il link su WhatsApp</a>
+  <p class="muted">Una volta sola: su claude.ai apri <b>Condividi</b> di questa app e scegli <b>Chiunque abbia il link</b>, se no i clienti non riescono ad aprirla. Serve un account Claude gratuito.</p></section>
+ <section class="card fgrid"><h2>Ordine arrivato su WhatsApp?</h2>
+  <p>Copia il messaggio del cliente e incollalo qui: creo la scheda cliente e l’ordine. Poi metti i prezzi e tocca <b>Prezzo su WhatsApp</b>: gli arriva il totale con il link PayPal.</p>
+  <form data-s="imp" class="fgrid"><textarea id="impt" placeholder="ORDINE ARGO MARIS&#10;Cliente: …&#10;- Triglia: 2 kg"></textarea><button class="btn">${ic('plus')}Crea l’ordine</button></form></section></div>
+ <section class="sec"><h2>Pagina clienti</h2>
+  <form data-s="infoSave" class="card fgrid mt"><div class="f2"><label>Numero WhatsApp per gli ordini<input id="iwa" inputmode="tel" value="${esc(i.wa)}" required></label><label>Messaggio di benvenuto<input id="imsg" value="${esc(i.msg)}" placeholder="Es. Pesce del giorno dai porti del Lazio"></label></div>
+  <label>Pesce disponibile oggi (separa con le virgole)<input id="idisp" value="${esc(i.disp)}" placeholder="Es. triglie, calamari, gamberi rossi"></label>
+  <p class="muted">Pagamenti: PayPal <b>@${PP}</b> e il tuo codice QR, già sulla pagina clienti.</p>
+  <div class="acts"><button class="btn">${ic('check')}Salva</button><a class="btn gh" href="#ordina">Vedi la pagina clienti</a></div></form></section>`};
+A.copyCli=()=>copy(APPURL+'#ordina','Link per i clienti copiato');
+Hs.infoSave=async()=>{const wa=g('iwa').trim();if(!waNum(wa))return toast('Scrivi il numero WhatsApp');await put('pub','info',{wa,msg:g('imsg').trim(),disp:g('idisp').trim()});toast('Pagina clienti aggiornata')};
+Hs.imp=async()=>{const o=parseOrd(g('impt'));if(!o.righe.length)return toast('Non trovo i prodotti: incolla il messaggio intero');
+ const nome=o.nome||'Cliente WhatsApp',td=waNum(o.tel);
+ let c=S.clienti.find(x=>key(x.nome)===key(nome))||(td?S.clienti.find(x=>x.tel&&waNum(x.tel)===td):null);
+ if(!c){c={id:uid(),nome,tipo:'Altro',tel:o.tel,ind:'',note:'',creato:today()};await put('clienti',c.id,c)}
+ else if(o.tel&&!c.tel)await put('clienti',c.id,{...c,tel:o.tel});
+ const x=o.righe.filter(r=>r.x).map(r=>r.p+': '+r.x);
+ await put('ordini',uid(),{cid:c.id,data:o.data||today(),righe:o.righe.map(r=>({p:r.p,kg:r.kg,e:vendOf(r.p)})),consegnato:false,pagato:false,nota:[o.note,...x].filter(Boolean).join(' · '),ts:Date.now(),da:'whatsapp'});
+ const t=document.getElementById('impt');if(t)t.value='';location.hash='#cliente-'+c.id;toast('Ordine creato: controlla i prezzi e manda il totale')};
+
+/* ---------- riepilogo, soci, impostazioni ---------- */
+function statoTxt(){const t=today(),d=new Date(),P=porti(),O=S.ordini.filter(o=>o.data===t),Dm=S.ordini.filter(o=>o.data===addD(t,1)),NI=S.ordini.filter(o=>!o.pagato),NC=S.ordini.filter(o=>!o.consegnato&&o.data<=t),G=gruppi(S.acquisti.filter(a=>a.data===t).flatMap(a=>a.righe||[]));
+ return[`Argo Maris – stato di ${dLong(t)}, ore ${pad(d.getHours())}:${pad(d.getMinutes())}`,'','Aste: '+P.map(p=>p.nome+' '+chipTxt(stato(p),p).toLowerCase()).join(', '),
+  `Ordini di oggi: ${O.length}${O.length?' ('+eur(O.reduce((a,o)=>a+tot(o),0))+')':''}`,`Ordini di domani: ${Dm.length}`,`Da consegnare: ${NC.length}`,`Da incassare: ${eur(NI.reduce((a,o)=>a+tot(o),0))} (${plural(NI.length,'ordine','ordini')})`,
+  G.length?'Asta di oggi, prezzo medio: '+G.map(x=>x.nome+' '+eur(x.media)+'/kg').join(', '):'Asta di oggi: nessun lotto segnato'].join('\n')}
+V.riepilogo=()=>{const tx=statoTxt(),t=today(),NI=S.ordini.filter(o=>!o.pagato);
+ return `${ph('riepilogo','Riepilogo')}
+ <div class="stats"><div class="stat"><small>Ordini oggi</small><b>${S.ordini.filter(o=>o.data===t).length}</b></div><div class="stat"><small>Ordini domani</small><b>${S.ordini.filter(o=>o.data===addD(t,1)).length}</b></div><div class="stat"><small>Da consegnare</small><b>${S.ordini.filter(o=>!o.consegnato&&o.data<=t).length}</b></div><div class="stat"><small>Da incassare</small><b>${eur(NI.reduce((a,o)=>a+tot(o),0))}</b></div></div>
+ <section class="card fgrid"><h2>Lo stato in un messaggio</h2><pre class="msg">${esc(tx)}</pre>
+ <div class="acts"><a class="btn wa" href="${esc(waLink(info().wa,tx))}" target="_blank" rel="noopener noreferrer">${ic('send')}Mandalo al mio WhatsApp</a><a class="btn gh" href="${esc(waLink('',tx))}" target="_blank" rel="noopener noreferrer">${ic('send')}A un socio</a><button class="btn gh" data-a="copyStato">${ic('copy')}Copia</button></div></section>`};
+A.copyStato=()=>copy(statoTxt(),'Stato copiato');
+V.soci=()=>`${ph('soci','Soci')}
+ <div class="two"><section class="card fgrid"><h2>Invita un socio</h2>
+  <ol class="steps"><li>Su claude.ai, in questa app, tocca <b>Condividi</b>.</li><li>Scrivi l’email del socio e scegli <b>Editor</b> (può modificare).</li><li>Mandagli il link dell’app qui sotto.</li></ol>
+  <div class="linkbox"><code>${esc(APPURL)}</code><button class="btn gh" data-a="copyApp">${ic('copy')}Copia</button></div>
+  <a class="btn wa" href="${esc(waLink('','Ti ho invitato nell’app Argo Maris: entra con il tuo account Claude da qui '+APPURL))}" target="_blank" rel="noopener noreferrer">${ic('send')}Manda l’invito su WhatsApp</a>
+  <p class="muted">Il socio entra con il suo account Claude e lavora sugli stessi dati, aggiornati al momento su ogni telefono e computer.</p></section>
+ <section class="card fgrid"><h2>Chi vede cosa</h2><div class="who">
+  <div class="r r2"><span><b>Tu</b><small>Tutto, anche Cancella tutti i dati</small></span><span class="v">${owner?'Sei tu':''}</span></div>
+  <div class="r r2"><span><b>Soci invitati come Editor</b><small>Tutte le pagine e tutti i dati</small></span><span></span></div>
+  <div class="r r2"><span><b>Clienti con il link</b><small>Solo la pagina per ordinare e pagare</small></span><span></span></div></div></section></div>`;
+A.copyApp=()=>copy(APPURL,'Link dell’app copiato');
+const quanti=()=>COLS.reduce((a,c)=>a+S[c].length,0);
+V.impostazioni=()=>`${ph('impostazioni','Impostazioni')}
+ <div class="two"><section class="card fgrid"><h2>Backup</h2><p>Copia tutti i dati e incollali in una mail o in un messaggio a te stesso: così hai sempre una copia. Con Ripristina li rimetti.</p>
+  <div class="acts"><button class="btn" data-a="copyBk">${ic('copy')}Copia tutti i dati</button><button class="btn gh" data-a="backup">Ripristina</button></div></section>
+ <section class="card fgrid danger"><h2>Cancella tutti i dati</h2><p>Toglie fornitori, prezzi, clienti, ordini, note, aste segnate e impostazioni. Spariscono su tutti i telefoni e computer, anche per i soci.</p>
+  ${owner?`<button class="btn red" data-a="wipe">${ic('trash')}Cancella tutti i dati</button>`:'<p class="muted">Solo il proprietario dell’app può cancellare tutto.</p>'}</section></div>`;
+A.wipe=()=>{if(!owner)return;const n=quanti();if(!n)return toast('Non ci sono dati da cancellare');
+ const L=[[S.forn.length,'fornitore','fornitori'],[S.clienti.length,'cliente','clienti'],[S.ordini.length,'ordine','ordini'],[S.note.length,'nota','note'],[S.listini.length+S.vendita.length+S.acquisti.length,'prezzo e lotto','prezzi e lotti']].filter(x=>x[0]).map(x=>plural(...x)).join(', ');
+ openSheet('Sei sicuro?',`<p><b>Stai per cancellare TUTTI i dati di Argo Maris.</b></p><p>${esc(L||plural(n,'voce','voci'))}${S.config.length+S.pub.length?', orari e impostazioni':''}.</p><p class="muted">Consiglio: prima tocca “Copia tutti i dati” e salva il backup.</p><div class="acts"><button class="btn red" data-a="wipeOk">${ic('trash')}Sì, cancella tutto</button><button class="btn gh" data-a="close">No, annulla</button></div>`,'impostazioni')};
+A.wipeOk=async()=>{if(!owner)return;closeSheet();const snap={};COLS.forEach(c=>snap[c]=S[c].map(x=>({...x})));toast('Cancello…');let ko=0;
+ if(db){for(const c of COLS)for(const x of snap[c]){try{await db.doc(c+'/'+x.id).delete()}catch(e){ko++}}}else if(LS){COLS.forEach(c=>{delete LS[c]});saveLocal();fromLocal()}
+ cP=null;CO=null;schedule();
+ if(ko)toast(plural(ko,'voce non cancellata','voci non cancellate')+': riprova');else toast('Tutti i dati cancellati',async()=>{let n=0;for(const c of COLS)for(const x of snap[c]){await put(c,x.id,x);n++}toast(n+' voci rimesse')},15000)};
+
 let rqId=0;
 function schedule(){if(rqId)return;rqId=requestAnimationFrame(()=>{rqId=0;render()})}
 function render(){
@@ -618,17 +771,18 @@ function render(){
  if(same)app.querySelectorAll('input[id],textarea[id],select[id]').forEach(e=>{if(!e.hasAttribute('data-fresh')&&e.type!=='radio')keep[e.id]=e.value});
  const ae=document.activeElement,fid=same&&ae&&app.contains(ae)?ae.id:'';let ss=null;try{ss=fid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null}catch(e){}
  app.className='c-'+SEC[view];
- app.innerHTML=V[view]();
+ app.innerHTML=!role&&view!=='ordina'?'<p class="empty">Carico Argo Maris…</p>':V[view]();
  for(const id in keep){const e=document.getElementById(id);if(e&&!e.hasAttribute('data-fresh'))e.value=keep[id]}
  if(fid){const e=document.getElementById(fid);if(e){e.focus({preventScroll:true});try{ss&&e.setSelectionRange(ss[0],ss[1])}catch(_){}}}
  if(view==='ricarico')updRic();
  lastView=view+arg;hdr()}
 let dl='';
 function hdr(){const d=new Date();$('#clock').textContent=GS[d.getDay()]+' '+d.getDate()+' '+MM[d.getMonth()].slice(0,3)+' · '+pad(d.getHours())+':'+pad(d.getMinutes());
- const names=[...new Set([...BASE,...prodotti().map(o=>o.nome)])].sort((a,b)=>a.localeCompare(b,'it')),j=names.join('|');
+ const names=[...new Set([...BASE,...dispL(),...prodotti().map(o=>o.nome)])].sort((a,b)=>a.localeCompare(b,'it')),j=names.join('|');
  if(j!==dl){dl=j;$('#pesci').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('')}}
 function route(){const h=(location.hash||'#home').slice(1),m=h.match(/^(fornitore|cliente)-([A-Za-z0-9-]+)$/);
  if(m){view=m[1];arg=m[2]}else{view=V[h]&&h!=='fornitore'&&h!=='cliente'?h:'home';arg=''}
+ if(role==='cliente'){view='ordina';arg=''}
  if(view==='fornitore'&&lastView.indexOf('fornitore')!==0)fD=today();
  nEdit=null;closeSheet();render();window.scrollTo(0,0)}
 
@@ -637,13 +791,12 @@ function openSheet(title,body,sec){sh.innerHTML=`<div class="sbg" data-a="close"
 function closeSheet(){sh.hidden=true;sh.innerHTML='';document.body.classList.remove('lock');ord=null}
 function confirmS(t,txt,lab,fn){okFn=fn;openSheet(t,`<p>${esc(txt)}</p><div class="acts"><button class="btn red" data-a="ok">${esc(lab)}</button><button class="btn gh" data-a="close">Annulla</button></div>`)}
 let tT;
-function toast(m,undo){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>`+(undo?'<button data-a="undo">Annulla</button>':'');toastUndo=undo||null;t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{t.hidden=true;toastUndo=null},undo?6000:2600)}
+function toast(m,undo,ms){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>`+(undo?'<button data-a="undo">Annulla</button>':'');toastUndo=undo||null;t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{t.hidden=true;toastUndo=null},ms||(undo?6000:2600))}
 function copy(txt,ok){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>toast(ok),()=>showTxt(txt))}else showTxt(txt)}
 function showTxt(txt){openSheet('Copia il testo',`<p class="muted">Seleziona e copia:</p><textarea readonly style="min-height:220px">${esc(txt)}</textarea>`)}
 const g=id=>{const e=document.getElementById(id);return e?e.value:''};
 
 /* ---------- azioni ---------- */
-const A={},Hs={},CHG={};
 A.close=()=>closeSheet();
 A.ok=async()=>{const f=okFn;okFn=null;closeSheet();if(f)await f()};
 A.undo=()=>{const f=toastUndo;$('#toast').hidden=true;toastUndo=null;if(f)f()};
@@ -720,7 +873,7 @@ A.oEdit=id=>{const o=S.ordini.find(x=>x.id===id);if(!o)return;ord={...o,righe:(o
 A.oAdd=()=>{syncOrd();ord.righe.push({p:'',kg:'',e:''});ordRedraw(true)};
 A.oDel=i=>{syncOrd();ord.righe.splice(+i,1);if(!ord.righe.length)ord.righe.push({p:'',kg:'',e:''});ordRedraw()};
 A.oElim=()=>{const o=S.ordini.find(x=>x.id===ord.id);closeSheet();if(o)del('ordini',o.id)};
-Hs.ordSave=async()=>{syncOrd();const R=ord.righe.filter(r=>String(r.p).trim()&&num(r.kg)>0).map(r=>({p:cap(r.p),kg:num(r.kg),e:num(r.e)}));if(!R.length)return toast('Aggiungi almeno un prodotto con i kg');
+Hs.ordSave=async()=>{syncOrd();const R=ord.righe.filter(r=>String(r.p).trim()).map(r=>({p:cap(r.p),kg:num(r.kg),e:num(r.e)}));if(!R.length)return toast('Aggiungi almeno un prodotto');
  const old=S.ordini.find(x=>x.id===ord.id),d={...(old||{}),cid:ord.cid,data:ord.data,righe:R,consegnato:ord.consegnato,pagato:ord.pagato,nota:ord.nota.trim(),ts:old&&old.ts?old.ts:Date.now()};
  if(d.pagato&&!d.pagatoIl)d.pagatoIl=today();if(!d.pagato)delete d.pagatoIl;const id=ord.id;closeSheet();await put('ordini',id,d);toast('Ordine salvato: '+eur(tot(d)))};
 A.tgl=async v=>{const[id,f]=v.split('|'),o=S.ordini.find(x=>x.id===id);if(!o)return;const d={...o,[f]:!o[f]};if(f==='pagato'){if(d.pagato)d.pagatoIl=today();else delete d.pagatoIl}await put('ordini',id,d)};
@@ -740,9 +893,11 @@ A.nDel=id=>del('note',id);
 A.dict=()=>{if(!dict)return;if(dictOn){dict.stop().catch(()=>{});return}dict.start().catch(e=>{if(String(e&&(e.code||e.message||e)).includes('not_granted'))toast('Microfono non consentito: scrivi a mano')})};
 
 /* ---------- eventi ---------- */
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const f=A[b.dataset.a];if(f){e.preventDefault();f(b.dataset.v,b)}});
+document.addEventListener('click',e=>{if(e.target.closest('#cowa')&&CO&&!coOk()){e.preventDefault();return}const b=e.target.closest('[data-a]');if(!b)return;const f=A[b.dataset.a];if(f){e.preventDefault();f(b.dataset.v,b)}});
 document.addEventListener('submit',e=>{const h=Hs[e.target.dataset.s];if(h){e.preventDefault();h(e.target)}});
 document.addEventListener('input',e=>{const t=e.target;
+ if(CO&&t.dataset.co){CO[t.dataset.co]=t.value;coSave();coUpd();return}
+ if(CO&&t.dataset.cf){const r=CO.righe[+t.dataset.ci];if(r){r[t.dataset.cf]=t.value;coSave();coUpd()}return}
  if(t.dataset.of&&ord){const i=+t.dataset.oi,r=ord.righe[i];if(!r)return;r[t.dataset.of]=t.value;const l=document.getElementById('olt'+i);if(l)l.textContent=eur(num(r.kg)*num(r.e));const o=document.getElementById('otot');if(o)o.textContent=eur(tot(ord));return}
  if(t.dataset.q){Q[t.dataset.q]=t.value;render();return}
  if(t.dataset.r){const k=t.dataset.r;RC[k]=t.value;if(k==='r'||k==='s'){const o=document.getElementById(t.type==='range'?(k==='r'?'rrn':'rsn'):(k==='r'?'rrr':'rsr'));if(o)o.value=t.type==='range'?t.value:num(t.value)}updRic()}});
