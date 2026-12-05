@@ -853,6 +853,7 @@ function route(){const h=(location.hash||'#home').slice(1),m=h.match(/^(fornitor
  if(location.pathname==='/ordina'&&role!=='cliente'){view='ordina';arg=''}
  if(role==='cliente'){view=h==='accedi'?'accedi':'ordina';arg=''}
  else if(role==='team'&&view==='accedi')view='home';
+ if(view==='soci'&&owner&&INV)invLoad();
  if(view==='fornitore'&&lastView.indexOf('fornitore')!==0)fD=today();
  nEdit=null;closeSheet();render();window.scrollTo(0,0)}
 
@@ -883,7 +884,7 @@ A.chiudi=async m=>{closeSheet();await saveCh([...chiusure(),{id:uid(),da:ctx.s,a
 Hs.chiudiAltro=()=>A.chiudi(cap(g('cm'))||'Chiusa');
 A.riapri=async id=>{closeSheet();const old=chiusure();await saveCh(old.filter(c=>c.id!==id));toast('Chiusura tolta',()=>saveCh(old))};
 A.newCh=()=>openSheet('Aggiungi chiusura',`<form data-s="chSave" class="fgrid"><div class="f2"><label>Dal<input type="date" id="chd" value="${today()}" required></label><label>Al<input type="date" id="cha" value="${today()}" required></label></div><label>Asta<select id="chp"><option value="tutti">Tutte le aste</option>${porti().map(p=>`<option value="${p.k}">${esc(p.nome)}</option>`).join('')}</select></label><label>Motivo<input id="chm" value="Fermo pesca" required></label><button class="btn">Salva chiusura</button></form>`,'aste');
-Hs.chSave=async()=>{let da=g('chd'),a=g('cha')||da;if(!da)return;if(a<da)[da,a]=[a,da];closeSheet();await saveCh([...chiusure(),{id:uid(),da,a,porto:g('chp'),motivo:cap(g('chm'))||'Chiusa'}]);toast('Chiusura salvata')};
+Hs.chSave=async()=>{let da=g('chd'),a=g('cha')||da;const porto=g('chp')||'tutti',motivo=cap(g('chm'))||'Chiusa';if(!da)return;if(a<da)[da,a]=[a,da];closeSheet();await saveCh([...chiusure(),{id:uid(),da,a,porto,motivo}]);toast('Chiusura salvata')};
 A.orari=()=>openSheet('Orari delle aste',`<form data-s="oraSave" class="fgrid">${porti().map(p=>`<div class="pform"><h3>${esc(p.nome)}</h3><div class="gd">${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" id="${p.k}_g${d}" ${(p.giorni||[]).includes(d)?'checked':''}>${GS[d]}</label>`).join('')}</div><div class="f2"><label>Inizio<input type="time" id="${p.k}_in" value="${esc(p.inizio)}" required></label><label>Fine circa<input type="time" id="${p.k}_fi" value="${esc(p.fine)}" required></label></div><label>Dove<input id="${p.k}_dv" value="${esc(p.dove)}"></label><div class="f2"><label>Chi la gestisce<input id="${p.k}_ch" value="${esc(p.chi)}"></label><label>Telefono<input id="${p.k}_tl" inputmode="tel" value="${esc(p.tel)}"></label></div></div>`).join('')}<div class="acts"><button class="btn">Salva orari</button><button type="button" class="btn gh" data-a="oraReset">Torna agli orari iniziali</button></div></form>`,'aste');
 Hs.oraSave=async()=>{const o={};PDEF.forEach(p=>{o[p.k]={giorni:[0,1,2,3,4,5,6].filter(d=>document.getElementById(p.k+'_g'+d).checked),inizio:g(p.k+'_in')||p.inizio,fine:g(p.k+'_fi')||p.fine,dove:g(p.k+'_dv'),chi:g(p.k+'_ch'),tel:g(p.k+'_tl')}});closeSheet();await put('config','orari',{porti:o});toast('Orari salvati')};
 A.oraReset=()=>confirmS('Orari iniziali?','Rimetto gli orari indicativi di partenza per tutte e quattro le aste.','Rimetti',async()=>{await del('config','orari',false);toast('Orari iniziali rimessi')});
@@ -985,7 +986,7 @@ document.addEventListener('change',e=>{const t=e.target;
  const h=CHG[t.dataset.ch];if(h)h(t.value,t)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sh.hidden)closeSheet()});
 window.addEventListener('hashchange',route);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;render();if(role==='team'){if(!es)live();else loadAll().catch(()=>{})}else if(role==='cliente'&&chKey())chLoad()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;render();if(view==='soci'&&owner)invLoad();if(role==='team'){if(!es)live();else loadAll().catch(()=>{})}else if(role==='cliente'&&chKey())chLoad()});
 setInterval(()=>{if(document.hidden)return;if((view==='home'||view==='aste')&&sh.hidden&&!app.contains(document.activeElement))render();else hdr()},30000);
 route();
 init();
