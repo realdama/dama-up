@@ -1,0 +1,10 @@
+{
+  "name": "argo-maris-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App Argo Maris: aste, prezzi, fornitori, clienti, chat ordini e notifiche",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=24" },
+  "dependencies": { "web-push": "3.6.7" }
+}
