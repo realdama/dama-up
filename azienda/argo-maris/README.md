@@ -44,7 +44,7 @@ L'utente: "non deve aprirsi come artifact ma come un'app vera, anche per i clien
   sulla pagina `/ordina` con chat (`/api/chat`, chiave in `localStorage`), aggiornamenti in tempo reale (SSE
   `/api/events`), notifiche push (chiavi VAPID generate e salvate in `meta`) per ordini/messaggi dei clienti e
   stato alle 6:45 e 18:45 (ora di Roma).
-- `public/index.html` è generato dall'`index.html` dell'artifact (stesse pagine) con il livello dati sostituito da
+- `public/index.html` è nato dall'`index.html` dell'artifact (stesse pagine; d'ora in poi si modifica direttamente lui) con il livello dati sostituito da
   `/api`, chat cliente/proprietario, Soci con link, Impostazioni (notifiche, installa, PIN, backup, cancella tutto)
   e dettatura con la Web Speech API. PWA: `manifest.webmanifest`, `sw.js`, icone.
 - Prova locale: `cd app && npm ci && OWNER_PIN=12345678 DATA_DIR=./data node server.js` → http://localhost:8080.
