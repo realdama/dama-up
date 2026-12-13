@@ -122,6 +122,10 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
   api.tavily.com, api.perplexity.ai, mcp.posthog.com, header Authorization: Bearer), il proxy
   le inserisce. Finché non ci sono le chiavi questi server non funzionano.
 
+## App gestionale Dama Grooming (toelettatura)
+- Cartella `app-dama-grooming/` (index.html unico + logo.webp). Stato, link e idee in `app-dama-grooming/STATO.md`:
+  leggerlo prima di riprendere il lavoro sull'app. Ogni modifica: commit + push (Railway si aggiorna da solo) e ripubblicare l'artifact claude.ai.
+
 ## Struttura repo
 - `remotion/src/timeline.ts`: tempi foto, etichette, scene (secondi sulla voce montata).
 - `remotion/src/words.json`: sottotitoli (gruppi di parole con tempi).
