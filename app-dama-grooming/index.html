@@ -46,7 +46,7 @@ aside a,.more a{display:flex;gap:10px;align-items:center;padding:10px 12px;borde
 aside a:hover{background:#1d1029}aside a.on{background:linear-gradient(180deg,#a855f7,#7a1fd6);border-color:#000;box-shadow:3px 3px 0 #000,0 0 18px #a855f788}
 svg.i{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 svg.paw{width:22px;height:22px;fill:currentColor;vertical-align:-3px}
-main{padding:24px clamp(14px,3vw,36px) 110px;max-width:1280px;width:100%}
+main{padding:24px clamp(14px,3vw,40px) 110px;max-width:1680px;width:100%;justify-self:center}
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:22px}
 .top p{margin:8px 0 0;color:var(--mute);font-weight:500}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -72,6 +72,32 @@ a.tag.wa{background:#25d366;color:#05210f;box-shadow:2px 2px 0 #000;padding:6px 
 .chip{display:inline-block;background:#000;color:#fff;border-radius:10px;padding:2px 8px;font:italic 800 15px "Barlow Semi Condensed"}
 .empty{border:3px dashed var(--line);border-radius:18px;padding:24px;text-align:center;color:var(--mute)}
 .sec{margin-top:30px}.sec>h2{margin-bottom:12px}
+/* pc */
+.hero{display:flex;align-items:center;justify-content:space-between;gap:20px;background:radial-gradient(500px 260px at 85% 40%,#c07bff88,transparent 70%),linear-gradient(120deg,#1d0836,#5b14a8 55%,#8b2cf5);border:3px solid #000;border-radius:28px;box-shadow:var(--glow),var(--pop);padding:24px 30px;margin-bottom:22px;overflow:hidden}
+.hero h1{font-size:clamp(36px,4.4vw,60px)}.hero p{margin:8px 0 0;color:#efe2ff;font-weight:600;font-size:17px}
+.hero img{width:clamp(130px,15vw,220px);flex:none;border-radius:50%;filter:drop-shadow(0 0 24px #c07bff) drop-shadow(4px 4px 0 #000);margin:-8px 0}
+.nx{display:inline-flex;gap:8px;align-items:center;background:#000;border:2px solid var(--gold);border-radius:14px;padding:6px 12px;color:#fff!important}
+.dash,.agwrap{display:grid;gap:22px;margin-top:26px}
+.agwrap{margin-top:0}
+.side{display:grid;gap:16px;align-content:start}
+.side h3{margin-bottom:10px}
+.mini{display:grid;gap:6px}.mini .it{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:2px dashed var(--line)}.mini .it:last-child{border:0}.mini .it .grow{flex:1}.mini .it b{display:block;line-height:1.1}.mini .it small{color:var(--mute)}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.month span{font-size:12px;font-weight:800;color:var(--mute);padding:2px 0}
+.month button{min-height:38px;padding:0;border-radius:10px;font-size:14px;box-shadow:none;border-width:2px;border-color:transparent;background:#120a1b;position:relative}
+.month button:hover{border-color:var(--vi)}.month button.td{border-color:var(--vi)}.month button.out{opacity:.35}
+.month button.on{background:linear-gradient(180deg,#ffe07a,#f0a81c);color:#1a0b26;border-color:#000;box-shadow:2px 2px 0 #000}
+.month button i{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);display:flex;gap:2px}.month button i b{width:5px;height:5px;border-radius:50%;background:var(--ok);display:block}
+.agrid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));margin-top:16px}
+.acard{background:var(--panel);border:2px solid #000;border-radius:24px;box-shadow:var(--glow),var(--pop);overflow:hidden;display:flex;flex-direction:column}
+.acard .hd2{background:var(--c);border-bottom:3px solid #000;padding:14px;display:flex;gap:14px;align-items:center;color:#1a0b26}
+.acard .hd2 .av{background:#fff;width:84px;height:84px}.acard .hd2 h3{font-size:26px;color:#1a0b26}.acard .hd2 small{font-weight:800}
+.acard .bd{padding:12px 14px 14px;display:grid;gap:8px;flex:1;align-content:start}.acard .bd p{margin:0}
+.kcol{background:#120a1b;border:2px solid #000;border-radius:22px;padding:14px;box-shadow:var(--pop);border-top:8px solid var(--c);align-self:start}
+.kcol h3{margin-bottom:12px}
+.filt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.filt button.on{background:var(--c,linear-gradient(180deg,#a855f7,#7a1fd6));color:#1a0b26}.filt button[data-v=tutti].on,.filt button[data-v=cane].on{color:#fff}
+@media(min-width:1200px){.dash{grid-template-columns:minmax(0,1.7fr) minmax(330px,1fr)}.agwrap{grid-template-columns:minmax(0,1fr) 330px}.agwrap .side{position:sticky;top:16px}}
+@media(max-width:600px){.hero{padding:18px}.hero img{display:none}.grid:has(>.kpi){grid-template-columns:1fr 1fr;gap:10px}.kpi b{font-size:28px}.kpi{padding:12px}}
 /* agenda */
 .days{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 8px}
 .days button{flex:none;min-width:70px;display:grid;line-height:1.15;padding:6px 8px;text-transform:capitalize}
@@ -116,7 +142,7 @@ a.tag.wa{background:#25d366;color:#05210f;box-shadow:2px 2px 0 #000;padding:6px 
 .pillh{display:inline-flex;gap:10px;align-items:center;border:2px solid #c07bff;border-radius:99px;padding:6px 20px;box-shadow:0 0 18px #a855f7aa,inset 0 0 12px #a855f755;background:#000}
 /* cassa */
 .pos{display:grid;gap:18px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
-.ticket{background:#000;color:#fff;border-radius:22px;padding:18px;position:sticky;top:16px;border:2px solid #000;box-shadow:0 0 0 2px var(--gold),0 0 22px #ffc83d55,var(--pop)}
+.ticket{align-self:start;background:#000;color:#fff;border-radius:22px;padding:18px;position:sticky;top:16px;border:2px solid #000;box-shadow:0 0 0 2px var(--gold),0 0 22px #ffc83d55,var(--pop)}
 .ticket .tot{font:italic 800 54px/1 "Barlow Semi Condensed";color:var(--gold);text-shadow:3px 3px 0 #5a2a00}
 .ticket label{color:#cbb9e0}
 .tl{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:2px dashed #3d2858}.tl .grow{flex:1}
@@ -176,6 +202,7 @@ const TAGLIE=[
 {k:'grande',n:'Taglia grande',r:['Labrador Retriever','Golden Retriever','Pastore tedesco','Boxer','Dalmata','Setter inglese','Siberian Husky','Weimaraner','Bracco ungherese','Alaskan Malamute','American Staffordshire Terrier','Akita Inu','Dobermann','Collie a pelo lungo','Barbone grande mole','Rottweiler','Samoiedo','Flat-Coated Retriever','Bracco tedesco','Pastore belga']},
 {k:'gigante',n:'Taglia gigante',r:['Cane Corso','Alano','Terranova','San Bernardo','Leonberger','Mastino napoletano','Mastiff','Bullmastiff','Irish Wolfhound','Dogue de Bordeaux','Bovaro del Bernese','Cane da montagna dei Pirenei','Kangal','Mastino tibetano','Pastore del Caucaso','Boerboel','Landseer','Grande bovaro svizzero','Pastore dell’Asia centrale','Komondor']}];
 const PELI=[{k:'raso',n:'Raso',d:'Pelo corto e aderente'},{k:'medio',n:'Medio',d:'Media lunghezza o sottopelo'},{k:'lungo',n:'Lungo',d:'Lungo, riccio o da forbice'}];
+const MANT=['','Corto liscio','Semilungo','Lungo setoso','Doppio mantello (con sottopelo)','Riccio / lanoso','Ruvido (da stripping)','A corde','Nudo o quasi senza pelo'];
 const PACK={A:'Lavaggio, asciugatura, taglio e premio',B:'Tutto il Pack A + pulizia orecchie e unghie'};
 const DEF_PREZZI={};TAGLIE.forEach((t,i)=>{DEF_PREZZI[t.k]={};PELI.forEach((p,j)=>{const a=10*(i+1)+10*j;DEF_PREZZI[t.k][p.k]={A:a,B:a+10}})});
 const DEF_CFG={id:'cfg',prezzi:DEF_PREZZI,gatti:{corto:{A:null,B:null},lungo:{A:null,B:null}},oraMin:40,oraMax:60,apre:'10:00',chiude:'20:00',passo:30,operatori:['Operatore 1','Operatore 2'],extra:[{n:'Taglio unghie',p:0},{n:'Pulizia orecchie',p:0},{n:'Snodatura (a tempo)',p:0},{n:'Antiparassitario',p:0}]};
@@ -255,7 +282,8 @@ function navHtml(){const v=view();
  $('#mob').innerHTML=main.map(k=>`<a href="#${k}" class="${k===v?'on':''}">${ic(k)}${VIEWS.find(x=>x[0]===k)[1]}</a>`).join('')+`<a href="#" id="mbtn" class="${main.includes(v)?'':'on'}">${ic('altro')}Altro</a>`;
  $('#more').innerHTML=VIEWS.filter(x=>!main.includes(x[0])).map(([k,n])=>`<a href="#${k}">${ic(k)}${n}</a>`).join('');}
 
-const head=(t,sub,btns='')=>`<div class="mhead"><img src="logo.webp" alt=""><div><div class="wm">Dama</div><div class="wm2">Grooming</div></div></div><div class="top"><div><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div><div class="row">${btns}</div></div>`;
+const MH=`<div class="mhead"><img src="logo.webp" alt=""><div><div class="wm">Dama</div><div class="wm2">Grooming</div></div></div>`;
+const head=(t,sub,btns='')=>MH+`<div class="top"><div><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div><div class="row">${btns}</div></div>`;
 const animaleNome=id=>{const a=get('animali',id);return a?a.nome:''};
 const appOf=d=>all('appuntamenti').filter(a=>a.data===d).sort((a,b)=>mins(a.ora)-mins(b.ora));
 const venditeOf=d=>all('vendite').filter(v=>(v.data||'').slice(0,10)===d);
@@ -267,13 +295,19 @@ const waLink=(tel,txt)=>{let n=String(tel||'').replace(/[^\d+]/g,'');if(!n)retur
 const V={};
 V.oggi=()=>{const d=today(),ap=appOf(d),ve=venditeOf(d),inc=ve.reduce((s,v)=>s+(+v.pagato||0),0);
  const ord=all('ordini').filter(o=>o.stato!=='arrivato');const next=ap.filter(a=>a.stato!=='completato'&&a.stato!=='noshow');
- const isEmpty=!all('animali').length&&!all('appuntamenti').length;
- return head('Buongiorno, ecco la giornata',fmtD(d).replace(/^./,c=>c.toUpperCase())+' · apertura '+cfg().apre+'–'+cfg().chiude,
- `<button class="p" data-a="newApp">+ Appuntamento</button><button data-a="go" data-v="cassa">Apri cassa</button>`)+
+ const isEmpty=!all('animali').length&&!all('appuntamenti').length,prev=ap.reduce((s,a)=>s+(+a.prezzo||0),0);
+ const now=new Date(),nm=now.getHours()*60+now.getMinutes(),h=now.getHours(),saluto=h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera';
+ const nx=next.find(a=>mins(a.ora)+(+a.durata||30)>nm),nxa=nx&&get('animali',nx.animale);
+ const debt=all('animali').map(a=>({a,r:residuoAnimale(a.id)})).filter(x=>x.r>0).sort((x,y)=>y.r-x.r);
+ return MH+`<div class="hero"><div><h1>${saluto}!</h1><p>${fmtD(d).replace(/^./,c=>c.toUpperCase())} · aperti ${cfg().apre}–${cfg().chiude} · ${ap.length} ${ap.length===1?'appuntamento':'appuntamenti'}${prev?' · previsti '+eur(prev):''}</p>
+ ${nx?`<p class="nx">${avatar(nxa,'s')} Prossimo: <b>${esc(nx.ora)} ${esc(nxa?nxa.nome:nx.nomeLibero||'')}</b></p>`:''}
+ <div class="row" style="margin-top:16px"><button class="gd" data-a="newApp">+ Appuntamento</button><button data-a="go" data-v="cassa">Apri cassa</button><button data-a="go" data-v="listino">Preventivo</button></div></div><img src="logo.webp" alt=""></div>`+
  (isEmpty?`<div class="empty" style="margin-bottom:18px">L'archivio è vuoto. Inizia aggiungendo un animale, oppure <button class="sm" data-a="demo">carica dati di esempio</button> per provare l'app (si eliminano da Impostazioni).</div>`:'')+
  `<div class="grid"><div class="card kpi v"><span>Incasso di oggi</span><b>${eur(inc)}</b></div><div class="card kpi s"><span>Appuntamenti oggi</span><b>${ap.length}</b></div><div class="card kpi m"><span>Ancora da fare</span><b>${next.length}</b></div><div class="card kpi y"><span>Ordini da fare</span><b>${ord.filter(o=>o.stato==='da ordinare').length}</b></div></div>
- <div class="sec"><h2>${paw} Agenda di oggi</h2>${ap.length?`<div class="list">${ap.map(appItem).join('')}</div>`:'<div class="empty">Nessun appuntamento oggi.</div>'}</div>
- <div class="sec"><h2>Prossimi giorni</h2>${[1,2,3].map(n=>{const dd=addD(d,n),l=appOf(dd);return`<div class="item"><div class="grow"><b>${fmtD(dd)}</b><span class="mute">${l.length?l.map(a=>esc(a.ora+' '+(animaleNome(a.animale)||a.nomeLibero||''))).join(' · '):'Libero'}</span></div><button class="sm" data-a="day" data-d="${dd}">Apri</button></div>`}).join('')}</div>`};
+ <div class="dash"><div><h2 style="margin-bottom:12px">${paw} Agenda di oggi</h2>${ap.length?`<div class="list">${ap.map(appItem).join('')}</div>`:'<div class="empty">Nessun appuntamento oggi. <button class="sm" data-a="newApp">Prenota</button></div>'}</div>
+ <div class="side"><div class="card"><h3>Prossimi giorni</h3><div class="mini">${[1,2,3,4].map(n=>{const dd=addD(d,n),l=appOf(dd);return`<div class="it"><div class="grow"><b style="text-transform:capitalize">${fmtD(dd)}</b><small>${l.length?l.map(a=>esc(a.ora+' '+(animaleNome(a.animale)||a.nomeLibero||''))).join(' · '):'Libero'}</small></div><button class="sm" data-a="day" data-d="${dd}">Apri</button></div>`}).join('')}</div></div>
+ <div class="card"><h3>Da saldare</h3>${debt.length?`<div class="mini">${debt.slice(0,5).map(x=>`<div class="it">${avatar(x.a,'s')}<div class="grow"><b>${esc(x.a.nome)}</b><small>${esc(x.a.proprietario||'')}</small></div><span class="tag bad">${eur(x.r)}</span></div>`).join('')}</div>`:'<p class="mute" style="margin:0">Nessun conto aperto.</p>'}</div>
+ <div class="card"><h3>Ordini da fare</h3>${ord.length?`<div class="mini">${ord.slice(0,5).map(o=>`<div class="it"><div class="grow"><b>${esc(o.nome)}</b><small>${esc(o.stato)}${o.qta?' · Qtà '+esc(o.qta):''}</small></div></div>`).join('')}</div>`:'<p class="mute" style="margin:0">Niente da ordinare.</p>'}<button class="sm" style="margin-top:10px" data-a="go" data-v="ordini">Vai agli ordini</button></div></div></div>`};
 
 function appItem(a){const an=get('animali',a.animale),nome=an?an.nome:(a.nomeLibero||'Cliente');
  const st={prenotato:'',confermato:'<span class="tag ok">Confermato</span>',completato:'<span class="tag gold">Completato</span>',noshow:'<span class="tag bad">Non presentato</span>'}[a.stato||'prenotato']||'';
@@ -304,7 +338,17 @@ function calendario(giorno,tipo){const c=cfg(),passo=UI.passo||c.passo,a0=mins(c
  ${wk?'':`<div class="days" style="margin-top:12px">${days.join('')}</div>`}
  <div class="legend">${tipo?'<span style="--c:var(--tr)">Lezione di addestramento</span>':TAGLIE.map(t=>`<span style="--c:var(--${t.k})">${t.n.replace('Taglia ','')}</span>`).join('')+'<span style="--c:var(--gatto)">Gatto</span><span style="--c:var(--tr)">Addestramento</span>'}<span style="--c:var(--grande);margin-left:auto">Mattina</span><span style="--c:var(--piccola)">Pomeriggio</span><span style="--c:var(--vi)">Sera</span></div>${body}`}
 
-V.agenda=()=>head('Agenda appuntamenti','Tocca uno slot libero e scegli il cane o il gatto dall\u2019archivio. Orario '+cfg().apre+'–'+cfg().chiude+'.',`<button class="p" data-a="newApp" data-d="${UI.giorno}">+ Appuntamento</button>`)+calendario(UI.giorno);
+function miniMonth(g,tipo){const dA=tipo?'dayTr':'day',d0=parseD(g),first=new Date(d0.getFullYear(),d0.getMonth(),1),st=new Date(first);st.setDate(1-((first.getDay()+6)%7));
+ const mv=n=>{const x=new Date(d0.getFullYear(),d0.getMonth()+n,1);return dKey(x)};const cells=[];
+ for(let i=0;i<42;i++){const x=new Date(st);x.setDate(st.getDate()+i);const k=dKey(x),n=appOf(k).filter(a=>!tipo||a.tipo===tipo).length;
+  cells.push(`<button class="${k===g?'on':''} ${k===today()?'td':''} ${x.getMonth()!==d0.getMonth()?'out':''}" data-a="${dA}" data-d="${k}" aria-label="${fmtD(k)}${n?', '+n+' appuntamenti':''}">${x.getDate()}${n?`<i>${'<b></b>'.repeat(Math.min(n,3))}</i>`:''}</button>`)}
+ return`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><button class="sm" data-a="${dA}" data-d="${mv(-1)}" aria-label="Mese precedente">‹</button><h3 style="text-transform:capitalize">${d0.toLocaleDateString('it-IT',{month:'long',year:'numeric'})}</h3><button class="sm" data-a="${dA}" data-d="${mv(1)}" aria-label="Mese successivo">›</button></div>
+ <div class="month">${['L','M','M','G','V','S','D'].map(x=>`<span>${x}</span>`).join('')}${cells.join('')}</div></div>`}
+function riepilogo(g,tipo){const l=appOf(g).filter(a=>!tipo||a.tipo===tipo),ore=l.reduce((s,a)=>s+(+a.durata||30),0)/60,prev=l.reduce((s,a)=>s+(+a.prezzo||0),0);
+ const libere=(mins(cfg().chiude)-mins(cfg().apre))/60-ore;
+ return`<div class="card"><h3 style="text-transform:capitalize">${fmtD(g)}</h3><div class="row" style="margin:6px 0 12px;gap:6px"><span class="tag">${l.length} ${tipo?'lezioni':'animali'}</span><span class="tag">${ore.toLocaleString('it-IT')} h occupate</span>${libere>0?`<span class="tag ok">${libere.toLocaleString('it-IT')} h libere</span>`:''}${prev?`<span class="tag gold">${eur(prev)}</span>`:''}</div>
+ ${l.length?`<div class="mini">${l.map(a=>{const an=get('animali',a.animale);return`<div class="it">${avatar(an,'s')}<div class="grow"><b>${esc(an?an.nome:a.nomeLibero||'Cliente')}</b><small>${esc(a.ora)} · ${esc(a.servizio||'')}</small></div><button class="sm" data-a="editApp" data-id="${a.id}">Apri</button></div>`}).join('')}</div>`:'<p class="mute" style="margin:0">Giornata libera: tocca uno slot per prenotare.</p>'}</div>`}
+V.agenda=()=>head('Agenda appuntamenti','Tocca uno slot libero e scegli il cane o il gatto dall\u2019archivio. Orario '+cfg().apre+'–'+cfg().chiude+'.',`<button class="p" data-a="newApp" data-d="${UI.giorno}">+ Appuntamento</button>`)+`<div class="agwrap"><div>${calendario(UI.giorno)}</div><div class="side">${miniMonth(UI.giorno)}${riepilogo(UI.giorno)}</div></div>`;
 
 V.cassa=()=>{const t=UI.ticket,c=cfg();const tot=Math.max(0,t.righe.reduce((s,r)=>s+(+r.p||0)*(+r.q||1),0)-(+t.sconto||0));
  const d=today(),ve=venditeOf(d);const per={};ve.forEach(v=>per[v.metodo]=(per[v.metodo]||0)+(+v.pagato||0));
@@ -313,7 +357,7 @@ V.cassa=()=>{const t=UI.ticket,c=cfg();const tot=Math.max(0,t.righe.reduce((s,r)
  const quick=an&&an.specie!=='gatto'&&an.taglia?['A','B'].map(p=>{const v=prezzo(an.taglia,an.pelo||'medio',p);return`<button data-a="addRiga" data-n="Pack ${p} · ${esc(tagliaN(an.taglia))} pelo ${esc(an.pelo||'medio')}" data-p="${v}">Pack ${p} · ${eur(v)}</button>`}).join(''):'';
  return head('Cassa','Componi lo scontrino, incassa e registra il pagamento sulla scheda dell’animale.')+
  `<div class="pos"><div>
- <div class="card"><h3>Cliente</h3><div class="f2" style="margin-top:10px"><label>Animale<select id="tAn"><option value="">Cliente occasionale</option>${anOpts}</select></label></div>
+ <div class="card" id="cassaPick"><div class="row" style="justify-content:space-between"><h3>Chi paga?</h3>${all('animali').length>6?'<input id="tQ" placeholder="Cerca animale o proprietario" autocomplete="off" style="max-width:300px">':''}</div><div class="pgrid" style="margin-top:10px">${pcBtn(null,t.animale)}${all('animali').sort((a,b)=>a.nome.localeCompare(b.nome)).map(a=>pcBtn(a,t.animale)).join('')}</div>
  ${an?`<p class="mute" style="margin:10px 0 0">${esc(an.specie==='gatto'?'Gatto':tagliaN(an.taglia)||'Taglia non indicata')} · pelo ${esc(an.pelo||'?')} · speso finora ${eur(spesoAnimale(an.id))}${residuoAnimale(an.id)?` · <b style="color:var(--bad)">da saldare ${eur(residuoAnimale(an.id))}</b>`:''}</p>`:''}</div>
  <div class="card" style="margin-top:14px"><h3>Servizi</h3>${quick?`<div class="row" style="margin-top:10px">${quick}</div>`:''}
  <p class="mute" style="margin:10px 0 6px">Listino rapido (cane)</p><div class="scroll"><table><thead><tr><th>Taglia</th>${PELI.map(p=>`<th>${p.n} A</th><th>${p.n} B</th>`).join('')}</tr></thead><tbody>${TAGLIE.map(tg=>`<tr><td>${tg.n.replace('Taglia ','')}</td>${PELI.map(p=>['A','B'].map(k=>{const v=prezzo(tg.k,p.k,k);return`<td><button class="sm" data-a="addRiga" data-n="Pack ${k} · ${tg.n} pelo ${p.n.toLowerCase()}" data-p="${v}">${v}€</button></td>`}).join('')).join('')}</tr>`).join('')}</tbody></table></div>
@@ -327,10 +371,18 @@ V.cassa=()=>{const t=UI.ticket,c=cfg();const tot=Math.max(0,t.righe.reduce((s,r)
  <label style="margin-top:10px">Importo pagato (vuoto = tutto)<input type="number" min="0" step="0.5" id="tPa" value="${esc(t.pagato)}" placeholder="${tot}"></label>
  <div class="row" style="margin-top:14px"><button class="p" data-a="chiudi" style="flex:1" ${t.righe.length?'':'disabled'}>Incassa ${eur(tot)}</button><button data-a="svuota">Svuota</button></div></div></div>`};
 
-V.animali=()=>{const q=UI.cerca.toLowerCase();const l=all('animali').filter(a=>!q||[a.nome,a.razza,a.proprietario,a.tel].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.nome.localeCompare(b.nome));
+V.animali=()=>{const q=UI.cerca.toLowerCase(),fa=UI.fa||'tutti';
+ const ok=a=>fa==='tutti'||(fa==='gatto'?a.specie==='gatto':fa==='cane'?a.specie!=='gatto':a.specie!=='gatto'&&a.taglia===fa);
+ const l=all('animali').filter(a=>ok(a)&&(!q||[a.nome,a.razza,a.proprietario,a.tel].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.nome.localeCompare(b.nome));
+ const F=[['tutti','Tutti',''],['cane','Cani',''],['gatto','Gatti','var(--gatto)'],...TAGLIE.map(t=>[t.k,t.n.replace('Taglia ',''),'var(--'+t.k+')'])];
  return head('Archivio cani e gatti',all('animali').length+' animali registrati',`<button class="p" data-a="newAn">+ Nuovo animale</button>`)+
- `<label style="max-width:420px">Cerca per nome, razza, proprietario o telefono<input id="cerca" value="${esc(UI.cerca)}" autocomplete="off"></label>
- <div class="list" style="margin-top:14px">${l.length?l.map(a=>`<div class="item" style="--c:${colAn(a)}">${avatar(a)}<div class="grow"><b>${esc(a.nome)} <span class="tag">${a.specie==='gatto'?'Gatto':'Cane'}</span></b><span class="mute">${esc(a.razza||'Razza n.d.')} · ${esc(a.specie==='gatto'?'':tagliaN(a.taglia))} · ${esc(a.proprietario||'')} ${esc(a.tel||'')}</span></div><span class="money">${eur(spesoAnimale(a.id))}</span>${residuoAnimale(a.id)?`<span class="tag bad">da saldare ${eur(residuoAnimale(a.id))}</span>`:''}<button class="sm" data-a="profilo" data-id="${a.id}">Profilo</button></div>`).join(''):'<div class="empty">Nessun animale trovato.</div>'}</div>`};
+ `<label style="max-width:520px">Cerca per nome, razza, proprietario o telefono<input id="cerca" value="${esc(UI.cerca)}" autocomplete="off"></label>
+ <div class="filt" role="group" aria-label="Filtro">${F.map(([k,n,c])=>`<button class="sm ${fa===k?'on':''}" data-a="fa" data-v="${k}" ${c?`style="--c:${c}"`:''}>${n}</button>`).join('')}</div>
+ ${l.length?`<div class="agrid">${l.map(a=>{const r=residuoAnimale(a.id);return`<div class="acard" style="--c:${colAn(a)}"><div class="hd2">${avatar(a)}<div><h3>${esc(a.nome)}</h3><small>${esc(a.razza||(a.specie==='gatto'?'Gatto':'Cane'))}</small></div></div>
+ <div class="bd"><div class="row" style="gap:6px">${a.specie==='gatto'?'<span class="tag">Gatto</span>':`<span class="tag">${esc(tagliaN(a.taglia)||'Taglia n.d.')}</span>`}<span class="tag">Pelo ${esc(a.pelo||'n.d.')}</span>${a.allergie?'<span class="tag bad">Allergie</span>':''}</div>
+ <p><b>${esc(a.proprietario||'Proprietario n.d.')}</b><br><span class="mute">${esc(a.tel||'')}</span></p>
+ <p class="row" style="justify-content:space-between"><span class="mute">Pagato <span class="money" style="color:var(--ink)">${eur(spesoAnimale(a.id))}</span></span>${r?`<span class="tag bad">da saldare ${eur(r)}</span>`:''}</p>
+ <div class="row" style="margin-top:auto"><button class="sm p" data-a="profilo" data-id="${a.id}">Profilo</button><button class="sm" data-a="newApp" data-an="${a.id}">Prenota</button><button class="sm" data-a="cassaAn" data-id="${a.id}">Incassa</button></div></div></div>`}).join('')}</div>`:'<div class="empty" style="margin-top:16px">Nessun animale trovato.</div>'}`};
 
 V.profilo=id=>{const a=get('animali',id);if(!a)return'<p>Animale non trovato.</p>';
  const ap=all('appuntamenti').filter(x=>x.animale===id).sort((x,y)=>(y.data+y.ora).localeCompare(x.data+x.ora));
@@ -342,7 +394,7 @@ V.profilo=id=>{const a=get('animali',id);if(!a)return'<p>Animale non trovato.</p
  return head(esc(a.nome),`${a.specie==='gatto'?'Gatto':'Cane'} · ${esc(a.razza||'razza n.d.')}${a.specie!=='gatto'?' · '+tagliaN(a.taglia):''} · pelo ${esc(a.pelo||'n.d.')}`,
  `<button data-a="go" data-v="animali">‹ Archivio</button><button data-a="editAn" data-id="${id}">Modifica</button><button class="p" data-a="newApp" data-an="${id}">+ Appuntamento</button>`)+
  `<div class="grid"><div class="card kpi v"><span>Totale pagato</span><b>${eur(spesoAnimale(id))}</b></div><div class="card kpi"><span>Da saldare</span><b style="color:${residuoAnimale(id)?'var(--bad)':'inherit'}">${eur(residuoAnimale(id))}</b></div><div class="card kpi"><span>Visite</span><b>${ap.filter(x=>x.stato==='completato').length}</b></div>${pA?`<div class="card kpi"><span>Listino suo profilo</span><b>A ${pA}€ · B ${pB}€</b></div>`:''}</div>
- <div class="grid sec"><div class="card"><div class="row">${avatar(a,'l')}<h3>Animale</h3></div><div class="f2" style="margin-top:10px">${f('Sesso',a.sesso)}${f('Nascita',a.nascita)}${f('Peso',a.peso&&a.peso+' kg')}${f('Colore',a.colore)}${f('Microchip',a.chip)}${f('Pack preferito',a.pack&&'Pack '+a.pack)}</div>${a.allergie?`<p><span class="tag bad">Allergie / intolleranze</span> ${esc(a.allergie)}</p>`:''}${a.comportamento?`<p><span class="tag gold">Comportamento</span> ${esc(a.comportamento)}</p>`:''}${a.note?`<p class="mute">${esc(a.note)}</p>`:''}</div>
+ <div class="grid sec"><div class="card"><div class="row" style="gap:14px">${avatar(a,'l')}<div><h2>${esc(a.nome)}</h2><span class="mute">${esc(a.razza||'')}</span></div></div><div class="f2" style="margin-top:10px">${f('Sesso',a.sesso)}${f('Nascita',a.nascita)}${f('Peso',a.peso&&a.peso+' kg')}${f('Colore',a.colore)}${f('Microchip',a.chip)}${f('Pack preferito',a.pack&&'Pack '+a.pack)}${f('Tipo di mantello',a.tipoMantello)}</div>${a.allergie?`<p><span class="tag bad">Allergie / intolleranze</span> ${esc(a.allergie)}</p>`:''}${a.comportamento?`<p><span class="tag gold">Comportamento</span> ${esc(a.comportamento)}</p>`:''}${a.note?`<p class="mute">${esc(a.note)}</p>`:''}</div>
  <div class="card"><h3>Proprietario</h3><div class="f2" style="margin-top:10px">${f('Nome',a.proprietario)}${f('Telefono',a.tel)}${f('Email',a.email)}${f('Indirizzo',a.indirizzo)}</div><div class="row" style="margin-top:12px">${wa?`<a class="tag wa" href="${esc(wa)}" target="_blank" rel="noopener">Scrivi su WhatsApp</a>`:''}<button class="sm" data-a="cassaAn" data-id="${id}">Incassa</button></div></div></div>
  <div class="sec"><div class="top" style="margin:0 0 10px"><h2>Schede di toelettatura</h2><button class="sm" data-a="newScheda" data-an="${id}">+ Nuova scheda</button></div>${sc.length?`<div class="list">${sc.map(schedaItem).join('')}</div>`:'<div class="empty">Nessuna scheda.</div>'}</div>
  <div class="sec"><h2>Pagamenti</h2>${ve.length?`<div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Voci</th><th>Metodo</th><th>Totale</th><th>Pagato</th><th>Residuo</th><th></th></tr></thead><tbody>${ve.map(v=>{const r=Math.max(0,v.totale-v.pagato);return`<tr><td>${new Date(v.data).toLocaleDateString('it-IT')}</td><td>${esc(v.righe.map(x=>x.n).join(', '))}</td><td>${esc(v.metodo)}</td><td class="money">${eur(v.totale)}</td><td class="money">${eur(v.pagato)}</td><td class="money" style="color:${r?'var(--bad)':'inherit'}">${eur(r)}</td><td>${r?`<button class="sm" data-a="salda" data-id="${v.id}">Salda</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Nessun pagamento registrato.</div>'}</div>
@@ -369,7 +421,7 @@ V.listino=()=>{const p=UI.prev,c=cfg();const t=razzaTaglia(p.razza);if(t&&p.spec
  <div class="row" style="margin-top:12px">${price!=null?`<button class="p" data-a="prevCassa" data-p="${price}">Porta in cassa</button>`:''}<button data-a="prevTempo" data-p="${tmax}">Porta in cassa a tempo</button></div></div></div>
  <div class="sec"><h2 class="pillh">${paw} Listino prezzi cani ${paw}</h2><p class="mute">Pack A: ${PACK.A}. Pack B: ${PACK.B}.</p><div class="sizes">${TAGLIE.map((tg,i)=>`<div class="size" style="--c:var(--${tg.k})"><div class="hd"><span class="av" style="width:${56+i*8}px;height:${56+i*8}px">${dogSvg(...FUR[[0,1,5,5,6][i]])}</span><h3>${tg.n}</h3></div><table><thead><tr><th></th><th>A</th><th>B</th></tr></thead><tbody>${PELI.map(pl=>`<tr><td>${pl.n}</td><td class="money">${prezzo(tg.k,pl.k,'A')} €</td><td class="money">${prezzo(tg.k,pl.k,'B')} €</td></tr>`).join('')}</tbody></table><details style="margin-top:8px"><summary class="mute">Razze (${tg.r.length})</summary><p style="font-size:14px">${tg.r.join(', ')}</p></details></div>`).join('')}</div><p class="mute" style="font-size:14px">Razze e taglie indicative. Nel servizio è incluso lavaggio, asciugatura, taglio e premio, salvo intolleranze o indicazioni del proprietario.</p></div>`};
 
-function schedaItem(s){const an=get('animali',s.animale);return`<div class="item" style="--c:${colAn(an)}">${avatar(an)}<div class="grow"><b>${fmtD(s.data)} · ${esc(animaleNome(s.animale)||'')}</b><span class="mute">${esc([s.taglio,s.mantello&&'mantello '+s.mantello,s.comportamento&&'comportamento '+s.comportamento].filter(Boolean).join(' · '))}</span>${s.note?`<br><span>${esc(s.note)}</span>`:''}</div><button class="sm" data-a="editScheda" data-id="${s.id}">Apri</button></div>`}
+function schedaItem(s){const an=get('animali',s.animale);return`<div class="item" style="--c:${colAn(an)}">${avatar(an)}<div class="grow"><b>${fmtD(s.data)} · ${esc(animaleNome(s.animale)||'')}</b><span class="row" style="gap:6px;margin:4px 0">${[s.razza,s.taglia&&tagliaN(s.taglia),s.pelo&&'Pelo '+s.pelo,s.tipoMantello,s.pack&&'Pack '+s.pack,s.prezzo&&eur(s.prezzo)].filter(Boolean).map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</span><span class="mute">${esc([s.taglio,s.mantello&&'mantello '+s.mantello,s.comportamento&&'comportamento '+s.comportamento].filter(Boolean).join(' · '))}</span>${s.note?`<br><span>${esc(s.note)}</span>`:''}</div><button class="sm" data-a="editScheda" data-id="${s.id}">Apri</button></div>`}
 V.schede=()=>{const l=all('schede').sort((a,b)=>b.data.localeCompare(a.data));
  return head('Schede di toelettatura','Una scheda per ogni lavoro: mantello, nodi, parassiti, prodotti, taglio e consigli per la prossima volta.',`<button class="p" data-a="newScheda">+ Nuova scheda</button>`)+(l.length?`<div class="list">${l.map(schedaItem).join('')}</div>`:'<div class="empty">Nessuna scheda ancora.</div>')};
 
@@ -379,11 +431,11 @@ function corsoItem(c){const fatti=all('appuntamenti').filter(a=>a.corso===c.id&&
  <div class="prog" style="margin-top:12px"><i style="width:${pc}%"></i></div><p class="mute" style="margin:6px 0">${fatti} di ${tot||'?'} lezioni completate</p>${ob.length?`<ul style="margin:6px 0 0;padding-left:20px">${ob.map(o=>`<li>${esc(o)}</li>`).join('')}</ul>`:''}</div>`}
 V.addestramento=()=>{const l=all('corsi');
  return head('Addestramento','Percorsi con obiettivi e avanzamento, e un calendario dedicato alle lezioni.',`<button class="p" data-a="newCorso">+ Nuovo percorso</button>`)+
- `<div class="grid">${l.length?l.map(corsoItem).join(''):'<div class="empty">Nessun percorso di addestramento.</div>'}</div><div class="sec"><h2>Calendario lezioni</h2>${calendario(UI.giornoTr,'addestramento')}</div>`};
+ `<div class="grid">${l.length?l.map(corsoItem).join(''):'<div class="empty">Nessun percorso di addestramento.</div>'}</div><div class="sec"><h2>${paw} Calendario lezioni</h2><div class="agwrap"><div>${calendario(UI.giornoTr,'addestramento')}</div><div class="side">${miniMonth(UI.giornoTr,'addestramento')}${riepilogo(UI.giornoTr,'addestramento')}</div></div></div>`};
 
 V.ordini=()=>{const l=all('ordini');const gr=['da ordinare','ordinato','arrivato'];
  return head('Ordini da fare','Shampoo, prodotti, attrezzi: segna cosa manca e segui l’ordine fino all’arrivo.',`<button class="p" data-a="newOrd">+ Prodotto</button>`)+
- `<div class="grid">${gr.map(g=>{const x=l.filter(o=>(o.stato||'da ordinare')===g);return`<div><h3 style="margin-bottom:10px">${g[0].toUpperCase()+g.slice(1)} <span class="tag">${x.length}</span></h3><div class="list">${x.map(o=>`<div class="item"><div class="grow"><b>${esc(o.nome)}</b><span class="mute">${esc([o.qta&&'Qtà '+o.qta,o.fornitore,o.costo&&eur(o.costo)].filter(Boolean).join(' · '))}</span></div>${g!=='arrivato'?`<button class="sm" data-a="avanza" data-id="${o.id}">${g==='da ordinare'?'Ordinato':'Arrivato'}</button>`:''}<button class="sm g" data-a="editOrd" data-id="${o.id}">Modifica</button></div>`).join('')||'<p class="mute">Niente qui.</p>'}</div></div>`}).join('')}</div>`};
+ `<div class="grid">${gr.map((g,i)=>{const x=l.filter(o=>(o.stato||'da ordinare')===g);return`<div class="kcol" style="--c:${['var(--piccola)','var(--grande)','var(--media)'][i]}"><h3>${g[0].toUpperCase()+g.slice(1)} <span class="tag">${x.length}</span></h3><div class="list">${x.map(o=>`<div class="item"><div class="grow"><b>${esc(o.nome)}</b><span class="mute">${esc([o.qta&&'Qtà '+o.qta,o.fornitore,o.costo&&eur(o.costo)].filter(Boolean).join(' · '))}</span></div>${g!=='arrivato'?`<button class="sm" data-a="avanza" data-id="${o.id}">${g==='da ordinare'?'Ordinato':'Arrivato'}</button>`:''}<button class="sm g" data-a="editOrd" data-id="${o.id}">Modifica</button></div>`).join('')||'<p class="mute">Niente qui.</p>'}</div></div>`}).join('')}</div>`};
 
 V.assistente=()=>head('Assistente AI','Chiedi prezzi, appuntamenti, incassi o informazioni su un cliente. Risponde leggendo i dati dell’app.')+
  `<div class="card"><div class="chat" id="chat">${UI.chat.length?UI.chat.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${esc(m.content)}</div>`).join(''):`<p class="mute">Esempi: «Quanto costa un Golden Retriever pelo lungo pack B?» · «Chi ho domani?» · «Quanto ho incassato oggi?» · «Chi deve ancora saldare?»</p>`}</div>
@@ -404,7 +456,7 @@ V.impostazioni=()=>{const c=cfg();
 function pcBtn(a,sel){return`<button type="button" class="pc ${(a?a.id:'')===(sel||'')?'on':''}" data-pid="${a?a.id:''}" data-s="${esc(a?[a.nome,a.razza,a.proprietario,a.tel].join(' ').toLowerCase():'occasionale')}" style="--c:${colAn(a)}">${avatar(a)}<span>${esc(a?a.nome:'Occasionale')}<small>${esc(a?[a.razza||(a.specie==='gatto'?'Gatto':'Cane'),a.proprietario].filter(Boolean).join(' · '):'senza scheda')}</small></span></button>`}
 function pickerHtml(f,v){const l=all('animali').sort((a,b)=>a.nome.localeCompare(b.nome));
  return`<div class="pick"><label for="pq">${f.n}</label>${l.length>6?'<input id="pq" placeholder="Cerca per nome, razza o proprietario" autocomplete="off">':''}<div class="pgrid" id="pgrid">${f.none?pcBtn(null,v):''}${l.map(a=>pcBtn(a,v)).join('')}</div>
- <div class="row"><button type="button" class="sm gd" id="pNewB">+ Nuovo animale al volo</button><span class="mute" style="font-size:14px">si salva in archivio con l\u2019appuntamento</span></div>
+ <div class="row"><button type="button" class="sm gd" id="pNewB">+ Nuovo animale al volo</button><span class="mute" style="font-size:14px">si salva subito nell\u2019archivio</span></div>
  <div class="newan" id="pNew" hidden><div class="f2"><label>Nome<input name="n_nome" autocomplete="off"></label><label>Specie<select name="n_specie"><option value="cane">Cane</option><option value="gatto">Gatto</option></select></label><label>Razza<input name="n_razza" list="razze" autocomplete="off"></label><label>Pelo<select name="n_pelo">${PELI.map(p=>`<option value="${p.k}" ${p.k==='medio'?'selected':''}>${p.n}</option>`).join('')}</select></label><label>Proprietario<input name="n_proprietario" autocomplete="off"></label><label>Telefono / WhatsApp<input name="n_tel" type="tel" autocomplete="off"></label></div></div>
  <input type="hidden" name="animale" id="pVal" value="${esc(v)}"></div>`}
 function wirePicker(d){const g=d.querySelector('#pgrid');if(!g)return;const val=d.querySelector('#pVal'),nw=d.querySelector('#pNew'),q=d.querySelector('#pq');
@@ -416,7 +468,7 @@ function newAnFrom(r){const nome=(r.n_nome||'').trim();let id=r.animale||'';
  Object.keys(r).forEach(k=>{if(k.startsWith('n_'))delete r[k]});r.animale=id;return r}
 function form(title,fields,vals,{del,extra,onOpen}={}){const h=fields.map(f=>{const v=vals[f.k]??f.def??'';const req=f.req?'required':'';
  if(f.t==='animal')return pickerHtml(f,v);
- if(f.t==='sec')return`<h3 style="margin-top:6px">${f.n}</h3>`;
+ if(f.t==='sec')return`<h3 style="margin-top:8px;grid-column:1/-1;color:var(--gold)">${f.n}</h3>`;
  if(f.t==='sel')return`<label>${f.n}<select name="${f.k}" ${req}>${f.o.map(o=>{const[val,lab]=Array.isArray(o)?o:[o,o];return`<option value="${esc(val)}" ${String(val)===String(v)?'selected':''}>${esc(lab)}</option>`}).join('')}</select></label>`;
  if(f.t==='ta')return`<label style="grid-column:1/-1">${f.n}<textarea name="${f.k}">${esc(v)}</textarea></label>`;
  return`<label>${f.n}<input name="${f.k}" type="${f.t||'text'}" value="${esc(v)}" ${f.list?`list="${f.list}"`:''} ${f.step?`step="${f.step}"`:''} ${req} autocomplete="off"></label>`}).join('');
@@ -429,7 +481,7 @@ const anSel=()=>[['','— Cliente occasionale —'],...all('animali').sort((a,b)
 async function editAn(id){const a=id?{...get('animali',id)}:{specie:'cane',pelo:'medio',pack:'A'};let foto=a.foto||'';
  const r=await form(id?'Modifica '+esc(a.nome):'Nuovo animale',[
  {t:'sec',n:'Animale'},{k:'nome',n:'Nome',req:1},{k:'specie',n:'Specie',t:'sel',o:[['cane','Cane'],['gatto','Gatto']]},{k:'razza',n:'Razza',list:'razze'},
- {k:'taglia',n:'Taglia (vuoto = dalla razza)',t:'sel',o:[['','Dalla razza'],...TAGLIE.map(t=>[t.k,t.n])]},{k:'pelo',n:'Pelo',t:'sel',o:PELI.map(p=>[p.k,p.n])},{k:'pack',n:'Pack preferito',t:'sel',o:[['A','Pack A'],['B','Pack B']]},
+ {k:'taglia',n:'Taglia (vuoto = dalla razza)',t:'sel',o:[['','Dalla razza'],...TAGLIE.map(t=>[t.k,t.n])]},{k:'pelo',n:'Pelo (listino)',t:'sel',o:PELI.map(p=>[p.k,p.n])},{k:'tipoMantello',n:'Tipo di mantello',t:'sel',o:MANT},{k:'pack',n:'Pack preferito',t:'sel',o:[['A','Pack A'],['B','Pack B']]},
  {k:'sesso',n:'Sesso',t:'sel',o:['','Maschio','Femmina','Maschio sterilizzato','Femmina sterilizzata']},{k:'nascita',n:'Data di nascita',t:'date'},{k:'peso',n:'Peso (kg)',t:'number',step:'0.1'},{k:'colore',n:'Colore mantello'},{k:'chip',n:'Microchip'},
  {k:'allergie',n:'Allergie / intolleranze',t:'ta'},{k:'comportamento',n:'Comportamento (es. morde alle zampe, ansioso al phon)',t:'ta'},{k:'note',n:'Note',t:'ta'},
  {t:'sec',n:'Proprietario'},{k:'proprietario',n:'Nome e cognome'},{k:'tel',n:'Telefono / WhatsApp',t:'tel'},{k:'email',n:'Email',t:'email'},{k:'indirizzo',n:'Indirizzo'}],a,{del:!!id,
@@ -464,11 +516,20 @@ async function editApp(id,pre={}){const a=id?{...get('appuntamenti',id)}:{data:p
  save('appuntamenti',{...a,...r});if(r.tipo==='addestramento')UI.giornoTr=r.data;else UI.giorno=r.data}
 
 async function editScheda(id,pre={}){const s=id?{...get('schede',id)}:{data:today(),animale:pre.an||''};
+ const fill=(o,an)=>{if(!an)return o;const t=an.taglia||razzaTaglia(an.razza);const pk=o.pack||an.pack||'A';return{...o,specie:an.specie||'cane',razza:an.razza||'',taglia:t||'',pelo:an.pelo||'medio',tipoMantello:an.tipoMantello||'',pack:pk,prezzo:an.specie!=='gatto'&&t?prezzo(t,an.pelo||'medio',pk):(o.prezzo||'')}};
+ const s2=id?s:fill(s,get('animali',s.animale));
  const r=await form('Scheda di toelettatura',[{k:'animale',n:'Animale',t:'animal'},{k:'data',n:'Data',t:'date',req:1},
+ {t:'sec',n:'Razza e pelo'},{k:'specie',n:'Specie',t:'sel',o:[['cane','Cane'],['gatto','Gatto']]},{k:'razza',n:'Razza',list:'razze'},{k:'taglia',n:'Taglia',t:'sel',o:[['','—'],...TAGLIE.map(t=>[t.k,t.n])]},
+ {k:'pelo',n:'Pelo (listino)',t:'sel',o:PELI.map(p=>[p.k,p.n+' · '+p.d])},{k:'tipoMantello',n:'Tipo di mantello',t:'sel',o:MANT},{k:'pack',n:'Pack eseguito',t:'sel',o:[['A','Pack A · '+PACK.A],['B','Pack B · '+PACK.B]]},{k:'prezzo',n:'Prezzo applicato €',t:'number',step:'0.5'},
+ {t:'sec',n:'Lavoro eseguito'},
  {k:'mantello',n:'Condizione mantello',t:'sel',o:['','ottima','buona','con nodi','infeltrito','muta abbondante']},{k:'parassiti',n:'Pulci / zecche',t:'sel',o:['','assenti','pulci','zecche','da verificare']},
  {k:'cute',n:'Cute / orecchie / unghie'},{k:'comportamento',n:'Comportamento',t:'sel',o:['','tranquillo','agitato','pauroso','morde','da museruola']},
- {k:'taglio',n:'Taglio eseguito'},{k:'prodotti',n:'Prodotti usati (shampoo, balsamo…)'},{k:'tempo',n:'Tempo impiegato (min)',t:'number'},{k:'prossimo',n:'Prossima toelettatura consigliata',t:'date'},{k:'note',n:'Note e consigli al proprietario',t:'ta'}],s,{del:!!id});
- if(!r)return;if(r==='del'){del('schede',id);return}newAnFrom(r);if(!r.animale)return toast('Scegli un animale');save('schede',{...s,...r})}
+ {k:'taglio',n:'Taglio eseguito'},{k:'prodotti',n:'Prodotti usati (shampoo, balsamo…)'},{k:'tempo',n:'Tempo impiegato (min)',t:'number'},{k:'prossimo',n:'Prossima toelettatura consigliata',t:'date'},{k:'note',n:'Note e consigli al proprietario',t:'ta'}],s2,{del:!!id,
+ onOpen:d=>{const F=n=>d.querySelector(`[name=${n}]`);const set=o=>['specie','razza','taglia','pelo','tipoMantello','pack','prezzo'].forEach(k=>{if(o[k]!=null&&F(k))F(k).value=o[k]});
+  const price=()=>{const t=F('taglia').value;if(F('specie').value!=='gatto'&&t)F('prezzo').value=prezzo(t,F('pelo').value,F('pack').value)};
+  d.addEventListener('pick',()=>{const an=get('animali',F('animale').value);if(an)set(fill({pack:F('pack').value},an))});
+  F('razza').addEventListener('input',()=>{const t=razzaTaglia(F('razza').value);if(t){F('taglia').value=t;price()}});['taglia','pelo','pack'].forEach(n=>F(n).addEventListener('change',price))}});
+ if(!r)return;if(r==='del'){del('schede',id);return}if(!r.animale&&r.razza&&!r.n_razza)r.n_razza=r.razza;if(r.n_nome){r.n_specie=r.specie;r.n_pelo=r.pelo}newAnFrom(r);if(!r.animale)return toast('Scegli un animale');save('schede',{...s,...r})}
 
 async function editCorso(id,pre={}){const c=id?{...get('corsi',id)}:{livello:'base',sessioni:8,animale:pre.an||''};
  const r=await form('Percorso di addestramento',[{k:'animale',n:'Animale',t:'animal'},{k:'titolo',n:'Titolo (es. Educazione di base)',req:1},{k:'livello',n:'Livello',t:'sel',o:['base','intermedio','avanzato','recupero comportamentale']},
@@ -494,7 +555,7 @@ function demo(){const d=today();const A=[
  const c=save('corsi',{demo:true,animale:ids[4],titolo:'Educazione di base',livello:'base',sessioni:8,prezzo:240,obiettivi:'Seduto e terra\nRichiamo\nCondotta al guinzaglio'});
  save('appuntamenti',{demo:true,data:addD(d,1),ora:'17:00',durata:60,tipo:'addestramento',animale:ids[4],corso:c.id,servizio:'Lezione 2',stato:'confermato'});
  save('vendite',{demo:true,data:new Date().toISOString(),animale:ids[3],righe:[{n:'Pack A · Taglia grande pelo raso',p:40,q:1}],sconto:0,totale:40,pagato:40,metodo:'Carta/Bancomat'});
- save('schede',{demo:true,animale:ids[0],data:d,mantello:'con nodi',parassiti:'assenti',comportamento:'tranquillo',taglio:'Teddy corto',prodotti:'Shampoo districante',tempo:90,note:'Spazzolare 3 volte a settimana'});
+ save('schede',{demo:true,animale:ids[0],data:d,specie:'cane',razza:'Shih Tzu',taglia:'piccola',pelo:'lungo',tipoMantello:'Lungo setoso',pack:'B',prezzo:50,mantello:'con nodi',parassiti:'assenti',comportamento:'tranquillo',taglio:'Teddy corto',prodotti:'Shampoo districante',tempo:90,note:'Spazzolare 3 volte a settimana'});
  save('ordini',{demo:true,nome:'Shampoo districante 5 L',qta:2,fornitore:'Fornitore abituale',stato:'da ordinare'});
  toast('Dati di esempio caricati')}
 
@@ -523,7 +584,7 @@ function render(){navHtml();const v=view();
  const ch=$('#chat');if(ch)ch.lastElementChild?.scrollIntoView({block:'nearest'})}
 
 /* ---------- eventi ---------- */
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');
+document.addEventListener('click',async e=>{const pc=e.target.closest('#cassaPick .pc');if(pc){UI.ticket.animale=pc.dataset.pid;render();return}const b=e.target.closest('[data-a]');
  if(e.target.closest('#mbtn')){e.preventDefault();$('#more').classList.toggle('open');return}
  if(e.target.closest('#more a'))$('#more').classList.remove('open');
  if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;const a=b.dataset.a,id=b.dataset.id,T=UI.ticket;
@@ -534,7 +595,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  passo:()=>{UI.passo=+b.dataset.p;saveUI();render()},vista:()=>{UI.vista=b.dataset.v;saveUI();render()},
  newApp:()=>editApp(null,{d:b.dataset.d,t:b.dataset.t,tipo:b.dataset.tipo,an:b.dataset.an,corso:b.dataset.corso}),
  editApp:()=>editApp(id),incassa:()=>ticketFrom(get('appuntamenti',id)),
- newAn:()=>editAn(),editAn:()=>editAn(id),profilo:()=>openProfilo(id),
+ newAn:()=>editAn(),editAn:()=>editAn(id),profilo:()=>openProfilo(id),fa:()=>{UI.fa=b.dataset.v;render()},
  cassaAn:()=>{UI.ticket={...T,animale:id};UI.profilo=null;location.hash='cassa';render()},
  newScheda:()=>editScheda(null,{an:b.dataset.an}),editScheda:()=>editScheda(id),
  newCorso:()=>editCorso(),editCorso:()=>editCorso(id),newOrd:()=>editOrd(),editOrd:()=>editOrd(id),
@@ -563,6 +624,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
 
 document.addEventListener('input',e=>{const t=e.target,T=UI.ticket;
  if(t.id==='cerca'){UI.cerca=t.value;render()}
+ if(t.id==='tQ'){const v=t.value.toLowerCase();document.querySelectorAll('#cassaPick .pc').forEach(b=>b.hidden=!b.dataset.s.includes(v))}
  if(t.dataset.a==='q'){T.righe[+t.dataset.i].q=+t.value||1}
  if(t.dataset.a==='pr'){T.righe[+t.dataset.i].p=+t.value||0}
  if(t.id==='tSc')T.sconto=t.value;if(t.id==='tPa')T.pagato=t.value;
