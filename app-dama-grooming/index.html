@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dama Grooming gestionale</title>
+<meta name="claude:search" content="Gestionale per un salone di toelettatura cani e gatti: agenda appuntamenti a slot dalle 10 alle 20, cassa con scontrini e incassi, archivio animali con schede proprietario e pagamenti, preventivo automatico dal listino per taglia, pelo e pack. Include schede di toelettatura, percorsi di addestramento, lista ordini da fare e un assistente AI. Stile viola, nero e oro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:ital,wght@0,500;0,700;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0a11);--panel:light-dark(#f5f0fa,#18121f);--panel2:light-dark(#ebe2f5,#221a2c);
+--ink:light-dark(#17121c,#f3eef8);--mute:light-dark(#5e5468,#b5a9c2);--line:light-dark(#ddd2e8,#33283f);
+--vi:light-dark(#7a1fd6,#b673ff);--vi2:light-dark(#efe3fc,#2d1a45);--vib:light-dark(#7a1fd6,#8a32e6);--gold:light-dark(#9a6d00,#e7b84a);
+--ok:light-dark(#1d7a46,#5fd393);--bad:light-dark(#b3261e,#ff8a80);--nav:#0d0a11}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,46px);font-style:italic;font-weight:800}
+h2{font-size:24px;font-weight:700}h3{font-size:19px;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+textarea{min-height:80px;resize:vertical}
+:focus-visible{outline:3px solid var(--vi);outline-offset:2px}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:8px 14px;font-weight:600}
+button.p{background:var(--vib);border-color:var(--vib);color:#fff}
+button.g{background:transparent;border-color:transparent}
+button.d{color:var(--bad)}
+button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+label{display:block;font-size:14px;color:var(--mute);font-weight:600}
+label>input,label>select,label>textarea{margin-top:4px;color:var(--ink);font-weight:400}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--mute)}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+aside{background:var(--nav);color:#f3eef8;padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+aside .brand{display:flex;align-items:center;gap:10px;padding:0 6px 14px}
+aside .brand img{width:58px;height:58px;border-radius:50%}
+aside .brand b{font:italic 800 22px/1 "Barlow Semi Condensed";display:block}aside .brand small{color:#e7b84a;font-size:12px;letter-spacing:.02em}
+aside a,.more a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;color:inherit;text-decoration:none;font-weight:600}
+aside a:hover{background:#221a2c}aside a.on{background:#7a1fd6;color:#fff}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{padding:24px clamp(16px,3vw,36px) 100px;max-width:1240px;width:100%}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.top p{margin:6px 0 0;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.f2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.card{background:var(--panel);border-radius:14px;padding:16px}
+.kpi b{display:block;font:800 34px/1 "Barlow Semi Condensed";margin-top:6px}.kpi span{color:var(--mute);font-size:14px;font-weight:600}
+.kpi.v{background:var(--vib);color:#fff}.kpi.v span{color:#efe3fc}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--vi2);color:var(--vi)}
+.tag.gold{background:transparent;border:1px solid var(--gold);color:var(--gold)}
+.tag.ok{background:transparent;border:1px solid var(--ok);color:var(--ok)}.tag.bad{background:transparent;border:1px solid var(--bad);color:var(--bad)}
+.mute{color:var(--mute)}.money{font-variant-numeric:tabular-nums;font-weight:700}
+.list{display:grid;gap:8px}
+.item{display:flex;gap:12px;align-items:center;background:var(--panel);border-radius:12px;padding:10px 12px;flex-wrap:wrap}
+.item .grow{flex:1 1 180px}.item b{display:block}
+.av{width:44px;height:44px;border-radius:50%;background:var(--vi2);color:var(--vi);display:grid;place-items:center;font:800 18px "Barlow Semi Condensed";flex:none}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:24px;text-align:center;color:var(--mute)}
+.sec{margin-top:28px}.sec>h2{margin-bottom:12px}
+/* agenda */
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.days button{flex:none;min-width:64px;display:grid;line-height:1.15;padding:6px 8px}
+.days button small{font-weight:500;color:var(--mute);font-size:12px}
+.days button.on{background:var(--vib);color:#fff;border-color:var(--vib)}.days button.on small{color:#efe3fc}
+.cal{position:relative;margin-top:12px;border-top:1px solid var(--line)}
+.slot{display:grid;grid-template-columns:62px 1fr;border-bottom:1px solid var(--line)}
+.slot span{font-size:13px;color:var(--mute);padding:4px 6px;font-variant-numeric:tabular-nums}
+.slot button{border:0;border-radius:0;background:transparent;text-align:left;color:var(--mute);font-weight:500;font-size:14px;min-height:0;height:100%}
+.slot button:hover{background:var(--vi2)}
+.ev{position:absolute;left:68px;right:4px;border-radius:10px;padding:4px 10px;background:var(--vib);color:#fff;overflow:hidden;text-align:left;border:0;font-weight:500;line-height:1.25;display:block}
+.ev b{font-weight:700}.ev small{opacity:.85}
+.ev.tr{background:var(--gold);color:#1a1205}.ev.done{opacity:.55}.ev.ns{background:var(--bad)}
+/* listino */
+.sizes{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.size{background:var(--panel);border-radius:14px;padding:12px;border-top:4px solid var(--vi)}
+.size table td,.size table th{padding:4px 6px;text-align:center}.size table td:first-child{text-align:left}
+.price{font:800 56px/1 "Barlow Semi Condensed";color:var(--vi)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto}.seg button.on{background:var(--vib);color:#fff;border-color:var(--vib)}
+/* cassa */
+.pos{display:grid;gap:16px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.ticket{background:var(--nav);color:#f3eef8;border-radius:16px;padding:16px;position:sticky;top:16px}
+.ticket .tot{font:800 48px/1 "Barlow Semi Condensed";color:#e7b84a}
+.ticket input,.ticket select{background:#18121f;border-color:#33283f;color:#f3eef8}
+.ticket button{background:#221a2c;border-color:#33283f;color:#f3eef8}.ticket button.p{background:#7a1fd6;border-color:#7a1fd6}
+.ticket label{color:#b5a9c2}
+.tl{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #33283f}.tl .grow{flex:1}
+.prog{height:10px;background:var(--line);border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;background:var(--gold)}
+/* chat */
+.chat{display:flex;flex-direction:column;gap:10px;min-height:300px}
+.msg{max-width:80%;padding:10px 14px;border-radius:14px;white-space:pre-wrap}
+.msg.u{align-self:flex-end;background:var(--vib);color:#fff}.msg.a{align-self:flex-start;background:var(--panel)}
+/* dialog */
+dialog{border:0;border-radius:18px;padding:0;width:min(640px,100vw - 24px);background:var(--bg);color:var(--ink);max-height:92vh}
+dialog::backdrop{background:#0d0a11b3}
+dialog form{padding:20px;display:grid;gap:14px}
+dialog .act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;position:sticky;bottom:0;background:var(--bg);padding-top:8px}
+.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--nav);color:#fff;padding:10px 16px;border-radius:12px;z-index:9;display:none}
+.mob,.more{display:none}
+@media(max-width:900px){
+.app{grid-template-columns:1fr}aside{display:none}
+.mob{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--nav);z-index:5;justify-content:space-around;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.mob a{flex:1;display:grid;justify-items:center;color:#b5a9c2;text-decoration:none;font-size:12px;font-weight:600;padding:6px 0;min-height:48px}
+.mob a.on{color:#fff}.mob a.on svg{color:#b673ff}
+.more.open{display:grid;position:fixed;bottom:64px;right:8px;left:8px;background:var(--nav);color:#f3eef8;border-radius:16px;padding:8px;z-index:6;grid-template-columns:1fr 1fr}
+.pos{grid-template-columns:1fr}.ticket{position:static}
+.mhead{display:flex!important}
+}
+.mhead{display:none;align-items:center;gap:10px;margin-bottom:12px}.mhead img{width:40px;height:40px;border-radius:50%}.mhead b{font:italic 800 20px "Barlow Semi Condensed"}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.msg{max-width:92%}}
+@media(prefers-reduced-motion:no-preference){.ev,.item,button{transition:background .15s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+<aside id="side"><div class="brand"><img src="logo.webp" alt="Logo Dama Grooming"><div><b>Dama Grooming</b><small>Toelettatura cani e gatti</small></div></div><nav id="nav"></nav></aside>
+<main id="main"><p>Caricamento…</p></main>
+</div>
+<nav class="mob" id="mob"></nav>
+<div class="more" id="more"></div>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+/* ---------- dati listino ---------- */
+const TAGLIE=[
+{k:'mini',n:'Taglia mini',r:['Chihuahua','Yorkshire Terrier','Maltese','Volpino di Pomerania','Papillon','Pinscher nano','Russian Toy','Bolognese','Affenpinscher','Biewer Terrier','Barbone toy','Chin giapponese','Griffone di Bruxelles','Piccolo Brabantino','Prager Rattler','Toy Fox Terrier','English Toy Terrier','Chinese Crested','Terrier giapponese','Piccolo levriero italiano']},
+{k:'piccola',n:'Taglia piccola',r:['Jack Russell Terrier','Bassotto standard','Cavalier King Charles Spaniel','Shih Tzu','Bichon Frisé','West Highland White Terrier','Lhasa Apso','Carlino','Cairn Terrier','Schnauzer nano','Barbone nano','Coton de Tuléar','Bichon havanais','Border Terrier','Fox Terrier','Boston Terrier','Welsh Terrier','Norfolk Terrier','Norwich Terrier','Spaniel tibetano']},
+{k:'media',n:'Taglia media',r:['Bulldog francese','Beagle','Cocker inglese','Border Collie','Shiba Inu','Staffordshire Bull Terrier','Lagotto romagnolo','Welsh Corgi Pembroke','Schnauzer medio','Springer inglese','American Pit Bull Terrier','Bulldog inglese','Bull Terrier','Barbone medio','Australian Shepherd','Australian Cattle Dog','Épagneul Breton','Cane d’acqua portoghese','Whippet','Cane d’acqua spagnolo']},
+{k:'grande',n:'Taglia grande',r:['Labrador Retriever','Golden Retriever','Pastore tedesco','Boxer','Dalmata','Setter inglese','Siberian Husky','Weimaraner','Bracco ungherese','Alaskan Malamute','American Staffordshire Terrier','Akita Inu','Dobermann','Collie a pelo lungo','Barbone grande mole','Rottweiler','Samoiedo','Flat-Coated Retriever','Bracco tedesco','Pastore belga']},
+{k:'gigante',n:'Taglia gigante',r:['Cane Corso','Alano','Terranova','San Bernardo','Leonberger','Mastino napoletano','Mastiff','Bullmastiff','Irish Wolfhound','Dogue de Bordeaux','Bovaro del Bernese','Cane da montagna dei Pirenei','Kangal','Mastino tibetano','Pastore del Caucaso','Boerboel','Landseer','Grande bovaro svizzero','Pastore dell’Asia centrale','Komondor']}];
+const PELI=[{k:'raso',n:'Raso',d:'Pelo corto e aderente'},{k:'medio',n:'Medio',d:'Media lunghezza o sottopelo'},{k:'lungo',n:'Lungo',d:'Lungo, riccio o da forbice'}];
+const PACK={A:'Lavaggio, asciugatura, taglio e premio',B:'Tutto il Pack A + pulizia orecchie e unghie'};
+const DEF_PREZZI={};TAGLIE.forEach((t,i)=>{DEF_PREZZI[t.k]={};PELI.forEach((p,j)=>{const a=10*(i+1)+10*j;DEF_PREZZI[t.k][p.k]={A:a,B:a+10}})});
+const DEF_CFG={id:'cfg',prezzi:DEF_PREZZI,gatti:{corto:{A:null,B:null},lungo:{A:null,B:null}},oraMin:40,oraMax:60,apre:'10:00',chiude:'20:00',passo:30,operatori:['Operatore 1','Operatore 2'],extra:[{n:'Taglio unghie',p:0},{n:'Pulizia orecchie',p:0},{n:'Snodatura (a tempo)',p:0},{n:'Antiparassitario',p:0}]};
+const razzaTaglia=r=>{r=(r||'').trim().toLowerCase();for(const t of TAGLIE)if(t.r.some(x=>x.toLowerCase()===r))return t.k;return''};
+const tagliaN=k=>(TAGLIE.find(t=>t.k===k)||{}).n||'';
+
+/* ---------- utilità ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad=n=>String(n).padStart(2,'0');
+const dKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dKey(new Date());
+const parseD=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addD=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return dKey(d)};
+const fmtD=s=>s?parseD(s).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'}):'';
+const eur=n=>(Number(n)||0).toLocaleString('it-IT',{style:'currency',currency:'EUR'});
+const mins=t=>{const[h,m]=(t||'0:0').split(':').map(Number);return h*60+m};
+const hhmm=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+const nowStamp=()=>new Date().toISOString();
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
+const I={
+oggi:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+agenda:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',
+cassa:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M7 7V4h10v3M7 12h2M11 12h2M15 12h2M7 16h10"/>',
+animali:'<circle cx="5" cy="9" r="2"/><circle cx="9" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="19" cy="9" r="2"/><path d="M8 17c0-3 2-6 4-6s4 3 4 6-2 3-4 3-4 0-4-3z"/>',
+listino:'<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+schede:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+addestramento:'<path d="M4 21V4M4 4h12l-2 4 2 4H4"/>',
+ordini:'<path d="M3 4h2l2.5 11h11L21 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="18" cy="19" r="1.5"/>',
+assistente:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/>',
+impostazioni:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+altro:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
+const ic=k=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg>';
+const VIEWS=[['oggi','Oggi'],['agenda','Agenda'],['cassa','Cassa'],['animali','Animali'],['listino','Listino e preventivo'],['schede','Schede'],['addestramento','Addestramento'],['ordini','Ordini da fare'],['assistente','Assistente AI'],['impostazioni','Impostazioni']];
+
+/* ---------- archivio dati (db condiviso, ripiego locale) ---------- */
+const COLL=['animali','appuntamenti','vendite','ordini','schede','corsi','config'];
+const S={};COLL.forEach(c=>S[c]={});
+let db=null,dbReady=false;const pending=[];
+const LK='damaGrooming.v1';
+try{const raw=localStorage.getItem(LK);if(raw){const o=JSON.parse(raw);COLL.forEach(c=>Object.assign(S[c],o[c]||{}))}}catch(e){}
+function mirror(){try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}}
+const all=c=>Object.values(S[c]);
+const get=(c,id)=>S[c][id];
+function save(c,o){o.id=o.id||uid();o.agg=nowStamp();if(!o.creato)o.creato=o.agg;S[c][o.id]=o;mirror();write({op:'set',c,o});render();return o}
+function del(c,id){delete S[c][id];mirror();write({op:'del',c,id});render()}
+function write(w){if(!dbReady){pending.push(w);return}
+ const ref=db.doc(w.c+'/'+(w.o?w.o.id:w.id));
+ (w.op==='set'?ref.set(JSON.parse(JSON.stringify(w.o))):ref.delete()).catch(e=>toast('Salvataggio non riuscito: '+(e.message||e)))}
+const cfg=()=>Object.assign({},DEF_CFG,S.config.cfg||{});
+function prezzo(taglia,pelo,pack){const p=cfg().prezzi;return p?.[taglia]?.[pelo]?.[pack]??DEF_PREZZI[taglia]?.[pelo]?.[pack]??null}
+
+/* ---------- stato vista ---------- */
+const UI={giorno:today(),giornoTr:today(),cerca:'',ticket:{righe:[],animale:'',sconto:0,metodo:'Contanti',pagato:'',app:''},prev:{razza:'',taglia:'piccola',pelo:'medio',pack:'A',specie:'cane',min:60},chat:[]};
+try{const p=JSON.parse(localStorage.getItem(LK+'.ui')||'{}');if(p.passo)UI.passo=p.passo}catch(e){}
+const view=()=>{const h=location.hash.slice(1);return VIEWS.some(v=>v[0]===h)?h:'oggi'};
+
+function navHtml(){const v=view();
+ $('#nav').innerHTML=VIEWS.map(([k,n])=>`<a href="#${k}" class="${k===v?'on':''}">${ic(k)}${n}</a>`).join('');
+ const main=['oggi','agenda','cassa','animali'];
+ $('#mob').innerHTML=main.map(k=>`<a href="#${k}" class="${k===v?'on':''}">${ic(k)}${VIEWS.find(x=>x[0]===k)[1]}</a>`).join('')+`<a href="#" id="mbtn" class="${main.includes(v)?'':'on'}">${ic('altro')}Altro</a>`;
+ $('#more').innerHTML=VIEWS.filter(x=>!main.includes(x[0])).map(([k,n])=>`<a href="#${k}">${ic(k)}${n}</a>`).join('');}
+
+const head=(t,sub,btns='')=>`<div class="mhead"><img src="logo.webp" alt=""><b>Dama Grooming</b></div><div class="top"><div><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div><div class="row">${btns}</div></div>`;
+const animaleNome=id=>{const a=get('animali',id);return a?a.nome:''};
+const appOf=d=>all('appuntamenti').filter(a=>a.data===d).sort((a,b)=>mins(a.ora)-mins(b.ora));
+const venditeOf=d=>all('vendite').filter(v=>(v.data||'').slice(0,10)===d);
+const spesoAnimale=id=>all('vendite').filter(v=>v.animale===id).reduce((s,v)=>s+(+v.pagato||0),0);
+const residuoAnimale=id=>all('vendite').filter(v=>v.animale===id).reduce((s,v)=>s+Math.max(0,(+v.totale||0)-(+v.pagato||0)),0);
+const waLink=(tel,txt)=>{let n=String(tel||'').replace(/[^\d+]/g,'');if(!n)return'';if(n.startsWith('+'))n=n.slice(1);else if(n.startsWith('00'))n=n.slice(2);else if(n.length<=10)n='39'+n;return'https://wa.me/'+n+'?text='+encodeURIComponent(txt)};
+
+/* ---------- viste ---------- */
+const V={};
+V.oggi=()=>{const d=today(),ap=appOf(d),ve=venditeOf(d),inc=ve.reduce((s,v)=>s+(+v.pagato||0),0);
+ const ord=all('ordini').filter(o=>o.stato!=='arrivato');const next=ap.filter(a=>a.stato!=='completato'&&a.stato!=='noshow');
+ const isEmpty=!all('animali').length&&!all('appuntamenti').length;
+ return head('Buongiorno, ecco la giornata',fmtD(d).replace(/^./,c=>c.toUpperCase())+' · apertura '+cfg().apre+'–'+cfg().chiude,
+ `<button class="p" data-a="newApp">+ Appuntamento</button><button data-a="go" data-v="cassa">Apri cassa</button>`)+
+ (isEmpty?`<div class="empty" style="margin-bottom:18px">L'archivio è vuoto. Inizia aggiungendo un animale, oppure <button class="sm" data-a="demo">carica dati di esempio</button> per provare l'app (si eliminano da Impostazioni).</div>`:'')+
+ `<div class="grid"><div class="card kpi v"><span>Incasso di oggi</span><b>${eur(inc)}</b></div><div class="card kpi"><span>Appuntamenti oggi</span><b>${ap.length}</b></div><div class="card kpi"><span>Ancora da fare</span><b>${next.length}</b></div><div class="card kpi"><span>Ordini da fare</span><b>${ord.filter(o=>o.stato==='da ordinare').length}</b></div></div>
+ <div class="sec"><h2>Agenda di oggi</h2>${ap.length?`<div class="list">${ap.map(appItem).join('')}</div>`:'<div class="empty">Nessun appuntamento oggi.</div>'}</div>
+ <div class="sec"><h2>Prossimi giorni</h2>${[1,2,3].map(n=>{const dd=addD(d,n),l=appOf(dd);return`<div class="item"><div class="grow"><b>${fmtD(dd)}</b><span class="mute">${l.length?l.map(a=>esc(a.ora+' '+(animaleNome(a.animale)||a.nomeLibero||''))).join(' · '):'Libero'}</span></div><button class="sm" data-a="day" data-d="${dd}">Apri</button></div>`}).join('')}</div>`};
+
+function appItem(a){const an=get('animali',a.animale),nome=an?an.nome:(a.nomeLibero||'Cliente');
+ const st={prenotato:'',confermato:'<span class="tag ok">Confermato</span>',completato:'<span class="tag gold">Completato</span>',noshow:'<span class="tag bad">Non presentato</span>'}[a.stato||'prenotato']||'';
+ const wa=an?waLink(an.tel,`Ciao ${an.proprietario||''}! Ti ricordiamo l'appuntamento di ${an.nome} da Dama Grooming ${fmtD(a.data)} alle ${a.ora}. A presto!`):'';
+ return`<div class="item"><div class="av">${esc(a.ora)}</div><div class="grow"><b>${esc(nome)} ${an?`<span class="mute">· ${esc(an.razza||an.specie)}</span>`:''}</b><span class="mute">${a.tipo==='addestramento'?'Addestramento':'Toelettatura'} · ${esc(a.servizio||'')} · ${esc(a.durata)} min${a.prezzo?' · '+eur(a.prezzo):''}</span> ${st}</div>
+ <div class="row">${wa?`<a class="tag" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button class="sm" data-a="editApp" data-id="${a.id}">Modifica</button>${a.stato!=='completato'?`<button class="sm p" data-a="incassa" data-id="${a.id}">Incassa</button>`:''}</div></div>`}
+
+function calendario(giorno,tipo){const c=cfg(),passo=UI.passo||c.passo,a0=mins(c.apre),a1=mins(c.chiude),H=passo===30?40:56,px=H/passo;
+ const evs=appOf(giorno).filter(a=>!tipo||a.tipo===tipo);
+ let rows='';for(let m=a0;m<a1;m+=passo)rows+=`<div class="slot" style="height:${H}px"><span>${hhmm(m)}</span><button data-a="newApp" data-d="${giorno}" data-t="${hhmm(m)}" data-tipo="${tipo||'toelettatura'}" aria-label="Nuovo appuntamento alle ${hhmm(m)}">+</button></div>`;
+ const ev=evs.map(a=>{const top=(mins(a.ora)-a0)*px,h=Math.max(H-4,(+a.durata||30)*px-4);const an=get('animali',a.animale);
+  return`<button class="ev ${a.tipo==='addestramento'?'tr':''} ${a.stato==='completato'?'done':''} ${a.stato==='noshow'?'ns':''}" style="top:${top+2}px;height:${h}px" data-a="editApp" data-id="${a.id}"><b>${esc(a.ora)} ${esc(an?an.nome:a.nomeLibero||'')}</b> <small>${esc(a.servizio||'')}${a.operatore?' · '+esc(a.operatore):''}</small></button>`}).join('');
+ const days=[];for(let i=-3;i<11;i++){const d=addD(giorno,i),n=appOf(d).filter(a=>!tipo||a.tipo===tipo).length;days.push(`<button class="${d===giorno?'on':''}" data-a="${tipo?'dayTr':'day'}" data-d="${d}">${parseD(d).toLocaleDateString('it-IT',{weekday:'short'})} ${parseD(d).getDate()}<small>${n?n+' app.':'libero'}</small></button>`)}
+ return`<div class="row" style="justify-content:space-between"><div class="row"><button class="sm" data-a="${tipo?'dayTr':'day'}" data-d="${addD(giorno,-1)}" aria-label="Giorno precedente">‹</button><h2>${fmtD(giorno)}</h2><button class="sm" data-a="${tipo?'dayTr':'day'}" data-d="${addD(giorno,1)}" aria-label="Giorno successivo">›</button><button class="sm g" data-a="${tipo?'dayTr':'day'}" data-d="${today()}">Oggi</button></div>
+ <div class="seg" role="group" aria-label="Durata slot"><button class="sm ${passo===30?'on':''}" data-a="passo" data-p="30">30 min</button><button class="sm ${passo===60?'on':''}" data-a="passo" data-p="60">1 ora</button></div></div>
+ <div class="days" style="margin-top:10px">${days.join('')}</div><div class="cal">${rows}${ev}</div>`}
+
+V.agenda=()=>head('Agenda appuntamenti','Tocca uno slot libero per prenotare. Orario '+cfg().apre+'–'+cfg().chiude+'.',`<button class="p" data-a="newApp" data-d="${UI.giorno}">+ Appuntamento</button>`)+calendario(UI.giorno);
+
+V.cassa=()=>{const t=UI.ticket,c=cfg();const tot=Math.max(0,t.righe.reduce((s,r)=>s+(+r.p||0)*(+r.q||1),0)-(+t.sconto||0));
+ const d=today(),ve=venditeOf(d);const per={};ve.forEach(v=>per[v.metodo]=(per[v.metodo]||0)+(+v.pagato||0));
+ const anOpts=all('animali').sort((a,b)=>a.nome.localeCompare(b.nome)).map(a=>`<option value="${a.id}" ${a.id===t.animale?'selected':''}>${esc(a.nome)} · ${esc(a.proprietario||'')}</option>`).join('');
+ const an=get('animali',t.animale);
+ const quick=an&&an.specie!=='gatto'&&an.taglia?['A','B'].map(p=>{const v=prezzo(an.taglia,an.pelo||'medio',p);return`<button data-a="addRiga" data-n="Pack ${p} · ${esc(tagliaN(an.taglia))} pelo ${esc(an.pelo||'medio')}" data-p="${v}">Pack ${p} · ${eur(v)}</button>`}).join(''):'';
+ return head('Cassa','Componi lo scontrino, incassa e registra il pagamento sulla scheda dell’animale.')+
+ `<div class="pos"><div>
+ <div class="card"><h3>Cliente</h3><div class="f2" style="margin-top:10px"><label>Animale<select id="tAn"><option value="">Cliente occasionale</option>${anOpts}</select></label></div>
+ ${an?`<p class="mute" style="margin:10px 0 0">${esc(an.specie==='gatto'?'Gatto':tagliaN(an.taglia)||'Taglia non indicata')} · pelo ${esc(an.pelo||'?')} · speso finora ${eur(spesoAnimale(an.id))}${residuoAnimale(an.id)?` · <b style="color:var(--bad)">da saldare ${eur(residuoAnimale(an.id))}</b>`:''}</p>`:''}</div>
+ <div class="card" style="margin-top:14px"><h3>Servizi</h3>${quick?`<div class="row" style="margin-top:10px">${quick}</div>`:''}
+ <p class="mute" style="margin:10px 0 6px">Listino rapido (cane)</p><div class="scroll"><table><thead><tr><th>Taglia</th>${PELI.map(p=>`<th>${p.n} A</th><th>${p.n} B</th>`).join('')}</tr></thead><tbody>${TAGLIE.map(tg=>`<tr><td>${tg.n.replace('Taglia ','')}</td>${PELI.map(p=>['A','B'].map(k=>{const v=prezzo(tg.k,p.k,k);return`<td><button class="sm" data-a="addRiga" data-n="Pack ${k} · ${tg.n} pelo ${p.n.toLowerCase()}" data-p="${v}">${v}€</button></td>`}).join('')).join('')}</tr>`).join('')}</tbody></table></div>
+ <p class="mute" style="margin:12px 0 6px">Extra</p><div class="row">${c.extra.map(e=>`<button class="sm" data-a="addRiga" data-n="${esc(e.n)}" data-p="${+e.p||0}">${esc(e.n)}${+e.p?' '+eur(e.p):''}</button>`).join('')}<button class="sm" data-a="rigaLibera">+ Voce libera</button><button class="sm" data-a="rigaTempo">+ A tempo (${c.oraMin}–${c.oraMax} €/h)</button></div></div>
+ <div class="sec"><h2>Incassi di oggi</h2><div class="grid">${Object.keys(per).length?Object.entries(per).map(([m,v])=>`<div class="card kpi"><span>${esc(m)}</span><b>${eur(v)}</b></div>`).join(''):''}<div class="card kpi v"><span>Totale giornata</span><b>${eur(ve.reduce((s,v)=>s+(+v.pagato||0),0))}</b></div></div>
+ ${ve.length?`<div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Ora</th><th>Cliente</th><th>Voci</th><th>Metodo</th><th>Totale</th><th>Pagato</th><th></th></tr></thead><tbody>${ve.sort((a,b)=>b.data.localeCompare(a.data)).map(v=>`<tr><td>${new Date(v.data).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</td><td>${esc(animaleNome(v.animale)||'Occasionale')}</td><td>${esc(v.righe.map(r=>r.n).join(', '))}</td><td>${esc(v.metodo)}</td><td class="money">${eur(v.totale)}</td><td class="money">${eur(v.pagato)}</td><td><button class="sm g d" data-a="delVendita" data-id="${v.id}">Annulla</button></td></tr>`).join('')}</tbody></table></div>`:''}</div>
+ </div>
+ <div class="ticket"><h3>Scontrino</h3>${t.righe.length?t.righe.map((r,i)=>`<div class="tl"><div class="grow">${esc(r.n)}</div><input type="number" min="1" value="${r.q||1}" style="width:64px" data-a="q" data-i="${i}" aria-label="Quantità"><input type="number" step="0.5" value="${r.p}" style="width:90px" data-a="pr" data-i="${i}" aria-label="Prezzo"><button class="sm" data-a="rmRiga" data-i="${i}" aria-label="Rimuovi">×</button></div>`).join(''):'<p style="color:#b5a9c2">Nessuna voce. Aggiungi un servizio dal listino.</p>'}
+ <div class="f2" style="margin-top:12px"><label>Sconto €<input type="number" min="0" step="0.5" id="tSc" value="${t.sconto||0}"></label><label>Metodo<select id="tMe">${['Contanti','Carta/Bancomat','Satispay','Bonifico'].map(m=>`<option ${m===t.metodo?'selected':''}>${m}</option>`).join('')}</select></label></div>
+ <p style="margin:14px 0 4px;color:#b5a9c2">Totale</p><div class="tot">${eur(tot)}</div>
+ <label style="margin-top:10px">Importo pagato (vuoto = tutto)<input type="number" min="0" step="0.5" id="tPa" value="${esc(t.pagato)}" placeholder="${tot}"></label>
+ <div class="row" style="margin-top:14px"><button class="p" data-a="chiudi" style="flex:1" ${t.righe.length?'':'disabled'}>Incassa ${eur(tot)}</button><button data-a="svuota">Svuota</button></div></div></div>`};
+
+V.animali=()=>{const q=UI.cerca.toLowerCase();const l=all('animali').filter(a=>!q||[a.nome,a.razza,a.proprietario,a.tel].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.nome.localeCompare(b.nome));
+ return head('Archivio cani e gatti',all('animali').length+' animali registrati',`<button class="p" data-a="newAn">+ Nuovo animale</button>`)+
+ `<label style="max-width:420px">Cerca per nome, razza, proprietario o telefono<input id="cerca" value="${esc(UI.cerca)}" autocomplete="off"></label>
+ <div class="list" style="margin-top:14px">${l.length?l.map(a=>`<div class="item"><div class="av">${esc(a.nome[0]||'?')}</div><div class="grow"><b>${esc(a.nome)} <span class="tag">${a.specie==='gatto'?'Gatto':'Cane'}</span></b><span class="mute">${esc(a.razza||'Razza n.d.')} · ${esc(a.specie==='gatto'?'':tagliaN(a.taglia))} · ${esc(a.proprietario||'')} ${esc(a.tel||'')}</span></div><span class="money">${eur(spesoAnimale(a.id))}</span>${residuoAnimale(a.id)?`<span class="tag bad">da saldare ${eur(residuoAnimale(a.id))}</span>`:''}<button class="sm" data-a="profilo" data-id="${a.id}">Profilo</button></div>`).join(''):'<div class="empty">Nessun animale trovato.</div>'}</div>`};
+
+V.profilo=id=>{const a=get('animali',id);if(!a)return'<p>Animale non trovato.</p>';
+ const ap=all('appuntamenti').filter(x=>x.animale===id).sort((x,y)=>(y.data+y.ora).localeCompare(x.data+x.ora));
+ const ve=all('vendite').filter(x=>x.animale===id).sort((x,y)=>y.data.localeCompare(x.data));const sc=all('schede').filter(x=>x.animale===id).sort((x,y)=>y.data.localeCompare(x.data));
+ const co=all('corsi').filter(x=>x.animale===id);
+ const wa=waLink(a.tel,`Ciao ${a.proprietario||''}, ti scriviamo da Dama Grooming per ${a.nome}.`);
+ const pA=a.specie!=='gatto'&&a.taglia?prezzo(a.taglia,a.pelo||'medio','A'):null,pB=a.specie!=='gatto'&&a.taglia?prezzo(a.taglia,a.pelo||'medio','B'):null;
+ const f=(k,v)=>v?`<div><label>${k}</label>${esc(v)}</div>`:'';
+ return head(esc(a.nome),`${a.specie==='gatto'?'Gatto':'Cane'} · ${esc(a.razza||'razza n.d.')}${a.specie!=='gatto'?' · '+tagliaN(a.taglia):''} · pelo ${esc(a.pelo||'n.d.')}`,
+ `<button data-a="go" data-v="animali">‹ Archivio</button><button data-a="editAn" data-id="${id}">Modifica</button><button class="p" data-a="newApp" data-an="${id}">+ Appuntamento</button>`)+
+ `<div class="grid"><div class="card kpi v"><span>Totale pagato</span><b>${eur(spesoAnimale(id))}</b></div><div class="card kpi"><span>Da saldare</span><b style="color:${residuoAnimale(id)?'var(--bad)':'inherit'}">${eur(residuoAnimale(id))}</b></div><div class="card kpi"><span>Visite</span><b>${ap.filter(x=>x.stato==='completato').length}</b></div>${pA?`<div class="card kpi"><span>Listino suo profilo</span><b>A ${pA}€ · B ${pB}€</b></div>`:''}</div>
+ <div class="grid sec"><div class="card"><h3>Animale</h3><div class="f2" style="margin-top:10px">${f('Sesso',a.sesso)}${f('Nascita',a.nascita)}${f('Peso',a.peso&&a.peso+' kg')}${f('Colore',a.colore)}${f('Microchip',a.chip)}${f('Pack preferito',a.pack&&'Pack '+a.pack)}</div>${a.allergie?`<p><span class="tag bad">Allergie / intolleranze</span> ${esc(a.allergie)}</p>`:''}${a.comportamento?`<p><span class="tag gold">Comportamento</span> ${esc(a.comportamento)}</p>`:''}${a.note?`<p class="mute">${esc(a.note)}</p>`:''}</div>
+ <div class="card"><h3>Proprietario</h3><div class="f2" style="margin-top:10px">${f('Nome',a.proprietario)}${f('Telefono',a.tel)}${f('Email',a.email)}${f('Indirizzo',a.indirizzo)}</div><div class="row" style="margin-top:12px">${wa?`<a class="tag" href="${esc(wa)}" target="_blank" rel="noopener">Scrivi su WhatsApp</a>`:''}<button class="sm" data-a="cassaAn" data-id="${id}">Incassa</button></div></div></div>
+ <div class="sec"><div class="top" style="margin:0 0 10px"><h2>Schede di toelettatura</h2><button class="sm" data-a="newScheda" data-an="${id}">+ Nuova scheda</button></div>${sc.length?`<div class="list">${sc.map(schedaItem).join('')}</div>`:'<div class="empty">Nessuna scheda.</div>'}</div>
+ <div class="sec"><h2>Pagamenti</h2>${ve.length?`<div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Voci</th><th>Metodo</th><th>Totale</th><th>Pagato</th><th>Residuo</th><th></th></tr></thead><tbody>${ve.map(v=>{const r=Math.max(0,v.totale-v.pagato);return`<tr><td>${new Date(v.data).toLocaleDateString('it-IT')}</td><td>${esc(v.righe.map(x=>x.n).join(', '))}</td><td>${esc(v.metodo)}</td><td class="money">${eur(v.totale)}</td><td class="money">${eur(v.pagato)}</td><td class="money" style="color:${r?'var(--bad)':'inherit'}">${eur(r)}</td><td>${r?`<button class="sm" data-a="salda" data-id="${v.id}">Salda</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Nessun pagamento registrato.</div>'}</div>
+ <div class="sec"><h2>Appuntamenti</h2>${ap.length?`<div class="list">${ap.slice(0,20).map(x=>`<div class="item"><div class="grow"><b>${fmtD(x.data)} · ${esc(x.ora)}</b><span class="mute">${x.tipo==='addestramento'?'Addestramento':'Toelettatura'} · ${esc(x.servizio||'')} · ${esc(x.stato||'prenotato')}</span></div><button class="sm" data-a="editApp" data-id="${x.id}">Apri</button></div>`).join('')}</div>`:'<div class="empty">Nessun appuntamento.</div>'}</div>
+ ${co.length?`<div class="sec"><h2>Addestramento</h2><div class="list">${co.map(corsoItem).join('')}</div></div>`:''}`};
+
+V.listino=()=>{const p=UI.prev,c=cfg();const t=razzaTaglia(p.razza);if(t&&p.specie==='cane')p.taglia=t;
+ let price=null,note=[];
+ if(p.specie==='cane'){price=prezzo(p.taglia,p.pelo,p.pack)}else{const g=c.gatti[p.pelo==='raso'?'corto':'lungo']||{};price=g[p.pack]??null;if(price==null)note.push('Il listino gatti non è ancora impostato: usa la stima a tempo o inserisci i prezzi in Impostazioni.')}
+ const tmin=Math.round(c.oraMin*p.min/60),tmax=Math.round(c.oraMax*p.min/60);
+ if(p.razza&&p.specie==='cane'&&!t)note.push('Razza non presente nel listino: scegli la taglia a mano in base alla taglia effettiva.');
+ return head('Listino e preventivo','Indica razza, pelo e pack: il prezzo esce dal listino. Per i casi complessi la valutazione è a tempo, '+c.oraMin+'/'+c.oraMax+' €/ora.')+
+ `<div class="pos"><div class="card"><div class="seg" role="group" aria-label="Specie"><button class="${p.specie==='cane'?'on':''}" data-a="pv" data-k="specie" data-v="cane">Cane</button><button class="${p.specie==='gatto'?'on':''}" data-a="pv" data-k="specie" data-v="gatto">Gatto</button></div>
+ <label style="margin-top:14px">Razza<input id="pRazza" list="razze" value="${esc(p.razza)}" placeholder="Es. Shih Tzu, meticcio…" autocomplete="off"></label>
+ ${p.specie==='cane'?`<p class="mute" style="margin:14px 0 6px">Taglia${t?' (dalla razza)':''}</p><div class="seg">${TAGLIE.map(x=>`<button class="sm ${p.taglia===x.k?'on':''}" data-a="pv" data-k="taglia" data-v="${x.k}">${x.n.replace('Taglia ','')}</button>`).join('')}</div>`:''}
+ <p class="mute" style="margin:14px 0 6px">Pelo</p><div class="seg">${(p.specie==='cane'?PELI:[{k:'raso',n:'Corto',d:'Pelo corto'},{k:'lungo',n:'Lungo',d:'Pelo lungo o semilungo'}]).map(x=>`<button class="${p.pelo===x.k?'on':''}" data-a="pv" data-k="pelo" data-v="${x.k}" title="${x.d}">${x.n}<br><small style="font-weight:500">${x.d}</small></button>`).join('')}</div>
+ <p class="mute" style="margin:14px 0 6px">Pack</p><div class="seg">${['A','B'].map(k=>`<button class="${p.pack===k?'on':''}" data-a="pv" data-k="pack" data-v="${k}">Pack ${k}<br><small style="font-weight:500">${PACK[k]}</small></button>`).join('')}</div>
+ <label style="margin-top:14px">Tempo stimato se il caso è complesso (minuti)<input type="number" id="pMin" min="15" step="15" value="${p.min}"></label></div>
+ <div class="ticket"><p style="margin:0;color:#b5a9c2">${p.specie==='cane'?esc(tagliaN(p.taglia))+' · pelo '+p.pelo:'Gatto · pelo '+(p.pelo==='raso'?'corto':'lungo')} · Pack ${p.pack}</p>
+ <div class="tot" style="font-size:72px;margin:8px 0">${price!=null?eur(price):'—'}</div>
+ <p style="margin:0">Valutazione a tempo per ${p.min} min: <b style="color:#e7b84a">${eur(tmin)} – ${eur(tmax)}</b></p>
+ ${note.map(n=>`<p style="color:#ffb4ab;margin:10px 0 0">${esc(n)}</p>`).join('')}
+ <p style="color:#b5a9c2;font-size:14px;margin-top:12px">I prezzi di partenza possono variare in base alla taglia effettiva, alle condizioni del mantello, al servizio richiesto e al comportamento dell’animale.</p>
+ <div class="row" style="margin-top:12px">${price!=null?`<button class="p" data-a="prevCassa" data-p="${price}">Porta in cassa</button>`:''}<button data-a="prevTempo" data-p="${tmax}">Porta in cassa a tempo</button></div></div></div>
+ <div class="sec"><h2>Listino prezzi cani</h2><p class="mute">Pack A: ${PACK.A}. Pack B: ${PACK.B}.</p><div class="sizes">${TAGLIE.map(tg=>`<div class="size"><h3>${tg.n}</h3><table><thead><tr><th></th><th>A</th><th>B</th></tr></thead><tbody>${PELI.map(pl=>`<tr><td>${pl.n}</td><td class="money">${prezzo(tg.k,pl.k,'A')} €</td><td class="money">${prezzo(tg.k,pl.k,'B')} €</td></tr>`).join('')}</tbody></table><details style="margin-top:8px"><summary class="mute">Razze (${tg.r.length})</summary><p style="font-size:14px">${tg.r.join(', ')}</p></details></div>`).join('')}</div><p class="mute" style="font-size:14px">Razze e taglie indicative. Nel servizio è incluso lavaggio, asciugatura, taglio e premio, salvo intolleranze o indicazioni del proprietario.</p></div>`};
+
+function schedaItem(s){return`<div class="item"><div class="grow"><b>${fmtD(s.data)} · ${esc(animaleNome(s.animale)||'')}</b><span class="mute">${esc([s.taglio,s.mantello&&'mantello '+s.mantello,s.comportamento&&'comportamento '+s.comportamento].filter(Boolean).join(' · '))}</span>${s.note?`<br><span>${esc(s.note)}</span>`:''}</div><button class="sm" data-a="editScheda" data-id="${s.id}">Apri</button></div>`}
+V.schede=()=>{const l=all('schede').sort((a,b)=>b.data.localeCompare(a.data));
+ return head('Schede di toelettatura','Una scheda per ogni lavoro: mantello, nodi, parassiti, prodotti, taglio e consigli per la prossima volta.',`<button class="p" data-a="newScheda">+ Nuova scheda</button>`)+(l.length?`<div class="list">${l.map(schedaItem).join('')}</div>`:'<div class="empty">Nessuna scheda ancora.</div>')};
+
+function corsoItem(c){const fatti=all('appuntamenti').filter(a=>a.corso===c.id&&a.stato==='completato').length,tot=+c.sessioni||0,pc=tot?Math.min(100,Math.round(fatti/tot*100)):0;
+ const ob=(c.obiettivi||'').split('\n').filter(Boolean);
+ return`<div class="card"><div class="row" style="justify-content:space-between"><div><h3>${esc(c.titolo||'Percorso')}</h3><span class="mute">${esc(animaleNome(c.animale))} · livello ${esc(c.livello||'base')}${c.prezzo?' · '+eur(c.prezzo):''}</span></div><div class="row"><button class="sm" data-a="newApp" data-tipo="addestramento" data-an="${c.animale}" data-corso="${c.id}" data-d="${UI.giornoTr}">+ Lezione</button><button class="sm" data-a="editCorso" data-id="${c.id}">Modifica</button></div></div>
+ <div class="prog" style="margin-top:12px"><i style="width:${pc}%"></i></div><p class="mute" style="margin:6px 0">${fatti} di ${tot||'?'} lezioni completate</p>${ob.length?`<ul style="margin:6px 0 0;padding-left:20px">${ob.map(o=>`<li>${esc(o)}</li>`).join('')}</ul>`:''}</div>`}
+V.addestramento=()=>{const l=all('corsi');
+ return head('Addestramento','Percorsi con obiettivi e avanzamento, e un calendario dedicato alle lezioni.',`<button class="p" data-a="newCorso">+ Nuovo percorso</button>`)+
+ `<div class="grid">${l.length?l.map(corsoItem).join(''):'<div class="empty">Nessun percorso di addestramento.</div>'}</div><div class="sec"><h2>Calendario lezioni</h2>${calendario(UI.giornoTr,'addestramento')}</div>`};
+
+V.ordini=()=>{const l=all('ordini');const gr=['da ordinare','ordinato','arrivato'];
+ return head('Ordini da fare','Shampoo, prodotti, attrezzi: segna cosa manca e segui l’ordine fino all’arrivo.',`<button class="p" data-a="newOrd">+ Prodotto</button>`)+
+ `<div class="grid">${gr.map(g=>{const x=l.filter(o=>(o.stato||'da ordinare')===g);return`<div><h3 style="margin-bottom:10px">${g[0].toUpperCase()+g.slice(1)} <span class="tag">${x.length}</span></h3><div class="list">${x.map(o=>`<div class="item"><div class="grow"><b>${esc(o.nome)}</b><span class="mute">${esc([o.qta&&'Qtà '+o.qta,o.fornitore,o.costo&&eur(o.costo)].filter(Boolean).join(' · '))}</span></div>${g!=='arrivato'?`<button class="sm" data-a="avanza" data-id="${o.id}">${g==='da ordinare'?'Ordinato':'Arrivato'}</button>`:''}<button class="sm g" data-a="editOrd" data-id="${o.id}">Modifica</button></div>`).join('')||'<p class="mute">Niente qui.</p>'}</div></div>`}).join('')}</div>`};
+
+V.assistente=()=>head('Assistente AI','Chiedi prezzi, appuntamenti, incassi o informazioni su un cliente. Risponde leggendo i dati dell’app.')+
+ `<div class="card"><div class="chat" id="chat">${UI.chat.length?UI.chat.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${esc(m.content)}</div>`).join(''):`<p class="mute">Esempi: «Quanto costa un Golden Retriever pelo lungo pack B?» · «Chi ho domani?» · «Quanto ho incassato oggi?» · «Chi deve ancora saldare?»</p>`}</div>
+ <form id="chatF" class="row" style="margin-top:12px"><input id="chatI" placeholder="Scrivi una domanda…" autocomplete="off" style="flex:1 1 220px"><button class="p">Invia</button></form><p class="mute" id="aiNote" style="font-size:14px;margin:8px 0 0"></p></div>
+ <div class="card sec"><h3>Integrazione WhatsApp</h3><p class="mute" style="margin:6px 0 0">Oggi ogni appuntamento e ogni profilo hanno il pulsante WhatsApp, che apre la chat col proprietario con il promemoria già scritto. L’invio automatico dei promemoria e le risposte automatiche dei clienti richiedono WhatsApp Business API: è la prossima integrazione prevista.</p></div>`;
+
+V.impostazioni=()=>{const c=cfg();
+ return head('Impostazioni','Orari, listino, gatti, extra e backup dei dati.')+
+ `<form id="cfgF" class="card" style="display:grid;gap:14px"><div class="f2"><label>Apertura<input type="time" name="apre" value="${c.apre}" step="1800"></label><label>Chiusura<input type="time" name="chiude" value="${c.chiude}" step="1800"></label><label>Slot predefinito<select name="passo"><option value="30" ${c.passo==30?'selected':''}>30 minuti</option><option value="60" ${c.passo==60?'selected':''}>1 ora</option></select></label><label>Tariffa oraria min €<input type="number" name="oraMin" value="${c.oraMin}"></label><label>Tariffa oraria max €<input type="number" name="oraMax" value="${c.oraMax}"></label></div>
+ <label>Operatori (uno per riga)<textarea name="operatori">${esc(c.operatori.join('\n'))}</textarea></label>
+ <label>Extra di cassa (una riga per voce: nome ; prezzo)<textarea name="extra">${esc(c.extra.map(e=>e.n+' ; '+(e.p||0)).join('\n'))}</textarea></label>
+ <h3>Listino cani (€)</h3><div class="scroll"><table><thead><tr><th>Taglia</th>${PELI.map(p=>`<th>${p.n} A</th><th>${p.n} B</th>`).join('')}</tr></thead><tbody>${TAGLIE.map(t=>`<tr><td>${t.n.replace('Taglia ','')}</td>${PELI.map(p=>['A','B'].map(k=>`<td><input type="number" name="p_${t.k}_${p.k}_${k}" value="${prezzo(t.k,p.k,k)}" style="width:80px" aria-label="${t.n} ${p.n} ${k}"></td>`).join('')).join('')}</tr>`).join('')}</tbody></table></div>
+ <h3>Listino gatti (€, vuoto = da definire)</h3><div class="f2">${['corto','lungo'].map(g=>['A','B'].map(k=>`<label>Pelo ${g} · Pack ${k}<input type="number" name="g_${g}_${k}" value="${c.gatti[g]?.[k]??''}"></label>`).join('')).join('')}</div>
+ <div class="row"><button class="p">Salva impostazioni</button><button type="button" data-a="resetListino">Ripristina listino originale</button></div></form>
+ <div class="card sec"><h3>Dati</h3><p class="mute" style="margin:6px 0 12px" id="dbState">${dbReady?'I dati sono salvati online e condivisi con chi ha accesso a questa app.':'Archivio online non disponibile in questa visualizzazione: i dati restano su questo dispositivo.'}</p><div class="row"><button data-a="backup">Copia backup (JSON)</button><button data-a="restore">Ripristina da backup</button><button data-a="demo">Carica dati di esempio</button><button class="d" data-a="delDemo">Elimina dati di esempio</button></div></div>`};
+
+/* ---------- moduli ---------- */
+function form(title,fields,vals,{del,extra}={}){const h=fields.map(f=>{const v=vals[f.k]??f.def??'';const req=f.req?'required':'';
+ if(f.t==='sec')return`<h3 style="margin-top:6px">${f.n}</h3>`;
+ if(f.t==='sel')return`<label>${f.n}<select name="${f.k}" ${req}>${f.o.map(o=>{const[val,lab]=Array.isArray(o)?o:[o,o];return`<option value="${esc(val)}" ${String(val)===String(v)?'selected':''}>${esc(lab)}</option>`}).join('')}</select></label>`;
+ if(f.t==='ta')return`<label style="grid-column:1/-1">${f.n}<textarea name="${f.k}">${esc(v)}</textarea></label>`;
+ return`<label>${f.n}<input name="${f.k}" type="${f.t||'text'}" value="${esc(v)}" ${f.list?`list="${f.list}"`:''} ${f.step?`step="${f.step}"`:''} ${req} autocomplete="off"></label>`}).join('');
+ const d=$('#dlg');d.innerHTML=`<form method="dialog"><h2>${title}</h2><div class="f2">${h}</div>${extra||''}<div class="act">${del?'<button type="button" class="d g" value="del" id="fDel">Elimina</button>':''}<button type="button" id="fX">Annulla</button><button class="p" value="ok">Salva</button></div></form>`;
+ d.showModal();$('#fX').onclick=()=>d.close();
+ return new Promise(res=>{const f=d.querySelector('form');f.onsubmit=e=>{e.preventDefault();const o={};new FormData(f).forEach((v,k)=>o[k]=v);d.close();res(o)};
+  if(del)$('#fDel').onclick=()=>{if($('#fDel').dataset.c){d.close();res('del')}else{$('#fDel').dataset.c=1;$('#fDel').textContent='Conferma eliminazione'}};d.onclose=()=>res(null)})}
+const anSel=()=>[['','— Cliente occasionale —'],...all('animali').sort((a,b)=>a.nome.localeCompare(b.nome)).map(a=>[a.id,a.nome+' · '+(a.proprietario||'')])];
+
+async function editAn(id){const a=id?{...get('animali',id)}:{specie:'cane',pelo:'medio',pack:'A'};
+ const r=await form(id?'Modifica '+esc(a.nome):'Nuovo animale',[
+ {t:'sec',n:'Animale'},{k:'nome',n:'Nome',req:1},{k:'specie',n:'Specie',t:'sel',o:[['cane','Cane'],['gatto','Gatto']]},{k:'razza',n:'Razza',list:'razze'},
+ {k:'taglia',n:'Taglia (vuoto = dalla razza)',t:'sel',o:[['','Dalla razza'],...TAGLIE.map(t=>[t.k,t.n])]},{k:'pelo',n:'Pelo',t:'sel',o:PELI.map(p=>[p.k,p.n])},{k:'pack',n:'Pack preferito',t:'sel',o:[['A','Pack A'],['B','Pack B']]},
+ {k:'sesso',n:'Sesso',t:'sel',o:['','Maschio','Femmina','Maschio sterilizzato','Femmina sterilizzata']},{k:'nascita',n:'Data di nascita',t:'date'},{k:'peso',n:'Peso (kg)',t:'number',step:'0.1'},{k:'colore',n:'Colore mantello'},{k:'chip',n:'Microchip'},
+ {k:'allergie',n:'Allergie / intolleranze',t:'ta'},{k:'comportamento',n:'Comportamento (es. morde alle zampe, ansioso al phon)',t:'ta'},{k:'note',n:'Note',t:'ta'},
+ {t:'sec',n:'Proprietario'},{k:'proprietario',n:'Nome e cognome'},{k:'tel',n:'Telefono / WhatsApp',t:'tel'},{k:'email',n:'Email',t:'email'},{k:'indirizzo',n:'Indirizzo'}],a,{del:!!id});
+ if(!r)return;if(r==='del'){del('animali',id);location.hash='animali';return}
+ if(!r.taglia&&r.specie==='cane')r.taglia=razzaTaglia(r.razza);const o=save('animali',{...a,...r});if(!id)openProfilo(o.id)}
+function openProfilo(id){UI.profilo=id;location.hash='animali';render()}
+
+async function editApp(id,pre={}){const a=id?{...get('appuntamenti',id)}:{data:pre.d||UI.giorno,ora:pre.t||cfg().apre,durata:pre.tipo==='addestramento'?60:60,tipo:pre.tipo||'toelettatura',animale:pre.an||'',corso:pre.corso||'',stato:'prenotato'};
+ const c=cfg();const an=get('animali',a.animale);
+ if(!id&&an&&a.tipo==='toelettatura'&&an.specie!=='gatto'&&an.taglia){a.servizio='Pack '+(an.pack||'A')+' pelo '+(an.pelo||'medio');a.prezzo=prezzo(an.taglia,an.pelo||'medio',an.pack||'A')}
+ const ore=[];for(let m=mins(c.apre);m<mins(c.chiude);m+=30)ore.push(hhmm(m));
+ const r=await form(id?'Appuntamento':'Nuovo appuntamento',[
+ {k:'data',n:'Data',t:'date',req:1},{k:'ora',n:'Ora',t:'sel',o:ore},{k:'durata',n:'Durata',t:'sel',o:[['30','30 min'],['60','1 ora'],['90','1 ora e mezza'],['120','2 ore'],['180','3 ore']]},
+ {k:'tipo',n:'Tipo',t:'sel',o:[['toelettatura','Toelettatura'],['addestramento','Addestramento']]},{k:'animale',n:'Animale',t:'sel',o:anSel()},{k:'nomeLibero',n:'Se occasionale: nome e telefono'},
+ {k:'servizio',n:'Servizio (es. Pack B pelo lungo)'},{k:'prezzo',n:'Prezzo previsto €',t:'number',step:'0.5'},{k:'operatore',n:'Operatore',t:'sel',o:['',...c.operatori]},
+ {k:'corso',n:'Percorso di addestramento',t:'sel',o:[['','—'],...all('corsi').map(x=>[x.id,(x.titolo||'Percorso')+' · '+animaleNome(x.animale)])]},
+ {k:'stato',n:'Stato',t:'sel',o:[['prenotato','Prenotato'],['confermato','Confermato'],['completato','Completato'],['noshow','Non presentato']]},{k:'note',n:'Note',t:'ta'}],a,{del:!!id});
+ if(!r)return;if(r==='del'){del('appuntamenti',id);return}
+ r.durata=+r.durata;const st=mins(r.ora),en=st+r.durata;
+ if(en>mins(c.chiude)){toast('L’appuntamento supera l’orario di chiusura');}
+ const clash=appOf(r.data).find(x=>x.id!==id&&(!r.operatore||!x.operatore||x.operatore===r.operatore)&&mins(x.ora)<en&&mins(x.ora)+(+x.durata||30)>st);
+ if(clash)toast('Attenzione: si sovrappone a '+(animaleNome(clash.animale)||clash.nomeLibero||'un altro appuntamento')+' delle '+clash.ora);
+ save('appuntamenti',{...a,...r});if(r.tipo==='addestramento')UI.giornoTr=r.data;else UI.giorno=r.data}
+
+async function editScheda(id,pre={}){const s=id?{...get('schede',id)}:{data:today(),animale:pre.an||''};
+ const r=await form('Scheda di toelettatura',[{k:'animale',n:'Animale',t:'sel',o:anSel().slice(1),req:1},{k:'data',n:'Data',t:'date',req:1},
+ {k:'mantello',n:'Condizione mantello',t:'sel',o:['','ottima','buona','con nodi','infeltrito','muta abbondante']},{k:'parassiti',n:'Pulci / zecche',t:'sel',o:['','assenti','pulci','zecche','da verificare']},
+ {k:'cute',n:'Cute / orecchie / unghie'},{k:'comportamento',n:'Comportamento',t:'sel',o:['','tranquillo','agitato','pauroso','morde','da museruola']},
+ {k:'taglio',n:'Taglio eseguito'},{k:'prodotti',n:'Prodotti usati (shampoo, balsamo…)'},{k:'tempo',n:'Tempo impiegato (min)',t:'number'},{k:'prossimo',n:'Prossima toelettatura consigliata',t:'date'},{k:'note',n:'Note e consigli al proprietario',t:'ta'}],s,{del:!!id});
+ if(!r)return;if(r==='del'){del('schede',id);return}save('schede',{...s,...r})}
+
+async function editCorso(id,pre={}){const c=id?{...get('corsi',id)}:{livello:'base',sessioni:8,animale:pre.an||''};
+ const r=await form('Percorso di addestramento',[{k:'animale',n:'Animale',t:'sel',o:anSel().slice(1),req:1},{k:'titolo',n:'Titolo (es. Educazione di base)',req:1},{k:'livello',n:'Livello',t:'sel',o:['base','intermedio','avanzato','recupero comportamentale']},
+ {k:'sessioni',n:'Numero lezioni',t:'number'},{k:'prezzo',n:'Prezzo pacchetto €',t:'number',step:'0.5'},{k:'inizio',n:'Inizio',t:'date'},{k:'obiettivi',n:'Obiettivi (uno per riga)',t:'ta'},{k:'note',n:'Note sui progressi',t:'ta'}],c,{del:!!id});
+ if(!r)return;if(r==='del'){del('corsi',id);return}save('corsi',{...c,...r})}
+
+async function editOrd(id){const o=id?{...get('ordini',id)}:{stato:'da ordinare',qta:1};
+ const r=await form('Prodotto da ordinare',[{k:'nome',n:'Prodotto',req:1},{k:'qta',n:'Quantità',t:'number'},{k:'fornitore',n:'Fornitore'},{k:'costo',n:'Costo previsto €',t:'number',step:'0.01'},{k:'stato',n:'Stato',t:'sel',o:['da ordinare','ordinato','arrivato']},{k:'note',n:'Note',t:'ta'}],o,{del:!!id});
+ if(!r)return;if(r==='del'){del('ordini',id);return}save('ordini',{...o,...r})}
+
+function ticketFrom(a){const an=get('animali',a.animale);UI.ticket={righe:[{n:a.servizio||(a.tipo==='addestramento'?'Lezione di addestramento':'Toelettatura'),p:+a.prezzo||0,q:1}],animale:a.animale||'',sconto:0,metodo:'Contanti',pagato:'',app:a.id};location.hash='cassa';render()}
+
+/* ---------- dati di esempio ---------- */
+function demo(){const d=today();const A=[
+ ['Luna','cane','Shih Tzu','lungo','B','Giulia Rossi','3331234567','Pelo che si annoda dietro le orecchie'],
+ ['Rocky','cane','Labrador Retriever','raso','A','Marco Bianchi','3479876543','Ansioso al phon, asciugare a bassa velocità'],
+ ['Kira','cane','Pastore tedesco','medio','B','Sara Conti','3201112233',''],
+ ['Micio','gatto','Europeo','raso','A','Paolo Greco','3405556677','Solo lavaggio, non ama il phon']];
+ const ids=A.map(([nome,specie,razza,pelo,pack,proprietario,tel,comportamento])=>save('animali',{demo:true,nome,specie,razza,pelo,pack,proprietario:proprietario+' (esempio)',tel,comportamento,taglia:razzaTaglia(razza)}).id);
+ [['10:00',90,0],['11:30',60,1],['15:00',60,2]].forEach(([ora,durata,i],k)=>{const an=get('animali',ids[i]);save('appuntamenti',{demo:true,data:d,ora,durata,tipo:'toelettatura',animale:ids[i],servizio:'Pack '+an.pack+' pelo '+an.pelo,prezzo:prezzo(an.taglia,an.pelo,an.pack),stato:k?'confermato':'prenotato'})});
+ const c=save('corsi',{demo:true,animale:ids[2],titolo:'Educazione di base',livello:'base',sessioni:8,prezzo:240,obiettivi:'Seduto e terra\nRichiamo\nCondotta al guinzaglio'});
+ save('appuntamenti',{demo:true,data:addD(d,1),ora:'17:00',durata:60,tipo:'addestramento',animale:ids[2],corso:c.id,servizio:'Lezione 2',stato:'confermato'});
+ save('vendite',{demo:true,data:new Date().toISOString(),animale:ids[1],righe:[{n:'Pack A · Taglia grande pelo raso',p:40,q:1}],sconto:0,totale:40,pagato:40,metodo:'Carta/Bancomat'});
+ save('schede',{demo:true,animale:ids[0],data:d,mantello:'con nodi',parassiti:'assenti',comportamento:'tranquillo',taglio:'Teddy corto',prodotti:'Shampoo districante',tempo:90,note:'Spazzolare 3 volte a settimana'});
+ save('ordini',{demo:true,nome:'Shampoo districante 5 L',qta:2,fornitore:'Fornitore abituale',stato:'da ordinare'});
+ toast('Dati di esempio caricati')}
+
+/* ---------- AI ---------- */
+async function chiedi(q){const s=await claude.use('sample');if(!s){$('#aiNote').textContent='L’assistente non è disponibile in questa visualizzazione.';return}
+ UI.chat.push({role:'user',content:q});UI.chat.push({role:'assistant',content:'…'});render();
+ const sys=`Sei l'assistente del salone di toelettatura Dama Grooming (cani e gatti). Oggi è ${today()} (${fmtD(today())}). Rispondi in italiano, breve e pratico. Usa SEMPRE gli strumenti per prezzi, appuntamenti, clienti e incassi: non inventare dati. Listino cani: Pack A = ${PACK.A}; Pack B = ${PACK.B}. Pelo raso/medio/lungo. Casi complessi: valutazione a tempo ${cfg().oraMin}/${cfg().oraMax} €/ora. I prezzi di partenza possono variare per taglia effettiva, mantello, servizio e comportamento.`;
+ const msgs=UI.chat.slice(0,-1).slice(-10).map(m=>({...m}));while(msgs.length&&msgs[0].role!=='user')msgs.shift();msgs[0].content=sys+'\n\nDomanda: '+msgs[0].content;
+ const slim=a=>({nome:a.nome,specie:a.specie,razza:a.razza,taglia:a.taglia,pelo:a.pelo,pack:a.pack,proprietario:a.proprietario,telefono:a.tel,allergie:a.allergie,comportamento:a.comportamento,pagato:spesoAnimale(a.id),daSaldare:residuoAnimale(a.id),id:a.id});
+ const tools=[
+ {name:'preventivo',description:'Prezzo da listino per un cane. Dai razza (la taglia si ricava) oppure taglia (mini, piccola, media, grande, gigante), pelo (raso, medio, lungo) e pack (A o B).',inputSchema:{type:'object',properties:{razza:{type:'string'},taglia:{type:'string'},pelo:{type:'string'},pack:{type:'string'}}},execute:i=>{const t=i.taglia||razzaTaglia(i.razza);if(!t)return{errore:'Razza non in listino: chiedi la taglia',razzeNote:TAGLIE.map(x=>x.n+': '+x.r.join(', '))};const pl=i.pelo||'medio';return{taglia:t,pelo:pl,A:prezzo(t,pl,'A'),B:prezzo(t,pl,'B'),richiesto:i.pack?prezzo(t,pl,i.pack.toUpperCase()):null}}},
+ {name:'appuntamenti',description:'Appuntamenti di una data (AAAA-MM-GG).',inputSchema:{type:'object',properties:{data:{type:'string'}},required:['data']},execute:i=>appOf(i.data).map(a=>({ora:a.ora,durata:a.durata,tipo:a.tipo,animale:animaleNome(a.animale)||a.nomeLibero,servizio:a.servizio,prezzo:a.prezzo,stato:a.stato}))},
+ {name:'cercaAnimale',description:'Cerca animali e proprietari per testo (nome, razza, proprietario). Vuoto = tutti.',inputSchema:{type:'object',properties:{testo:{type:'string'}}},execute:i=>{const q=(i.testo||'').toLowerCase();return all('animali').filter(a=>!q||[a.nome,a.razza,a.proprietario].join(' ').toLowerCase().includes(q)).slice(0,30).map(slim)}},
+ {name:'incassi',description:'Incassi tra due date incluse (AAAA-MM-GG), con totale per metodo.',inputSchema:{type:'object',properties:{da:{type:'string'},a:{type:'string'}},required:['da','a']},execute:i=>{const v=all('vendite').filter(x=>{const d=dKey(new Date(x.data));return d>=i.da&&d<=i.a});const per={};v.forEach(x=>per[x.metodo]=(per[x.metodo]||0)+(+x.pagato||0));return{scontrini:v.length,totale:v.reduce((s,x)=>s+(+x.pagato||0),0),perMetodo:per}}},
+ {name:'ordiniAperti',description:'Prodotti da ordinare o in arrivo.',execute:()=>all('ordini').filter(o=>o.stato!=='arrivato').map(o=>({nome:o.nome,qta:o.qta,stato:o.stato,fornitore:o.fornitore}))}];
+ try{const r=await s(msgs,{tools,cache:false,onText:({text})=>{UI.chat[UI.chat.length-1].content=text;const m=document.querySelectorAll('#chat .msg.a');if(m.length)m[m.length-1].textContent=text}});UI.chat[UI.chat.length-1].content=r.text}
+ catch(e){UI.chat[UI.chat.length-1].content=e.code==='rate_limited'?'Troppe richieste, riprova tra poco.':e.code==='not_granted'?'Assistente non autorizzato.':'Errore: '+(e.message||e)}
+ render()}
+
+/* ---------- render ---------- */
+function render(){navHtml();const v=view();
+ if(!$('#razze')){const dl=document.createElement('datalist');dl.id='razze';dl.innerHTML=TAGLIE.flatMap(t=>t.r).map(r=>`<option value="${esc(r)}">`).join('');document.body.appendChild(dl)}
+ const foc=document.activeElement&&document.activeElement.id;const sel=foc&&document.activeElement.selectionStart;
+ $('#main').innerHTML=v==='animali'&&UI.profilo?V.profilo(UI.profilo):V[v]();
+ if(foc&&document.getElementById(foc)){const e=document.getElementById(foc);e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}
+ const ch=$('#chat');if(ch)ch.lastElementChild?.scrollIntoView({block:'nearest'})}
+
+/* ---------- eventi ---------- */
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');
+ if(e.target.closest('#mbtn')){e.preventDefault();$('#more').classList.toggle('open');return}
+ if(e.target.closest('#more a'))$('#more').classList.remove('open');
+ if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;const a=b.dataset.a,id=b.dataset.id,T=UI.ticket;
+ const H={
+ go:()=>{UI.profilo=null;location.hash=b.dataset.v},
+ day:()=>{UI.giorno=b.dataset.d;if(view()!=='agenda')location.hash='agenda';else render()},
+ dayTr:()=>{UI.giornoTr=b.dataset.d;render()},
+ passo:()=>{UI.passo=+b.dataset.p;try{localStorage.setItem(LK+'.ui',JSON.stringify({passo:UI.passo}))}catch(x){}render()},
+ newApp:()=>editApp(null,{d:b.dataset.d,t:b.dataset.t,tipo:b.dataset.tipo,an:b.dataset.an,corso:b.dataset.corso}),
+ editApp:()=>editApp(id),incassa:()=>ticketFrom(get('appuntamenti',id)),
+ newAn:()=>editAn(),editAn:()=>editAn(id),profilo:()=>openProfilo(id),
+ cassaAn:()=>{UI.ticket={...T,animale:id};UI.profilo=null;location.hash='cassa';render()},
+ newScheda:()=>editScheda(null,{an:b.dataset.an}),editScheda:()=>editScheda(id),
+ newCorso:()=>editCorso(),editCorso:()=>editCorso(id),newOrd:()=>editOrd(),editOrd:()=>editOrd(id),
+ avanza:()=>{const o=get('ordini',id);save('ordini',{...o,stato:o.stato==='ordinato'?'arrivato':'ordinato'})},
+ addRiga:()=>{T.righe.push({n:b.dataset.n,p:+b.dataset.p||0,q:1});render()},
+ rigaLibera:async()=>{const r=await form('Voce libera',[{k:'n',n:'Descrizione',req:1},{k:'p',n:'Prezzo €',t:'number',step:'0.5',req:1}],{});if(r){T.righe.push({n:r.n,p:+r.p,q:1});render()}},
+ rigaTempo:async()=>{const c=cfg();const r=await form('Lavoro a tempo',[{k:'m',n:'Minuti',t:'number',req:1},{k:'t',n:'Tariffa €/ora',t:'number',def:c.oraMin}],{});if(r){T.righe.push({n:'Lavoro a tempo '+r.m+' min',p:Math.round(+r.m/60*(+r.t||c.oraMin)),q:1});render()}},
+ rmRiga:()=>{T.righe.splice(+b.dataset.i,1);render()},
+ svuota:()=>{UI.ticket={righe:[],animale:'',sconto:0,metodo:'Contanti',pagato:'',app:''};render()},
+ chiudi:()=>{const tot=Math.max(0,T.righe.reduce((s,r)=>s+(+r.p||0)*(+r.q||1),0)-(+T.sconto||0));const pag=T.pagato===''?tot:+T.pagato;
+  save('vendite',{data:new Date().toISOString(),animale:T.animale,righe:T.righe,sconto:+T.sconto||0,totale:tot,pagato:pag,metodo:T.metodo,app:T.app});
+  if(T.app&&get('appuntamenti',T.app))save('appuntamenti',{...get('appuntamenti',T.app),stato:'completato'});
+  toast('Incassato '+eur(pag)+(pag<tot?' · resta '+eur(tot-pag):''));UI.ticket={righe:[],animale:'',sconto:0,metodo:'Contanti',pagato:'',app:''};render()},
+ delVendita:()=>{if(b.dataset.c){del('vendite',id)}else{b.dataset.c=1;b.textContent='Conferma'}},
+ salda:()=>{const v=get('vendite',id);save('vendite',{...v,pagato:v.totale,saldato:nowStamp()});toast('Saldato')},
+ pv:()=>{UI.prev[b.dataset.k]=b.dataset.v;if(b.dataset.k==='specie'&&b.dataset.v==='gatto'&&UI.prev.pelo==='medio')UI.prev.pelo='raso';if(b.dataset.k==='taglia')UI.prev.razza='';render()},
+ prevCassa:()=>{const p=UI.prev;UI.ticket.righe.push({n:p.specie==='cane'?`Pack ${p.pack} · ${tagliaN(p.taglia)} pelo ${p.pelo}${p.razza?' ('+p.razza+')':''}`:`Gatto Pack ${p.pack} pelo ${p.pelo==='raso'?'corto':'lungo'}`,p:+b.dataset.p,q:1});location.hash='cassa'},
+ prevTempo:()=>{UI.ticket.righe.push({n:'Lavoro a tempo '+UI.prev.min+' min',p:+b.dataset.p,q:1});location.hash='cassa'},
+ demo:()=>demo(),
+ delDemo:()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Conferma: elimina esempi';return}COLL.forEach(c=>all(c).filter(x=>x.demo).forEach(x=>del(c,x.id)));toast('Esempi eliminati')},
+ resetListino:()=>{save('config',{...cfg(),prezzi:JSON.parse(JSON.stringify(DEF_PREZZI))});toast('Listino ripristinato')},
+ backup:async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Backup copiato: incollalo in un file o in una nota')}catch(x){toast('Copia non consentita in questa visualizzazione')}},
+ restore:async()=>{const d=$('#dlg');d.innerHTML=`<form method="dialog"><h2>Ripristina da backup</h2><label>Incolla qui il backup JSON<textarea id="rj" style="min-height:200px"></textarea></label><div class="act"><button type="button" id="fX">Annulla</button><button class="p">Ripristina</button></div></form>`;d.showModal();$('#fX').onclick=()=>d.close();
+  d.querySelector('form').onsubmit=ev=>{ev.preventDefault();try{const o=JSON.parse($('#rj').value);COLL.forEach(c=>Object.values(o[c]||{}).forEach(x=>save(c,x)));d.close();toast('Backup ripristinato')}catch(x){toast('Testo non valido')}}}};
+ if(H[a]){e.preventDefault();H[a]()}});
+
+document.addEventListener('input',e=>{const t=e.target,T=UI.ticket;
+ if(t.id==='cerca'){UI.cerca=t.value;render()}
+ if(t.dataset.a==='q'){T.righe[+t.dataset.i].q=+t.value||1}
+ if(t.dataset.a==='pr'){T.righe[+t.dataset.i].p=+t.value||0}
+ if(t.id==='tSc')T.sconto=t.value;if(t.id==='tPa')T.pagato=t.value;
+ if(t.id==='pRazza'){UI.prev.razza=t.value;if(razzaTaglia(t.value)||!t.value)render()}
+ if(t.id==='pMin'){UI.prev.min=Math.max(15,+t.value||60)}});
+document.addEventListener('change',e=>{const t=e.target,T=UI.ticket;
+ if(t.id==='tAn'){T.animale=t.value;render()}if(t.id==='tMe')T.metodo=t.value;
+ if(['q','pr'].includes(t.dataset.a)||['tSc','tPa','pMin'].includes(t.id))render()});
+document.addEventListener('submit',e=>{const f=e.target;
+ if(f.id==='chatF'){e.preventDefault();const q=$('#chatI').value.trim();if(q){$('#chatI').value='';chiedi(q)}}
+ if(f.id==='cfgF'){e.preventDefault();const fd=Object.fromEntries(new FormData(f));const c=cfg();const prezzi={};
+  TAGLIE.forEach(t=>{prezzi[t.k]={};PELI.forEach(p=>{prezzi[t.k][p.k]={A:+fd[`p_${t.k}_${p.k}_A`],B:+fd[`p_${t.k}_${p.k}_B`]}})});
+  const gatti={};['corto','lungo'].forEach(g=>{gatti[g]={};['A','B'].forEach(k=>{const v=fd[`g_${g}_${k}`];gatti[g][k]=v===''?null:+v})});
+  save('config',{...c,id:'cfg',apre:fd.apre,chiude:fd.chiude,passo:+fd.passo,oraMin:+fd.oraMin,oraMax:+fd.oraMax,operatori:fd.operatori.split('\n').map(s=>s.trim()).filter(Boolean),
+   extra:fd.extra.split('\n').map(l=>{const[n,p]=l.split(';');return{n:(n||'').trim(),p:+(p||0)}}).filter(x=>x.n),prezzi,gatti});UI.passo=+fd.passo;toast('Impostazioni salvate')}});
+window.addEventListener('hashchange',()=>{if(view()!=='animali')UI.profilo=null;$('#more').classList.remove('open');render();window.scrollTo(0,0)});
+
+render();
+
+/* ---------- collegamento archivio online ---------- */
+(async()=>{if(!window.claude||!claude.use)return;try{db=await claude.use('db')}catch(e){db=null}if(!db)return;
+ let first=COLL.length;const timer=setTimeout(()=>{if(first>0)toast('Archivio online lento: lavoro sui dati locali')},10000);
+ COLL.forEach(c=>{db.collection(c).onSnapshot(snap=>{if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
+  const m={};snap.docs.forEach(d=>{const o={...d.data()};o.id=o.id||d.id;m[o.id]=o});
+  pending.filter(w=>w.c===c).forEach(w=>{if(w.op==='set')m[w.o.id]=w.o;else delete m[w.id]});S[c]=m;mirror();
+  if(first>0&&--first===0){clearTimeout(timer);dbReady=true;pending.splice(0).forEach(write)}render()},err=>toast('Archivio online: '+(err.message||err)))})})();
+}
+</script>
+</body>
+</html>
