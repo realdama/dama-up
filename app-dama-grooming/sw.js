@@ -1,0 +1,65 @@
+// Dama Grooming — service worker. La versione cambia a ogni aggiornamento: l'app si aggiorna da sola.
+const V = "__VERSION__";
+const C = "dg-" + V;
+const MEDIA = "dg-media";
+const CORE = ["/", "/manifest.json", "/public/logo-grooming.webp", "/public/logo-training.webp", "/public/icon-192.png", "/public/av-sinistra.webp", "/public/av-destra.webp"];
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(C).then((c) => c.addAll(CORE)).catch(() => {}).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((ks) => Promise.all(ks.filter((k) => k.startsWith("dg-") && k !== C && k !== MEDIA).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (e) => {
+  const r = e.request;
+  if (r.method !== "GET") return;
+  const u = new URL(r.url);
+  if (u.origin !== location.origin) return;
+  const p = u.pathname;
+  // dati, versione e controlli: sempre dalla rete
+  if (p.startsWith("/api/") || p === "/version.json" || p === "/sw.js" || p === "/health") return;
+  // pagina: prima la rete (così si vede sempre l'ultima versione), copia di riserva per l'offline
+  if (r.mode === "navigate") {
+    e.respondWith(
+      fetch(r, { cache: "no-store" })
+        .then((res) => { if (res.ok) { const cp = res.clone(); caches.open(C).then((c) => c.put("/", cp)); } return res; })
+        .catch(() => caches.match("/").then((x) => x || new Response("Sei offline: riapri l'app quando torna la rete.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } })))
+    );
+    return;
+  }
+  // foto caricate: non cambiano mai
+  if (p.startsWith("/media/")) {
+    e.respondWith(caches.open(MEDIA).then(async (c) => {
+      const hit = await c.match(r);
+      if (hit) return hit;
+      const res = await fetch(r);
+      if (res.ok) c.put(r, res.clone());
+      return res;
+    }));
+    return;
+  }
+  // loghi e icone: copia veloce, aggiornata in sottofondo
+  if (p.startsWith("/public/") || p === "/logo.webp" || p === "/manifest.json") {
+    e.respondWith(caches.open(C).then(async (c) => {
+      const hit = await c.match(r);
+      const net = fetch(r).then((res) => { if (res.ok) c.put(r, res.clone()); return res; }).catch(() => hit);
+      return hit || net;
+    }));
+  }
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const c of list) { if ("focus" in c) { c.navigate && c.url.indexOf("#chat") < 0 ? c.focus() : c.focus(); return; } }
+      return self.clients.openWindow("/#chat");
+    })
+  );
+});

@@ -122,9 +122,13 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
   api.tavily.com, api.perplexity.ai, mcp.posthog.com, header Authorization: Bearer), il proxy
   le inserisce. Finché non ci sono le chiavi questi server non funzionano.
 
-## App gestionale Dama Grooming (toelettatura)
-- Cartella `app-dama-grooming/` (index.html unico + logo.webp). Stato, link e idee in `app-dama-grooming/STATO.md`:
-  leggerlo prima di riprendere il lavoro sull'app. Ogni modifica: commit + push (Railway si aggiorna da solo) e ripubblicare l'artifact claude.ai.
+## App gestionale Dama Grooming (toelettatura + Dama Training)
+- Cartella `app-dama-grooming/`: app cloud (dal 14/12/2026) = `server.ts` (Bun + SQLite sul volume Railway `/data`) +
+  `index.html` + `sw.js` + `manifest.json` + `public/`. Stato, link, variabili e prove in `app-dama-grooming/STATO.md`:
+  leggerlo prima di riprendere il lavoro sull'app.
+- Ogni modifica: commit + push sul branch `claude/bold-edison-21n6ps` (Railway ricostruisce dal `Dockerfile`); i telefoni si
+  aggiornano da soli entro ~10 s, mai reinstallare. L'artifact claude.ai è solo una pagina che apre l'app: non va ripubblicato.
+- Profili Manuel e Christian (amministratori, PIN di 6 cifre). Non scrivere mai PIN in chiaro nel repo.
 
 ## Struttura repo
 - `remotion/src/timeline.ts`: tempi foto, etichette, scene (secondi sulla voce montata).

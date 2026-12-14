@@ -1,27 +1,59 @@
 # Dama Grooming: stato del lavoro
 
-App gestionale per la toelettatura Dama Grooming (cani e gatti). Un solo file: `index.html`, più il logo `logo.webp`.
+App gestionale per la toelettatura Dama Grooming (cani e gatti) e l'addestramento Dama Training.
+Dal 14/12/2026 è un'app cloud: un server Bun con SQLite su volume, dati condivisi e aggiornati
+in tempo reale su tutti i dispositivi. È l'unica versione vera dell'app.
 
 ## Dove gira
-- **claude.ai** (dati online condivisi + assistente AI): https://claude.ai/artifact/4R4DZZeg9dM1nJqfNYZfhT
-  (artifact slug `1ba73fad-ca6c-43bf-bf6b-67ee572c0512`, capability db + sample + ui).
-- **Railway** (pubblico, dati salvati nel browser di ogni dispositivo, niente assistente AI):
-  https://app-production-4073aa21.up.railway.app
-  progetto `dama-grooming`, servizio `app`, root `/app-dama-grooming`, branch `claude/bold-edison-21n6ps`.
-  Si aggiorna da solo a ogni push che tocca `app-dama-grooming/`.
+- **Railway**: https://app-production-4073aa21.up.railway.app
+  progetto `dama-grooming` (713b6c59-864a-48a2-90e9-d1c0e2884d8c), servizio `app` (986431d7-e1dd-4bd4-adaa-ab690c2ee81e),
+  ambiente production (7eb5a858-a8d5-4395-9a1d-11a0ed07936a), root `/app-dama-grooming`, branch `claude/bold-edison-21n6ps`.
+  Si aggiorna da solo a ogni push che tocca `app-dama-grooming/` (build con il `Dockerfile`, immagine oven/bun).
+- **Volume** `dama-grooming-dati` montato su `/data`: `grooming.sqlite` (dati), `media/` (foto), `backup/` (copia giornaliera, 14 giorni).
+  Senza volume il server non parte (apposta: i dati sparirebbero).
+- **claude.ai**: l'artifact https://claude.ai/artifact/4R4DZZeg9dM1nJqfNYZfhT ora è solo una pagina che apre l'app Railway.
+
+## File
+- `server.ts`: login (profili + PIN di 6 cifre, sessioni di 180 giorni), `/api/sync` (documenti per raccolta con numero di
+  sequenza, modifiche per campo, eliminazioni), `/api/events` (tempo reale, cookie solo per quel percorso), `/api/media` (foto),
+  `/api/profilo`, `/api/pin`, `/api/utenti`, `/api/backup`, `/api/stato?k=STATUS_KEY` (riepilogo per il report delle 12 ore),
+  `/version.json`, `/health`.
+- `index.html`: tutta l'app (una pagina). Raccolte: animali, appuntamenti, vendite, ordini, schede, corsi, config, chat,
+  prodotti, promo, letture.
+- `sw.js` (service worker), `manifest.json`, `public/` (loghi Grooming e Training, locandina listino, icone, avatar dei due profili).
+
+## Variabili Railway del servizio `app`
+- `DG_SEED_USERS`: profili iniziali (hash argon2 dei PIN). Usata solo se il database non ha ancora profili.
+- `STATUS_KEY`: chiave per `/api/stato` (la legge l'attività pianificata del report).
 
 ## Cosa c'è
-- Oggi (riepilogo, prossimo cliente, da saldare, ordini), Agenda (giorno/settimana, slot 30/60 min, 10-20,
-  colori per taglia, mini calendario mese), Cassa (listino rapido, extra, a tempo 40-60 €/h, acconti),
-  Archivio animali (schede a carte, filtri, foto, proprietario, pagamenti), Listino e preventivo,
-  Schede di toelettatura (razza, taglia, pelo, tipo di mantello, pack, prezzo), Addestramento,
-  Ordini da fare, Assistente AI, Impostazioni (listino modificabile, prezzi gatti, backup).
-- Stile: cartoon pop, nero + neon viola + oro, avatar cartoon per animale.
+- Accesso: scegli il profilo (Manuel o Christian, entrambi amministratori) e il PIN. Dopo resta collegato.
+- Cloud: ogni modifica parte subito; gli altri dispositivi la ricevono in tempo reale e comunque ogni 10 secondi.
+  Offline le modifiche restano sul telefono e partono appena torna la rete.
+- Aggiornamento automatico: ogni 10 secondi controlla `/version.json`; se c'è una versione nuova si ricarica da sola
+  (se c'è un modulo aperto aspetta e mostra un avviso). Mai reinstallare.
+- Oggi (saluto, prossimo cliente, promo attive, team online, richiami, compleanni, ultime attività), Agenda, Cassa (toelettatura,
+  lezioni a tariffa oraria, prodotti con scorte, promo con un tocco), Chat interna (foto, letto/inviato, notifiche e badge),
+  Animali, Dama Training (tariffe orarie per taglia: mini 20, piccola 30, media 40, grande 50, gigante 60 €/h; calcolatore,
+  percorsi con obiettivi, diario lezione, agenda lezioni), Listino e promo (preventivo, locandina condivisibile, prezzi,
+  prodotti, promozioni), Schede, Ordini (con prodotti sotto scorta), Statistiche (incassi, servizi, metodi, clienti,
+  operatori, soglia forfettario), Personalizza (profilo, foto, colore, PIN, temi, loghi, attività, messaggi WhatsApp, team,
+  backup, notifiche, installazione).
+- Alla prima apertura sul telefono, i dati salvati dalla vecchia versione (localStorage `damaGrooming.v1`) vengono portati nel cloud.
 
-## Idee per dopo
-- WhatsApp Business API per promemoria automatici.
-- Prezzi gatti da inserire (il listino ricevuto ha solo i cani).
-- Sincronizzazione dati anche per la versione Railway (servirebbe un database sul server).
+## Report ogni 12 ore
+Attività pianificata "Report Dama Grooming ogni 12 ore" (7:34 e 19:34 ora di Roma): legge `/api/stato` e lo stato del deploy
+e manda il riepilogo nella chat di Claude.
 
 ## Come provare in locale
-`node` + Playwright: aprire `file:///…/app-dama-grooming/index.html`, pulsante "carica dati di esempio".
+```
+cd app-dama-grooming
+DATA_DIR=/tmp/dg PORT=3999 STATUS_KEY=prova DG_SEED_USERS='[{"id":"manuel","nome":"Manuel","pin":"<hash>","avatar":"sinistra"}]' bun server.ts
+```
+L'hash si crea con `bun -e 'console.log(await Bun.password.hash("111111"))'`. Poi Playwright su http://localhost:3999
+(due contesti = due dispositivi: login, chat, sync, cassa, aggiornamento automatico).
+
+## Idee per dopo
+- Notifiche push anche ad app chiusa (Web Push con chiavi VAPID).
+- WhatsApp Business API per promemoria automatici.
+- Prezzi gatti da inserire (il listino ricevuto ha solo i cani).
