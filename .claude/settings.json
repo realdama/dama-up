@@ -1,4 +1,7 @@
 {
+  "enabledPlugins": {
+    "claude-video-vision@claude-video-vision": true
+  },
   "extraKnownMarketplaces": {
     "claude-video-vision": {
       "source": {
@@ -6,8 +9,5 @@
         "url": "https://github.com/jordanrendric/claude-video-vision.git"
       }
     }
-  },
-  "enabledPlugins": {
-    "claude-video-vision@claude-video-vision": true
   }
 }
