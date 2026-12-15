@@ -813,7 +813,7 @@ V.chat=()=>{const others=CL.profili.filter(p=>p.id!==me());
  return mhead()+`<div class="chatwrap card"><div class="chathead">${others.map(p=>`<div class="who">${uav(p.id,'m')}<div><b>${esc(p.nome)}</b><small data-pres="${esc(p.id)}" class="${online(p.id)?'on':''}">${presTxt(p.id)}</small></div></div>`).join('')||'<b>Chat del team</b>'}<span class="sp"></span><label class="btnlike sm" title="Invia una foto">📷 Foto<input type="file" accept="image/*" id="chatFoto" hidden></label></div>
  <div class="chatbox" id="chatList" aria-live="polite">${chatHtml()}</div>
  <div class="quick">${['👍','Ok, ci penso io','Arrivo','Chiamami','Fatto ✅','Cliente in arrivo 🐶'].map(q=>`<button class="sm" data-a="chatQ" data-t="${esc(q)}">${esc(q)}</button>`).join('')}</div>
- <form id="chatF" class="chatin"><textarea id="chatT" rows="1" placeholder="Scrivi al team…" maxlength="2000" aria-label="Messaggio"></textarea><button class="p" aria-label="Invia">➤</button></form></div>`};
+ <div class="row" style="padding:8px 12px"><a class="btnlike sm" href="https://wa.me/?text=Hai%20un%20messaggio%20su%20DAMA%20GROOMING%3A%20https%3A%2F%2Fapp-production-4073aa21.up.railway.app%2F%23chat" target="_blank" rel="noopener noreferrer">Avvisa su WhatsApp</a></div><form id="chatF" class="chatin"><textarea id="chatT" rows="1" placeholder="Scrivi al team…" maxlength="2000" aria-label="Messaggio"></textarea><button class="p" aria-label="Invia">➤</button></form></div>`};
 
 V.stats=()=>{const per=UI.sp||'mese',d=today(),y=d.slice(0,4),m=d.slice(0,7),c=cfg();
  const pmD=parseD(d);pmD.setDate(1);pmD.setMonth(pmD.getMonth()-1);const pm=dKey(pmD).slice(0,7);
