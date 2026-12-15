@@ -491,7 +491,7 @@ const LOGIN={step:'who',user:null,pin:'',profili:[],marchio:{},err:'',busy:false
 async function showLogin(){const L=$('#login');L.hidden=false;document.body.classList.add('locked');stopEvents();LOGIN.step='who';LOGIN.pin='';LOGIN.err='';LOGIN.busy=false;
  try{const j=await rpc('/api/pubblico');LOGIN.profili=j.profili||[];LOGIN.marchio=j.marchio||{}}catch(e){LOGIN.profili=CL.profili;LOGIN.err=navigator.onLine?'Server non raggiungibile: riprova tra poco':'Sei offline: per entrare serve la rete'}
  paintLogin()}
-function paintLogin(){const L=$('#login'),m=LOGIN.marchio||{},logo=m.logo||'/public/logo-grooming.webp';
+function paintLogin(){const L=$('#login'),m=LOGIN.marchio||{},logo='/public/logo-grooming.webp';
  if(LOGIN.step==='who'){L.innerHTML=`<div class="lg-in"><img class="lg-logo" src="${esc(logo)}" alt="Dama Grooming"><h1 class="lg-t"><span class="wm">Dama</span><span class="wm2">Grooming</span></h1><p class="lg-s">Toelettatura · Dama Training · gestionale del team</p><h2 class="lg-q">Chi sei?</h2><div class="lg-who">${LOGIN.profili.map(p=>`<button class="pcard" data-lu="${esc(p.id)}" style="--uc:${esc(p.colore||'var(--vi)')}">${uavP(p,'xl')}<b>${esc(p.nome)}</b><small>Amministratore</small></button>`).join('')||'<p class="mute">Nessun profilo disponibile.</p>'}</div>${LOGIN.err?`<p class="lg-err">${esc(LOGIN.err)}</p><button class="sm" data-lretry>Riprova</button>`:''}<button type="button" class="sm" data-share-app aria-label="Condividi Dama Grooming su WhatsApp">↗ Condividi su WhatsApp</button><p class="lg-v">☁️ Dati nel cloud, aggiornati in tempo reale su tutti i dispositivi</p></div>`;return}
  const p=LOGIN.user;
  L.innerHTML=`<div class="lg-in"><button class="g sm lg-back" data-lback>‹ Cambia profilo</button>${uavP(p,'xl')}<h2 class="lg-q">Ciao ${esc(p.nome)}!</h2><p class="lg-s">Inserisci il tuo PIN di 6 cifre</p><div class="pindots ${LOGIN.err?'shake':''}" aria-label="${LOGIN.pin.length} cifre su 6">${[0,1,2,3,4,5].map(i=>`<i class="${i<LOGIN.pin.length?'on':''}"></i>`).join('')}</div><p class="lg-err" role="alert">${LOGIN.err?esc(LOGIN.err):'&nbsp;'}</p><div class="pinpad">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k===''?'<span></span>':`<button data-pk="${k}" ${LOGIN.busy?'disabled':''} aria-label="${k==='⌫'?'Cancella':k}">${k}</button>`).join('')}</div></div>`}
@@ -582,8 +582,8 @@ function attTxt({c,x}){const nuovo=x.creato===x.agg;const w=c==='appuntamenti'?(
 const TEMI=[['viola','Viola neon','#a855f7','#7a1fd6'],['arancio','Arancio Dama','#ff8a1f','#e0550b'],['oro','Oro reale','#f2c230','#c08a12'],['rosa','Rosa','#ec4899','#be185d'],['blu','Blu notte','#3b82f6','#1d4ed8']];
 const COLORI=['#c07bff','#ff8a1f','#3ddc97','#4cc9ff','#ff6fb5','#ffd23f','#2dd4bf','#ff5d73'];
 function applyTheme(){const t=cfg().tema||'viola';if(document.documentElement.dataset.tema!==t)document.documentElement.dataset.tema=t}
-const logoG=()=>cfg().logoGrooming||'/public/logo-grooming.webp';
-const logoT=()=>cfg().logoTraining||'/public/logo-training.webp';
+const logoG=()=>'/public/logo-grooming.webp';
+const logoT=()=>'/public/logo-training.webp';
 const operatori=()=>{const c=cfg();return c.operatori&&c.operatori.length?[...c.operatori]:CL.profili.map(p=>p.nome)};
 const notifTxt=()=>!('Notification'in window)?'Su questo dispositivo si attivano dall’app installata (iPhone: dalla schermata Home)':Notification.permission==='granted'?'Attive: ti avviso dei nuovi messaggi':Notification.permission==='denied'?'Bloccate nelle impostazioni del telefono':'Ricevi un avviso quando arriva un messaggio';
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -618,6 +618,14 @@ const venditeOf=d=>all('vendite').filter(v=>v.data&&dKey(new Date(v.data))===d);
 const spesoAnimale=id=>all('vendite').filter(v=>v.animale===id).reduce((s,v)=>s+(+v.pagato||0),0);
 const residuoAnimale=id=>all('vendite').filter(v=>v.animale===id).reduce((s,v)=>s+Math.max(0,(+v.totale||0)-(+v.pagato||0)),0);
 const waLink=(tel,txt)=>{let n=String(tel||'').replace(/[^\d+]/g,'');if(!n)return'';if(n.startsWith('+'))n=n.slice(1);else if(n.startsWith('00'))n=n.slice(2);else if(n.length<=10)n='39'+n;return'https://wa.me/'+n+'?text='+encodeURIComponent(txt)};
+
+
+const DG_OFFICIAL='393520306782',DG_TEAM=['393751476194','393311342146'],DG_APP='https://app-production-4073aa21.up.railway.app/',DG_GREETING="Ciao, amico a quattro zampe! 🐾🐶🐱 Grazie per aver contattato DAMA GROOMING. Abbiamo ricevuto il tuo messaggio e ti risponderemo il prima possibile. A presto, da tutto il nostro team! 🧡";
+const dgContact=(label='WhatsApp ufficiale')=>'<a class="btnlike sm" href="'+waLink(DG_OFFICIAL,'Ciao Dama Grooming! 🐾')+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>';
+const dgStaff=(topic,text)=>DG_TEAM.map((n,i)=>'<a class="btnlike sm" href="'+esc(waLink(n,topic+' · '+text+'\n'+DG_APP))+'" target="_blank" rel="noopener noreferrer">WhatsApp · '+(i===0?'375 147 6194':'331 134 2146')+'</a>').join('');
+const dgOfficialCard=()=>'<div class="card" style="margin-bottom:14px"><h3>DAMA GROOMING · WhatsApp ufficiale</h3><p class="mute">+39 352 030 6782</p><div class="row">'+dgContact('Scrivi al numero ufficiale')+'</div><p class="mute" style="margin:8px 0 0">Il mittente dipende dall’account WhatsApp selezionato sul dispositivo.</p></div>';
+const dgOrderLinks=o=>dgStaff('Dama Grooming interno ordini','Ordine: '+String(o.nome||'Prodotto')+' · quantità '+String(o.qta||1)+' · '+String(o.stato||'da ordinare'));
+const dgStaffCard=()=>'<div class="card" style="margin-bottom:14px"><h3>Dama Grooming interno ordini</h3><p class="mute">Avvisa i due contatti del team su WhatsApp. Ogni invio va confermato nell’app WhatsApp.</p><div class="row">'+dgStaff('Dama Grooming interno ordini','Controlla gli ordini aggiornati nel gestionale.')+'</div></div>';
 
 /* ---------- viste ---------- */
 const V={};
@@ -690,7 +698,7 @@ V.cassa=()=>{const t=UI.ticket,c=cfg();ricalcPromo(t);const tot=Math.max(0,t.rig
  const anOpts=all('animali').sort((a,b)=>a.nome.localeCompare(b.nome)).map(a=>`<option value="${a.id}" ${a.id===t.animale?'selected':''}>${esc(a.nome)} · ${esc(a.proprietario||'')}</option>`).join('');
  const an=get('animali',t.animale);
  const quick=an&&an.specie!=='gatto'&&an.taglia?['A','B'].map(p=>{const v=prezzo(an.taglia,an.pelo||'medio',p);return`<button data-a="addRiga" data-k="tol" data-n="Pack ${p} · ${esc(tagliaN(an.taglia))} pelo ${esc(an.pelo||'medio')}" data-p="${v}">Pack ${p} · ${eur(v)}</button>`}).join(''):'';
- return head('Cassa','Toelettatura, lezioni, prodotti e promo: componi lo scontrino e incassa. Il pagamento va sulla scheda dell’animale.')+
+ return head('Cassa','Toelettatura, lezioni, prodotti e promo: componi lo scontrino e incassa. Il pagamento va sulla scheda dell’animale.')+dgOfficialCard()+
  `<div class="pos"><div>
  <div class="card" id="cassaPick"><div class="row" style="justify-content:space-between"><h3>Chi paga?</h3>${all('animali').length>6?'<input id="tQ" placeholder="Cerca animale o proprietario" autocomplete="off" style="max-width:300px">':''}</div><div class="pgrid" style="margin-top:10px">${pcBtn(null,t.animale)}${all('animali').sort((a,b)=>a.nome.localeCompare(b.nome)).map(a=>pcBtn(a,t.animale)).join('')}</div>
  ${an?`<p class="mute" style="margin:10px 0 0">${esc(an.specie==='gatto'?'Gatto':tagliaN(an.taglia)||'Taglia non indicata')} · pelo ${esc(an.pelo||'?')} · speso finora ${eur(spesoAnimale(an.id))}${residuoAnimale(an.id)?` · <b style="color:var(--bad)">da saldare ${eur(residuoAnimale(an.id))}</b>`:''}</p>`:''}</div>
@@ -807,13 +815,13 @@ V.addestramento=()=>{const d=today(),l=all('corsi'),lez=all('appuntamenti').filt
  <div class="sec"><h2>${paw} Calendario lezioni</h2><div class="agwrap"><div>${calendario(UI.giornoTr,'addestramento')}</div><div class="side">${miniMonth(UI.giornoTr,'addestramento')}${riepilogo(UI.giornoTr,'addestramento')}</div></div></div>`};
 V.ordini=()=>{const l=all('ordini');const gr=['da ordinare','ordinato','arrivato'];
  return head('Ordini da fare','Shampoo, prodotti, attrezzi: segna cosa manca e segui l’ordine fino all’arrivo.',`<button class="p" data-a="newOrd">+ Prodotto</button>`)+
- `${scortaBox()}<div class="grid">${gr.map((g,i)=>{const x=l.filter(o=>(o.stato||'da ordinare')===g);return`<div class="kcol" style="--c:${['var(--piccola)','var(--grande)','var(--media)'][i]}"><h3>${g[0].toUpperCase()+g.slice(1)} <span class="tag">${x.length}</span></h3><div class="list">${x.map(o=>`<div class="item"><div class="grow"><b>${esc(o.nome)}</b><span class="mute">${esc([o.qta&&'Qtà '+o.qta,o.fornitore,o.costo&&eur(o.costo)].filter(Boolean).join(' · '))}</span></div>${g!=='arrivato'?`<button class="sm" data-a="avanza" data-id="${o.id}">${g==='da ordinare'?'Ordinato':'Arrivato'}</button>`:''}<button class="sm g" data-a="editOrd" data-id="${o.id}">Modifica</button></div>`).join('')||'<p class="mute">Niente qui.</p>'}</div></div>`}).join('')}</div>`};
+ `${dgOfficialCard()}${dgStaffCard()}${scortaBox()}<div class="grid">${gr.map((g,i)=>{const x=l.filter(o=>(o.stato||'da ordinare')===g);return`<div class="kcol" style="--c:${['var(--piccola)','var(--grande)','var(--media)'][i]}"><h3>${g[0].toUpperCase()+g.slice(1)} <span class="tag">${x.length}</span></h3><div class="list">${x.map(o=>`<div class="item"><div class="grow"><b>${esc(o.nome)}</b><span class="mute">${esc([o.qta&&'Qtà '+o.qta,o.fornitore,o.costo&&eur(o.costo)].filter(Boolean).join(' · '))}</span></div>${g!=='arrivato'?`<button class="sm" data-a="avanza" data-id="${o.id}">${g==='da ordinare'?'Ordinato':'Arrivato'}</button>`:''}<button class="sm g" data-a="editOrd" data-id="${o.id}">Modifica</button><div class="row">${dgOrderLinks(o)}</div></div>`).join('')||'<p class="mute">Niente qui.</p>'}</div></div>`}).join('')}</div>`};
 
 V.chat=()=>{const others=CL.profili.filter(p=>p.id!==me());
  return mhead()+`<div class="chatwrap card"><div class="chathead">${others.map(p=>`<div class="who">${uav(p.id,'m')}<div><b>${esc(p.nome)}</b><small data-pres="${esc(p.id)}" class="${online(p.id)?'on':''}">${presTxt(p.id)}</small></div></div>`).join('')||'<b>Chat del team</b>'}<span class="sp"></span><label class="btnlike sm" title="Invia una foto">📷 Foto<input type="file" accept="image/*" id="chatFoto" hidden></label></div>
  <div class="chatbox" id="chatList" aria-live="polite">${chatHtml()}</div>
  <div class="quick">${['👍','Ok, ci penso io','Arrivo','Chiamami','Fatto ✅','Cliente in arrivo 🐶'].map(q=>`<button class="sm" data-a="chatQ" data-t="${esc(q)}">${esc(q)}</button>`).join('')}</div>
- <div class="row" style="padding:8px 12px"><a class="btnlike sm" href="https://wa.me/?text=Hai%20un%20messaggio%20su%20DAMA%20GROOMING%3A%20https%3A%2F%2Fapp-production-4073aa21.up.railway.app%2F%23chat" target="_blank" rel="noopener noreferrer">Avvisa su WhatsApp</a></div><form id="chatF" class="chatin"><textarea id="chatT" rows="1" placeholder="Scrivi al team…" maxlength="2000" aria-label="Messaggio"></textarea><button class="p" aria-label="Invia">➤</button></form></div>`};
+ <div class="row" style="padding:8px 12px">${dgContact("WhatsApp ufficiale · 352 030 6782")}${dgStaff("Dama Grooming interno","Hai un nuovo messaggio nella chat del team.")}</div><form id="chatF" class="chatin"><textarea id="chatT" rows="1" placeholder="Scrivi al team…" maxlength="2000" aria-label="Messaggio"></textarea><button class="p" aria-label="Invia">➤</button></form></div>`};
 
 V.stats=()=>{const per=UI.sp||'mese',d=today(),y=d.slice(0,4),m=d.slice(0,7),c=cfg();
  const pmD=parseD(d);pmD.setDate(1);pmD.setMonth(pmD.getMonth()-1);const pm=dKey(pmD).slice(0,7);
@@ -852,9 +860,9 @@ V.impostazioni=()=>{const c=cfg(),io=prof(me())||AUTH.user||{},t=c.tema||'viola'
  <div class="row" style="margin-top:16px"><button class="d" data-a="esci">Esci da questo dispositivo</button></div></div>
 
  <div class="card"><h3>Tema dei colori</h3><p class="mute" style="margin:6px 0 10px">Cambia l’aspetto dell’app per tutto il team.</p><div class="temi">${TEMI.map(([k,n,a,b])=>`<button class="tema ${t===k?'on':''}" data-a="setTema" data-v="${k}" style="--a:${a};--b:${b}"><i></i>${n}</button>`).join('')}</div>
- <h3 style="margin-top:20px">Loghi</h3><div class="loghi">${[['logoGrooming','Dama Grooming',logoG()],['logoTraining','Dama Training',logoT()]].map(([k,n,u])=>`<div class="logo-b"><img src="${esc(u)}" alt="${n}"><b>${n}</b><div class="row" style="justify-content:center"><label class="btnlike sm">Cambia<input type="file" accept="image/*" data-logo="${k}" hidden></label>${c[k]?`<button class="sm g" data-a="logoReset" data-v="${k}">Originale</button>`:''}</div></div>`).join('')}</div></div>
+ <h3 style="margin-top:20px">Loghi</h3><div class="loghi">${[['logoGrooming','Dama Grooming',logoG()],['logoTraining','Dama Training',logoT()]].map(([k,n,u])=>`<div class="logo-b"><img src="${esc(u)}" alt="${n}"><b>${n}</b><small>Logo ufficiale</small></div>`).join('')}</div></div>
 
- <form id="cfgF" class="card" style="display:grid;gap:14px"><h3>Attività</h3><div class="f2"><label>Nome attività<input name="nomeAttivita" value="${esc(c.nomeAttivita||'Dama Grooming')}" maxlength="60"></label><label>Apertura<input type="time" name="apre" value="${c.apre}" step="1800"></label><label>Chiusura<input type="time" name="chiude" value="${c.chiude}" step="1800"></label><label>Slot dell’agenda<select name="passo"><option value="30" ${c.passo==30?'selected':''}>30 minuti</option><option value="60" ${c.passo==60?'selected':''}>1 ora</option></select></label><label>Soglia forfettario €<input type="number" name="soglia" value="${+c.soglia||85000}" step="1000" min="0"></label></div>
+ ${dgOfficialCard()}<div class="card"><h3>Messaggio di benvenuto WhatsApp</h3><p>${esc(DG_GREETING)}</p><p class="mute">Copia questo testo nel messaggio di benvenuto di WhatsApp Business. L’invio automatico e i gruppi non sono ancora collegati.</p><button type="button" class="sm" data-copy-greeting>Copia messaggio</button></div><form id="cfgF" class="card" style="display:grid;gap:14px"><h3>Attività</h3><div class="f2"><label>Nome attività<input name="nomeAttivita" value="${esc(c.nomeAttivita||'Dama Grooming')}" maxlength="60"></label><label>Apertura<input type="time" name="apre" value="${c.apre}" step="1800"></label><label>Chiusura<input type="time" name="chiude" value="${c.chiude}" step="1800"></label><label>Slot dell’agenda<select name="passo"><option value="30" ${c.passo==30?'selected':''}>30 minuti</option><option value="60" ${c.passo==60?'selected':''}>1 ora</option></select></label><label>Soglia forfettario €<input type="number" name="soglia" value="${+c.soglia||85000}" step="1000" min="0"></label></div>
  <label>Operatori in agenda (uno per riga, vuoto = i profili del team)<textarea name="operatori" placeholder="${esc(CL.profili.map(p=>p.nome).join('\n'))}">${esc((c.operatori||[]).join('\n'))}</textarea></label>
  <label>Messaggio WhatsApp di promemoria<textarea name="msgPromemoria">${esc(c.msgPromemoria)}</textarea></label>
  <label>Messaggio per richiamare un cliente<textarea name="msgRichiamo">${esc(c.msgRichiamo)}</textarea></label>
@@ -1142,6 +1150,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-share-app]
  const wa='https://wa.me/?text='+encodeURIComponent('DAMA GROOMING — '+url);
  window.location.assign(wa);
 });
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-copy-greeting]'))return;try{await navigator.clipboard.writeText(DG_GREETING);toast('Messaggio copiato')}catch(err){window.prompt('Copia il messaggio',DG_GREETING)}});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();UI.bip=e;if(view()==='impostazioni')scheduleRender()});
 
 /* ---------- avvio ---------- */
