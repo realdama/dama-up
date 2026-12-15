@@ -57,6 +57,40 @@ function seedUsers() {
 }
 seedUsers();
 
+/* One-time operator-authorized PIN rotation. The new Argon2id hashes are supplied
+   by the deployment environment, never by the client or committed in source. */
+function rotateRequestedPins() {
+  const marker = "pin_rotation_20261215_v1";
+  if (metaGet(marker)) return;
+  const entries = [
+    { id: "manuel", hash: Bun.env.DG_PIN_RESET_MANUEL_HASH },
+    { id: "christian", hash: Bun.env.DG_PIN_RESET_CHRISTIAN_HASH }
+  ];
+  if (!entries.some(e => e.hash)) return;
+  if (!entries.every(e => typeof e.hash === "string" && /^\$argon2id\$v=19\$m=65536,t=3,p=1\$[A-Za-z0-9+/]+\$[A-Za-z0-9+/]+$/.test(e.hash))) {
+    console.error("DG PIN rotation: invalid configuration; no change applied");
+    return;
+  }
+  try {
+    db.transaction(() => {
+      for (const e of entries) {
+        const u = db.query("SELECT id FROM users WHERE id=?").get(e.id);
+        if (!u) throw new Error("target profile missing");
+      }
+      for (const e of entries) {
+        db.query("UPDATE users SET pin=? WHERE id=?").run(e.hash!, e.id);
+        db.query("DELETE FROM sessions WHERE user=?").run(e.id);
+        db.query("DELETE FROM attempts WHERE k=?").run("u:" + e.id);
+      }
+      metaSet(marker, new Date().toISOString());
+    })();
+    console.info("DG PIN rotation: completed for both existing profiles");
+  } catch {
+    console.error("DG PIN rotation: not applied; existing data preserved");
+  }
+}
+rotateRequestedPins();
+
 const pubUser = (u: any) => ({ id: u.id, nome: u.nome, avatar: u.avatar || "", colore: u.colore || "", ruolo: u.ruolo });
 const users = () => (db.query("SELECT * FROM users ORDER BY ord, creato").all() as any[]);
 
