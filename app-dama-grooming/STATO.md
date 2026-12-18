@@ -98,3 +98,25 @@ L'hash si crea con `bun -e 'console.log(await Bun.password.hash("111111"))'`. Po
 - Il logo integrale resta all’accesso. L’icona per smartphone e desktop raffigura il cane e il gatto senza testo. Il nome tecnico del progetto e le chiavi dei dati restano invariati.
 - Listino e promo mostra due listini. Ogni pulsante Modifica prezzi apre il modulo del singolo servizio. I prezzi salvati alimentano le anteprime, i PNG da condividere, la stampa e i nuovi preventivi. Le locandine statiche precedenti sono da considerare storiche.
 - Agenda riassume gli importi previsti senza le assenze e le somme pagate o da saldare sugli scontrini della data selezionata. Un saldo registrato più tardi viene attribuito al giorno dello scontrino.
+
+## Obiettivi e forfettario a testa (18/12/2026)
+- Piano deciso il 13/12/2026: **due partite IVA forfettarie, una a testa** (un dipendente non va: nel forfettario il personale ha un tetto
+  di 20.000 € l'anno). 7 toelettature al giorno in due a 50 €, 24 giorni al mese, 11 mesi l'anno = 8.400 € al mese (4.200 € a testa),
+  circa 2.000 € netti al mese a testa. Sono i valori predefiniti (`DEF_CFG`), tutti cambiabili.
+- **Cassa**: scelta "Incassa (partita IVA di)": predefinito l'operatore dell'appuntamento, altrimenti chi è collegato. Si salva in
+  `vendite.operatore`; colonna "Incassa" negli incassi di oggi. Gli scontrini vecchi senza operatore contano per l'operatore
+  dell'appuntamento, poi per chi li ha registrati (`by`): `opVendita()`.
+- **Oggi**: riquadro "Obiettivo di oggi" (toelettature pagate oggi su obiettivo, incasso su obiettivo, conteggio per persona).
+- **Statistiche**: "Obiettivi del mese" (incasso del mese su obiettivo; per persona giorni con incassi, toelettature, ritmo al mese e
+  netto stimato al mese, mostrato dopo 3 giorni di incassi) e "Forfettario: una soglia a testa" (85.000 € per ciascuno, barra rossa
+  dall'80%, proiezione a fine anno dal 30° giorno). Con regime "Una sola partita IVA" torna la soglia sul totale e in cassa c'è "Operatore".
+- **Personalizza**: blocco "Obiettivi e forfettario" nel modulo dell'attività. Campi della configurazione: `regime` (due/uno), `soglia`,
+  `obCani`, `obPrezzo`, `obGiorni`, `obMesi`, `obNetto`, `obSpese` (spese del negozio all'anno, in tutto), `obProd`, `obAliq` (5 o 15).
+  Toelettature a 0 = obiettivo nascosto.
+- Netto stimato (`nettoForf`): coefficiente 67%, INPS artigiani 2026 (fissi 4.521,36 € sul minimale di 18.808 €, poi 24%) con riduzione
+  del 35%, imposta 5% o 15%, metà delle spese del negozio a testa, prodotti per toelettatura. È una stima; i valori INPS vanno aggiornati
+  ogni anno.
+- `/api/stato` (report delle 12 ore): `incassi.perPartitaIva` (incassato e percentuale per persona) e `regimeForfettario`;
+  `percentualeSoglia` ora è quella della persona più vicina alla soglia.
+- Provato in locale con due profili e due dispositivi (cassa, oggi, statistiche, personalizza, cambio regime, `/api/stato`):
+  18 controlli superati, nessun errore in console.
