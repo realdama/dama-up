@@ -58,9 +58,18 @@ in tempo reale su tutti i dispositivi. È l'unica versione vera dell'app.
   192/512/maskable/apple `public/zampa-*`, `zampa-favicon.png` (solo la zampa, leggibile in piccolo), `zampa-badge.png`
   (sagoma bianca per le notifiche Android). Originale 3000x3000 trasparente in `assets/dama-zampa/`, con gli script che lo
   compongono in `assets/dama-zampa/sorgenti/` (partono da `logo-di-partenza-3000.webp`, da salvare come `orig.png`).
-- Migrazione una tantum in `server.ts` (`rebrandZampa`, segno `brand_zampa_20261218` nella tabella meta): nella configurazione
-  salvata sostituisce "Dama Grooming"/"Dama Training" con "Dama Zampa", mette il tema `zampa` se era viola o arancio e il nome
-  attività se mancava. Le foto (data:) non vengono toccate. Se fallisce, i dati restano come prima.
+- Migrazioni una tantum in `server.ts` (`rebrandZampa`, segni nella tabella meta). `brand_zampa_20261218` e `_v2`: solo la
+  configurazione (nome, messaggi, tema `zampa` se era viola o arancio). `brand_zampa_20261218_v3`: il nome nuovo in TUTTI i dati
+  salvati, chat compresa (configurazione, promo, prodotti, percorsi, schede, ordini, animali, appuntamenti, vendite,
+  messaggi): "Dama Grooming", "Dama Training" e "Dama Grooming & Training" diventano "Dama Zampa" (maiuscolo resta maiuscolo),
+  "Lezione Dama Training" diventa "Lezione di addestramento"; il tema non viene toccato. Restano uguali foto (data:), link e
+  nomi senza spazio (damagrooming.it) e la parola "grooming" da sola. La configurazione che arriva da un telefono con dati
+  vecchi passa sempre da `brandConfig` (tutti i testi). Un documento si riscrive solo se il testo cambia; se la migrazione
+  fallisce, i dati restano come prima. Provata su una copia con dati vecchi in ogni raccolta: nessuna pagina col nome vecchio.
+- Report automatico ogni 12 ore (attività programmata): rinominato "Report Dama Zampa ogni 12 ore", testo e notifica col nome nuovo.
+- `manifest.json` (nome e icone dell'app installata) va tenuto JSON valido: il 18/12 una sostituzione delle icone `?v=pet1` lo
+  aveva rotto (Chrome: "Unexpected token", i telefoni non potevano aggiornare nome e icona). Corretto; all'avvio il server
+  scrive "ERRORE: manifest.json non valido" nei log se succede di nuovo. Prova: `python3 -c "import json;json.load(open('manifest.json'))"`.
 - Nomi tecnici lasciati apposta (cambiarli farebbe perdere dati o accessi): localStorage `damaGrooming.v1`, cache `dg-…`,
   database `grooming.sqlite`, progetto/volume Railway `dama-grooming`, cartella `app-dama-grooming/`.
 - iPhone: icona e nome sulla schermata Home cambiano solo togliendo e rimettendo l'app (poi si rientra con il PIN).

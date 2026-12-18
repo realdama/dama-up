@@ -160,32 +160,48 @@ const getDoc = db.query("SELECT v, del FROM docs WHERE c=? AND id=?");
 const putDoc = db.query("INSERT INTO docs(c,id,seq,v,del,by,ts) VALUES(?,?,?,?,?,?,?) ON CONFLICT(c,id) DO UPDATE SET seq=excluded.seq, v=excluded.v, del=excluded.del, by=excluded.by, ts=excluded.ts");
 const since = db.query("SELECT c, id, seq, v, del, by, ts FROM docs WHERE seq > ? ORDER BY seq LIMIT ?");
 
-/* Nuovo marchio Dama Zampa (dicembre 2026): una volta sola aggiorna la configurazione salvata.
-   Nome dell'attività e testi dei messaggi passano da "Dama Grooming"/"Dama Training" a "Dama Zampa",
-   il tema viola o arancio diventa il tema "zampa" (nero, arancio e argento come il logo). Gli altri temi scelti restano. */
-function brandConfig(v: any) {
-  for (const k of ["nomeAttivita","msgPromemoria","msgRichiamo","msgAuguri"]) {
-    if (typeof v[k] === "string")
-      v[k] = v[k].replace(/\bdama\s+(?:grooming|training)\b/gi, (s: string) => s === s.toUpperCase() ? "DAMA ZAMPA" : "Dama Zampa");
-  }
-  return v;
+/* Nuovo marchio Dama Zampa (dicembre 2026).
+   brandText cambia il nome vecchio dell'attività in "Dama Zampa": "Dama Grooming", "Dama Training" e le due insieme
+   ("Dama Grooming & Training", "Dama Grooming e Dama Training"); un testo tutto in maiuscolo resta in maiuscolo.
+   "Lezione Dama Training" diventa "Lezione di addestramento". Non tocca foto (data:), link e nomi senza spazio
+   (damagrooming.it, @dama.grooming), né la parola "grooming" da sola (es. "Toelettatura & Grooming"). */
+const BRAND_PAIR = /\bdama\s+(?:grooming|training)(?:\s*[&+\/]\s*|\s+(?:e|and)\s+|\s*,\s*(?=dama\s))(?:dama\s+)?(?:grooming|training)\b/gi;
+const BRAND_ONE = /\bdama\s+(?:grooming|training)\b/gi;
+const brandCase = (s: string) => s === s.toUpperCase() ? "DAMA ZAMPA" : "Dama Zampa";
+function brandText(s: string) {
+  if (s.startsWith("data:") || !/dama\s/i.test(s)) return s;
+  return s.replace(/\bLezione\s+Dama\s+Training\b/g, "Lezione di addestramento").replace(BRAND_PAIR, brandCase).replace(BRAND_ONE, brandCase);
 }
+/* Applica brandText a tutti i testi di un documento (le chiavi restano uguali); cambia l'oggetto e lo restituisce. */
+function brandAll(x: any): any {
+  if (typeof x === "string") return brandText(x);
+  if (Array.isArray(x)) return x.map(brandAll);
+  if (x && typeof x === "object") { for (const k of Object.keys(x)) x[k] = brandAll(x[k]); return x; }
+  return x;
+}
+/* La configurazione che arriva da un telefono con dati vecchi viene sempre corretta (nome, messaggi, testi). */
+function brandConfig(v: any) { return brandAll(v); }
+/* Una volta sola (segno nella tabella meta): il nome nuovo in TUTTI i dati salvati, chat compresa
+   (configurazione, promo, prodotti, percorsi, schede, ordini, animali, appuntamenti, vendite, messaggi).
+   Le migrazioni precedenti (brand_zampa_20261218 e _v2) avevano cambiato solo la configurazione e il tema;
+   questa non tocca il tema, così resta quello scelto dopo. Un documento si riscrive solo se il testo cambia. */
 function rebrandZampa() {
-  const marker = "brand_zampa_20261218_v2";
+  const marker = "brand_zampa_20261218_v3";
   if (metaGet(marker)) return;
   try {
+    let n = 0;
     db.transaction(() => {
-      const cur = getDoc.get("config", "cfg") as any;
-      if (cur && !cur.del && cur.v) {
-        const v = brandConfig(JSON.parse(cur.v));
-        if (!v.nomeAttivita) v.nomeAttivita = "Dama Zampa";
-        if (!v.tema || v.tema === "viola" || v.tema === "arancio") v.tema = "zampa";
-        const str = JSON.stringify(v);
-        if (str !== cur.v) putDoc.run("config", "cfg", ++SEQ, str, 0, "sistema", Date.now());
+      const rows = db.query("SELECT c, id, v FROM docs WHERE del=0 AND v IS NOT NULL AND c <> 'letture' ORDER BY seq").all() as any[];
+      for (const r of rows) {
+        let v: any; try { v = JSON.parse(r.v); } catch { continue; }
+        if (!v || typeof v !== "object" || Array.isArray(v)) continue;
+        const before = JSON.stringify(v);
+        const str = JSON.stringify(brandAll(v));
+        if (str !== before) { putDoc.run(r.c, r.id, ++SEQ, str, 0, "sistema", Date.now()); n++; }
       }
       metaSet(marker, new Date().toISOString());
     })();
-    console.info("Marchio Dama Zampa: configurazione aggiornata");
+    console.info(`Marchio Dama Zampa: ${n} documenti aggiornati con il nome nuovo`);
   } catch (e) {
     console.error("Marchio Dama Zampa: non applicato, dati invariati", e);
   }
@@ -338,6 +354,7 @@ const TYPES: Record<string, string> = { ".webp": "image/webp", ".png": "image/pn
 const indexSrc = await Bun.file(join(ROOT, "index.html")).text();
 const swSrc = await Bun.file(join(ROOT, "sw.js")).text();
 const manifest = await Bun.file(join(ROOT, "manifest.json")).text();
+try { JSON.parse(manifest); } catch (e) { console.error("ERRORE: manifest.json non valido: il telefono non aggiorna nome e icona dell'app", e); }
 const serverSrc = await Bun.file(import.meta.path).text();
 const pubFiles = existsSync(PUB) ? readdirSync(PUB) : [];
 const VERSION = sha(indexSrc + swSrc + manifest + serverSrc + pubFiles.map((f) => f + ":" + statSync(join(PUB, f)).size).join("|")).slice(0, 12);
