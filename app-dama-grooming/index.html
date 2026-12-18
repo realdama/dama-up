@@ -366,13 +366,27 @@ aside a span{flex:1}
  #rateCanvas{width:auto!important;height:auto!important;max-width:100%!important;max-height:94vh!important;border:none;margin:0 auto;border-radius:0;print-color-adjust:exact}
 }
 
+.dzUpdates{margin:0 0 15px;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:11px 15px;font-size:15px}
+.dzUpdates summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer}
+.dzUpdates summary::-webkit-details-marker{display:none}.dzUpdates summary img{border-radius:50%;flex:none}
+.dzUpdates summary :is(b,small){display:block}.dzUpdates summary small{color:var(--vi);font-weight:700}
+.dzUpdates summary b{line-height:1.28}.dzChev{margin-left:auto;font-size:23px}
+.dzUpdates details[open] .dzChev{transform:rotate(180deg)}.dzUpdates p{margin:6px 0}
+.dzUpdates details>p,.dzUpdates li small{color:var(--mute)}
+.dzUpdates ol{margin:10px 0 0;padding:0;list-style:none;max-height:300px;overflow:auto}
+.dzUpdates li{border-top:1px solid var(--line);padding:14px 0}.dzUpdates time{font-weight:700;margin-right:8px}
+.logo-b a{color:var(--vi);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.loghi{grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr))}
+.logo-b img{object-fit:contain;aspect-ratio:1}.mhead img{filter:none}
+@media(max-width:550px){.dzUpdates{font-size:14px;padding:10px 12px}.dzUpdates summary{gap:9px}.dzUpdates summary img{width:37px;height:37px}}
+
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <div id="login" class="login" hidden></div>
 <div class="app">
-<aside id="side"><div class="brand"><img id="brandlogo" src="/public/zampa-logo.webp" alt="Logo Dama Zampa"><div class="wm">Dama</div><div class="wm2">Zampa</div><small>ADDESTRAMENTO · TOELETTATURA</small></div><nav id="nav"></nav><div class="mecard" id="mecard"></div></aside>
+<aside id="side"><div class="brand"><img id="brandlogo" src="/public/zampa-logo.webp?v=dz2" alt="Logo Dama Zampa"><div class="wm">Dama</div><div class="wm2">Zampa</div><small>ADDESTRAMENTO · TOELETTATURA</small></div><nav id="nav"></nav><div class="mecard" id="mecard"></div></aside>
 <main id="main"><p>Caricamento…</p></main>
 </div>
 <nav class="mob" id="mob"></nav>
@@ -472,8 +486,8 @@ function save(c,o,opt={}){if(c==='config'&&o.id==='cfg')brandCfg(o);const prev=o
 function del(c,id,opt={}){const prev=get(c,id);if(!prev)return;delete S[c][id];queue({c,id,del:true});if(c==='ordini'&&me()&&!prev.demo)inviaMsg({testo:'[Dama Zampa interno ordini] Ordine eliminato: '+String(prev.nome||'Prodotto')});if(!opt.silent)render()}
 function queue(ch){ch.k=uid();CL.pending.push(ch);mirror();syncSoon(250)}
 
-/* ---------- sincronizzazione: subito dopo ogni modifica, in tempo reale e comunque ogni 10 secondi ---------- */
-let syncT=0;
+/* ---------- sincronizzazione in tempo reale con controllo di riserva ---------- */
+let syncT=0,mirrorProfiles='';
 function syncSoon(ms=300){clearTimeout(syncT);syncT=setTimeout(syncNow,ms)}
 async function rpc(path,body,method){const h={};if(AUTH.token)h.Authorization='Bearer '+AUTH.token;if(body!==undefined)h['Content-Type']='application/json';
  const r=await fetch(path,{method:method||(body!==undefined?'POST':'GET'),headers:h,body:body!==undefined?JSON.stringify(body):undefined,cache:'no-store'});
@@ -481,18 +495,23 @@ async function rpc(path,body,method){const h={};if(AUTH.token)h.Authorization='B
  if(!r.ok){const e=new Error((j&&j.error)||('Errore '+r.status));e.status=r.status;throw e}return j}
 async function syncNow(){if(!AUTH.token)return;if(CL.busy){CL.again=true;return}CL.busy=true;setCloud('sync');
  try{for(let i=0;i<60;i++){const batch=CL.pending.slice(0,400);
-   const r=await rpc('/api/sync',{epoch:CL.epoch,since:CL.seq,changes:batch.map(({k,c,id,p,del,full})=>({k,c,id,p,del,full}))});
+   const r=await rpc('/api/sync',{epoch:CL.epoch,since:CL.seq,lastCheck:healthLog[0]?.at||0,changes:batch.map(({k,c,id,p,del,full})=>({k,c,id,p,del,full}))});
    const sent=new Set(batch.map(x=>x.k));CL.pending=CL.pending.filter(x=>!sent.has(x.k));
    if(r.bad&&r.bad.length)toast('Alcune modifiche non sono state accettate dal cloud');
    if(r.reset){COLL.forEach(c=>S[c]={});CL.first=true}
    CL.epoch=r.epoch;CL.skew=r.now-Date.now();if(r.profili)CL.profili=r.profili;if(r.presenza)CL.presenza=r.presenza;
    const mu=CL.profili.find(p=>p.id===me());if(mu&&AUTH.user&&JSON.stringify(mu)!==JSON.stringify(AUTH.user)){AUTH.user={...mu};try{localStorage.setItem('dg.user',JSON.stringify(AUTH.user))}catch(e){}}
+   const profilesKey=JSON.stringify(CL.profili),profilesChanged=mirrorProfiles!==profilesKey;
+   const persist=!!(batch.length||r.reset||r.docs?.length||profilesChanged);
+   if(profilesChanged)mirrorProfiles=profilesKey;
    applyRemote(r.docs||[]);CL.seq=r.seq;
+   if(persist)mirror();
+   if(r.controlli)receiveReports(r.controlli);
    if(r.versione&&r.versione!==APP_VERSION)newVersion(r.versione);
    if(!r.more&&!CL.pending.length)break}
   CL.last=Date.now();CL.err='';setCloud('ok');paintPres();
   if(CL.first){CL.first=false;migraLocale();scheduleRender()}
-  mirror()}
+ }
  catch(e){CL.err=e.message||String(e);setCloud(navigator.onLine?'err':'off');if(e.status===401&&AUTH.token)esci(true)}
  finally{CL.busy=false;if(CL.again){CL.again=false;syncSoon(80)}}}
 const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v);
@@ -503,7 +522,7 @@ function applyRemote(docs){if(!docs.length)return;const pend=new Set(CL.pending.
   S[d.c][d.id]=d.v;touched.add(d.c);
   if(!old&&!CL.first&&d.by&&d.by!==me()){if(d.c==='chat')msgs.push(d.v);if(d.c==='appuntamenti')apps.push(d.v)}}
  if(touched.size)onRemote(touched,msgs,apps)}
-function onRemote(t,msgs,apps){mirror();
+function onRemote(t,msgs,apps){
  if(msgs.length)avvisaMsg(msgs);
  else if(apps.length){const a=apps[apps.length-1],p=prof(a.by);toast('📅 '+(p?p.nome+' ha aggiunto ':'Nuovo: ')+(animaleNome(a.animale)||a.nomeLibero||'un appuntamento')+' · '+fmtD(a.data)+' '+(a.ora||''))}
  if(view()==='chat'&&[...t].every(c=>c==='chat'||c==='letture')){paintChat();navHtml();updBadge();return}
@@ -521,19 +540,89 @@ let es=null,esStarting=false,esRetry=0;
 async function startEvents(){if(es||esStarting||!AUTH.token||!('EventSource'in window))return;esStarting=true;
  try{await rpc('/api/evcookie',{});if(es)return;es=new EventSource('/api/events');
   es.onmessage=e=>{esRetry=0;if(+e.data>CL.seq)syncSoon(60)};
+  es.addEventListener('manutenzione',()=>{if(!document.hidden)syncSoon(100)});
   es.onerror=()=>{if(es&&es.readyState===2){es.close();es=null;setTimeout(startEvents,Math.min(60000,4000*(++esRetry)))}}}
  catch(e){}finally{esStarting=false}}
 function stopEvents(){if(es){es.close();es=null}}
 
 /* ---------- aggiornamento automatico dell'app (nessuna reinstallazione) ---------- */
-let newVer='',checking=false;
-async function checkVersion(){if(checking||document.hidden)return;checking=true;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=await r.json();if(v&&v.version&&v.version!==APP_VERSION)newVersion(v.version)}catch(e){}finally{checking=false}}
-function newVersion(v){if(!/^[a-f0-9]{12}$/.test(v)||APP_VERSION.length!==12)return;newVer=v;tryReload()}
-function busyUI(){const ae=document.activeElement;return $('#dlg').open||UI.dirty||(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&ae.value&&ae.id!=='cerca')}
-async function tryReload(force){if(!newVer)return;if(!force&&busyUI()){$('#upd').hidden=false;return}
- try{if(CL.pending.length)await syncNow()}catch(e){}
- try{sessionStorage.setItem('dg.ui',JSON.stringify({ticket:UI.ticket,giorno:UI.giorno,giornoTr:UI.giornoTr,profilo:UI.profilo,lt:UI.lt,sp:UI.sp,trk:UI.trk}))}catch(e){}
- mirrorNow();location.replace('/?v='+newVer+location.hash)}
+
+// Avvisi locali del gestionale, separati dalla chat tra operatori.
+const HALF_DAY=43200000;
+let healthLog=[];
+const clockRome=ms=>new Date(ms).toLocaleString('it-IT',{timeZone:'Europe/Rome',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+const healthWarnings=r=>[!r.brand?'nome o grafiche':null,!r.storage?'archivio':null,!r.optimized?'manutenzione':null,!r.backup?'backup recente':null].filter(Boolean);
+function noticeRow(r) {
+ const errors=healthWarnings(r);
+ return `<li><div><time datetime="${new Date(r.at).toISOString()}">${clockRome(r.at)}</time> <span class="tag ${errors.length?'bad':'ok'}">${errors.length?'Da verificare':'Regolare'}</span></div>
+ <p>${errors.length?'Controlla '+errors.join(', ')+'.':'Nome e icone verificati. Archivio accessibile e backup recente presente.'}</p>
+ <small>${r.optimized?'Ottimizzazione SQLite eseguita':'Ottimizzazione rinviata'} · ${r.messages==null?'Chat non verificata':r.messages+' messaggi aggiornati nelle 12 ore'} · v. ${esc(r.version)}</small></li>`
+}
+function healthText(r) {
+ const errors=healthWarnings(r);
+ return errors.length?'Da verificare · '+errors.join(', '):'Logo, dati e backup regolari';
+}
+function healthBody(expanded=false){
+ const r=healthLog[0];
+ if(!r)return '<span class="mute">Il riepilogo delle 12 ore sarà disponibile alla prossima sincronizzazione.</span>';
+ const stale=Date.now()+CL.skew>r.at+HALF_DAY+300000;
+ return `<details ${expanded?'open':''}><summary><img src="/public/zampa-icon-192.png?v=pet1" alt="" width="44" height="44">
+ <span><small>Aggiornamenti · ${clockRome(r.at)}</small><b>${stale?'In attesa del prossimo controllo':healthText(r)}</b></span>
+ <span class="dzChev" aria-hidden="true">⌄</span></summary>
+ <p>Controllo ogni 12 ore, in ora italiana. ${stale?'Verifica la connessione.':'Prossimo controllo il '+clockRome(r.at+HALF_DAY)+'.'}</p>
+ <ol>${healthLog.map(noticeRow).join('')}</ol></details>`
+}
+function healthPanel(){
+ return `<section class="dzUpdates" aria-label="Messaggi di servizio" aria-live="polite">${healthBody()}</section>`
+}
+function receiveReports(list){
+ if(!Array.isArray(list)||!list.length||!AUTH.token)return;
+ const first=healthLog[0]?.at;healthLog=list.filter(r=>Number.isSafeInteger(r.at)).slice(0,14);
+ const r=healthLog[0];if(!r||first===r.at)return;
+ document.querySelectorAll('.dzUpdates').forEach(el=>{el.innerHTML=healthBody(!!el.querySelector('details[open]'))});
+ const k='dz.check.'+me();let fresh=true;
+ try{fresh=localStorage.getItem(k)!==String(r.at);localStorage.setItem(k,String(r.at))}catch(e){}
+ if(fresh&&!document.hidden)toast('Dama Zampa · '+healthText(r))
+}
+let newVer='',checking=null,reloading=false;
+let nextCheck=0;
+function checkVersion(force=false){
+ if(document.hidden&&!force)return Promise.resolve(false);
+ if(checking)return checking;
+ if(!force&&Date.now()<nextCheck)return Promise.resolve(true);
+ nextCheck=Date.now()+5*60000;
+ checking=(async()=>{
+  try{
+   const r=await fetch('/version.json',{cache:'no-store'});if(!r.ok)return false;
+   const v=(await r.json()).version;if(!/^[a-f0-9]{12}$/.test(v))return false;
+   nextCheck=Date.now()+HALF_DAY;
+   if(v!==APP_VERSION)newVersion(v);
+   if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{});
+   return true
+  }catch(e){return false}
+ })().finally(()=>{checking=null});
+ return checking
+}
+function newVersion(v){
+ if(!/^[a-f0-9]{12}$/.test(v)||APP_VERSION.length!==12||v===APP_VERSION)return;
+ newVer=v;tryReload()
+}
+function busyUI(){
+ const ae=document.activeElement;
+ return $('#dlg').open||UI.dirty||!!$('#chatT')?.value?.trim()||!!LOGIN.pin?.length||
+   (ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&ae.value&&ae.id!=='cerca')
+}
+async function tryReload(force){
+ if(!newVer||reloading)return;
+ if(CL.busy||CL.pending.length||document.hidden){$('#upd').hidden=false;if(force)toast('Prima completiamo la sincronizzazione delle modifiche.');return}
+ if(busyUI()&&(!force||!confirm('Hai modifiche in corso. Ricaricando perderai i campi non salvati. Continuare?'))){$('#upd').hidden=false;return}
+ reloading=true;
+ try{
+  sessionStorage.setItem('dg.ui',JSON.stringify({ticket:UI.ticket,giorno:UI.giorno,giornoTr:UI.giornoTr,profilo:UI.profilo,lt:UI.lt,sp:UI.sp,trk:UI.trk,editRate:UI.editRate}))
+ }catch(e){if(UI.ticket.righe.length){reloading=false;$('#upd').hidden=false;toast('Chiudi lo scontrino prima di aggiornare');return}}
+ mirrorNow();location.replace('/?v='+newVer+location.hash)
+}
+
 
 /* ---------- profili del team ---------- */
 const prof=id=>CL.profili.find(p=>p.id===id)||(AUTH.user&&AUTH.user.id===id?AUTH.user:null);
@@ -551,8 +640,8 @@ const LOGIN={step:'who',user:null,pin:'',profili:[],marchio:{},err:'',busy:false
 async function showLogin(){const L=$('#login');L.hidden=false;document.body.classList.add('locked');stopEvents();LOGIN.step='who';LOGIN.pin='';LOGIN.err='';LOGIN.busy=false;
  try{const j=await rpc('/api/pubblico');LOGIN.profili=j.profili||[];LOGIN.marchio=j.marchio||{}}catch(e){LOGIN.profili=CL.profili;LOGIN.err=navigator.onLine?'Server non raggiungibile: riprova tra poco':'Sei offline: per entrare serve la rete'}
  paintLogin()}
-function paintLogin(){const L=$('#login'),m=LOGIN.marchio||{},logo='/public/zampa-logo.webp';
- if(LOGIN.step==='who'){L.innerHTML=`<div class="lg-home"><div class="lg-identity"><img class="lg-logo" src="${esc(logo)}" alt="Dama Zampa"></div><div class="lg-access"><h1 class="lg-t"><span class="wm">Dama</span><span class="wm2">Zampa</span></h1><p class="lg-s">Addestramento · Toelettatura · Pet therapy</p><h2 class="lg-q">Scegli il tuo profilo</h2><div class="lg-who">${LOGIN.profili.map(p=>`<button class="pcard" data-lu="${esc(p.id)}" style="--uc:${esc(p.colore||'var(--vi)')}">${uavP(p,'xl')}<b>${esc(p.nome)}</b><small>Amministratore</small></button>`).join('')||'<p class="mute">Nessun profilo disponibile.</p>'}</div>${LOGIN.err?`<p class="lg-err">${esc(LOGIN.err)}</p><button class="sm" data-lretry>Riprova</button>`:''}<div class="lg-links"><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">Condividi app ↗</button>${dgContact("WhatsApp ufficiale")}</div><p class="lg-v">Area riservata al team · Accesso con PIN</p></div></div>`;return}
+function paintLogin(){const L=$('#login'),m=LOGIN.marchio||{},logo='/public/zampa-logo.webp?v=dz2';
+ if(LOGIN.step==='who'){L.innerHTML=`<div class="lg-home"><div class="lg-identity"><img class="lg-logo" fetchpriority="high" decoding="async" src="${esc(logo)}" alt="Dama Zampa"></div><div class="lg-access"><h1 class="lg-t"><span class="wm">Dama</span><span class="wm2">Zampa</span></h1><p class="lg-s">Addestramento · Toelettatura · Pet therapy</p><h2 class="lg-q">Scegli il tuo profilo</h2><div class="lg-who">${LOGIN.profili.map(p=>`<button class="pcard" data-lu="${esc(p.id)}" style="--uc:${esc(p.colore||'var(--vi)')}">${uavP(p,'xl')}<b>${esc(p.nome)}</b><small>Amministratore</small></button>`).join('')||'<p class="mute">Nessun profilo disponibile.</p>'}</div>${LOGIN.err?`<p class="lg-err">${esc(LOGIN.err)}</p><button class="sm" data-lretry>Riprova</button>`:''}<div class="lg-links"><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">Condividi app ↗</button>${dgContact("WhatsApp ufficiale")}</div><p class="lg-v">Area riservata al team · Accesso con PIN</p></div></div>`;return}
  const p=LOGIN.user;
  L.innerHTML=`<div class="lg-in"><button class="g sm lg-back" data-lback>‹ Cambia profilo</button>${uavP(p,'xl')}<h2 class="lg-q">Ciao ${esc(p.nome)}!</h2><p class="lg-s">Inserisci il tuo PIN di 6 cifre</p><div class="pindots ${LOGIN.err?'shake':''}" aria-label="${LOGIN.pin.length} cifre su 6">${[0,1,2,3,4,5].map(i=>`<i class="${i<LOGIN.pin.length?'on':''}"></i>`).join('')}</div><p class="lg-err" role="alert">${LOGIN.err?esc(LOGIN.err):'&nbsp;'}</p><div class="pinpad">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k===''?'<span></span>':`<button data-pk="${k}" ${LOGIN.busy?'disabled':''} aria-label="${k==='⌫'?'Cancella':k}">${k}</button>`).join('')}</div></div>`}
 function pinKey(v){if(LOGIN.busy)return;if(v==='⌫')LOGIN.pin=LOGIN.pin.slice(0,-1);else if(LOGIN.pin.length<6)LOGIN.pin+=v;LOGIN.err='';paintLogin();if(LOGIN.pin.length===6)doLogin()}
@@ -563,7 +652,7 @@ async function doLogin(){LOGIN.busy=true;paintLogin();
  catch(e){LOGIN.busy=false;LOGIN.pin='';LOGIN.err=e.message||'PIN non corretto';paintLogin();try{navigator.vibrate&&navigator.vibrate(120)}catch(x){}}}
 function devName(){const u=navigator.userAgent;return(/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'PC':'Browser')+(matchMedia('(display-mode: standalone)').matches?' · app':'')}
 async function esci(scaduta){try{if(!scaduta&&AUTH.token)await rpc('/api/logout',{})}catch(e){}
- AUTH.token='';AUTH.user=null;try{localStorage.removeItem('dg.token');localStorage.removeItem('dg.user')}catch(e){}stopEvents();if(scaduta)toast('Sessione scaduta: accedi di nuovo');showLogin()}
+ AUTH.token='';AUTH.user=null;healthLog=[];try{localStorage.removeItem('dg.token');localStorage.removeItem('dg.user')}catch(e){}stopEvents();if(scaduta)toast('Sessione scaduta: accedi di nuovo');showLogin()}
 
 /* ---------- dati salvati sul telefono dalla versione precedente: portati nel cloud una volta sola ---------- */
 function migraLocale(){try{if(localStorage.getItem('dg.migrato'))return;const raw=localStorage.getItem(LK);if(!raw){localStorage.setItem('dg.migrato','1');return}
@@ -593,7 +682,7 @@ function inviaMsg(o){if(!me())return;save('chat',{da:me(),ts:new Date(Date.now()
 function avvisaMsg(list){const m=list[list.length-1],p=prof(m.da),txt=(p?p.nome+': ':'')+(m.testo||'📷 Foto');updBadge();
  if(view()==='chat'&&!document.hidden)return;
  toast('💬 '+txt.slice(0,90));try{navigator.vibrate&&navigator.vibrate([70,50,70])}catch(e){}
- if(document.hidden&&'Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification('Chat '+(cfg().nomeAttivita||'Dama Zampa'),{body:txt.slice(0,140),icon:'/public/zampa-icon-192.png?v=pet1',badge:'/public/zampa-badge.png',tag:'dg-chat',renotify:true})).catch(()=>{})}
+ if(document.hidden&&'Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification('Chat '+(cfg().nomeAttivita||'Dama Zampa'),{body:txt.slice(0,140),icon:'/public/zampa-icon-192.png?v=pet1',badge:'/public/zampa-badge.png?v=dz2',tag:'dg-chat',renotify:true})).catch(()=>{})}
 
 /* ---------- foto ---------- */
 function loadImg(file){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('Immagine non leggibile'));im.src=URL.createObjectURL(file)})}
@@ -601,7 +690,7 @@ async function resizeImg(file,max=1280,q=.82,type='image/jpeg'){const im=await l
 async function cropSq(file,size=320,q=.84){const im=await loadImg(file);const cv=document.createElement('canvas');cv.width=cv.height=size;const s=Math.min(im.width,im.height);cv.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,size,size);URL.revokeObjectURL(im.src);return cv.toDataURL('image/jpeg',q)}
 async function carica(dataUrl){const r=await rpc('/api/media',{data:dataUrl});return r.url}
 function brandCfg(c){
- for(const k of ['nomeAttivita','msgPromemoria','msgRichiamo','msgAuguri'])if(typeof c[k]==='string')c[k]=c[k].replace(/\bdama\s+(?:grooming|training)\b/gi,m=>m===m.toUpperCase()?'DAMA ZAMPA':'Dama Zampa');
+ for(const k of ['nomeAttivita','msgPromemoria','msgRichiamo','msgAuguri'])if(typeof c[k]==='string')c[k]=c[k].replace(/\bdama\s+(?:grooming|training)\b(?:(?:\s*[&+\/]\s*|\s+(?:e|and)\s+|\s*,\s*(?=dama\s))(?:dama\s+)?(?:grooming|training)\b)?/gi,m=>m===m.toUpperCase()?'DAMA ZAMPA':'Dama Zampa');
  return c
 }
 const cfg=()=>brandCfg(Object.assign({},DEF_CFG,S.config.cfg||{}));
@@ -646,8 +735,8 @@ function attTxt({c,x}){const nuovo=x.creato===x.agg;const w=c==='appuntamenti'?(
 const TEMI=[['zampa','Dama Zampa','#ff7a12','#e05a00'],['viola','Viola neon','#a855f7','#7a1fd6'],['arancio','Arancio caldo','#ff8a1f','#e0550b'],['oro','Oro reale','#f2c230','#c08a12'],['rosa','Rosa','#ec4899','#be185d'],['blu','Blu notte','#3b82f6','#1d4ed8']];
 const COLORI=['#c07bff','#ff8a1f','#3ddc97','#4cc9ff','#ff6fb5','#ffd23f','#2dd4bf','#ff5d73'];
 function applyTheme(){const t=cfg().tema||'zampa';if(document.documentElement.dataset.tema!==t)document.documentElement.dataset.tema=t}
-const logoG=()=>'/public/zampa-logo.webp';
-const logoT=()=>'/public/zampa-addestramento.webp';
+const logoG=()=>'/public/zampa-logo.webp?v=dz2';
+const logoT=()=>'/public/zampa-addestramento.webp?v=dz2';
 const operatori=()=>{const c=cfg();return c.operatori&&c.operatori.length?[...c.operatori]:CL.profili.map(p=>p.nome)};
 const notifTxt=()=>!('Notification'in window)?'Su questo dispositivo si attivano dall’app installata (iPhone: dalla schermata Home)':Notification.permission==='granted'?'Attive: ti avviso dei nuovi messaggi':Notification.permission==='denied'?'Bloccate nelle impostazioni del telefono':'Ricevi un avviso quando arriva un messaggio';
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -776,7 +865,7 @@ function navHtml(){const v=view(),n=nonLetti(),bd=k=>k==='chat'?`<span class="bd
  $('#more').innerHTML=VIEWS.filter(x=>!main.includes(x[0])).map(([k,nn])=>`<a href="#${k}" class="${k===v?'on':''}">${ic(k)}${nn}</a>`).join('')+`<a href="#" data-a="esci">${ic('esci')}Esci</a>`;
  const io=prof(me()),mc=$('#mecard');if(mc)mc.innerHTML=io?`${uav(me(),'m')}<div class="grow"><b>${esc(io.nome)}</b><small><span class="cdot" data-cloud="${CL.state}" title="${esc(cloudTxt())}"></span> <span data-cloudtxt>${esc(cloudShort())}</span></small></div><button class="g sm" data-a="esci" title="Esci" aria-label="Esci">${ic('esci')}</button>`:'';
  const bl=$('#brandlogo');if(bl&&bl.getAttribute('src')!==logoG())bl.setAttribute('src',logoG())}
-function mhead(){return`<div class="mhead"><img src="${esc(logoG())}" alt=""><div><div class="wm">Dama</div><div class="wm2">Zampa</div></div><span class="sp"></span><button class="uchip" data-a="go" data-v="impostazioni" aria-label="Il tuo profilo e le impostazioni"><span class="cdot" data-cloud="${CL.state}"></span>${uav(me(),'s')}</button></div>`}
+function mhead(){return`<div class="mhead"><img src="/public/zampa-icon-192.png?v=pet1" alt=""><div><div class="wm">Dama</div><div class="wm2">Zampa</div></div><span class="sp"></span><button class="uchip" data-a="go" data-v="impostazioni" aria-label="Il tuo profilo e le impostazioni"><span class="cdot" data-cloud="${CL.state}"></span>${uav(me(),'s')}</button></div>`}
 const head=(t,sub,btns='')=>mhead()+`<div class="top"><div><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div><div class="row">${btns}</div></div>`;
 const animaleNome=id=>{const a=get('animali',id);return a?a.nome:''};
 const appOf=d=>all('appuntamenti').filter(a=>a.data===d).sort((a,b)=>mins(a.ora)-mins(b.ora));
@@ -805,7 +894,7 @@ V.oggi=()=>{const d=today(),ap=appOf(d).filter(a=>a.stato!=='noshow'),apT=ap.fil
  return mhead()+`<div class="hero"><div><h1>${saluto}${io?', '+esc(io.nome):''}!</h1><p>${fmtD(d).replace(/^./,x=>x.toUpperCase())} · aperti ${c.apre}–${c.chiude} · ${apT.length} ${apT.length===1?'toelettatura':'toelettature'} · ${apL.length} ${apL.length===1?'lezione':'lezioni'}${prev?' · previsti '+eur(prev):''}</p>
  ${nx?`<p class="nx">${avatar(nxa,'s')} Prossimo: <b>${esc(nx.ora)} ${esc(nxa?nxa.nome:nx.nomeLibero||'')}</b>${nx.tipo==='addestramento'?' · lezione':''}${nx.operatore?' · '+esc(nx.operatore):''}</p>`:''}
  <div class="row" style="margin-top:16px"><button class="gd" data-a="newApp" data-d="${d}">+ Toelettatura</button><button class="or" data-a="newApp" data-tipo="addestramento" data-d="${d}">+ Lezione</button><button data-a="go" data-v="cassa">Cassa</button><button data-a="goLt" data-v="prev">Listini</button><button data-a="go" data-v="chat">Chat <span class="bdg" data-bdg="chat" ${nl?'':'hidden'}>${nl}</span></button><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">↗ Condividi su WhatsApp</button></div></div><img src="${esc(logoG())}" alt=""></div>`+
- dgOfficialCard()+
+ healthPanel()+dgOfficialCard()+
  (isEmpty?`<div class="empty" style="margin-bottom:18px">L'archivio è vuoto. Inizia aggiungendo un animale, oppure <button class="sm" data-a="demo">carica dati di esempio</button> per provare l'app (si eliminano da Personalizza).</div>`:'')+
  (pr.length?`<div class="promobar"><span class="lbl">⭐ Promo attive</span>${pr.map(p=>`<div class="promo-chip"><b>${esc(p.titolo)}</b><span>${esc(promoLabel(p))}${p.al?' · fino al '+fmtD(p.al):''}</span></div>`).join('')}<button class="sm" data-a="sharePromo">Condividi</button></div>`:'')+
  `<div class="grid"><div class="card kpi v"><span>Incasso di oggi</span><b>${eur(inc)}</b></div><div class="card kpi s"><span>Toelettature oggi</span><b>${apT.length}</b></div><div class="card kpi o"><span>Lezioni oggi</span><b>${apL.length}</b></div><div class="card kpi ${nl?'y':'m'} clk" data-a="go" data-v="chat" role="button" tabindex="0"><span>Messaggi nuovi</span><b>${nl}</b></div></div>
@@ -985,7 +1074,7 @@ V.ordini=()=>{const l=all('ordini');const gr=['da ordinare','ordinato','arrivato
  `${dgOfficialCard()}${dgStaffCard()}${scortaBox()}<div class="grid">${gr.map((g,i)=>{const x=l.filter(o=>(o.stato||'da ordinare')===g);return`<div class="kcol" style="--c:${['var(--piccola)','var(--grande)','var(--media)'][i]}"><h3>${g[0].toUpperCase()+g.slice(1)} <span class="tag">${x.length}</span></h3><div class="list">${x.map(o=>`<div class="item"><div class="grow"><b>${esc(o.nome)}</b><span class="mute">${esc([o.qta&&'Qtà '+o.qta,o.fornitore,o.costo&&eur(o.costo)].filter(Boolean).join(' · '))}</span></div>${g!=='arrivato'?`<button class="sm" data-a="avanza" data-id="${o.id}">${g==='da ordinare'?'Ordinato':'Arrivato'}</button>`:''}<button class="sm g" data-a="editOrd" data-id="${o.id}">Modifica</button><div class="row">${dgOrderLinks(o)}</div></div>`).join('')||'<p class="mute">Niente qui.</p>'}</div></div>`}).join('')}</div>`};
 
 V.chat=()=>{const others=CL.profili.filter(p=>p.id!==me());
- return mhead()+`<div class="chatwrap card"><div class="chathead">${others.map(p=>`<div class="who">${uav(p.id,'m')}<div><b>${esc(p.nome)}</b><small data-pres="${esc(p.id)}" class="${online(p.id)?'on':''}">${presTxt(p.id)}</small></div></div>`).join('')||'<b>Chat del team</b>'}<span class="sp"></span><label class="btnlike sm" title="Invia una foto">📷 Foto<input type="file" accept="image/*" id="chatFoto" hidden></label></div>
+ return mhead()+healthPanel()+`<div class="chatwrap card"><div class="chathead">${others.map(p=>`<div class="who">${uav(p.id,'m')}<div><b>${esc(p.nome)}</b><small data-pres="${esc(p.id)}" class="${online(p.id)?'on':''}">${presTxt(p.id)}</small></div></div>`).join('')||'<b>Chat del team</b>'}<span class="sp"></span><label class="btnlike sm" title="Invia una foto">📷 Foto<input type="file" accept="image/*" id="chatFoto" hidden></label></div>
  <div class="chatbox" id="chatList" aria-live="polite">${chatHtml()}</div>
  <div class="quick">${['👍','Ok, ci penso io','Arrivo','Chiamami','Fatto ✅','Cliente in arrivo 🐶'].map(q=>`<button class="sm" data-a="chatQ" data-t="${esc(q)}">${esc(q)}</button>`).join('')}</div>
  <div class="row" style="padding:8px 12px">${dgContact("WhatsApp ufficiale · 352 030 6782")}${dgStaff("Dama Zampa interno","Hai un nuovo messaggio nella chat del team.")}</div><form id="chatF" class="chatin"><textarea id="chatT" rows="1" placeholder="Scrivi al team…" maxlength="2000" aria-label="Messaggio"></textarea><button class="p" aria-label="Invia">➤</button></form></div>`};
@@ -1017,7 +1106,7 @@ V.stats=()=>{const per=UI.sp||'mese',d=today(),y=d.slice(0,4),m=d.slice(0,7),c=c
  <div class="card"><h3>Lavori completati per operatore</h3><div class="mini" style="margin-top:8px">${Object.entries(perOp).sort((a,b)=>b[1]-a[1]).map(([k,v])=>{const p=profByName(k);return`<div class="it">${p?uav(p.id,'s'):''}<div class="grow"><b>${esc(k)}</b></div><b>${v}</b></div>`}).join('')||'<p class="mute" style="margin:0">—</p>'}</div></div>
  <div class="card"><h3>Soglia del forfettario ${y}</h3><p class="mute" style="margin:6px 0 10px">Incassato nell’anno ${eur(anno)} su ${eur(soglia)} (${pc.toLocaleString('it-IT',{maximumFractionDigits:1})}%). Il valore della soglia si cambia in Personalizza; per i conti fiscali fa fede il commercialista.</p><div class="prog ${pc>=90?'warn':''}"><i style="width:${pc.toFixed(1)}%"></i></div></div></div>`};
 V.impostazioni=()=>{const c=cfg(),io=prof(me())||AUTH.user||{},t=c.tema||'zampa';
- return head('Personalizza app','Profilo, colori, loghi, orari, messaggi e team. Ogni modifica arriva subito su tutti i dispositivi.')+
+ return head('Personalizza app','Profilo, colori, loghi, orari, messaggi e team. Ogni modifica arriva subito su tutti i dispositivi.')+healthPanel()+
  `<div class="pz">
  <div class="card"><h3>Il tuo profilo</h3><div class="row" style="gap:14px;margin-top:10px">${uav(me(),'xl')}<div><b style="font-size:22px">${esc(io.nome||'')}</b><p class="mute" style="margin:2px 0 0">Amministratore · <span data-pres="${esc(me())}" class="on">online</span></p></div></div>
  <p class="mute" style="margin:16px 0 6px">Immagine del profilo</p><div class="row">${[['sinistra','Logo, sinistra'],['destra','Logo, destra'],['iniziali','Iniziale']].map(([k,n])=>`<button class="avopt ${io.avatar===k||(!io.avatar&&k==='iniziali')?'on':''}" data-a="setAv" data-v="${k}">${k==='iniziali'?`<span class="uav m" style="--uc:${esc(io.colore||'var(--vi)')}"><b>${esc((io.nome||'?').slice(0,1).toUpperCase())}</b></span>`:`<span class="uav m"><img src="/public/av-${k}.webp" alt=""></span>`}<small>${n}</small></button>`).join('')}<label class="avopt ${/^\/media\//.test(io.avatar||'')?'on':''}">${/^\/media\//.test(io.avatar||'')?`<span class="uav m"><img src="${esc(io.avatar)}" alt=""></span>`:'<span class="uav m"><b>📷</b></span>'}<small>La tua foto</small><input type="file" accept="image/*" id="avFile" hidden></label></div>
@@ -1027,7 +1116,7 @@ V.impostazioni=()=>{const c=cfg(),io=prof(me())||AUTH.user||{},t=c.tema||'zampa'
  <div class="row" style="margin-top:16px"><button class="d" data-a="esci">Esci da questo dispositivo</button></div></div>
 
  <div class="card"><h3>Tema dei colori</h3><p class="mute" style="margin:6px 0 10px">Cambia l’aspetto dell’app per tutto il team.</p><div class="temi">${TEMI.map(([k,n,a,b])=>`<button class="tema ${t===k?'on':''}" data-a="setTema" data-v="${k}" style="--a:${a};--b:${b}"><i></i>${n}</button>`).join('')}</div>
- <h3 style="margin-top:20px">Loghi</h3><div class="loghi">${[['logoZampa','Dama Zampa',logoG(),'Logo ufficiale'],['stemmaAdd','Addestramento',logoT(),'Stemma della sezione']].map(([k,n,u,d])=>`<div class="logo-b"><img src="${esc(u)}" alt="${n}"><b>${n}</b><small>${d}</small></div>`).join('')}</div></div>
+ <h3 style="margin-top:20px">Loghi</h3><div class="loghi">${[['logoZampa','Dama Zampa',logoG(),'Logo ufficiale'],['pet','Icona app','/public/zampa-icon-512.png?v=pet1','Cane e gatto'],['stemmaAdd','Addestramento',logoT(),'Stemma senza testo'],['paw','Notifiche','/public/zampa-badge.png?v=dz2','Zampa monocromatica']].map(([k,n,u,d])=>`<div class="logo-b"><img src="${esc(u)}" loading="lazy" decoding="async" alt="${n}"><b>${n}</b><small>${d}</small><a href="${esc(u)}" download="Dama-Zampa-${k}.${u.includes('.webp')?'webp':'png'}" aria-label="Scarica ${n}">Scarica</a></div>`).join('')}</div></div>
 
  ${dgOfficialCard()}<div class="card"><h3>Messaggio di benvenuto WhatsApp</h3><p>${esc(DG_GREETING)}</p><p class="mute">Copia questo testo nel messaggio di benvenuto di WhatsApp Business. L’invio automatico e i gruppi non sono ancora collegati.</p><button type="button" class="sm" data-copy-greeting>Copia messaggio</button></div><form id="cfgF" class="card" style="display:grid;gap:14px"><h3>Attività</h3><div class="f2"><label>Nome attività<input name="nomeAttivita" value="${esc(c.nomeAttivita||'Dama Zampa')}" maxlength="60"></label><label>Apertura<input type="time" name="apre" value="${c.apre}" step="1800"></label><label>Chiusura<input type="time" name="chiude" value="${c.chiude}" step="1800"></label><label>Slot dell’agenda<select name="passo"><option value="30" ${c.passo==30?'selected':''}>30 minuti</option><option value="60" ${c.passo==60?'selected':''}>1 ora</option></select></label><label>Soglia forfettario €<input type="number" name="soglia" value="${+c.soglia||85000}" step="1000" min="0"></label></div>
  <label>Operatori in agenda (uno per riga, vuoto = i profili del team)<textarea name="operatori" placeholder="${esc(CL.profili.map(p=>p.nome).join('\n'))}">${esc((c.operatori||[]).join('\n'))}</textarea></label>
@@ -1040,8 +1129,8 @@ V.impostazioni=()=>{const c=cfg(),io=prof(me())||AUTH.user||{},t=c.tema||'zampa'
  <div class="card"><h3>Team</h3><p class="mute" style="margin:6px 0 10px">Ogni persona ha il suo profilo amministratore con PIN personale.</p><div class="mini">${CL.profili.map(p=>`<div class="it">${uav(p.id,'s')}<div class="grow"><b>${esc(p.nome)}${p.id===me()?' (tu)':''}</b><small data-pres="${esc(p.id)}" class="${p.id===me()||online(p.id)?'on':''}">${presTxt(p.id)}</small></div>${p.id!==me()?`<button class="sm" data-a="pinAltro" data-id="${esc(p.id)}">Nuovo PIN</button><button class="sm g d" data-a="delUtente" data-id="${esc(p.id)}">Elimina</button>`:''}</div>`).join('')}</div><button class="sm gd" style="margin-top:12px" data-a="addUtente">+ Aggiungi persona</button></div>
 
  <div class="card"><h3>App e dati</h3><div class="mini" style="margin-top:8px">
- <div class="it"><span class="cdot" data-cloud="${CL.state}"></span><div class="grow"><b>Cloud</b><small><span data-cloudtxt>${esc(cloudShort())}</span>${CL.last?' · ultimo controllo '+ago(CL.last+CL.skew):''} · si aggiorna in tempo reale e ogni 10 secondi</small></div><button class="sm" data-a="syncOra">Aggiorna ora</button></div>
- <div class="it"><div class="grow"><b>Versione dell’app</b><small>${APP_VERSION} · si aggiorna da sola su tutti i dispositivi, senza reinstallare</small></div><button class="sm" data-a="checkUpd">Controlla</button></div>
+ <div class="it"><span class="cdot" data-cloud="${CL.state}"></span><div class="grow"><b>Cloud</b><small><span data-cloudtxt>${esc(cloudShort())}</span>${CL.last?' · ultimo controllo '+ago(CL.last+CL.skew):''} · in tempo reale, con verifica periodica</small></div><button class="sm" data-a="syncOra">Aggiorna ora</button></div>
+ <div class="it"><div class="grow"><b>Versione dell’app</b><small>${APP_VERSION} · gli aggiornamenti si applicano quando hai finito di lavorare</small></div><button class="sm" data-a="checkUpd">Controlla</button></div>
  <div class="it"><div class="grow"><b>Notifiche della chat</b><small>${esc(notifTxt())}</small></div>${'Notification'in window&&Notification.permission==='default'?'<button class="sm" data-a="notif">Attiva</button>':''}</div>
  <div class="it"><div class="grow"><b>Condividi app</b><small>Invia il link su WhatsApp, senza dati o PIN.</small></div><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">↗ Condividi su WhatsApp</button></div>
  <div class="it"><div class="grow"><b>App sul telefono</b><small>${esc(installTxt())}</small></div>${UI.bip?'<button class="sm" data-a="install">Installa</button>':''}</div>
@@ -1301,7 +1390,7 @@ function extraActions(b,a,id){const T=UI.ticket;const X={
  delUtente:async()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Conferma';return}try{const j=await rpc('/api/utenti',{azione:'elimina',id});CL.profili=j.profili;mirror();render();toast('Profilo eliminato')}catch(e){toast(e.message)}},
  esci:()=>{$('#more').classList.remove('open');esci()},
  syncOra:async()=>{await syncNow();toast(CL.state==='ok'?'Tutto aggiornato':cloudTxt());render()},
- checkUpd:async()=>{await checkVersion();if(!newVer)toast('Hai già l’ultima versione ('+APP_VERSION+')')},
+ checkUpd:async()=>{const ok=await checkVersion(true);if(!ok)toast('Verifica non riuscita. Controlla la rete e riprova.');else if(!newVer)toast('Versione aggiornata · '+APP_VERSION)},
  updNow:()=>tryReload(true),
  notif:async()=>{try{const p=await Notification.requestPermission();toast(p==='granted'?'Notifiche attive':'Notifiche non attivate');render()}catch(e){}},
  install:async()=>{if(UI.bip){UI.bip.prompt();try{await UI.bip.userChoice}catch(e){}UI.bip=null;render()}},
@@ -1339,19 +1428,29 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();UI.bip=e;if
 let started=false;
 function start(){startEvents();if(started){render();syncNow();return}started=true;
  render();syncNow();
- setInterval(()=>{if(!document.hidden&&AUTH.token)syncNow()},10000);
- setInterval(checkVersion,10000);
+ setInterval(()=>{
+  if(document.hidden||!AUTH.token||CL.busy)return;
+  // Con il flusso eventi attivo riceviamo subito le modifiche, anche senza interrogare il server.
+  if(CL.pending.length||es?.readyState!==1||Date.now()-CL.last>=55000)syncNow()
+ },10000);
  setInterval(()=>{if(!document.hidden&&AUTH.token&&['oggi','impostazioni','chat'].includes(view()))paintPres()},20000);
  setInterval(()=>{if(newVer)tryReload()},15000)}
+let lastWake=-Infinity;
+function wake(){
+ if(document.hidden||Date.now()-lastWake<750)return;
+ lastWake=Date.now();checkVersion();
+ if(AUTH.token){syncSoon(60);startEvents();if(view()==='chat')segnaLetti()}
+}
 function boot(){try{const u=JSON.parse(sessionStorage.getItem('dg.ui')||'null');if(u){Object.assign(UI,u);sessionStorage.removeItem('dg.ui')}}catch(e){}
  applyTheme();
- if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{})}).catch(()=>{});
- ['focus','online','pageshow'].forEach(ev=>window.addEventListener(ev,()=>{checkVersion();if(AUTH.token){syncNow();startEvents()}}));
- document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkVersion();if(AUTH.token){syncNow();startEvents();if(view()==='chat')segnaLetti()}}});
+ if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>{});
+ setInterval(()=>{if(!document.hidden&&Date.now()>=nextCheck)checkVersion()},60000);
+ ['focus','online','pageshow'].forEach(ev=>window.addEventListener(ev,wake));
+ document.addEventListener('visibilitychange',wake);
  window.addEventListener('offline',()=>setCloud('off'));
  $('#dlg').addEventListener('close',()=>{if(newVer)setTimeout(tryReload,400)});
  document.addEventListener('focusout',()=>{if(newVer)setTimeout(()=>{if(!busyUI())tryReload()},600)});
- checkVersion();
+ lastWake=Date.now();checkVersion();
  if(AUTH.token)start();else showLogin()}
 boot();
 }

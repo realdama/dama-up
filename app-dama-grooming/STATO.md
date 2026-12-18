@@ -30,9 +30,9 @@ in tempo reale su tutti i dispositivi. È l'unica versione vera dell'app.
 
 ## Cosa c'è
 - Accesso: scegli il profilo (Manuel o Christian, entrambi amministratori) e il PIN. Dopo resta collegato.
-- Cloud: ogni modifica parte subito; gli altri dispositivi la ricevono in tempo reale e comunque ogni 10 secondi.
+- Cloud: ogni modifica parte subito; gli altri dispositivi la ricevono in tempo reale con controllo ogni minuto se gli eventi sono collegati e ogni 10 secondi se manca il collegamento in tempo reale.
   Offline le modifiche restano sul telefono e partono appena torna la rete.
-- Aggiornamento automatico: ogni 10 secondi controlla `/version.json`; se c'è una versione nuova si ricarica da sola
+- Aggiornamento automatico: la sincronizzazione segnala la versione e ogni 12 ore la pagina attiva ricontrolla anche `/version.json`. se c'è una versione nuova si ricarica da sola
   (se c'è un modulo aperto aspetta e mostra un avviso). Mai reinstallare.
 - Oggi (saluto, prossimo cliente, promo attive, team online, richiami, compleanni, ultime attività), Agenda, Cassa (toelettatura,
   lezioni a tariffa oraria, prodotti con scorte, promo con un tocco), Chat interna (foto, letto/inviato, notifiche e badge),
@@ -76,9 +76,14 @@ in tempo reale su tutti i dispositivi. È l'unica versione vera dell'app.
 - Locandina: è quella originale ricolorata (viola → arancio, stessa luminosità) con intestazione nuova (logo, scritta del logo,
   servizi, tricolore) e corretto "dell'animale". Prezzi e razze invariati.
 
-## Report ogni 12 ore
-Attività pianificata "Report Dama Grooming ogni 12 ore" (7:34 e 19:34 ora di Roma): legge `/api/stato` e lo stato del deploy
-e manda il riepilogo nella chat di Claude.
+## Controlli interni ogni 12 ore
+
+Il server esegue un controllo iniziale e riparte dall’orario registrato dopo ogni riavvio.
+Verifica nome, formati delle icone, lettura dell’archivio e presenza di una copia recente.
+Esegue PRAGMA optimize e conserva gli ultimi 14 riepiloghi nella tabella meta. Non copia i testi della chat.
+In Oggi, Chat e Personalizza si leggono i messaggi di servizio alla sincronizzazione, anche alla riapertura.
+Non usa servizi di IA, non esegue pubblicazioni automatiche e non invia SMS o messaggi WhatsApp.
+La distribuzione del codice resta quella dell'app esistente su Railway.
 
 ## Come provare in locale
 ```

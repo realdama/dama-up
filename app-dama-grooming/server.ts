@@ -2,6 +2,7 @@
 // Login con profili e PIN, sincronizzazione dei dati tra tutti i dispositivi,
 // eventi in tempo reale, foto, backup automatici e riepilogo per il report delle 12 ore.
 import { Database } from "bun:sqlite";
+import { maintenance } from "./maintenance.ts";
 import { mkdirSync, existsSync, readdirSync, statSync, unlinkSync } from "node:fs";
 import { join, extname } from "node:path";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
@@ -27,6 +28,7 @@ const db = new Database(join(DATA, "grooming.sqlite"), { create: true });
 db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=5000;
 CREATE TABLE IF NOT EXISTS docs(c TEXT NOT NULL, id TEXT NOT NULL, seq INTEGER NOT NULL, v TEXT, del INTEGER NOT NULL DEFAULT 0, by TEXT, ts INTEGER NOT NULL, PRIMARY KEY(c,id));
 CREATE INDEX IF NOT EXISTS docs_seq ON docs(seq);
+CREATE INDEX IF NOT EXISTS dz_chat_ts ON docs(ts) WHERE c='chat' AND del=0;
 CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, nome TEXT NOT NULL, pin TEXT NOT NULL, avatar TEXT, colore TEXT, ruolo TEXT NOT NULL DEFAULT 'admin', ord INTEGER NOT NULL DEFAULT 0, creato INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions(h TEXT PRIMARY KEY, user TEXT NOT NULL, exp INTEGER NOT NULL, device TEXT, creato INTEGER NOT NULL, seen INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS attempts(k TEXT PRIMARY KEY, n INTEGER NOT NULL, reset INTEGER NOT NULL);
@@ -206,7 +208,6 @@ function rebrandZampa() {
     console.error("Marchio Dama Zampa: non applicato, dati invariati", e);
   }
 }
-rebrandZampa();
 
 function applyChanges(changes: any[], user: string) {
   const now = Date.now();
@@ -256,7 +257,7 @@ async function sync(req: Request, s: any) {
   return json({
     epoch: EPOCH, reset, more, seq: more ? rows[rows.length - 1].seq : SEQ, docs,
     ok: res.ok, bad: res.bad, now: Date.now(), versione: VERSION,
-    profili: users().map(pubUser), presenza: presence(), io: s.user,
+    profili: users().map(pubUser), presenza: presence(), io: s.user, controlli: checks.updates(b.lastCheck),
   });
 }
 
@@ -345,6 +346,7 @@ function backup() {
   } catch (e) { console.error("Backup non riuscito", e); }
 }
 backup();
+rebrandZampa();
 setInterval(backup, 3 * 3600000);
 setInterval(() => { try { db.query("DELETE FROM attempts WHERE reset < ?").run(Date.now()); db.query("DELETE FROM sessions WHERE exp < ?").run(Date.now()); } catch {} }, 3600000);
 
@@ -355,11 +357,21 @@ const indexSrc = await Bun.file(join(ROOT, "index.html")).text();
 const swSrc = await Bun.file(join(ROOT, "sw.js")).text();
 const manifest = await Bun.file(join(ROOT, "manifest.json")).text();
 try { JSON.parse(manifest); } catch (e) { console.error("ERRORE: manifest.json non valido: il telefono non aggiorna nome e icona dell'app", e); }
-const serverSrc = await Bun.file(import.meta.path).text();
+const serverSrc = (await Bun.file(import.meta.path).text()) + (await Bun.file(join(ROOT, "maintenance.ts")).text());
 const pubFiles = existsSync(PUB) ? readdirSync(PUB) : [];
 const VERSION = sha(indexSrc + swSrc + manifest + serverSrc + pubFiles.map((f) => f + ":" + statSync(join(PUB, f)).size).join("|")).slice(0, 12);
 const HTML = indexSrc.replaceAll("__VERSION__", VERSION);
 const SW = swSrc.replaceAll("__VERSION__", VERSION);
+const checks = maintenance({
+  db, get: metaGet, set: metaSet, version: VERSION, assets: PUB, html: HTML, manifest, backups: BACKUP, day: romeDay,
+  publish: () => {
+    const message = enc.encode("event: manutenzione\ndata: pronto\n\n");
+    for (const [stream] of listeners) {
+      try { stream.enqueue(message); } catch { listeners.delete(stream); }
+    }
+  }
+});
+checks.run();
 
 const SEC: Record<string, string> = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "SAMEORIGIN", "Permissions-Policy": "camera=(self), microphone=(), geolocation=()" };
 const NOSTORE = { ...SEC, "Cache-Control": "no-store, max-age=0, must-revalidate" };

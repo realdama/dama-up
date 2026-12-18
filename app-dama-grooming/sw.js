@@ -2,10 +2,14 @@
 const V = "__VERSION__";
 const C = "dg-" + V;
 const MEDIA = "dg-media";
-const CORE = ["/", "/manifest.json", "/public/zampa-logo.webp", "/public/zampa-addestramento.webp", "/public/zampa-icon-192.png?v=pet1", "/public/zampa-apple-touch-icon.png?v=pet1", "/public/zampa-icon-512.png?v=pet1", "/public/zampa-favicon.png?v=pet1", "/public/av-sinistra.webp", "/public/av-destra.webp"];
+const CORE = ["/", "/manifest.json", "/public/zampa-logo.webp?v=dz2", "/public/zampa-addestramento.webp?v=dz2", "/public/zampa-icon-192.png?v=pet1", "/public/zampa-apple-touch-icon.png?v=pet1", "/public/zampa-badge.png?v=dz2", "/public/zampa-favicon.png?v=pet1", "/public/av-sinistra.webp", "/public/av-destra.webp"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(C).then((c) => c.addAll(CORE)).catch(() => {}).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(C).then(async c=>{
+    await c.add(new Request("/",{cache:"reload"}));
+    await Promise.allSettled(CORE.slice(1).map(path=>c.add(new Request(path,{cache:"reload"}))));
+    await self.skipWaiting();
+  }));
 });
 
 self.addEventListener("activate", (e) => {
@@ -26,7 +30,7 @@ self.addEventListener("fetch", (e) => {
   if (p.startsWith("/api/") || p === "/version.json" || p === "/sw.js" || p === "/health" || p.endsWith(".pdf")) return;
   // pagina: prima la rete (così si vede sempre l'ultima versione), copia di riserva per l'offline
   // (locandina o foto aperte a tutto schermo non devono prendere il posto della pagina nella copia offline)
-  if (r.mode === "navigate" && !p.startsWith("/public/") && !p.startsWith("/media/")) {
+  if (r.mode === "navigate" && (p === "/" || p === "/index.html")) {
     e.respondWith(
       fetch(r, { cache: "no-store" })
         .then((res) => { if (res.ok) { const cp = res.clone(); caches.open(C).then((c) => c.put("/", cp)); } return res; })
@@ -45,12 +49,18 @@ self.addEventListener("fetch", (e) => {
     }));
     return;
   }
-  // loghi e icone: copia veloce, aggiornata in sottofondo
+  // Le immagini del marchio sono legate alla versione e si scaricano una sola volta.
   if (p.startsWith("/public/") || p === "/logo.webp" || p === "/manifest.json") {
     e.respondWith(caches.open(C).then(async (c) => {
       const hit = await c.match(r);
-      const net = fetch(r).then((res) => { if (res.ok) c.put(r, res.clone()); return res; }).catch(() => hit);
-      return hit || net;
+      if (hit && p.startsWith("/public/") && (u.searchParams.has("v") || p.startsWith("/public/av-"))) return hit;
+      try {
+        const res = await fetch(r);
+        if (res.ok) { try { await c.put(r, res.clone()); } catch {} }
+        return res.ok ? res : hit || res;
+      } catch {
+        return hit || new Response("Offline", {status:503});
+      }
     }));
   }
 });
