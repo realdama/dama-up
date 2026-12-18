@@ -83,3 +83,9 @@ L'hash si crea con `bun -e 'console.log(await Bun.password.hash("111111"))'`. Po
 - Notifiche push anche ad app chiusa (Web Push con chiavi VAPID).
 - WhatsApp Business API per promemoria automatici.
 - Prezzi gatti da inserire (il listino ricevuto ha solo i cani).
+
+
+## Dama Zampa · 18 dicembre 2026
+- Il logo integrale resta all’accesso. L’icona per smartphone e desktop raffigura il cane e il gatto senza testo. Il nome tecnico del progetto e le chiavi dei dati restano invariati.
+- Listino e promo mostra due listini. Ogni pulsante Modifica prezzi apre il modulo del singolo servizio. I prezzi salvati alimentano le anteprime, i PNG da condividere, la stampa e i nuovi preventivi. Le locandine statiche precedenti sono da considerare storiche.
+- Agenda riassume gli importi previsti senza le assenze e le somme pagate o da saldare sugli scontrini della data selezionata. Un saldo registrato più tardi viene attribuito al giorno dello scontrino.

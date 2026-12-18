@@ -7,12 +7,12 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#000000",
   "theme_color": "#000000",
   "icons": [
-    { "src": "/public/zampa-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/public/zampa-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/public/zampa-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/public/zampa-icon-192.png?v=pet1", "/public/zampa-apple-touch-icon.png?v=pet1", "/public/zampa-icon-512.png?v=pet1", "/public/zampa-favicon.png?v=pet1", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/public/zampa-icon-512.png?v=pet1", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/public/zampa-icon-maskable-512.png?v=pet1", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

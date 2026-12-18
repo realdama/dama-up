@@ -163,20 +163,21 @@ const since = db.query("SELECT c, id, seq, v, del, by, ts FROM docs WHERE seq > 
 /* Nuovo marchio Dama Zampa (dicembre 2026): una volta sola aggiorna la configurazione salvata.
    Nome dell'attività e testi dei messaggi passano da "Dama Grooming"/"Dama Training" a "Dama Zampa",
    il tema viola o arancio diventa il tema "zampa" (nero, arancio e argento come il logo). Gli altri temi scelti restano. */
+function brandConfig(v: any) {
+  for (const k of ["nomeAttivita","msgPromemoria","msgRichiamo","msgAuguri"]) {
+    if (typeof v[k] === "string")
+      v[k] = v[k].replace(/\bdama\s+(?:grooming|training)\b/gi, (s: string) => s === s.toUpperCase() ? "DAMA ZAMPA" : "Dama Zampa");
+  }
+  return v;
+}
 function rebrandZampa() {
-  const marker = "brand_zampa_20261218";
+  const marker = "brand_zampa_20261218_v2";
   if (metaGet(marker)) return;
-  const swap = (x: any): any => {
-    if (typeof x === "string") return x.startsWith("data:") ? x : x.replaceAll("DAMA GROOMING", "DAMA ZAMPA").replaceAll("Dama Grooming", "Dama Zampa").replaceAll("Dama Training", "Dama Zampa");
-    if (Array.isArray(x)) return x.map(swap);
-    if (x && typeof x === "object") return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, swap(v)]));
-    return x;
-  };
   try {
     db.transaction(() => {
       const cur = getDoc.get("config", "cfg") as any;
       if (cur && !cur.del && cur.v) {
-        const v = swap(JSON.parse(cur.v));
+        const v = brandConfig(JSON.parse(cur.v));
         if (!v.nomeAttivita) v.nomeAttivita = "Dama Zampa";
         if (!v.tema || v.tema === "viola" || v.tema === "arancio") v.tema = "zampa";
         const str = JSON.stringify(v);
@@ -211,6 +212,7 @@ function applyChanges(changes: any[], user: string) {
       else if (cur && cur.del && ch.full !== true) { ok.push(k); continue; } // eliminato da un altro dispositivo: vince l'eliminazione
       else v = { ...p };
       v.id = ch.id; v.by = user;
+      if (ch.c === "config" && ch.id === "cfg") brandConfig(v);
       const str = JSON.stringify(v);
       if (str.length > 2_000_000) { bad.push(k); continue; }
       if (cur && !cur.del && cur.v === str) { ok.push(k); continue; }
@@ -477,7 +479,7 @@ const server = Bun.serve({
       if (p === "/" || p === "/index.html") return new Response(HTML, { headers: { ...NOSTORE, "Content-Type": "text/html; charset=utf-8" } });
       if (p === "/sw.js") return new Response(SW, { headers: { ...NOSTORE, "Content-Type": "text/javascript; charset=utf-8", "Service-Worker-Allowed": "/" } });
       if (p === "/manifest.json") return new Response(manifest, { headers: { ...NOSTORE, "Content-Type": "application/manifest+json" } });
-      if (p === "/logo.webp") return file(join(ROOT, "logo.webp"), "public, max-age=3600");
+      if (p === "/logo.webp") return file(join(PUB, "zampa-logo.webp"), "public, max-age=3600");
       if (p === "/favicon.ico" || p === "/favicon.png") return file(join(PUB, "zampa-favicon.png"), "public, max-age=86400");
       if (p === "/apple-touch-icon.png" || p === "/apple-touch-icon-precomposed.png") return file(join(PUB, "zampa-apple-touch-icon.png"), "public, max-age=86400");
       if (p.startsWith("/public/")) {

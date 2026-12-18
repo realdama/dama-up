@@ -9,15 +9,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dama Zampa">
 <link rel="manifest" href="/manifest.json">
-<link rel="apple-touch-icon" href="/public/zampa-apple-touch-icon.png">
-<link rel="icon" type="image/png" href="/public/zampa-favicon.png">
+<link rel="apple-touch-icon" href="/public/zampa-apple-touch-icon.png?v=pet1">
+<link rel="icon" type="image/png" href="/public/zampa-favicon.png?v=pet1">
 <title>Dama Zampa</title>
 <meta name="description" content="Dama Zampa · addestramento e toelettatura, pet therapy · gestionale del team">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dama Zampa">
 <meta property="og:title" content="Dama Zampa">
 <meta property="og:description" content="Addestramento e toelettatura · gestionale del team">
-<meta property="og:image" content="https://app-production-4073aa21.up.railway.app/public/zampa-icon-512.png">
+<meta property="og:image" content="https://app-production-4073aa21.up.railway.app/public/zampa-icon-512.png?v=pet1">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -316,6 +316,56 @@ aside a span{flex:1}
 @media(max-width:900px){.chatbox{height:calc(100dvh - 400px)}.tars{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.tar b{font-size:19px}}
 @media(max-width:600px){.pinpad{grid-template-columns:repeat(3,70px)}.pinpad button{height:70px}.loghi{grid-template-columns:1fr 1fr}.split .sr{grid-template-columns:96px 1fr auto}}
 .toast{top:calc(12px + env(safe-area-inset-top));bottom:auto;z-index:60;max-width:calc(100vw - 24px);width:max-content;text-align:center}
+/* Dama Zampa · area di accesso, agenda e listini */
+.login{background:radial-gradient(ellipse at 18% 44%,#3b1a09 0,transparent 42%),radial-gradient(ellipse at 90% 100%,#1d1714,transparent 36%),#090909;color:#fff}
+.login .lg-logo{animation:none;filter:drop-shadow(0 14px 28px #0009);width:min(63vw,255px)}
+.lg-home{display:grid;align-items:center;width:min(100%,1040px);gap:22px;justify-items:center}
+.lg-identity,.lg-access{display:grid;justify-items:center;text-align:center;gap:12px;width:min(100%,460px)}
+.lg-home .lg-q{font-size:clamp(32px,3vw,46px);margin:0;color:#fff}
+.lg-home .lg-s,.lg-home .lg-v,.lg-home .pcard small{color:#d7ccc4}
+.lg-home .lg-who{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:12px 0}
+.lg-home .pcard{background:linear-gradient(145deg,#272423,#111113);color:#fff;border:1px solid #49423b;box-shadow:0 10px 24px #0004;gap:10px;padding:24px 6px 18px;transition:border-color .15s,background .15s}
+.lg-home .pcard:hover,.lg-home .pcard:focus-visible{border-color:#ff8832;background:linear-gradient(145deg,#3b2b1d,#141212)}
+.lg-home .uav.xl{width:clamp(80px,22vw,126px);height:auto;aspect-ratio:1;border:3px solid #111;box-shadow:0 0 0 2px #ff8529}
+.lg-home .pcard b{overflow-wrap:anywhere;line-height:1.05}.lg-home .pcard small{font-weight:500;font-size:14px}
+.lg-home .lg-v{margin:0;font-size:13px}.lg-home .lg-links{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+.lg-home .lg-tag{color:#ff993f;font-size:13px;letter-spacing:2.5px;font-weight:800;text-transform:uppercase}
+.lg-home .lg-links :is(button,a){color:#f5eee7;background:#1a1919;border:1px solid #51453c;box-shadow:none}
+.lg-home .lg-links :is(button,a):hover{border-color:#ff8832}
+@media(min-width:840px){.lg-home{grid-template-columns:1fr 1.12fr;gap:0}.lg-home .lg-logo{width:min(41vw,435px,69vh)}.lg-home .lg-access{border-left:1px solid #ffffff24;padding:20px 2vw 20px 5vw;width:100%}}
+@media(max-height:740px) and (max-width:839px){.lg-home .lg-logo{width:min(44vw,28vh)}.lg-home .lg-who{margin:4px 0}.lg-home,.lg-home .lg-access{gap:9px}.lg-home .pcard{padding:14px 4px}}
+.tabs{flex-wrap:wrap;overflow:visible}.tabs button{padding:10px 13px}
+.rateLinks{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin:0 0 20px}
+.rateLinks button{display:flex;gap:14px;padding:14px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);box-shadow:none;border-radius:20px}
+.rateLinks button:hover{border-color:var(--vi)}.rateLinks img,.sheetHead img{border-radius:50%;flex:none}
+.rateLinks span{flex:1}.rateLinks b,.rateLinks small{display:block}.rateLinks small{color:var(--mute);font-weight:500}.rateLinks i{font:500 28px sans-serif;color:var(--vi)}
+.rateView{display:grid;gap:18px;grid-template-columns:1.25fr 1fr;align-items:start}
+.sheetHead{display:flex;align-items:center;gap:14px}.sheetHead small{color:var(--vi);font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.sheetHead h2{font-size:clamp(26px,3vw,40px);margin:4px 0 0}.rateView .row{margin-top:16px}
+.sheetData,.sheetPrint{padding:clamp(12px,1.3vw,24px)}
+.sheetData h3{margin-bottom:10px}
+.sheetPrint canvas{width:100%;height:auto;display:block;margin-top:16px;border:1px solid var(--line);border-radius:14px}
+.sheetPrint p{margin:12px 0 0;font-size:14px}
+.rateTable{width:100%;min-width:0;font-size:clamp(14px,1.24vw,17px);border-collapse:collapse;font-variant-numeric:tabular-nums}
+.rateTable :is(th,td){padding:12px 6px;text-align:right;white-space:normal;line-height:1.25;letter-spacing:0;text-transform:none;font-size:inherit}
+.rateTable th:first-child{text-align:left}.rateTable tbody th{color:var(--ink);font-weight:600;background:none;border-bottom:1px solid var(--line)}
+.rateTable thead th{color:var(--vi);font-weight:700}
+.rateNotes{margin:16px 0;border-left:3px solid var(--vi);padding:3px 0 3px 15px}
+.rateNotes p{font-size:15px;margin:5px 0;line-height:1.36}
+.dayBook{border:1px solid var(--line);border-radius:18px;padding:15px 19px;margin:0 0 18px;background:var(--panel)}
+.dayBook .row b{font-size:18px;text-transform:capitalize}.dayBook .row button{min-width:42px}
+.dayBook dl{display:grid;grid-template-columns:repeat(5,1fr);margin:12px 0 8px;gap:12px}
+.dayBook :is(dt,small){color:var(--mute)}.dayBook dt{font-size:14px}
+.dayBook dd{font-size:clamp(20px,2.1vw,28px);font-weight:700;margin:0;line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.dayBook dl div:nth-child(4) dd{color:var(--ok)}.dayBook dl div:last-child dd{color:var(--vi)}
+@media(max-width:1190px){.rateView{grid-template-columns:1fr}.sheetPrint canvas{max-width:630px;margin-inline:auto}}
+@media(max-width:660px){.dayBook dl{grid-template-columns:repeat(6,1fr)}.dayBook dl div{grid-column:span 2}.dayBook dl div:nth-child(-n+2){grid-column:span 3}.dayBook{padding:12px}.dayBook dd{font-size:18px}.rateLinks{grid-template-columns:1fr}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tabs button{font-size:15px;padding:10px 3px}.rateTable :is(th,td){padding:10px 2px}.rateTable .rateSep{font-size:0;display:block}.sheetHead img{width:58px;height:58px}.sheetHead{gap:9px}.sheetHead h2{font-size:25px}.sheetHead small{font-size:12px}}
+@media print{
+ body:has(#rateCanvas),body:has(#rateCanvas) :is(.app,main,.rateView,.sheetPrint){display:block!important;background:white!important;margin:0!important;padding:0!important;min-height:0!important;border:none!important;box-shadow:none!important;overflow:visible!important}
+ body:has(#rateCanvas)>:not(.app),body:has(#rateCanvas) aside,main:has(#rateCanvas)>:not(.rateView),.rateView>.sheetData,.sheetPrint>:not(canvas){display:none!important}
+ #rateCanvas{width:auto!important;height:auto!important;max-width:100%!important;max-height:94vh!important;border:none;margin:0 auto;border-radius:0;print-color-adjust:exact}
+}
+
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -416,7 +466,7 @@ const all=c=>Object.values(S[c]||{});
 const get=(c,id)=>(S[c]||{})[id];
 const me=()=>AUTH.user?AUTH.user.id:'';
 function diff(a,b){const p={};for(const k of Object.keys(b))if(JSON.stringify(a[k])!==JSON.stringify(b[k]))p[k]=b[k];return p}
-function save(c,o,opt={}){const prev=o.id?get(c,o.id):null;o.id=o.id||uid();o.agg=nowStamp();if(!o.creato)o.creato=o.agg;o.by=me();
+function save(c,o,opt={}){if(c==='config'&&o.id==='cfg')brandCfg(o);const prev=o.id?get(c,o.id):null;o.id=o.id||uid();o.agg=nowStamp();if(!o.creato)o.creato=o.agg;o.by=me();
  const p=prev?diff(prev,o):{...o};if(prev&&!Object.keys(p).some(k=>k!=='agg'&&k!=='by'))return prev;
  S[c][o.id]=o;queue({c,id:o.id,p,full:!prev});if(c==='ordini'&&me()&&!o.demo){inviaMsg({testo:'[Dama Zampa interno ordini] '+(prev?'Aggiornato':'Nuovo ordine')+': '+String(o.nome||'Prodotto')+' · quantità '+String(o.qta||1)+' · '+String(o.stato||'da ordinare')})}if(!opt.silent)render();return o}
 function del(c,id,opt={}){const prev=get(c,id);if(!prev)return;delete S[c][id];queue({c,id,del:true});if(c==='ordini'&&me()&&!prev.demo)inviaMsg({testo:'[Dama Zampa interno ordini] Ordine eliminato: '+String(prev.nome||'Prodotto')});if(!opt.silent)render()}
@@ -502,7 +552,7 @@ async function showLogin(){const L=$('#login');L.hidden=false;document.body.clas
  try{const j=await rpc('/api/pubblico');LOGIN.profili=j.profili||[];LOGIN.marchio=j.marchio||{}}catch(e){LOGIN.profili=CL.profili;LOGIN.err=navigator.onLine?'Server non raggiungibile: riprova tra poco':'Sei offline: per entrare serve la rete'}
  paintLogin()}
 function paintLogin(){const L=$('#login'),m=LOGIN.marchio||{},logo='/public/zampa-logo.webp';
- if(LOGIN.step==='who'){L.innerHTML=`<div class="lg-in"><img class="lg-logo" src="${esc(logo)}" alt="Dama Zampa"><h1 class="lg-t"><span class="wm">Dama</span><span class="wm2">Zampa</span></h1><p class="lg-s">Addestramento · Toelettatura · gestionale del team</p><h2 class="lg-q">Chi sei?</h2><div class="lg-who">${LOGIN.profili.map(p=>`<button class="pcard" data-lu="${esc(p.id)}" style="--uc:${esc(p.colore||'var(--vi)')}">${uavP(p,'xl')}<b>${esc(p.nome)}</b><small>Amministratore</small></button>`).join('')||'<p class="mute">Nessun profilo disponibile.</p>'}</div>${LOGIN.err?`<p class="lg-err">${esc(LOGIN.err)}</p><button class="sm" data-lretry>Riprova</button>`:''}<button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">↗ Condividi su WhatsApp</button><p class="lg-v">☁️ Dati nel cloud, aggiornati in tempo reale su tutti i dispositivi</p><div style="margin-top:10px">${dgContact("Contattaci · 352 030 6782")}</div></div>`;return}
+ if(LOGIN.step==='who'){L.innerHTML=`<div class="lg-home"><div class="lg-identity"><img class="lg-logo" src="${esc(logo)}" alt="Dama Zampa"></div><div class="lg-access"><h1 class="lg-t"><span class="wm">Dama</span><span class="wm2">Zampa</span></h1><p class="lg-s">Addestramento · Toelettatura · Pet therapy</p><h2 class="lg-q">Scegli il tuo profilo</h2><div class="lg-who">${LOGIN.profili.map(p=>`<button class="pcard" data-lu="${esc(p.id)}" style="--uc:${esc(p.colore||'var(--vi)')}">${uavP(p,'xl')}<b>${esc(p.nome)}</b><small>Amministratore</small></button>`).join('')||'<p class="mute">Nessun profilo disponibile.</p>'}</div>${LOGIN.err?`<p class="lg-err">${esc(LOGIN.err)}</p><button class="sm" data-lretry>Riprova</button>`:''}<div class="lg-links"><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">Condividi app ↗</button>${dgContact("WhatsApp ufficiale")}</div><p class="lg-v">Area riservata al team · Accesso con PIN</p></div></div>`;return}
  const p=LOGIN.user;
  L.innerHTML=`<div class="lg-in"><button class="g sm lg-back" data-lback>‹ Cambia profilo</button>${uavP(p,'xl')}<h2 class="lg-q">Ciao ${esc(p.nome)}!</h2><p class="lg-s">Inserisci il tuo PIN di 6 cifre</p><div class="pindots ${LOGIN.err?'shake':''}" aria-label="${LOGIN.pin.length} cifre su 6">${[0,1,2,3,4,5].map(i=>`<i class="${i<LOGIN.pin.length?'on':''}"></i>`).join('')}</div><p class="lg-err" role="alert">${LOGIN.err?esc(LOGIN.err):'&nbsp;'}</p><div class="pinpad">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k===''?'<span></span>':`<button data-pk="${k}" ${LOGIN.busy?'disabled':''} aria-label="${k==='⌫'?'Cancella':k}">${k}</button>`).join('')}</div></div>`}
 function pinKey(v){if(LOGIN.busy)return;if(v==='⌫')LOGIN.pin=LOGIN.pin.slice(0,-1);else if(LOGIN.pin.length<6)LOGIN.pin+=v;LOGIN.err='';paintLogin();if(LOGIN.pin.length===6)doLogin()}
@@ -543,19 +593,23 @@ function inviaMsg(o){if(!me())return;save('chat',{da:me(),ts:new Date(Date.now()
 function avvisaMsg(list){const m=list[list.length-1],p=prof(m.da),txt=(p?p.nome+': ':'')+(m.testo||'📷 Foto');updBadge();
  if(view()==='chat'&&!document.hidden)return;
  toast('💬 '+txt.slice(0,90));try{navigator.vibrate&&navigator.vibrate([70,50,70])}catch(e){}
- if(document.hidden&&'Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification('Chat '+(cfg().nomeAttivita||'Dama Zampa'),{body:txt.slice(0,140),icon:'/public/zampa-icon-192.png',badge:'/public/zampa-badge.png',tag:'dg-chat',renotify:true})).catch(()=>{})}
+ if(document.hidden&&'Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification('Chat '+(cfg().nomeAttivita||'Dama Zampa'),{body:txt.slice(0,140),icon:'/public/zampa-icon-192.png?v=pet1',badge:'/public/zampa-badge.png',tag:'dg-chat',renotify:true})).catch(()=>{})}
 
 /* ---------- foto ---------- */
 function loadImg(file){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('Immagine non leggibile'));im.src=URL.createObjectURL(file)})}
 async function resizeImg(file,max=1280,q=.82,type='image/jpeg'){const im=await loadImg(file);const s=Math.min(1,max/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(im.src);return cv.toDataURL(type,q)}
 async function cropSq(file,size=320,q=.84){const im=await loadImg(file);const cv=document.createElement('canvas');cv.width=cv.height=size;const s=Math.min(im.width,im.height);cv.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,size,size);URL.revokeObjectURL(im.src);return cv.toDataURL('image/jpeg',q)}
 async function carica(dataUrl){const r=await rpc('/api/media',{data:dataUrl});return r.url}
-const cfg=()=>Object.assign({},DEF_CFG,S.config.cfg||{});
+function brandCfg(c){
+ for(const k of ['nomeAttivita','msgPromemoria','msgRichiamo','msgAuguri'])if(typeof c[k]==='string')c[k]=c[k].replace(/\bdama\s+(?:grooming|training)\b/gi,m=>m===m.toUpperCase()?'DAMA ZAMPA':'Dama Zampa');
+ return c
+}
+const cfg=()=>brandCfg(Object.assign({},DEF_CFG,S.config.cfg||{}));
 function prezzo(taglia,pelo,pack){const p=cfg().prezzi;return p?.[taglia]?.[pelo]?.[pack]??DEF_PREZZI[taglia]?.[pelo]?.[pack]??null}
 
 /* ---------- Addestramento: tariffe orarie per taglia ---------- */
 const tarTr=t=>{const x=cfg().tariffeTr||DEF_TR;const v=x[t]??DEF_TR[t];return v==null?40:+v};
-const prezzoTr=(t,min)=>Math.round(tarTr(t||'media')*(+min||60)/60*100)/100;
+const prezzoTr=(t,min)=>Math.round(Math.round(tarTr(t||'media')*100)*(+min||60)/60)/100;
 const durTxt=m=>m<60?m+' min':(m%60?(Math.floor(m/60)+' h '+m%60+' min'):(m/60)+(m===60?' ora':' ore'));
 
 /* ---------- tipi di voce in cassa ---------- */
@@ -606,7 +660,109 @@ function cassaExtra(an){const tk=an&&an.specie!=='gatto'?(an.taglia||razzaTaglia
  <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><h3>Prodotti</h3><button class="sm g" data-a="goLt" data-v="prodotti">Gestisci</button></div>${pr.length?`<div class="pbtns" style="margin-top:10px">${pr.map(p=>`<button data-a="addRiga" data-k="prod" data-pid="${p.id}" data-n="${esc(p.nome)}" data-p="${+p.prezzo||0}"><b>${esc(p.nome)}</b><small>${eur(p.prezzo)} · ${+p.scorta||0} pz</small></button>`).join('')}</div>`:'<p class="mute" style="margin:8px 0 0">Nessun prodotto in vendita. <button class="sm" data-a="newProd">+ Aggiungi</button></p>'}</div>`}
 function cassaPromo(t){const pa=promoAttive();if(!pa.length||!t.righe.length)return'';const used=new Set(t.righe.filter(r=>r.promo).map(r=>r.promo));
  return`<div class="promoapp"><span>⭐ Promo attive:</span>${pa.map(p=>`<button class="sm ${used.has(p.id)?'on':''}" data-a="applyPromo" data-id="${p.id}" title="${esc(promoLabel(p))}">${esc(p.titolo)}</button>`).join('')}</div>`}
-const posterCard=()=>`<div class="card poster"><h3>Locandina del listino</h3><p class="mute" style="margin:4px 0 12px;font-size:14px">Da mandare ai clienti o da stampare: il PDF è pronto per fogli A4 e A3. I prezzi aggiornati sono quelli dell’app.</p><img src="/public/listino-zampa.webp" alt="Locandina listino prezzi Dama Zampa" loading="lazy"><div class="row"><button class="sm p" data-a="sharePoster">Condividi locandina</button><a class="btnlike sm" href="/public/listino-zampa-stampa.pdf" target="_blank" rel="noopener">PDF per la stampa</a><a class="btnlike sm" href="/public/listino-zampa.jpg" target="_blank" rel="noopener">Apri grande</a></div></div>`;
+/* Prezzi, anteprima e locandina usano la stessa istantanea del listino. */
+const ratesTab=tab=>tab==='lezioni'||tab==='cura';
+const durationRates=[30,45,60,90];
+const rateEUR=v=>v==null?'Su richiesta':Number(v).toLocaleString('it-IT',{minimumFractionDigits:Number.isInteger(+v)?0:2,maximumFractionDigits:2})+' €';
+function rateSheet(tab){
+ const tr=tab==='lezioni',c=cfg(),animal=tr?'Lezioni per cani':'Cani e gatti';
+ const priceRows=TAGLIE.map(t=>[t.k[0].toUpperCase()+t.k.slice(1),...(tr?durationRates.map(m=>rateEUR(prezzoTr(t.k,m))):PELI.map(p=>['A','B'].map(k=>rateEUR(prezzo(t.k,p.k,k))).join(' / ')))]);
+ const cats=['corto','lungo'].map(g=>['Pelo '+g,...['A','B'].map(k=>rateEUR(c.gatti?.[g]?.[k]))]);
+ const note=tr?['Scegli la durata della lezione.','Il prezzo varia in base alla taglia e al tempo.','Per un percorso di più incontri, chiedici un preventivo.']:
+ ['A   '+PACK.A+'.','B   '+PACK.B+'.','Lavori a tempo da '+rateEUR(c.oraMin)+' a '+rateEUR(c.oraMax)+' all’ora.'];
+ return{tr,tab,title:tr?'Addestramento':'Toelettatura',animal,cols:tr?['Taglia',...durationRates.map(d=>d+' min')]:['Taglia',...PELI.map(p=>p.n)],priceRows,cats,note};
+}
+function priceTable(cols,rows,title){
+ return '<table class="rateTable" aria-label="'+esc(title)+'"><thead><tr>'+cols.map(n=>'<th scope="col">'+esc(n)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr><th scope="row">'+esc(row[0])+'</th>'+row.slice(1).map(v=>'<td>'+esc(v).replace(' / ','<span class="rateSep"> / </span>')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function rateView(tab){
+ const r=rateSheet(tab);
+ return `<div class="rateView">
+ <section class="card sheetData"><div class="sheetHead"><img src="${r.tr?logoT():'/public/zampa-icon-192.png?v=pet1'}" width="72" height="72" alt=""><div><small>${r.animal}</small><h2>${r.title}</h2></div></div>
+ <p class="mute">${r.tr?'Costo della singola lezione per durata':'Cani · prezzi per tipo di pelo, in ordine A / B'}</p>
+ ${priceTable(r.cols,r.priceRows,r.title)}
+ <div class="rateNotes">${r.note.map(s=>'<p>'+esc(s)+'</p>').join('')}</div>
+ ${r.tr?'':'<h3>Gatti</h3>'+priceTable(['Mantello','Pack A','Pack B'],r.cats,'Toelettatura gatti')}
+ <div class="row"><button class="p" data-a="editRate" data-v="${tab}">Modifica prezzi</button>
+ <button data-a="${r.tr?'go':'lt'}" data-v="${r.tr?'addestramento':'prev'}">${r.tr?'Calcola una lezione':'Fai un preventivo'}</button></div>
+ </section>
+ <section class="card sheetPrint"><h3>Listino per i clienti</h3><div class="row">
+ <button class="p" data-a="sheetShare">Condividi</button><button data-a="sheetSave">Scarica PNG</button><button data-a="sheetPrint">Stampa / PDF</button></div>
+ <canvas id="rateCanvas" width="1440" height="1800" role="img" aria-label="Anteprima del listino di ${r.title.toLowerCase()}"></canvas>
+ <p class="mute">Solo servizi, prezzi e contatto ufficiale. Le promozioni si applicano in cassa.</p></section></div>`;
+}
+const ratesShortcuts=()=>`<div class="rateLinks">${[['cura','Toelettatura','Cani e gatti','/public/zampa-icon-192.png?v=pet1'],['lezioni','Addestramento','Prezzi per durata',logoT()]].map(([k,t,d,i])=>`<button data-a="goLt" data-v="${k}"><img width="58" height="58" alt="" src="${i}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`).join('')}</div>`;
+function drawRate(canvas,r,logo,art){
+ const c=canvas.getContext('2d'),ink='#faf8f3',amber='#ff8a28',grey='#bab8bb';
+ const fill=(x,y,w,h,color,rad=0)=>{c.fillStyle=color;c.beginPath();if(rad&&c.roundRect)c.roundRect(x,y,w,h,rad);else c.rect(x,y,w,h);c.fill()};
+ const txt=(s,x,y,sz,color=ink,weight=600,align='left',mw=1240,italic=false)=>{
+  c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;
+  c.font=(italic?'italic ':'')+weight+' '+sz+'px "Barlow", Arial, sans-serif';c.fillText(String(s),x,y,mw)
+ };
+ const picture=(img,x,y,w)=>{if(!img)return;c.save();c.beginPath();c.arc(x+w/2,y+w/2,w/2,0,Math.PI*2);c.clip();c.drawImage(img,x,y,w,w);c.restore()};
+ const table=(cols,rows,top,h,start)=>{
+  const left=76,end=1364,cell=(end-start)/(cols.length-1);
+  fill(left,top,end-left,h,'#ff8722',16);
+  cols.forEach((s,j)=>txt(s,j?start+(j-.5)*cell:108,top+h/2,39,'#140c08',800,j?'center':'left',j?cell-18:start-118));
+  rows.forEach((row,i)=>{
+   const y=top+(i+1)*h;
+   fill(left,y+4,end-left,h-5,i%2?'#19191c':'#232326',12);
+   row.forEach((s,j)=>txt(s,j?start+(j-.5)*cell:108,y+h*.51,40,j?ink:'#ffb26c',j?600:700,j?'center':'left',j?cell-18:start-115))
+  })
+ };
+ fill(0,0,1440,1800,'#0e0e10');const glow=c.createRadialGradient(1130,115,2,1130,115,590);
+ glow.addColorStop(0,'#582807');glow.addColorStop(1,'#0e0e10');fill(0,0,1440,620,glow);
+ fill(0,0,1440,18,amber);picture(logo,69,55,264);
+ txt('DAMA ZAMPA',378,95,47,amber,800);txt(r.title,374,193,94,ink,800,'left',962,true);
+ txt(r.animal,378,282,42,grey,600);
+ fill(76,362,1288,3,'#554031');txt(r.tr?'Lezioni per taglia e durata':'Cani   /   Pack A e B per tipo di pelo',76,426,47,ink,700);
+ table(r.cols,r.priceRows,490,r.tr?116:92,r.tr?328:322);
+ if(!r.tr){
+  txt('Gatti',76,1099,47,ink,700);table(['Mantello','Pack A','Pack B'],r.cats,1157,76,490);
+ }else{
+  picture(art,98,1264,277);
+ }
+ r.note.forEach((s,i)=>txt(s,r.tr?410:86,(r.tr?1330:1454)+i*(r.tr?75:57),r.tr&&i===0?43:37,i===0?ink:grey,i===0?700:500,'left',r.tr?935:1260));
+ fill(0,1634,1440,166,'#25180f');fill(0,1634,1440,4,amber);
+ txt('Info e prenotazioni',75,1713,42,'#ffd5ac',600);txt('WhatsApp  +39 352 030 6782',1362,1713,48,ink,800,'right',810);
+}
+function prepareSheet(node,tab){
+ const r=rateSheet(tab);
+ const img=path=>new Promise(resolve=>{const x=new Image();x.onload=()=>resolve(x);x.onerror=()=>resolve(null);x.src=path});
+ node.ready=Promise.all([img(logoG()),r.tr?img(logoT()):null,document.fonts?.ready]).then(([logo,art])=>{drawRate(node,r,logo,art);return r});
+}
+async function exportSheet(mode){
+ const node=$('#rateCanvas');if(!node?.ready)return;
+ try{
+  const r=await node.ready;if(!node.isConnected)return;
+  if(mode==='print'){window.print();return}
+  const blob=await new Promise(resolve=>node.toBlob(resolve,'image/png'));if(!blob)throw Error();
+  const name='Dama-Zampa-'+r.title+'-'+today()+'.png';
+  if(mode==='share'&&navigator.share&&navigator.canShare&&typeof File!=='undefined'){
+   const f=new File([blob],name,{type:'image/png'});
+   if(navigator.canShare({files:[f]})){
+    try{await navigator.share({files:[f],title:'Dama Zampa · '+r.title});return}
+    catch(e){if(e.name==='AbortError')return}
+   }
+  }
+  const link=document.createElement('a');link.download=name;link.href=URL.createObjectURL(blob);
+  document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  if(mode==='share')toast('Listino scaricato. Puoi allegarlo a un messaggio.')
+ }catch(e){toast('Esportazione non riuscita. Riprova o scegli Stampa / PDF.')}
+}
+function dayNumbers(g){
+ const ap=appOf(g).filter(a=>a.stato!=='noshow'),tr=ap.filter(a=>a.tipo==='addestramento').length,v=venditeOf(g);
+ const sum=(arr,key)=>arr.reduce((s,x)=>s+Math.round((+x[key]||0)*100),0)/100;
+ return{tr,groom:ap.length-tr,expected:sum(ap,'prezzo'),paid:sum(v,'pagato'),owed:v.reduce((s,x)=>s+Math.max(0,Math.round((+x.totale||0)*100)-Math.round((+x.pagato||0)*100)),0)/100}
+}
+function dayBook(g){
+ const d=dayNumbers(g);
+ return `<section class="dayBook" aria-label="Riepilogo giornaliero">
+ <div class="row"><button class="sm" data-a="day" data-wk="0" data-d="${addD(g,-1)}" aria-label="Giorno precedente">‹</button><b>${fmtD(g)}</b><button class="sm" data-a="day" data-wk="0" data-d="${addD(g,1)}" aria-label="Giorno successivo">›</button>${g!==today()?'<button class="sm" data-a="day" data-wk="0" data-d="'+today()+'">Oggi</button>':''}</div>
+ <dl>${[['Toelettature',d.groom],['Lezioni',d.tr],['Previsto',eur(d.expected)],['Incassato',eur(d.paid)],['Da saldare',eur(d.owed)]].map(([l,x])=>'<div><dt>'+l+'</dt><dd>'+x+'</dd></div>').join('')}</dl>
+ <small>Il previsto esclude le assenze. Incassato e da saldare si riferiscono agli scontrini della data scelta.</small></section>`
+}
+
 /* ---------- stato vista ---------- */
 const UI={giorno:today(),giornoTr:today(),cerca:'',ticket:{righe:[],animale:'',sconto:0,metodo:'Contanti',pagato:'',app:''},prev:{razza:'',taglia:'piccola',pelo:'medio',pack:'A',specie:'cane',min:60},lt:'prev',sp:'mese',trk:{taglia:'media',min:60},dirty:false,bip:null,profilo:null};
 try{const p=JSON.parse(localStorage.getItem(LK+'.ui')||'{}');if(p.passo)UI.passo=p.passo;if(p.vista)UI.vista=p.vista;if(p.lt)UI.lt=p.lt}catch(e){}
@@ -639,7 +795,7 @@ const dgStaffCard=()=>'<div class="card" style="margin-bottom:14px"><h3>Dama Zam
 
 /* ---------- viste ---------- */
 const V={};
-V.oggi=()=>{const d=today(),ap=appOf(d),apT=ap.filter(a=>a.tipo!=='addestramento'),apL=ap.filter(a=>a.tipo==='addestramento'),ve=venditeOf(d),inc=ve.reduce((s,v)=>s+(+v.pagato||0),0);
+V.oggi=()=>{const d=today(),ap=appOf(d).filter(a=>a.stato!=='noshow'),apT=ap.filter(a=>a.tipo!=='addestramento'),apL=ap.filter(a=>a.tipo==='addestramento'),ve=venditeOf(d),inc=ve.reduce((s,v)=>s+(+v.pagato||0),0);
  const ord=all('ordini').filter(o=>o.stato!=='arrivato'),sc=sottoScorta();const next=ap.filter(a=>a.stato!=='completato'&&a.stato!=='noshow');
  const isEmpty=!all('animali').length&&!all('appuntamenti').length,prev=ap.reduce((s,a)=>s+(+a.prezzo||0),0);
  const now=new Date(),nm=now.getHours()*60+now.getMinutes(),h=now.getHours(),saluto=h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera';
@@ -648,7 +804,7 @@ V.oggi=()=>{const d=today(),ap=appOf(d),apT=ap.filter(a=>a.tipo!=='addestramento
  const pr=promoAttive(),ri=daRichiamare(),co=compleanni(),nl=nonLetti(),io=prof(me()),c=cfg(),att=attivita(6);
  return mhead()+`<div class="hero"><div><h1>${saluto}${io?', '+esc(io.nome):''}!</h1><p>${fmtD(d).replace(/^./,x=>x.toUpperCase())} · aperti ${c.apre}–${c.chiude} · ${apT.length} ${apT.length===1?'toelettatura':'toelettature'} · ${apL.length} ${apL.length===1?'lezione':'lezioni'}${prev?' · previsti '+eur(prev):''}</p>
  ${nx?`<p class="nx">${avatar(nxa,'s')} Prossimo: <b>${esc(nx.ora)} ${esc(nxa?nxa.nome:nx.nomeLibero||'')}</b>${nx.tipo==='addestramento'?' · lezione':''}${nx.operatore?' · '+esc(nx.operatore):''}</p>`:''}
- <div class="row" style="margin-top:16px"><button class="gd" data-a="newApp" data-d="${d}">+ Toelettatura</button><button class="or" data-a="newApp" data-tipo="addestramento" data-d="${d}">+ Lezione</button><button data-a="go" data-v="cassa">Cassa</button><button data-a="go" data-v="chat">Chat <span class="bdg" data-bdg="chat" ${nl?'':'hidden'}>${nl}</span></button><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">↗ Condividi su WhatsApp</button></div></div><img src="${esc(logoG())}" alt=""></div>`+
+ <div class="row" style="margin-top:16px"><button class="gd" data-a="newApp" data-d="${d}">+ Toelettatura</button><button class="or" data-a="newApp" data-tipo="addestramento" data-d="${d}">+ Lezione</button><button data-a="go" data-v="cassa">Cassa</button><button data-a="goLt" data-v="prev">Listini</button><button data-a="go" data-v="chat">Chat <span class="bdg" data-bdg="chat" ${nl?'':'hidden'}>${nl}</span></button><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">↗ Condividi su WhatsApp</button></div></div><img src="${esc(logoG())}" alt=""></div>`+
  dgOfficialCard()+
  (isEmpty?`<div class="empty" style="margin-bottom:18px">L'archivio è vuoto. Inizia aggiungendo un animale, oppure <button class="sm" data-a="demo">carica dati di esempio</button> per provare l'app (si eliminano da Personalizza).</div>`:'')+
  (pr.length?`<div class="promobar"><span class="lbl">⭐ Promo attive</span>${pr.map(p=>`<div class="promo-chip"><b>${esc(p.titolo)}</b><span>${esc(promoLabel(p))}${p.al?' · fino al '+fmtD(p.al):''}</span></div>`).join('')}<button class="sm" data-a="sharePromo">Condividi</button></div>`:'')+
@@ -698,11 +854,11 @@ function miniMonth(g,tipo){const dA=tipo?'dayTr':'day',d0=parseD(g),first=new Da
   cells.push(`<button class="${k===g?'on':''} ${k===today()?'td':''} ${x.getMonth()!==d0.getMonth()?'out':''}" data-a="${dA}" data-d="${k}" aria-label="${fmtD(k)}${n?', '+n+' appuntamenti':''}">${x.getDate()}${n?`<i>${'<b></b>'.repeat(Math.min(n,3))}</i>`:''}</button>`)}
  return`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><button class="sm" data-a="${dA}" data-d="${mv(-1)}" aria-label="Mese precedente">‹</button><h3 style="text-transform:capitalize">${d0.toLocaleDateString('it-IT',{month:'long',year:'numeric'})}</h3><button class="sm" data-a="${dA}" data-d="${mv(1)}" aria-label="Mese successivo">›</button></div>
  <div class="month">${['L','M','M','G','V','S','D'].map(x=>`<span>${x}</span>`).join('')}${cells.join('')}</div></div>`}
-function riepilogo(g,tipo){const l=appOf(g).filter(a=>!tipo||a.tipo===tipo),ore=l.reduce((s,a)=>s+(+a.durata||30),0)/60,prev=l.reduce((s,a)=>s+(+a.prezzo||0),0);
+function riepilogo(g,tipo){const l=appOf(g).filter(a=>a.stato!=='noshow'&&(!tipo||a.tipo===tipo)),ore=l.reduce((s,a)=>s+(+a.durata||30),0)/60,prev=l.reduce((s,a)=>s+(+a.prezzo||0),0);
  const libere=(mins(cfg().chiude)-mins(cfg().apre))/60-ore;
  return`<div class="card"><h3 style="text-transform:capitalize">${fmtD(g)}</h3><div class="row" style="margin:6px 0 12px;gap:6px"><span class="tag">${l.length} ${tipo?'lezioni':'animali'}</span><span class="tag">${ore.toLocaleString('it-IT')} h occupate</span>${libere>0?`<span class="tag ok">${libere.toLocaleString('it-IT')} h libere</span>`:''}${prev?`<span class="tag gold">${eur(prev)}</span>`:''}</div>
  ${l.length?`<div class="mini">${l.map(a=>{const an=get('animali',a.animale);return`<div class="it">${avatar(an,'s')}<div class="grow"><b>${esc(an?an.nome:a.nomeLibero||'Cliente')}</b><small>${esc(a.ora)} · ${esc(a.servizio||'')}</small></div><button class="sm" data-a="editApp" data-id="${a.id}">Apri</button></div>`}).join('')}</div>`:'<p class="mute" style="margin:0">Giornata libera: tocca uno slot per prenotare.</p>'}</div>`}
-V.agenda=()=>head('Agenda appuntamenti','Tocca uno slot libero e scegli il cane o il gatto dall\u2019archivio. Orario '+cfg().apre+'–'+cfg().chiude+'.',`<button class="p" data-a="newApp" data-d="${UI.giorno}">+ Toelettatura</button><button class="or" data-a="newApp" data-tipo="addestramento" data-d="${UI.giorno}">+ Lezione</button>`)+`<div class="agwrap"><div>${calendario(UI.giorno)}</div><div class="side">${miniMonth(UI.giorno)}${riepilogo(UI.giorno)}</div></div>`;
+V.agenda=()=>head('Agenda appuntamenti','Tocca uno slot libero e scegli il cane o il gatto dall\u2019archivio. Orario '+cfg().apre+'–'+cfg().chiude+'.',`<button class="p" data-a="newApp" data-d="${UI.giorno}">+ Toelettatura</button><button class="or" data-a="newApp" data-tipo="addestramento" data-d="${UI.giorno}">+ Lezione</button>`)+dayBook(UI.giorno)+`<div class="agwrap"><div>${calendario(UI.giorno)}</div><div class="side">${miniMonth(UI.giorno)}${riepilogo(UI.giorno)}</div></div>`;
 
 V.cassa=()=>{const t=UI.ticket,c=cfg();ricalcPromo(t);const tot=Math.max(0,t.righe.reduce((s,r)=>s+(+r.p||0)*(+r.q||1),0)-(+t.sconto||0));
  const d=today(),ve=venditeOf(d);const per={};ve.forEach(v=>per[v.metodo]=(per[v.metodo]||0)+(+v.pagato||0));
@@ -719,10 +875,10 @@ V.cassa=()=>{const t=UI.ticket,c=cfg();ricalcPromo(t);const tot=Math.max(0,t.rig
  <div class="sec"><h2>Incassi di oggi</h2><div class="grid">${Object.keys(per).length?Object.entries(per).map(([m,v])=>`<div class="card kpi"><span>${esc(m)}</span><b>${eur(v)}</b></div>`).join(''):''}<div class="card kpi v"><span>Totale giornata</span><b>${eur(ve.reduce((s,v)=>s+(+v.pagato||0),0))}</b></div></div>
  ${ve.length?`<div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Ora</th><th>Cliente</th><th>Voci</th><th>Metodo</th><th>Totale</th><th>Pagato</th><th></th></tr></thead><tbody>${ve.sort((a,b)=>b.data.localeCompare(a.data)).map(v=>`<tr><td>${new Date(v.data).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</td><td>${esc(animaleNome(v.animale)||'Occasionale')}</td><td>${esc(v.righe.map(r=>r.n).join(', '))}</td><td>${esc(v.metodo)}</td><td class="money">${eur(v.totale)}</td><td class="money">${eur(v.pagato)}</td><td><button class="sm g d" data-a="delVendita" data-id="${v.id}">Annulla</button></td></tr>`).join('')}</tbody></table></div>`:''}</div>
  </div>
- <div class="ticket"><h3>Scontrino</h3>${t.righe.length?t.righe.map((r,i)=>`<div class="tl"><div class="grow">${esc(r.n)}</div><input type="number" min="1" value="${r.q||1}" style="width:64px" data-a="q" data-i="${i}" aria-label="Quantità"><input type="number" step="0.5" value="${r.p}" style="width:90px" data-a="pr" data-i="${i}" aria-label="Prezzo"><button class="sm" data-a="rmRiga" data-i="${i}" aria-label="Rimuovi">×</button></div>`).join(''):'<p style="color:#b5a9c2">Nessuna voce. Aggiungi un servizio dal listino.</p>'}${cassaPromo(t)}
- <div class="f2" style="margin-top:12px"><label>Sconto €<input type="number" min="0" step="0.5" id="tSc" value="${t.sconto||0}"></label><label>Metodo<select id="tMe">${['Contanti','Carta/Bancomat','Satispay','Bonifico'].map(m=>`<option ${m===t.metodo?'selected':''}>${m}</option>`).join('')}</select></label></div>
- <p style="margin:14px 0 4px;color:#b5a9c2">Totale</p><div class="tot">${eur(tot)}</div>
- <label style="margin-top:10px">Importo pagato (vuoto = tutto)<input type="number" min="0" step="0.5" id="tPa" value="${esc(t.pagato)}" placeholder="${tot}"></label>
+ <div class="ticket"><h3>Scontrino</h3>${t.righe.length?t.righe.map((r,i)=>`<div class="tl"><div class="grow">${esc(r.n)}</div><input type="number" min="1" value="${r.q||1}" style="width:64px" data-a="q" data-i="${i}" aria-label="Quantità"><input type="number" step="0.01" value="${r.p}" style="width:90px" data-a="pr" data-i="${i}" aria-label="Prezzo"><button class="sm" data-a="rmRiga" data-i="${i}" aria-label="Rimuovi">×</button></div>`).join(''):'<p style="color:#d8cabf">Nessuna voce. Aggiungi un servizio dal listino.</p>'}${cassaPromo(t)}
+ <div class="f2" style="margin-top:12px"><label>Sconto €<input type="number" min="0" step="0.01" id="tSc" value="${t.sconto||0}"></label><label>Metodo<select id="tMe">${['Contanti','Carta/Bancomat','Satispay','Bonifico'].map(m=>`<option ${m===t.metodo?'selected':''}>${m}</option>`).join('')}</select></label></div>
+ <p style="margin:14px 0 4px;color:#d8cabf">Totale</p><div class="tot">${eur(tot)}</div>
+ <label style="margin-top:10px">Importo pagato (vuoto = tutto)<input type="number" min="0" step="0.01" id="tPa" value="${esc(t.pagato)}" placeholder="${tot}"></label>
  <div class="row" style="margin-top:14px"><button class="p" data-a="chiudi" style="flex:1" ${t.righe.length?'':'disabled'}>Incassa ${eur(tot)}</button><button data-a="svuota">Svuota</button></div></div></div>`};
 
 V.animali=()=>{const q=UI.cerca.toLowerCase(),fa=UI.fa||'tutti';
@@ -757,8 +913,8 @@ V.profilo=id=>{const a=get('animali',id);if(!a)return'<p>Animale non trovato.</p
 
 function listinoPrev(){const p=UI.prev,c=cfg();const t=razzaTaglia(p.razza);if(t&&p.specie==='cane')p.taglia=t;
  let price=null,note=[];
- if(p.specie==='cane'){price=prezzo(p.taglia,p.pelo,p.pack)}else{const g=c.gatti[p.pelo==='raso'?'corto':'lungo']||{};price=g[p.pack]??null;if(price==null)note.push('Il listino gatti non è ancora impostato: usa la stima a tempo o inserisci i prezzi nella scheda Prezzi.')}
- const tmin=Math.round(c.oraMin*p.min/60),tmax=Math.round(c.oraMax*p.min/60);
+ if(p.specie==='cane'){price=prezzo(p.taglia,p.pelo,p.pack)}else{const g=c.gatti?.[p.pelo==='raso'?'corto':'lungo']||{};price=g[p.pack]??null;if(price==null)note.push('Il listino gatti non è ancora impostato: usa la stima a tempo o inserisci i prezzi nella scheda Prezzi.')}
+ const tmin=Math.round(c.oraMin*p.min*100/60)/100,tmax=Math.round(c.oraMax*p.min*100/60)/100;
  if(p.razza&&p.specie==='cane'&&!t)note.push('Razza non presente nel listino: scegli la taglia a mano in base alla taglia effettiva.');
  return ''+
  `<div class="pos"><div class="card"><div class="seg" role="group" aria-label="Specie"><button class="${p.specie==='cane'?'on':''}" data-a="pv" data-k="specie" data-v="cane">Cane</button><button class="${p.specie==='gatto'?'on':''}" data-a="pv" data-k="specie" data-v="gatto">Gatto</button></div>
@@ -767,26 +923,26 @@ function listinoPrev(){const p=UI.prev,c=cfg();const t=razzaTaglia(p.razza);if(t
  <p class="mute" style="margin:14px 0 6px">Pelo</p><div class="seg">${(p.specie==='cane'?PELI:[{k:'raso',n:'Corto',d:'Pelo corto'},{k:'lungo',n:'Lungo',d:'Pelo lungo o semilungo'}]).map(x=>`<button class="${p.pelo===x.k?'on':''}" data-a="pv" data-k="pelo" data-v="${x.k}" title="${x.d}">${x.n}<br><small style="font-weight:500">${x.d}</small></button>`).join('')}</div>
  <p class="mute" style="margin:14px 0 6px">Pack</p><div class="seg">${['A','B'].map(k=>`<button class="${p.pack===k?'on':''}" data-a="pv" data-k="pack" data-v="${k}">Pack ${k}<br><small style="font-weight:500">${PACK[k]}</small></button>`).join('')}</div>
  <label style="margin-top:14px">Tempo stimato se il caso è complesso (minuti)<input type="number" id="pMin" min="15" step="15" value="${p.min}"></label></div>
- <div class="ticket"><p style="margin:0;color:#cbb9e0">${p.specie==='cane'?esc(tagliaN(p.taglia))+' · pelo '+p.pelo:'Gatto · pelo '+(p.pelo==='raso'?'corto':'lungo')} · Pack ${p.pack}</p>
+ <div class="ticket"><p style="margin:0;color:#f7d8bd">${p.specie==='cane'?esc(tagliaN(p.taglia))+' · pelo '+p.pelo:'Gatto · pelo '+(p.pelo==='raso'?'corto':'lungo')} · Pack ${p.pack}</p>
  <div class="tot" style="font-size:72px;margin:8px 0">${price!=null?eur(price):'—'}</div>
  <p style="margin:0">Valutazione a tempo per ${p.min} min: <b style="color:#e7b84a">${eur(tmin)} – ${eur(tmax)}</b></p>
  ${note.map(n=>`<p style="color:#ffb4ab;margin:10px 0 0">${esc(n)}</p>`).join('')}
- <p style="color:#b5a9c2;font-size:14px;margin-top:12px">I prezzi di partenza possono variare in base alla taglia effettiva, alle condizioni del mantello, al servizio richiesto e al comportamento dell’animale.</p>
+ <p style="color:#d8cabf;font-size:14px;margin-top:12px">I prezzi di partenza possono variare in base alla taglia effettiva, alle condizioni del mantello, al servizio richiesto e al comportamento dell’animale.</p>
  <div class="row" style="margin-top:12px">${price!=null?`<button class="p" data-a="prevCassa" data-p="${price}">Porta in cassa</button>`:''}<button data-a="prevTempo" data-p="${tmax}">Porta in cassa a tempo</button></div></div></div>
- ${posterCard()}<div class="sec"><h2 class="pillh">${paw} Listino prezzi cani ${paw}</h2><p class="mute">Pack A: ${PACK.A}. Pack B: ${PACK.B}.</p><div class="sizes">${TAGLIE.map((tg,i)=>`<div class="size" style="--c:var(--${tg.k})"><div class="hd"><span class="av" style="width:${56+i*8}px;height:${56+i*8}px">${dogSvg(...FUR[[0,1,5,5,6][i]])}</span><h3>${tg.n}</h3></div><table><thead><tr><th></th><th>A</th><th>B</th></tr></thead><tbody>${PELI.map(pl=>`<tr><td>${pl.n}</td><td class="money">${prezzo(tg.k,pl.k,'A')} €</td><td class="money">${prezzo(tg.k,pl.k,'B')} €</td></tr>`).join('')}</tbody></table><details style="margin-top:8px"><summary class="mute">Razze (${tg.r.length})</summary><p style="font-size:14px">${tg.r.join(', ')}</p></details></div>`).join('')}</div><p class="mute" style="font-size:14px">Razze e taglie indicative. Nel servizio è incluso lavaggio, asciugatura, taglio e premio, salvo intolleranze o indicazioni del proprietario.</p></div>`};
+ <div class="sec"><h2 class="pillh">${paw} Listino prezzi cani ${paw}</h2><p class="mute">Pack A: ${PACK.A}. Pack B: ${PACK.B}.</p><div class="sizes">${TAGLIE.map((tg,i)=>`<div class="size" style="--c:var(--${tg.k})"><div class="hd"><span class="av" style="width:${56+i*8}px;height:${56+i*8}px">${dogSvg(...FUR[[0,1,5,5,6][i]])}</span><h3>${tg.n}</h3></div><table><thead><tr><th></th><th>A</th><th>B</th></tr></thead><tbody>${PELI.map(pl=>`<tr><td>${pl.n}</td><td class="money">${prezzo(tg.k,pl.k,'A')} €</td><td class="money">${prezzo(tg.k,pl.k,'B')} €</td></tr>`).join('')}</tbody></table><details style="margin-top:8px"><summary class="mute">Razze (${tg.r.length})</summary><p style="font-size:14px">${tg.r.join(', ')}</p></details></div>`).join('')}</div><p class="mute" style="font-size:14px">Razze e taglie indicative. Nel servizio è incluso lavaggio, asciugatura, taglio e premio, salvo intolleranze o indicazioni del proprietario.</p></div>`};
 
 V.listino=()=>{const tab=UI.lt||'prev',c=cfg();
- const tabs=[['prev','Preventivo e locandina'],['prezzi','Prezzi'],['prodotti','Prodotti'],['promo','Promozioni']];
+ const tabs=[['prev','Preventivo'],['cura','Toelettatura'],['lezioni','Addestramento'],['prezzi','Modifica prezzi'],['prodotti','Prodotti'],['promo','Promozioni']];
  const T=`<div class="tabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-a="lt" data-v="${k}">${n}${k==='promo'&&promoAttive().length?` <span class="tag ok">${promoAttive().length}</span>`:''}${k==='prodotti'&&sottoScorta().length?` <span class="tag bad">${sottoScorta().length}</span>`:''}</button>`).join('')}</div>`;
- const sub={prev:'Indica razza, pelo e pack: il prezzo esce dal listino. Casi complessi a tempo, '+c.oraMin+'/'+c.oraMax+' €/ora.',prezzi:'Cambia i prezzi qui: arrivano subito in cassa, nei preventivi e su tutti i dispositivi.',prodotti:'Quello che vendi in negozio: prezzo, pezzi disponibili e avviso quando stanno finendo.',promo:'Sconti in % o in € su toelettatura, addestramento, prodotti o tutto. In cassa si applicano con un tocco.'}[tab];
- return head('Listino e promo',sub)+T+(tab==='prezzi'?listinoPrezzi():tab==='prodotti'?listinoProdotti():tab==='promo'?listinoPromo():listinoPrev())};
+ const sub={cura:'Prezzi per taglia, tipo di pelo e pacchetto. Il listino per i clienti riporta le tariffe salvate.',lezioni:'Lezioni da 30, 45, 60 e 90 minuti in base alle tariffe orarie. Puoi calcolare anche 2 ore nella sezione Addestramento.',prev:'Indica razza, pelo e pack: il prezzo esce dal listino. Casi complessi a tempo, '+c.oraMin+'/'+c.oraMax+' €/ora.',prezzi:'Le nuove tariffe valgono per i prossimi preventivi. Gli appuntamenti e gli scontrini già salvati mantengono il proprio importo.',prodotti:'Quello che vendi in negozio: prezzo, pezzi disponibili e avviso quando stanno finendo.',promo:'Sconti in % o in € su toelettatura, addestramento, prodotti o tutto. In cassa si applicano con un tocco.'}[tab];
+ return head('Listino e promo',sub)+T+(ratesTab(tab)?rateView(tab):tab==='prezzi'?listinoPrezzi():tab==='prodotti'?listinoProdotti():tab==='promo'?listinoPromo():ratesShortcuts()+listinoPrev())};
 
-function listinoPrezzi(){const c=cfg(),tar=c.tariffeTr||DEF_TR;
- return`<form id="prezziF" style="display:grid;gap:16px"><div class="card"><h3>Toelettatura cani (€)</h3><p class="mute" style="margin:6px 0 10px;font-size:14px">Pack A: ${PACK.A}. Pack B: ${PACK.B}.</p><div class="scroll"><table class="ptab"><thead><tr><th>Taglia</th>${PELI.map(p=>`<th>${p.n} A</th><th>${p.n} B</th>`).join('')}</tr></thead><tbody>${TAGLIE.map(t=>`<tr><td><span class="sw" style="--c:var(--${t.k})"></span>${t.n.replace('Taglia ','')}</td>${PELI.map(p=>['A','B'].map(k=>`<td><input type="number" inputmode="decimal" name="p_${t.k}_${p.k}_${k}" value="${prezzo(t.k,p.k,k)}" step="0.5" min="0" aria-label="${t.n} pelo ${p.n} pack ${k}"></td>`).join('')).join('')}</tr>`).join('')}</tbody></table></div></div>
- <div class="card tr-card"><h3>Addestramento · tariffe orarie (€ all'ora)</h3><p class="mute" style="margin:6px 0 10px;font-size:14px">Il prezzo della lezione si calcola da solo: tariffa della taglia × durata.</p><div class="f2">${TAGLIE.map(t=>`<label>${t.n}<input type="number" inputmode="decimal" name="tr_${t.k}" value="${tar[t.k]??DEF_TR[t.k]}" step="1" min="0"></label>`).join('')}</div></div>
- <div class="card"><h3>Gatti (€, vuoto = da definire)</h3><div class="f2" style="margin-top:10px">${['corto','lungo'].map(g=>['A','B'].map(k=>`<label>Pelo ${g} · Pack ${k}<input type="number" inputmode="decimal" name="g_${g}_${k}" value="${c.gatti?.[g]?.[k]??''}" step="0.5" min="0"></label>`).join('')).join('')}</div></div>
- <div class="card"><h3>Lavoro a tempo ed extra</h3><div class="f2" style="margin-top:10px"><label>Tariffa oraria minima €<input type="number" inputmode="decimal" name="oraMin" value="${c.oraMin}"></label><label>Tariffa oraria massima €<input type="number" inputmode="decimal" name="oraMax" value="${c.oraMax}"></label></div><label style="margin-top:12px">Extra di cassa (una riga per voce: nome ; prezzo)<textarea name="extra">${esc(c.extra.map(e=>e.n+' ; '+(e.p||0)).join('\n'))}</textarea></label></div>
- <div class="row savebar"><button class="p">Salva prezzi</button><button type="button" data-a="resetListino">Ripristina listino della locandina</button></div></form>`}
+function listinoPrezzi(){const c=cfg(),tar=c.tariffeTr||DEF_TR,tr=UI.editRate==='lezioni';
+ return `<div class="seg" style="margin-bottom:14px"><button class="${tr?'':'on'}" data-a="editRate" data-v="cura">Toelettatura</button><button class="${tr?'on':''}" data-a="editRate" data-v="lezioni">Addestramento</button></div>
+ <form id="prezziF" data-tab="${tr?'lezioni':'cura'}" style="display:grid;gap:16px">${tr?` <div class="card tr-card"><h3>Addestramento · tariffe orarie (€ all'ora)</h3><p class="mute" style="margin:6px 0 10px;font-size:14px">Il prezzo della lezione si calcola da solo: tariffa della taglia × durata.</p><div class="f2">${TAGLIE.map(t=>`<label>${t.n}<input type="number" inputmode="decimal" required name="tr_${t.k}" value="${tar[t.k]??DEF_TR[t.k]}" step="0.01" min="0"></label>`).join('')}</div></div>`:`<div class="card"><h3>Toelettatura cani (€)</h3><p class="mute" style="margin:6px 0 10px;font-size:14px">Pack A: ${PACK.A}. Pack B: ${PACK.B}.</p><div class="scroll"><table class="ptab"><thead><tr><th>Taglia</th>${PELI.map(p=>`<th>${p.n} A</th><th>${p.n} B</th>`).join('')}</tr></thead><tbody>${TAGLIE.map(t=>`<tr><td><span class="sw" style="--c:var(--${t.k})"></span>${t.n.replace('Taglia ','')}</td>${PELI.map(p=>['A','B'].map(k=>`<td><input type="number" inputmode="decimal" required name="p_${t.k}_${p.k}_${k}" value="${prezzo(t.k,p.k,k)}" step="0.01" min="0" aria-label="${t.n} pelo ${p.n} pack ${k}"></td>`).join('')).join('')}</tr>`).join('')}</tbody></table></div></div>
+ <div class="card"><h3>Gatti (€) · lascia vuoto per «Su richiesta»</h3><div class="f2" style="margin-top:10px">${['corto','lungo'].map(g=>['A','B'].map(k=>`<label>Pelo ${g} · Pack ${k}<input type="number" inputmode="decimal" name="g_${g}_${k}" value="${c.gatti?.[g]?.[k]??''}" step="0.01" min="0"></label>`).join('')).join('')}</div></div>
+ <div class="card"><h3>Lavoro a tempo ed extra</h3><div class="f2" style="margin-top:10px"><label>Tariffa oraria minima €<input type="number" inputmode="decimal" min="0" step="0.01" required name="oraMin" value="${c.oraMin}"></label><label>Tariffa oraria massima €<input type="number" inputmode="decimal" min="0" step="0.01" required name="oraMax" value="${c.oraMax}"></label></div><label style="margin-top:12px">Extra di cassa (una riga per voce: nome ; prezzo)<textarea name="extra">${esc(c.extra.map(e=>e.n+' ; '+(e.p||0)).join('\n'))}</textarea></label></div>`}
+ <div class="row savebar"><button class="p">Salva e vedi listino</button><button type="button" data-a="resetListino">${tr?'Ripristina tariffe lezioni':'Ripristina prezzi cani'}</button></div></form>`}
 
 function listinoProdotti(){const l=all('prodotti').sort((a,b)=>(a.categoria||'').localeCompare(b.categoria||'')||(a.nome||'').localeCompare(b.nome||''));const sc=sottoScorta();
  return`<div class="row" style="justify-content:space-between;margin-bottom:12px"><p class="mute" style="margin:0">${l.length} ${l.length===1?'prodotto':'prodotti'}${sc.length?` · <b style="color:var(--bad)">${sc.length} sotto scorta</b>`:''}</p><button class="p" data-a="newProd">+ Prodotto</button></div>
@@ -813,7 +969,7 @@ V.addestramento=()=>{const d=today(),l=all('corsi'),lez=all('appuntamenti').filt
  const incMese=all('vendite').filter(v=>v.data&&dKey(new Date(v.data)).startsWith(mese)).reduce((s,v)=>s+(v.righe||[]).filter(r=>kindOf(r)==='tr').reduce((x,r)=>x+(+r.p||0)*(+r.q||1),0),0);
  const prossime=lez.filter(a=>a.data>=d&&a.stato!=='completato'&&a.stato!=='noshow').sort((a,b)=>(a.data+a.ora).localeCompare(b.data+b.ora)).slice(0,6);
  const k=UI.trk||{taglia:'media',min:60};
- return mhead()+`<div class="hero tr"><div><h1>Addestramento</h1><p>Istruttori cinofili ENCI · tariffe orarie per taglia · lezioni, percorsi e diario dei progressi</p><div class="row" style="margin-top:16px"><button class="or" data-a="newApp" data-tipo="addestramento" data-d="${UI.giornoTr}">+ Lezione</button><button data-a="newCorso">+ Percorso</button><button data-a="editTar">Tariffe</button></div></div><img src="${esc(logoT())}" alt="Addestramento: pastore tedesco che salta un ostacolo"></div>
+ return mhead()+`<div class="hero tr"><div><h1>Addestramento</h1><p>Istruttori cinofili ENCI · tariffe orarie per taglia · lezioni, percorsi e diario dei progressi</p><div class="row" style="margin-top:16px"><button class="or" data-a="newApp" data-tipo="addestramento" data-d="${UI.giornoTr}">+ Lezione</button><button data-a="newCorso">+ Percorso</button><button data-a="goLt" data-v="lezioni">Listino lezioni</button></div></div><img src="${esc(logoT())}" alt="Addestramento: pastore tedesco che salta un ostacolo"></div>
  <div class="grid"><div class="card kpi o"><span>Lezioni oggi</span><b>${oggiN}</b></div><div class="card kpi"><span>Questa settimana</span><b>${setN}</b></div><div class="card kpi"><span>Ore nel mese</span><b>${oreMese.toLocaleString('it-IT',{maximumFractionDigits:1})}</b></div><div class="card kpi v"><span>Incasso lezioni (mese)</span><b>${eur(incMese)}</b></div></div>
  <div class="dash"><div style="display:grid;gap:16px;align-content:start">
  <div class="card tr-card"><div class="row" style="justify-content:space-between"><h3>Tariffe orarie</h3><button class="sm" data-a="editTar">Modifica</button></div>
@@ -937,7 +1093,7 @@ async function editApp(id,pre={}){const c=cfg(),tipo0=pre.tipo||'toelettatura';
  const an=get('animali',a.animale);a.pack=a.pack||(an&&an.pack)||'A';
  const calc=(an,pack,tipo,dur)=>{if(!an)return null;
   if(tipo==='addestramento'){if(an.specie==='gatto')return{s:'Lezione di addestramento · '+durTxt(dur),p:''};const t=an.taglia||razzaTaglia(an.razza)||'media';return{s:`Lezione addestramento ${durTxt(dur)} · ${tagliaN(t).replace('Taglia ','')} (${tarTr(t)} €/h)`,p:prezzoTr(t,dur)}}
-  if(an.specie==='gatto'){const g=c.gatti[an.pelo==='lungo'?'lungo':'corto']||{};return g[pack]!=null?{s:'Gatto Pack '+pack+' pelo '+(an.pelo==='lungo'?'lungo':'corto'),p:g[pack]}:{s:'Gatto Pack '+pack,p:''}}
+  if(an.specie==='gatto'){const g=c.gatti?.[an.pelo==='lungo'?'lungo':'corto']||{};return g[pack]!=null?{s:'Gatto Pack '+pack+' pelo '+(an.pelo==='lungo'?'lungo':'corto'),p:g[pack]}:{s:'Gatto Pack '+pack,p:''}}
   const t=an.taglia||razzaTaglia(an.razza);if(!t)return{s:'Pack '+pack+' pelo '+(an.pelo||'medio'),p:''};return{s:'Pack '+pack+' · '+tagliaN(t).replace('Taglia ','')+' pelo '+(an.pelo||'medio'),p:prezzo(t,an.pelo||'medio',pack)}};
  if(!id){const x=calc(an,a.pack,a.tipo,a.durata);if(x){a.servizio=x.s;a.prezzo=x.p}}
  const ore=[];for(let m=mins(c.apre);m<mins(c.chiude);m+=15)ore.push(hhmm(m));if(a.ora&&!ore.includes(a.ora)){ore.push(a.ora);ore.sort()}
@@ -946,7 +1102,7 @@ async function editApp(id,pre={}){const c=cfg(),tipo0=pre.tipo||'toelettatura';
  const r=await form(id?(tr?'Lezione di addestramento':'Appuntamento'):(tr?'Nuova lezione · Addestramento':'Nuovo appuntamento'),[
  {k:'data',n:'Data',t:'date',req:1},{k:'ora',n:'Ora',t:'sel',o:ore},{k:'durata',n:'Durata',t:'sel',o:[['30','30 min'],['45','45 min'],['60','1 ora'],['90','1 ora e mezza'],['120','2 ore'],['180','3 ore']]},
  {k:'tipo',n:'Tipo',t:'sel',o:[['toelettatura','Toelettatura'],['addestramento','Addestramento']]},{k:'pack',n:'Pack',t:'sel',o:[['A','Pack A · '+PACK.A],['B','Pack B · '+PACK.B]]},{k:'animale',n:'Chi viene?',t:'animal',none:1},{k:'nomeLibero',n:'Se occasionale: nome e telefono'},
- {k:'servizio',n:'Servizio (si compila dal listino)'},{k:'prezzo',n:'Prezzo previsto €',t:'number',step:'0.5'},{k:'operatore',n:'Operatore',t:'sel',o:['',...ops]},
+ {k:'servizio',n:'Servizio (si compila dal listino)'},{k:'prezzo',n:'Prezzo previsto €',t:'number',step:'0.01'},{k:'operatore',n:'Operatore',t:'sel',o:['',...ops]},
  {k:'corso',n:'Percorso di addestramento',t:'sel',o:[['','—'],...all('corsi').map(x=>[x.id,(x.titolo||'Percorso')+' · '+animaleNome(x.animale)])]},
  {k:'stato',n:'Stato',t:'sel',o:[['prenotato','Prenotato'],['confermato','Confermato'],['completato','Completato'],['noshow','Non presentato']]},{k:'note',n:'Note',t:'ta'},
  {t:'sec',n:'Diario della lezione',id:'tr'},{k:'esito',n:'Lavoro svolto in lezione',t:'ta'},{k:'compiti',n:'Compiti a casa per il proprietario',t:'ta'},{k:'voto',n:'Progressi',t:'sel',o:[['','—'],['1','1 · in salita'],['2','2'],['3','3 · buoni'],['4','4'],['5','5 · ottimi']]}],a,{del:!!id,
@@ -966,7 +1122,7 @@ async function editScheda(id,pre={}){const s=id?{...get('schede',id)}:{data:toda
  const s2=id?s:fill(s,get('animali',s.animale));
  const r=await form('Scheda di toelettatura',[{k:'animale',n:'Animale',t:'animal'},{k:'data',n:'Data',t:'date',req:1},
  {t:'sec',n:'Razza e pelo'},{k:'specie',n:'Specie',t:'sel',o:[['cane','Cane'],['gatto','Gatto']]},{k:'razza',n:'Razza',list:'razze'},{k:'taglia',n:'Taglia',t:'sel',o:[['','—'],...TAGLIE.map(t=>[t.k,t.n])]},
- {k:'pelo',n:'Pelo (listino)',t:'sel',o:PELI.map(p=>[p.k,p.n+' · '+p.d])},{k:'tipoMantello',n:'Tipo di mantello',t:'sel',o:MANT},{k:'pack',n:'Pack eseguito',t:'sel',o:[['A','Pack A · '+PACK.A],['B','Pack B · '+PACK.B]]},{k:'prezzo',n:'Prezzo applicato €',t:'number',step:'0.5'},
+ {k:'pelo',n:'Pelo (listino)',t:'sel',o:PELI.map(p=>[p.k,p.n+' · '+p.d])},{k:'tipoMantello',n:'Tipo di mantello',t:'sel',o:MANT},{k:'pack',n:'Pack eseguito',t:'sel',o:[['A','Pack A · '+PACK.A],['B','Pack B · '+PACK.B]]},{k:'prezzo',n:'Prezzo applicato €',t:'number',step:'0.01'},
  {t:'sec',n:'Lavoro eseguito'},
  {k:'mantello',n:'Condizione mantello',t:'sel',o:['','ottima','buona','con nodi','infeltrito','muta abbondante']},{k:'parassiti',n:'Pulci / zecche',t:'sel',o:['','assenti','pulci','zecche','da verificare']},
  {k:'cute',n:'Cute / orecchie / unghie'},{k:'comportamento',n:'Comportamento',t:'sel',o:['','tranquillo','agitato','pauroso','morde','da museruola']},
@@ -979,7 +1135,7 @@ async function editScheda(id,pre={}){const s=id?{...get('schede',id)}:{data:toda
 
 async function editCorso(id,pre={}){const c=id?{...get('corsi',id)}:{livello:'base',sessioni:8,animale:pre.an||''};
  const r=await form('Percorso di addestramento',[{k:'animale',n:'Animale',t:'animal'},{k:'titolo',n:'Titolo (es. Educazione di base)',req:1},{k:'livello',n:'Livello',t:'sel',o:['base','intermedio','avanzato','recupero comportamentale']},
- {k:'sessioni',n:'Numero lezioni',t:'number'},{k:'prezzo',n:'Prezzo pacchetto €',t:'number',step:'0.5'},{k:'inizio',n:'Inizio',t:'date'},{k:'obiettivi',n:'Obiettivi (uno per riga)',t:'ta'},{k:'note',n:'Note sui progressi',t:'ta'}],c,{del:!!id});
+ {k:'sessioni',n:'Numero lezioni',t:'number'},{k:'prezzo',n:'Prezzo pacchetto €',t:'number',step:'0.01'},{k:'inizio',n:'Inizio',t:'date'},{k:'obiettivi',n:'Obiettivi (uno per riga)',t:'ta'},{k:'note',n:'Note sui progressi',t:'ta'}],c,{del:!!id});
  if(!r)return;if(r==='del'){del('corsi',id);return}newAnFrom(r);if(!r.animale)return toast('Scegli un animale');save('corsi',{...c,...r})}
 
 async function editOrd(id){const o=id?{...get('ordini',id)}:{stato:'da ordinare',qta:1};
@@ -995,12 +1151,12 @@ async function editProd(id){const o=id?{...get('prodotti',id)}:{categoria:CAT_PR
  save('prodotti',{...o,...r,foto,prezzo:+r.prezzo||0,costo:r.costo===''?'':+r.costo,scorta:Math.round(+r.scorta||0),scortaMin:r.scortaMin===''?'':Math.round(+r.scortaMin),attivo:r.attivo!=='no'})}
 
 async function editPromo(id){const o=id?{...get('promo',id)}:{tipo:'perc',valore:10,ambito:'tutto',dal:today(),attiva:true};const v={...o,attiva:o.attiva===false?'no':'si'};
- const r=await form(id?'Modifica promozione':'Nuova promozione',[{k:'titolo',n:'Titolo (es. Primo bagno −20%)',req:1},{k:'tipo',n:'Tipo di sconto',t:'sel',o:[['perc','Percentuale (%)'],['euro','Importo fisso (€)']]},{k:'valore',n:'Valore dello sconto',t:'number',step:'0.5',req:1},{k:'ambito',n:'Vale per',t:'sel',o:[['tutto','Tutto lo scontrino'],['toelettatura','Toelettatura'],['addestramento','Addestramento'],['prodotti','Prodotti']]},{k:'dal',n:'Dal',t:'date'},{k:'al',n:'Al (vuoto = senza scadenza)',t:'date'},{k:'attiva',n:'Stato',t:'sel',o:[['si','Accesa'],['no','Spenta']]},{k:'descrizione',n:'Descrizione per i clienti',t:'ta'}],v,{del:!!id});
+ const r=await form(id?'Modifica promozione':'Nuova promozione',[{k:'titolo',n:'Titolo (es. Primo bagno −20%)',req:1},{k:'tipo',n:'Tipo di sconto',t:'sel',o:[['perc','Percentuale (%)'],['euro','Importo fisso (€)']]},{k:'valore',n:'Valore dello sconto',t:'number',step:'0.01',req:1},{k:'ambito',n:'Vale per',t:'sel',o:[['tutto','Tutto lo scontrino'],['toelettatura','Toelettatura'],['addestramento','Addestramento'],['prodotti','Prodotti']]},{k:'dal',n:'Dal',t:'date'},{k:'al',n:'Al (vuoto = senza scadenza)',t:'date'},{k:'attiva',n:'Stato',t:'sel',o:[['si','Accesa'],['no','Spenta']]},{k:'descrizione',n:'Descrizione per i clienti',t:'ta'}],v,{del:!!id});
  if(!r)return;if(r==='del'){del('promo',id);return}
  let val=Math.max(0,+r.valore||0);if(r.tipo==='perc')val=Math.min(100,val);if(r.al&&r.dal&&r.al<r.dal)return toast('La data di fine è prima di quella di inizio');
  save('promo',{...o,...r,valore:val,attiva:r.attiva!=='no'})}
 
-async function editTar(){const c=cfg(),t={...DEF_TR,...(c.tariffeTr||{})};const r=await form('Tariffe orarie · Addestramento',TAGLIE.map(x=>({k:x.k,n:x.n+' (€ all’ora)',t:'number',step:'1',req:1})),t);if(!r)return;const o={};TAGLIE.forEach(x=>o[x.k]=Math.max(0,+r[x.k]||0));save('config',{...c,id:'cfg',tariffeTr:o});toast('Tariffe aggiornate su tutti i dispositivi')}
+async function editTar(){const c=cfg(),t={...DEF_TR,...(c.tariffeTr||{})};const r=await form('Tariffe orarie · Addestramento',TAGLIE.map(x=>({k:x.k,n:x.n+' (€ all’ora)',t:'number',step:'0.01',req:1})),t);if(!r)return;const o={};TAGLIE.forEach(x=>o[x.k]=Math.max(0,+r[x.k]||0));save('config',{...cfg(),id:'cfg',tariffeTr:o});toast('Tariffe aggiornate su tutti i dispositivi')}
 
 async function aggiornaProfilo(o){try{const r=await rpc('/api/profilo',o);CL.profili=r.profili;const u=CL.profili.find(p=>p.id===me());if(u){AUTH.user={...u};try{localStorage.setItem('dg.user',JSON.stringify(AUTH.user))}catch(e){}}mirror();render();toast('Profilo aggiornato')}catch(e){toast(e.message)}}
 async function addUtente(){const r=await form('Aggiungi una persona al team',[{k:'nome',n:'Nome',req:1},{k:'pin',n:'PIN iniziale (6 cifre)',t:'tel',req:1}],{});if(!r)return;if(!/^\d{6}$/.test(r.pin||''))return toast('Il PIN deve avere 6 cifre');
@@ -1011,7 +1167,7 @@ async function pinAltro(id){const p=prof(id);const r=await form('Nuovo PIN per '
 async function sharePromo(){const pr=promoAttive();if(!pr.length)return toast('Nessuna promo attiva oggi');const c=cfg();
  const txt=`🐾 ${c.nomeAttivita||'Dama Zampa'} · Promozioni\n\n`+pr.map(p=>`⭐ ${p.titolo} (${promoLabel(p)})${p.al?', fino al '+fmtD(p.al):''}${p.descrizione?'\n'+p.descrizione:''}`).join('\n\n')+`\n\nScrivici per prenotare! ✂️🐶🐱`;
  if(navigator.share){try{await navigator.share({text:txt});return}catch(e){if(e.name==='AbortError')return}}window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener')}
-async function sharePoster(){try{const r=await fetch('/public/listino-zampa.jpg');const bl=await r.blob();const f=new File([bl],'listino-dama-zampa.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Listino Dama Zampa'});return}}catch(e){if(e&&e.name==='AbortError')return}window.open('/public/listino-zampa.jpg','_blank','noopener')}
+
 async function scaricaBackup(){try{const r=await fetch('/api/backup',{headers:{Authorization:'Bearer '+AUTH.token},cache:'no-store'});if(!r.ok)throw new Error('Backup non riuscito');const bl=await r.blob();const u=URL.createObjectURL(bl);const a=document.createElement('a');a.href=u;a.download='dama-zampa-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);toast('Backup scaricato')}catch(e){toast(e.message||'Backup non riuscito')}}
 function ticketFrom(a){const tr=a.tipo==='addestramento';UI.ticket={righe:[{n:a.servizio||(tr?'Lezione di addestramento':'Toelettatura'),p:+a.prezzo||0,q:1,k:tr?'tr':'tol'}],animale:a.animale||'',sconto:0,metodo:'Contanti',pagato:'',app:a.id};UI.profilo=null;location.hash='cassa';render()}
 /* ---------- dati di esempio ---------- */
@@ -1038,6 +1194,7 @@ function render(){applyTheme();navHtml();const v=view();UI.dirty=false;
  if(!$('#razze')){const dl=document.createElement('datalist');dl.id='razze';dl.innerHTML=TAGLIE.flatMap(t=>t.r).map(r=>`<option value="${esc(r)}">`).join('');document.body.appendChild(dl)}
  const foc=document.activeElement&&document.activeElement.id;const sel=foc&&document.activeElement.selectionStart;
  $('#main').innerHTML=v==='animali'&&UI.profilo?V.profilo(UI.profilo):V[v]();
+ if(v==='listino'&&ratesTab(UI.lt))prepareSheet($('#rateCanvas'),UI.lt);
  if(foc&&document.getElementById(foc)){const e=document.getElementById(foc);e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}
  if(v==='chat'){const b=$('#chatList');if(b)b.scrollTop=b.scrollHeight;segnaLetti()}
  updBadge();setCloud(CL.state)}
@@ -1059,7 +1216,7 @@ document.addEventListener('click',async e=>{const pc=e.target.closest('#cassaPic
  newCorso:()=>editCorso(),editCorso:()=>editCorso(id),newOrd:()=>editOrd(),editOrd:()=>editOrd(id),
  avanza:()=>{const o=get('ordini',id);save('ordini',{...o,stato:o.stato==='ordinato'?'arrivato':'ordinato'})},
  addRiga:()=>{T.righe.push({n:b.dataset.n,p:+b.dataset.p||0,q:1});render()},
- rigaLibera:async()=>{const r=await form('Voce libera',[{k:'n',n:'Descrizione',req:1},{k:'p',n:'Prezzo €',t:'number',step:'0.5',req:1}],{});if(r){T.righe.push({n:r.n,p:+r.p,q:1});render()}},
+ rigaLibera:async()=>{const r=await form('Voce libera',[{k:'n',n:'Descrizione',req:1},{k:'p',n:'Prezzo €',t:'number',step:'0.01',req:1}],{});if(r){T.righe.push({n:r.n,p:+r.p,q:1});render()}},
  rigaTempo:async()=>{const c=cfg();const r=await form('Lavoro a tempo',[{k:'m',n:'Minuti',t:'number',req:1},{k:'t',n:'Tariffa €/ora',t:'number',def:c.oraMin}],{});if(r){T.righe.push({n:'Lavoro a tempo '+r.m+' min',p:Math.round(+r.m/60*(+r.t||c.oraMin)),q:1});render()}},
  rmRiga:()=>{T.righe.splice(+b.dataset.i,1);render()},
  svuota:()=>{UI.ticket={righe:[],animale:'',sconto:0,metodo:'Contanti',pagato:'',app:''};render()},
@@ -1074,13 +1231,14 @@ document.addEventListener('click',async e=>{const pc=e.target.closest('#cassaPic
  prevTempo:()=>{UI.ticket.righe.push({n:'Lavoro a tempo '+UI.prev.min+' min',p:+b.dataset.p,q:1});location.hash='cassa'},
  demo:()=>demo(),
  delDemo:()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Conferma: elimina esempi';return}COLL.forEach(c=>all(c).filter(x=>x.demo).forEach(x=>del(c,x.id)));toast('Esempi eliminati')},
- resetListino:()=>{save('config',{...cfg(),prezzi:JSON.parse(JSON.stringify(DEF_PREZZI))});toast('Listino ripristinato')},
+
  backup:async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Backup copiato: incollalo in un file o in una nota')}catch(x){toast('Copia non consentita in questa visualizzazione')}},
  restore:async()=>{const d=$('#dlg');d.innerHTML=`<form method="dialog"><h2>Ripristina da backup</h2><label>Incolla qui il backup JSON<textarea id="rj" style="min-height:200px"></textarea></label><div class="act"><button type="button" id="fX">Annulla</button><button class="p">Ripristina</button></div></form>`;d.showModal();$('#fX').onclick=()=>d.close();
   d.querySelector('form').onsubmit=ev=>{ev.preventDefault();try{const o=JSON.parse($('#rj').value);COLL.forEach(c=>Object.values(o[c]||{}).forEach(x=>save(c,x)));d.close();toast('Backup ripristinato')}catch(x){toast('Testo non valido')}}}};
  const X=extraActions(b,a,id);if(X){e.preventDefault();X();return}if(H[a]){e.preventDefault();H[a]()}});
 
 document.addEventListener('input',e=>{const t=e.target,T=UI.ticket;
+ if(t.closest('#prezziF'))UI.dirty=true;
  if(t.id==='cerca'){UI.cerca=t.value;render()}
  if(t.id==='tQ'){const v=t.value.toLowerCase();document.querySelectorAll('#cassaPick .pc').forEach(b=>b.hidden=!b.dataset.s.includes(v))}
  if(t.dataset.a==='q'){T.righe[+t.dataset.i].q=+t.value||1}
@@ -1096,10 +1254,21 @@ document.addEventListener('submit',async e=>{const f=e.target;
  if(f.id==='cfgF'){e.preventDefault();const fd=Object.fromEntries(new FormData(f));const c=cfg();
   save('config',{...c,id:'cfg',nomeAttivita:(fd.nomeAttivita||'').trim()||'Dama Zampa',apre:fd.apre,chiude:fd.chiude,passo:+fd.passo,soglia:Math.max(0,+fd.soglia||85000),operatori:fd.operatori.split('\n').map(s=>s.trim()).filter(Boolean),msgPromemoria:fd.msgPromemoria,msgRichiamo:fd.msgRichiamo,msgAuguri:fd.msgAuguri});UI.passo=+fd.passo;saveUI();toast('Salvato su tutti i dispositivi');return}
  if(f.id==='prezziF'){e.preventDefault();const fd=Object.fromEntries(new FormData(f));const c=cfg();const prezzi={};
+  if(f.dataset.tab==='lezioni'){
+   const tariffeTr={}; TAGLIE.forEach(t=>tariffeTr[t.k]=Math.max(0,+fd['tr_'+t.k]||0));
+   UI.lt='lezioni';save('config',{...c,id:'cfg',tariffeTr},{silent:true});render();window.scrollTo(0,0);toast('Tariffe lezioni salvate');return
+  }
+  if(+fd.oraMin>+fd.oraMax)return toast('La tariffa minima supera quella massima.');
+  const extra=[];
+  for(const l of fd.extra.split('\n').filter(l=>l.trim())){
+   const [n,p,...more]=l.split(';'),price=Number((p||'').trim().replace(',','.'));
+   if(!n.trim()||!p?.trim()||!Number.isFinite(price)||price<0||more.length)return toast('Controlla il formato degli extra, per esempio Taglio unghie ; 5');
+   extra.push({n:n.trim(),p:price})
+  }
   TAGLIE.forEach(t=>{prezzi[t.k]={};PELI.forEach(p=>{prezzi[t.k][p.k]={A:Math.max(0,+fd[`p_${t.k}_${p.k}_A`]||0),B:Math.max(0,+fd[`p_${t.k}_${p.k}_B`]||0)}})});
   const gatti={};['corto','lungo'].forEach(g=>{gatti[g]={};['A','B'].forEach(k=>{const v=fd[`g_${g}_${k}`];gatti[g][k]=v===''?null:Math.max(0,+v)})});
-  const tariffeTr={};TAGLIE.forEach(t=>tariffeTr[t.k]=Math.max(0,+fd['tr_'+t.k]||0));
-  save('config',{...c,id:'cfg',prezzi,gatti,tariffeTr,oraMin:+fd.oraMin||0,oraMax:+fd.oraMax||0,extra:fd.extra.split('\n').map(l=>{const[n,p]=l.split(';');return{n:(n||'').trim(),p:+(p||0)||0}}).filter(x=>x.n)});toast('Prezzi aggiornati su tutti i dispositivi');return}
+
+  UI.lt='cura';save('config',{...c,id:'cfg',prezzi,gatti,oraMin:+fd.oraMin,oraMax:+fd.oraMax,extra},{silent:true});render();window.scrollTo(0,0);toast('Prezzi toelettatura salvati');return}
  if(f.id==='nomeF'){e.preventDefault();const n=String(new FormData(f).get('nome')||'').trim();if(n)await aggiornaProfilo({nome:n});return}
  if(f.id==='pinF'){e.preventDefault();const fd=Object.fromEntries(new FormData(f));if(fd.nuovo!==fd.nuovo2)return toast('I due PIN nuovi non coincidono');
   try{await rpc('/api/pin',{vecchio:fd.vecchio,nuovo:fd.nuovo});f.reset();UI.dirty=false;toast('PIN cambiato')}catch(x){toast(x.message)}return}});
@@ -1107,7 +1276,7 @@ window.addEventListener('hashchange',()=>{if(view()!=='animali')UI.profilo=null;
 
 /* ---------- azioni nuove (cloud, chat, training, prodotti, promo, personalizza) ---------- */
 function extraActions(b,a,id){const T=UI.ticket;const X={
- lt:()=>{UI.lt=b.dataset.v;render();window.scrollTo(0,0)},
+ lt:()=>{if(UI.lt==='prezzi'&&UI.dirty&&!confirm('Lasciare le modifiche senza salvarle?'))return;UI.lt=b.dataset.v;render();window.scrollTo(0,0)},
  goLt:()=>{UI.lt=b.dataset.v;UI.profilo=null;if(view()==='listino')render();else location.hash='listino'},
  trk:()=>{const k=UI.trk||{taglia:'media',min:60};UI.trk={...k,[b.dataset.k]:b.dataset.k==='min'?+b.dataset.v:b.dataset.v};render()},
  trCassa:()=>{const k=UI.trk||{taglia:'media',min:60};T.righe.push({n:`Lezione addestramento ${durTxt(+k.min)} · ${tagliaN(k.taglia).replace('Taglia ','')} (${tarTr(k.taglia)} €/h)`,p:prezzoTr(k.taglia,k.min),q:1,k:'tr'});UI.profilo=null;location.hash='cassa';render()},
@@ -1121,7 +1290,7 @@ function extraActions(b,a,id){const T=UI.ticket;const X={
  newProd:()=>editProd(),editProd:()=>editProd(id),
  ordinaProd:()=>{const p=get('prodotti',id);if(!p)return;if(all('ordini').some(o=>o.prod===id&&o.stato!=='arrivato'))return toast(p.nome+' è già negli ordini');save('ordini',{nome:p.nome,prod:id,qta:Math.max(1,(+p.scortaMin||1)*2-(+p.scorta||0)),fornitore:p.fornitore||'',costo:p.costo||'',stato:'da ordinare'});toast(p.nome+' aggiunto agli ordini')},
  newPromo:()=>editPromo(),editPromo:()=>editPromo(id),togPromo:()=>{const p=get('promo',id);if(p)save('promo',{...p,attiva:p.attiva===false})},
- sharePromo:()=>sharePromo(),sharePoster:()=>sharePoster(),editTar:()=>editTar(),
+ sharePromo:()=>sharePromo(),sheetShare:()=>exportSheet("share"),sheetSave:()=>exportSheet("save"),sheetPrint:()=>exportSheet("print"),editTar:()=>editTar(),
  obToggle:()=>{const c=get('corsi',id);if(!c)return;const f=[...(c.fatti||[])];const i=+b.dataset.i;f[i]=!f[i];for(let j=0;j<f.length;j++)f[j]=!!f[j];save('corsi',{...c,fatti:f})},
  chatQ:()=>inviaMsg({testo:b.dataset.t}),
  chatDel:()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='elimina?';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='×'}},3000);return}del('chat',id,{silent:true});paintChat()},
@@ -1138,7 +1307,9 @@ function extraActions(b,a,id){const T=UI.ticket;const X={
  install:async()=>{if(UI.bip){UI.bip.prompt();try{await UI.bip.userChoice}catch(e){}UI.bip=null;render()}},
  backup:()=>scaricaBackup(),
  sp:()=>{UI.sp=b.dataset.v;render()},
- resetListino:()=>{save('config',{...cfg(),id:'cfg',prezzi:JSON.parse(JSON.stringify(DEF_PREZZI)),tariffeTr:{...DEF_TR}});toast('Listino della locandina ripristinato')}};
+ editRate:()=>{if(UI.lt==='prezzi'&&UI.dirty&&!confirm('Lasciare le modifiche senza salvarle?'))return;UI.lt='prezzi';UI.editRate=b.dataset.v;render();window.scrollTo(0,0)},
+ resetListino:()=>{const tr=UI.editRate==='lezioni';if(!confirm('Ripristinare solo '+(tr?'le tariffe delle lezioni':'i prezzi per i cani')+'? Le modifiche non salvate in questo modulo andranno perse.'))return;
+ save('config',{...cfg(),id:'cfg',...(tr?{tariffeTr:{...DEF_TR}}:{prezzi:structuredClone(DEF_PREZZI)})},{silent:true});render();toast('Prezzi ripristinati')}};
  return X[a]||null}
 
 document.addEventListener('change',async e=>{const t=e.target;
