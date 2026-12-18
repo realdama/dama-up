@@ -1,8 +1,8 @@
-// Dama Grooming — service worker. La versione cambia a ogni aggiornamento: l'app si aggiorna da sola.
+// Dama Zampa — service worker. La versione cambia a ogni aggiornamento: l'app si aggiorna da sola.
 const V = "__VERSION__";
 const C = "dg-" + V;
 const MEDIA = "dg-media";
-const CORE = ["/", "/manifest.json", "/public/logo-grooming.webp", "/public/logo-training.webp", "/public/icon-192.png", "/public/av-sinistra.webp", "/public/av-destra.webp"];
+const CORE = ["/", "/manifest.json", "/public/zampa-logo.webp", "/public/zampa-icon-192.png", "/public/av-sinistra.webp", "/public/av-destra.webp"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(C).then((c) => c.addAll(CORE)).catch(() => {}).then(() => self.skipWaiting()));

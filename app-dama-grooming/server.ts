@@ -1,4 +1,4 @@
-// Dama Grooming — server cloud (Bun + SQLite sul volume /data)
+// Dama Zampa (ex Dama Grooming) — server cloud (Bun + SQLite sul volume /data)
 // Login con profili e PIN, sincronizzazione dei dati tra tutti i dispositivi,
 // eventi in tempo reale, foto, backup automatici e riepilogo per il report delle 12 ore.
 import { Database } from "bun:sqlite";
@@ -160,6 +160,37 @@ const getDoc = db.query("SELECT v, del FROM docs WHERE c=? AND id=?");
 const putDoc = db.query("INSERT INTO docs(c,id,seq,v,del,by,ts) VALUES(?,?,?,?,?,?,?) ON CONFLICT(c,id) DO UPDATE SET seq=excluded.seq, v=excluded.v, del=excluded.del, by=excluded.by, ts=excluded.ts");
 const since = db.query("SELECT c, id, seq, v, del, by, ts FROM docs WHERE seq > ? ORDER BY seq LIMIT ?");
 
+/* Nuovo marchio Dama Zampa (dicembre 2026): una volta sola aggiorna la configurazione salvata.
+   Nome dell'attività e testi dei messaggi passano da "Dama Grooming"/"Dama Training" a "Dama Zampa",
+   il tema viola o arancio diventa il tema "zampa" (nero, arancio e argento come il logo). Gli altri temi scelti restano. */
+function rebrandZampa() {
+  const marker = "brand_zampa_20261218";
+  if (metaGet(marker)) return;
+  const swap = (x: any): any => {
+    if (typeof x === "string") return x.startsWith("data:") ? x : x.replaceAll("DAMA GROOMING", "DAMA ZAMPA").replaceAll("Dama Grooming", "Dama Zampa").replaceAll("Dama Training", "Dama Zampa");
+    if (Array.isArray(x)) return x.map(swap);
+    if (x && typeof x === "object") return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, swap(v)]));
+    return x;
+  };
+  try {
+    db.transaction(() => {
+      const cur = getDoc.get("config", "cfg") as any;
+      if (cur && !cur.del && cur.v) {
+        const v = swap(JSON.parse(cur.v));
+        if (!v.nomeAttivita) v.nomeAttivita = "Dama Zampa";
+        if (!v.tema || v.tema === "viola" || v.tema === "arancio") v.tema = "zampa";
+        const str = JSON.stringify(v);
+        if (str !== cur.v) putDoc.run("config", "cfg", ++SEQ, str, 0, "sistema", Date.now());
+      }
+      metaSet(marker, new Date().toISOString());
+    })();
+    console.info("Marchio Dama Zampa: configurazione aggiornata");
+  } catch (e) {
+    console.error("Marchio Dama Zampa: non applicato, dati invariati", e);
+  }
+}
+rebrandZampa();
+
 function applyChanges(changes: any[], user: string) {
   const now = Date.now();
   const ok: string[] = [], bad: string[] = [];
@@ -270,7 +301,7 @@ function stato() {
   const attivi = promo.filter((p) => p.attiva !== false && (!p.dal || p.dal <= oggi) && (!p.al || p.al >= oggi));
   let dbSize = 0; try { dbSize = statSync(join(DATA, "grooming.sqlite")).size; } catch {}
   return {
-    app: "Dama Grooming", versione: VERSION, avviato: new Date(STARTED).toISOString(), ora: new Date().toISOString(), oggi, domani,
+    app: "Dama Zampa", versione: VERSION, avviato: new Date(STARTED).toISOString(), ora: new Date().toISOString(), oggi, domani,
     agendaOggi: giorno(oggi), agendaDomani: giorno(domani),
     incassi: { oggi: sum((v) => dayOf(v) === oggi), ultimi7giorni: sum((v) => dayOf(v) >= d7), mese: sum((v) => dayOf(v).startsWith(mese)), anno: incAnno, sogliaForfettario: soglia, percentualeSoglia: Math.round((incAnno / soglia) * 1000) / 10 },
     daSaldare: { totale: Math.round(daSaldare.reduce((s, x) => s + x, 0) * 100) / 100, conti: daSaldare.length },
@@ -325,7 +356,7 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
 
   if (p === "/api/pubblico" && m === "GET") {
     const cfg = allOf("config").find((x) => x.id === "cfg") || {};
-    return json({ profili: users().map(pubUser), marchio: { nome: cfg.nomeAttivita || "Dama Grooming", logo: cfg.logoGrooming || "", tema: cfg.tema || "" }, versione: VERSION });
+    return json({ profili: users().map(pubUser), marchio: { nome: cfg.nomeAttivita || "Dama Zampa", logo: "", tema: cfg.tema || "" }, versione: VERSION });
   }
 
   if (p === "/api/login" && m === "POST") {
@@ -418,8 +449,8 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
   if (p === "/api/backup" && m === "GET") {
     const out: Record<string, Record<string, any>> = {};
     for (const r of db.query("SELECT c, id, v FROM docs WHERE del=0").all() as any[]) (out[r.c] ||= {})[r.id] = JSON.parse(r.v);
-    return new Response(JSON.stringify({ app: "Dama Grooming", creato: new Date().toISOString(), versione: VERSION, dati: out }), {
-      headers: { ...NOSTORE, "Content-Type": "application/json; charset=utf-8", "Content-Disposition": `attachment; filename="dama-grooming-backup-${romeDay(Date.now())}.json"` },
+    return new Response(JSON.stringify({ app: "Dama Zampa", creato: new Date().toISOString(), versione: VERSION, dati: out }), {
+      headers: { ...NOSTORE, "Content-Type": "application/json; charset=utf-8", "Content-Disposition": `attachment; filename="dama-zampa-backup-${romeDay(Date.now())}.json"` },
     });
   }
 
@@ -447,8 +478,8 @@ const server = Bun.serve({
       if (p === "/sw.js") return new Response(SW, { headers: { ...NOSTORE, "Content-Type": "text/javascript; charset=utf-8", "Service-Worker-Allowed": "/" } });
       if (p === "/manifest.json") return new Response(manifest, { headers: { ...NOSTORE, "Content-Type": "application/manifest+json" } });
       if (p === "/logo.webp") return file(join(ROOT, "logo.webp"), "public, max-age=3600");
-      if (p === "/favicon.ico" || p === "/favicon.png") return file(join(PUB, "favicon.png"), "public, max-age=86400");
-      if (p === "/apple-touch-icon.png" || p === "/apple-touch-icon-precomposed.png") return file(join(PUB, "apple-touch-icon.png"), "public, max-age=86400");
+      if (p === "/favicon.ico" || p === "/favicon.png") return file(join(PUB, "zampa-favicon.png"), "public, max-age=86400");
+      if (p === "/apple-touch-icon.png" || p === "/apple-touch-icon-precomposed.png") return file(join(PUB, "zampa-apple-touch-icon.png"), "public, max-age=86400");
       if (p.startsWith("/public/")) {
         const name = p.slice(8);
         if (!/^[A-Za-z0-9_.\-]+$/.test(name) || !pubFiles.includes(name)) return new Response("Non trovato", { status: 404, headers: SEC });
@@ -466,4 +497,4 @@ const server = Bun.serve({
     }
   },
 });
-console.log(`Dama Grooming ${VERSION} su :${server.port} · dati in ${DATA} · seq ${SEQ}`);
+console.log(`Dama Zampa ${VERSION} su :${server.port} · dati in ${DATA} · seq ${SEQ}`);

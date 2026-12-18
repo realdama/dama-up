@@ -122,7 +122,7 @@ Strumenti da usare SEMPRE: Remotion, HyperFrames, OpenMontage, ffmpeg, Whisper, 
   api.tavily.com, api.perplexity.ai, mcp.posthog.com, header Authorization: Bearer), il proxy
   le inserisce. Finché non ci sono le chiavi questi server non funzionano.
 
-## App gestionale Dama Grooming (toelettatura + Dama Training)
+## App gestionale Dama Zampa (ex Dama Grooming: toelettatura + addestramento)
 - Cartella `app-dama-grooming/`: app cloud (dal 14/12/2026) = `server.ts` (Bun + SQLite sul volume Railway `/data`) +
   `index.html` + `sw.js` + `manifest.json` + `public/`. Stato, link, variabili e prove in `app-dama-grooming/STATO.md`:
   leggerlo prima di riprendere il lavoro sull'app.

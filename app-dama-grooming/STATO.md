@@ -1,6 +1,7 @@
-# Dama Grooming: stato del lavoro
+# Dama Zampa (ex Dama Grooming): stato del lavoro
 
-App gestionale per la toelettatura Dama Grooming (cani e gatti) e l'addestramento Dama Training.
+App gestionale di **Dama Zampa**: toelettatura e grooming (cani e gatti), addestramento cinofilo e pet therapy.
+Dal 18/12/2026 il marchio è Dama Zampa (prima Dama Grooming + Dama Training): vedi "Marchio Dama Zampa" sotto.
 Dal 14/12/2026 è un'app cloud: un server Bun con SQLite su volume, dati condivisi e aggiornati
 in tempo reale su tutti i dispositivi. È l'unica versione vera dell'app.
 
@@ -20,7 +21,8 @@ in tempo reale su tutti i dispositivi. È l'unica versione vera dell'app.
   `/version.json`, `/health`.
 - `index.html`: tutta l'app (una pagina). Raccolte: animali, appuntamenti, vendite, ordini, schede, corsi, config, chat,
   prodotti, promo, letture.
-- `sw.js` (service worker), `manifest.json`, `public/` (loghi Grooming e Training, locandina listino, icone, avatar dei due profili).
+- `sw.js` (service worker), `manifest.json`, `public/` (logo `zampa-logo.webp`, icone `zampa-*`, locandina listino
+  `listino-zampa.jpg/.webp`, avatar dei due profili), `logo.webp` (logo piccolo servito su `/logo.webp`).
 
 ## Variabili Railway del servizio `app`
 - `DG_SEED_USERS`: profili iniziali (hash argon2 dei PIN). Usata solo se il database non ha ancora profili.
@@ -34,12 +36,27 @@ in tempo reale su tutti i dispositivi. È l'unica versione vera dell'app.
   (se c'è un modulo aperto aspetta e mostra un avviso). Mai reinstallare.
 - Oggi (saluto, prossimo cliente, promo attive, team online, richiami, compleanni, ultime attività), Agenda, Cassa (toelettatura,
   lezioni a tariffa oraria, prodotti con scorte, promo con un tocco), Chat interna (foto, letto/inviato, notifiche e badge),
-  Animali, Dama Training (tariffe orarie per taglia: mini 20, piccola 30, media 40, grande 50, gigante 60 €/h; calcolatore,
+  Animali, Addestramento (tariffe orarie per taglia: mini 20, piccola 30, media 40, grande 50, gigante 60 €/h; calcolatore,
   percorsi con obiettivi, diario lezione, agenda lezioni), Listino e promo (preventivo, locandina condivisibile, prezzi,
   prodotti, promozioni), Schede, Ordini (con prodotti sotto scorta), Statistiche (incassi, servizi, metodi, clienti,
   operatori, soglia forfettario), Personalizza (profilo, foto, colore, PIN, temi, loghi, attività, messaggi WhatsApp, team,
   backup, notifiche, installazione).
 - Alla prima apertura sul telefono, i dati salvati dalla vecchia versione (localStorage `damaGrooming.v1`) vengono portati nel cloud.
+
+## Marchio Dama Zampa (18/12/2026)
+- Nome "Dama Zampa" ovunque (titolo, manifest, notifiche, backup `dama-zampa-backup-…`, listino condiviso `listino-dama-zampa.jpg`);
+  la sezione "Dama Training" ora si chiama "Addestramento" (istruttori cinofili ENCI).
+- Colori: arancio #ff7a12 / #e05a00, nero, argento. Tema predefinito `zampa`; il vecchio viola resta sceglibile come "Viola neon".
+- Logo unico per tutto (anche per l'addestramento): `public/zampa-logo.webp`; icone 192/512/maskable/apple/favicon `public/zampa-*`.
+  File originali del logo in `grafiche/dama-zampa-logo/` (fuori da git).
+- Migrazione una tantum in `server.ts` (`rebrandZampa`, segno `brand_zampa_20261218` nella tabella meta): nella configurazione
+  salvata sostituisce "Dama Grooming"/"Dama Training" con "Dama Zampa", mette il tema `zampa` se era viola o arancio e il nome
+  attività se mancava. Le foto (data:) non vengono toccate. Se fallisce, i dati restano come prima.
+- Nomi tecnici lasciati apposta (cambiarli farebbe perdere dati o accessi): localStorage `damaGrooming.v1`, cache `dg-…`,
+  database `grooming.sqlite`, progetto/volume Railway `dama-grooming`, cartella `app-dama-grooming/`.
+- iPhone: icona e nome sulla schermata Home cambiano solo togliendo e rimettendo l'app (poi si rientra con il PIN).
+- Locandina: è quella originale ricolorata (viola → arancio, stessa luminosità) con intestazione nuova (logo, "Dama Zampa",
+  servizi, tricolore) e corretto "dell'animale". Prezzi e razze invariati.
 
 ## Report ogni 12 ore
 Attività pianificata "Report Dama Grooming ogni 12 ore" (7:34 e 19:34 ora di Roma): legge `/api/stato` e lo stato del deploy

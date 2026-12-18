@@ -1,4 +1,4 @@
-# Dama Grooming: server Bun + SQLite (i dati stanno nel volume /data)
+# Dama Zampa (ex Dama Grooming): server Bun + SQLite (i dati stanno nel volume /data)
 FROM oven/bun:1-alpine
 WORKDIR /app
 COPY . .
