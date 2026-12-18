@@ -47,15 +47,20 @@ in tempo reale su tutti i dispositivi. È l'unica versione vera dell'app.
 - Nome "Dama Zampa" ovunque (titolo, manifest, notifiche, backup `dama-zampa-backup-…`, listino condiviso `listino-dama-zampa.jpg`);
   la sezione "Dama Training" ora si chiama "Addestramento" (istruttori cinofili ENCI).
 - Colori: arancio #ff7a12 / #e05a00, nero, argento. Tema predefinito `zampa`; il vecchio viola resta sceglibile come "Viola neon".
-- Logo unico per tutto (anche per l'addestramento): `public/zampa-logo.webp`; icone 192/512/maskable/apple/favicon `public/zampa-*`.
-  File originali del logo in `grafiche/dama-zampa-logo/` (fuori da git).
+- Logo definitivo (18/12/2026, rivisto con Manuel): D rifatta nello stile delle lettere "ama" (stessa inclinazione, pancia
+  chiusa), divise invariate, accanto al pastore tedesco cono, fischietto e cane che salta l'ostacolo al posto di flacone e
+  forbici; scritta "TOELETTATURA & ADDESTRAMENTO" e sotto "GROOMING · PET THERAPY".
+- File: `public/zampa-logo.webp` (logo), `public/zampa-addestramento.webp` (stemma della sezione Addestramento), icone
+  192/512/maskable/apple `public/zampa-*`, `zampa-favicon.png` (solo la zampa, leggibile in piccolo), `zampa-badge.png`
+  (sagoma bianca per le notifiche Android). Originale 3000x3000 trasparente in `assets/dama-zampa/`, con gli script che lo
+  compongono in `assets/dama-zampa/sorgenti/` (partono dal PNG 3000x3000 di Manuel salvato come `orig.png`).
 - Migrazione una tantum in `server.ts` (`rebrandZampa`, segno `brand_zampa_20261218` nella tabella meta): nella configurazione
   salvata sostituisce "Dama Grooming"/"Dama Training" con "Dama Zampa", mette il tema `zampa` se era viola o arancio e il nome
   attività se mancava. Le foto (data:) non vengono toccate. Se fallisce, i dati restano come prima.
 - Nomi tecnici lasciati apposta (cambiarli farebbe perdere dati o accessi): localStorage `damaGrooming.v1`, cache `dg-…`,
   database `grooming.sqlite`, progetto/volume Railway `dama-grooming`, cartella `app-dama-grooming/`.
 - iPhone: icona e nome sulla schermata Home cambiano solo togliendo e rimettendo l'app (poi si rientra con il PIN).
-- Locandina: è quella originale ricolorata (viola → arancio, stessa luminosità) con intestazione nuova (logo, "Dama Zampa",
+- Locandina: è quella originale ricolorata (viola → arancio, stessa luminosità) con intestazione nuova (logo, scritta del logo,
   servizi, tricolore) e corretto "dell'animale". Prezzi e razze invariati.
 
 ## Report ogni 12 ore

@@ -12,7 +12,14 @@
 <link rel="apple-touch-icon" href="/public/zampa-apple-touch-icon.png">
 <link rel="icon" type="image/png" href="/public/zampa-favicon.png">
 <title>Dama Zampa</title>
-<meta name="description" content="Dama Zampa · toelettatura &amp; grooming, addestramento cinofilo e pet therapy · gestionale del team">
+<meta name="description" content="Dama Zampa · toelettatura e addestramento, grooming e pet therapy · gestionale del team">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dama Zampa">
+<meta property="og:title" content="Dama Zampa">
+<meta property="og:description" content="Toelettatura e addestramento · gestionale del team">
+<meta property="og:image" content="https://app-production-4073aa21.up.railway.app/public/zampa-icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:ital,wght@0,500;0,700;1,700;1,800&family=Barlow:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
 <style>
@@ -536,7 +543,7 @@ function inviaMsg(o){if(!me())return;save('chat',{da:me(),ts:new Date(Date.now()
 function avvisaMsg(list){const m=list[list.length-1],p=prof(m.da),txt=(p?p.nome+': ':'')+(m.testo||'📷 Foto');updBadge();
  if(view()==='chat'&&!document.hidden)return;
  toast('💬 '+txt.slice(0,90));try{navigator.vibrate&&navigator.vibrate([70,50,70])}catch(e){}
- if(document.hidden&&'Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification('Chat '+(cfg().nomeAttivita||'Dama Zampa'),{body:txt.slice(0,140),icon:'/public/zampa-icon-192.png',badge:'/public/zampa-favicon.png',tag:'dg-chat',renotify:true})).catch(()=>{})}
+ if(document.hidden&&'Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification('Chat '+(cfg().nomeAttivita||'Dama Zampa'),{body:txt.slice(0,140),icon:'/public/zampa-icon-192.png',badge:'/public/zampa-badge.png',tag:'dg-chat',renotify:true})).catch(()=>{})}
 
 /* ---------- foto ---------- */
 function loadImg(file){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('Immagine non leggibile'));im.src=URL.createObjectURL(file)})}
@@ -586,7 +593,7 @@ const TEMI=[['zampa','Dama Zampa','#ff7a12','#e05a00'],['viola','Viola neon','#a
 const COLORI=['#c07bff','#ff8a1f','#3ddc97','#4cc9ff','#ff6fb5','#ffd23f','#2dd4bf','#ff5d73'];
 function applyTheme(){const t=cfg().tema||'zampa';if(document.documentElement.dataset.tema!==t)document.documentElement.dataset.tema=t}
 const logoG=()=>'/public/zampa-logo.webp';
-const logoT=()=>'/public/zampa-logo.webp';
+const logoT=()=>'/public/zampa-addestramento.webp';
 const operatori=()=>{const c=cfg();return c.operatori&&c.operatori.length?[...c.operatori]:CL.profili.map(p=>p.nome)};
 const notifTxt=()=>!('Notification'in window)?'Su questo dispositivo si attivano dall’app installata (iPhone: dalla schermata Home)':Notification.permission==='granted'?'Attive: ti avviso dei nuovi messaggi':Notification.permission==='denied'?'Bloccate nelle impostazioni del telefono':'Ricevi un avviso quando arriva un messaggio';
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -806,7 +813,7 @@ V.addestramento=()=>{const d=today(),l=all('corsi'),lez=all('appuntamenti').filt
  const incMese=all('vendite').filter(v=>v.data&&dKey(new Date(v.data)).startsWith(mese)).reduce((s,v)=>s+(v.righe||[]).filter(r=>kindOf(r)==='tr').reduce((x,r)=>x+(+r.p||0)*(+r.q||1),0),0);
  const prossime=lez.filter(a=>a.data>=d&&a.stato!=='completato'&&a.stato!=='noshow').sort((a,b)=>(a.data+a.ora).localeCompare(b.data+b.ora)).slice(0,6);
  const k=UI.trk||{taglia:'media',min:60};
- return mhead()+`<div class="hero tr"><div><h1>Addestramento</h1><p>Istruttori cinofili ENCI · tariffe orarie per taglia · lezioni, percorsi e diario dei progressi</p><div class="row" style="margin-top:16px"><button class="or" data-a="newApp" data-tipo="addestramento" data-d="${UI.giornoTr}">+ Lezione</button><button data-a="newCorso">+ Percorso</button><button data-a="editTar">Tariffe</button></div></div><img src="${esc(logoT())}" alt="Dama Zampa"></div>
+ return mhead()+`<div class="hero tr"><div><h1>Addestramento</h1><p>Istruttori cinofili ENCI · tariffe orarie per taglia · lezioni, percorsi e diario dei progressi</p><div class="row" style="margin-top:16px"><button class="or" data-a="newApp" data-tipo="addestramento" data-d="${UI.giornoTr}">+ Lezione</button><button data-a="newCorso">+ Percorso</button><button data-a="editTar">Tariffe</button></div></div><img src="${esc(logoT())}" alt="Addestramento: pastore tedesco che salta un ostacolo"></div>
  <div class="grid"><div class="card kpi o"><span>Lezioni oggi</span><b>${oggiN}</b></div><div class="card kpi"><span>Questa settimana</span><b>${setN}</b></div><div class="card kpi"><span>Ore nel mese</span><b>${oreMese.toLocaleString('it-IT',{maximumFractionDigits:1})}</b></div><div class="card kpi v"><span>Incasso lezioni (mese)</span><b>${eur(incMese)}</b></div></div>
  <div class="dash"><div style="display:grid;gap:16px;align-content:start">
  <div class="card tr-card"><div class="row" style="justify-content:space-between"><h3>Tariffe orarie</h3><button class="sm" data-a="editTar">Modifica</button></div>
@@ -864,7 +871,7 @@ V.impostazioni=()=>{const c=cfg(),io=prof(me())||AUTH.user||{},t=c.tema||'zampa'
  <div class="row" style="margin-top:16px"><button class="d" data-a="esci">Esci da questo dispositivo</button></div></div>
 
  <div class="card"><h3>Tema dei colori</h3><p class="mute" style="margin:6px 0 10px">Cambia l’aspetto dell’app per tutto il team.</p><div class="temi">${TEMI.map(([k,n,a,b])=>`<button class="tema ${t===k?'on':''}" data-a="setTema" data-v="${k}" style="--a:${a};--b:${b}"><i></i>${n}</button>`).join('')}</div>
- <h3 style="margin-top:20px">Loghi</h3><div class="loghi">${[['logoZampa','Dama Zampa',logoG()]].map(([k,n,u])=>`<div class="logo-b"><img src="${esc(u)}" alt="${n}"><b>${n}</b><small>Logo ufficiale</small></div>`).join('')}</div></div>
+ <h3 style="margin-top:20px">Loghi</h3><div class="loghi">${[['logoZampa','Dama Zampa',logoG(),'Logo ufficiale'],['stemmaAdd','Addestramento',logoT(),'Stemma della sezione']].map(([k,n,u,d])=>`<div class="logo-b"><img src="${esc(u)}" alt="${n}"><b>${n}</b><small>${d}</small></div>`).join('')}</div></div>
 
  ${dgOfficialCard()}<div class="card"><h3>Messaggio di benvenuto WhatsApp</h3><p>${esc(DG_GREETING)}</p><p class="mute">Copia questo testo nel messaggio di benvenuto di WhatsApp Business. L’invio automatico e i gruppi non sono ancora collegati.</p><button type="button" class="sm" data-copy-greeting>Copia messaggio</button></div><form id="cfgF" class="card" style="display:grid;gap:14px"><h3>Attività</h3><div class="f2"><label>Nome attività<input name="nomeAttivita" value="${esc(c.nomeAttivita||'Dama Zampa')}" maxlength="60"></label><label>Apertura<input type="time" name="apre" value="${c.apre}" step="1800"></label><label>Chiusura<input type="time" name="chiude" value="${c.chiude}" step="1800"></label><label>Slot dell’agenda<select name="passo"><option value="30" ${c.passo==30?'selected':''}>30 minuti</option><option value="60" ${c.passo==60?'selected':''}>1 ora</option></select></label><label>Soglia forfettario €<input type="number" name="soglia" value="${+c.soglia||85000}" step="1000" min="0"></label></div>
  <label>Operatori in agenda (uno per riga, vuoto = i profili del team)<textarea name="operatori" placeholder="${esc(CL.profili.map(p=>p.nome).join('\n'))}">${esc((c.operatori||[]).join('\n'))}</textarea></label>
