@@ -49,7 +49,8 @@ in tempo reale su tutti i dispositivi. È l'unica versione vera dell'app.
 - Colori: arancio #ff7a12 / #e05a00, nero, argento. Tema predefinito `zampa`; il vecchio viola resta sceglibile come "Viola neon".
 - Logo definitivo (18/12/2026, rivisto con Manuel): D rifatta nello stile delle lettere "ama" (stessa inclinazione, pancia
   chiusa), divise invariate, accanto al pastore tedesco cono, fischietto e cane che salta l'ostacolo al posto di flacone e
-  forbici; scritta "TOELETTATURA & ADDESTRAMENTO" e sotto "GROOMING · PET THERAPY".
+  forbici; fischietto al collo di Manuel e Christian e frisbee in volo sopra il cane; scritta "TOELETTATURA & ADDESTRAMENTO"
+  e sotto "GROOMING · PET THERAPY".
 - File: `public/zampa-logo.webp` (logo), `public/zampa-addestramento.webp` (stemma della sezione Addestramento), icone
   192/512/maskable/apple `public/zampa-*`, `zampa-favicon.png` (solo la zampa, leggibile in piccolo), `zampa-badge.png`
   (sagoma bianca per le notifiche Android). Originale 3000x3000 trasparente in `assets/dama-zampa/`, con gli script che lo

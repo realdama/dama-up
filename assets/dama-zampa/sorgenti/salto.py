@@ -1,5 +1,6 @@
 from arte import *
 DEFS='''
+<filter id="sf" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
 <linearGradient id="sO" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="245"><stop offset="0" stop-color="#ffb24d"/><stop offset=".42" stop-color="#ff9530"/><stop offset=".75" stop-color="#f4740f"/><stop offset="1" stop-color="#d95800"/></linearGradient>
 <linearGradient id="sD" gradientUnits="userSpaceOnUse" x1="0" y1="130" x2="0" y2="255"><stop offset="0" stop-color="#8f3800"/><stop offset="1" stop-color="#b84a00"/></linearGradient>
 <linearGradient id="sN" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="140"><stop offset="0" stop-color="#3a3a3c"/><stop offset=".4" stop-color="#1b1b1c"/><stop offset="1" stop-color="#0c0c0d"/></linearGradient>
@@ -20,10 +21,21 @@ CANE=path(
  [(431,92),(441,86),(443,76)])
 DIETRO=path([(168,148),(152,180),(130,198),(110,209),(88,226),(64,246)],[(64,246),(74,254),(93,248)],[(93,248),(118,228),(146,212),(176,194),(196,150)],[(196,150),(168,148)])
 DAV=path([(306,150),(326,176),(350,194),(372,203),(390,216)],[(390,216),(403,212),(402,201)],[(402,201),(384,189),(366,177),(352,158),(338,136)],[(338,136),(306,150)])
-# sella nera con bordo a ciuffi
+# sella nera con bordo a ciuffi irregolari, pettinati all'indietro
+def ciuffi(linea,passo,seme,lung=(9,21)):
+    import random,math; R=random.Random(seme); P=[np.array(p,float) for p in linea]; L=[0]
+    for i in range(1,len(P)): L.append(L[-1]+np.linalg.norm(P[i]-P[i-1]))
+    def at(t):
+        for i in range(1,len(P)):
+            if t<=L[i]: return P[i-1]+(P[i]-P[i-1])*((t-L[i-1])/(L[i]-L[i-1]))
+        return P[-1]
+    t=0; out=[]
+    while t<L[-1]-passo*.6:
+        w=passo*R.uniform(.7,1.35); p0=at(t); p1=at(min(L[-1],t+w)); h=R.uniform(*lung); tip=p0+(p1-p0)*.18+np.array([-h*.72,h*.80])
+        out.append([tuple(p0),tuple((p0*.45+tip*.55)+np.array([-1.5,-1])),tuple(tip)]); out.append([tuple(tip),tuple((p1*.45+tip*.55)+np.array([1.5,1.5])),tuple(p1)]); t+=w
+    out.append([out[-1][-1],tuple(P[-1])]); return out
 SELLA=path([(331,30),(321,42),(302,51),(276,56),(242,57),(208,60),(178,66),(153,77),(134,92),(112,90),(84,82),(52,76),(22,78),(-2,88)],
- [(-2,88),(30,90)],[(30,90),(62,98)],[(62,98),(58,91)],[(58,91),(92,106)],[(92,106),(90,98)],[(90,98),(118,114)],[(118,114),(124,104)],[(124,104),(138,126)],[(138,126),(146,108)],[(146,108),(160,128)],[(160,128),(170,106)],
- [(170,106),(188,122)],[(188,122),(196,102)],[(196,102),(214,120)],[(214,120),(222,100)],[(222,100),(240,118)],[(240,118),(248,98)],[(248,98),(266,114)],[(266,114),(272,94)],[(272,94),(292,106)],[(292,106),(294,86)],[(294,86),(312,90)],[(312,90),(312,70)],[(312,70),(330,66)],[(330,66),(326,50)],[(326,50),(338,40)],[(338,40),(331,30)])
+ *ciuffi([(-2,88),(40,88),(84,96),(122,108),(150,112),(196,108),(250,102),(290,92),(314,74),(330,52),(338,38)],13,7),[(338,38),(331,30)])
 MUSO=path([(443,76),(437,67),(421,61),(408,58)],[(408,58),(402,72),(404,86),(398,101)],[(398,101),(416,98),(431,92)],[(431,92),(441,86),(443,76)])
 def salto():
     s=''
@@ -38,6 +50,7 @@ def salto():
         return t+f'<rect x="122" y="{y}" width="262" height="{h}" fill="url(#sL)"/>'
     s+=barra(Y0+6,18)+barra(Y0+48,12)+A[1]+B[1]
     s+=f'<path d="{DIETRO}" fill="url(#sD)"/><path d="{DAV}" fill="url(#sD)"/><path d="{CANE}" fill="url(#sO)"/>'
+    s+=f'<clipPath id="cc"><path d="{CANE}"/></clipPath><g clip-path="url(#cc)"><g filter="url(#sf)"><ellipse cx="300" cy="126" rx="30" ry="22" fill="#ffd08a" opacity=".75"/><ellipse cx="138" cy="146" rx="30" ry="20" fill="#ffc77c" opacity=".70" transform="rotate(-30 138 146)"/><path d="M186,150 Q240,150 300,170 L330,172 L330,150 Q250,140 190,138Z" fill="#a43d00" opacity=".75"/><path d="M60,196 Q110,190 180,156 L186,168 Q120,204 60,212Z" fill="#a43d00" opacity=".6"/><path d="M346,92 Q352,112 344,130 L330,120 Q336,100 334,84Z" fill="#a43d00" opacity=".45"/></g></g>'
     s+=f'<path d="{SELLA}" fill="url(#sN)"/><path d="{MUSO}" fill="url(#sN)"/>'
     # pelo: pochi tratti scuri e chiari
     for a,b,c,d,col in ((150,150,128,170,"#a84300"),(170,140,156,158,"#a84300"),(196,128,190,140,"#c75a00"),(262,128,256,146,"#c75a00"),(288,122,286,150,"#c75a00"),(312,112,318,142,"#c75a00"),(332,92,338,118,"#c75a00"),(118,150,100,176,"#ffc27a"),(320,100,322,120,"#ffc27a"),(350,70,356,96,"#ffc27a")):
