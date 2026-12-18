@@ -30,5 +30,5 @@ def blob(P): return f"M{P[0][0]},{P[0][1]} "+spl(P,closed=True)+"Z"
 def svg(body,defs="",w=3000,h=3000,vb=None):
     return f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" viewBox="{vb or f"0 0 {w} {h}"}"><defs>{defs}</defs>{body}</svg>'
 JS=os.path.join(os.path.dirname(os.path.abspath(__file__)),"png.cjs")
-def rende(svgtxt,out,w=3000,h=3000):
-    p=out[:-4]+".svg"; open(p,"w",encoding="utf-8").write(svgtxt); subprocess.run(["node",JS,p,out,str(w),str(h)],check=True)
+def rende(svgtxt,out,w=3000,h=3000,dsf=1):
+    p=out[:-4]+".svg"; open(p,"w",encoding="utf-8").write(svgtxt); subprocess.run(["node",JS,p,out,str(w),str(h),str(dsf)],check=True)

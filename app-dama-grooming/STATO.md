@@ -47,14 +47,17 @@ in tempo reale su tutti i dispositivi. È l'unica versione vera dell'app.
 - Nome "Dama Zampa" ovunque (titolo, manifest, notifiche, backup `dama-zampa-backup-…`, listino condiviso `listino-dama-zampa.jpg`);
   la sezione "Dama Training" ora si chiama "Addestramento" (istruttori cinofili ENCI).
 - Colori: arancio #ff7a12 / #e05a00, nero, argento. Tema predefinito `zampa`; il vecchio viola resta sceglibile come "Viola neon".
-- Logo definitivo (18/12/2026, rivisto con Manuel): D rifatta nello stile delle lettere "ama" (stessa inclinazione, pancia
-  chiusa), divise invariate, accanto al pastore tedesco cono, fischietto e cane che salta l'ostacolo al posto di flacone e
-  forbici; fischietto al collo di Manuel e Christian e frisbee in volo sopra il cane; scritta "TOELETTATURA & ADDESTRAMENTO"
-  e sotto "GROOMING · PET THERAPY".
+- Logo definitivo (18/12/2026, rivisto con Manuel: l'addestramento deve risaltare più della toelettatura): D rifatta nello
+  stile delle lettere "ama", divise invariate. Addestramento: fischietto al collo di Manuel e Christian, guinzaglio con
+  moschettone nel taschino, frisbee in volo, cono con fischietto, riportello in legno, pastore tedesco che salta l'ostacolo.
+  Toelettatura: solo tosatrice e forbici. Scritte: "ADDESTRAMENTO & TOELETTATURA", "PET THERAPY", "ISTRUTTORI CINOFILI ENCI".
+- Stampa: logo 6000x6000 (disegno ingrandito con Real-ESRGAN anime 6B, `sr.py`, più parti vettoriali native, `stampa.py`),
+  PDF CMYK FOGRA39 con inchiostro max 300% (`pdf.py`, `crea.py`), locandina 4096x6144 (`locandina4.py`). Nell'app il PDF
+  `public/listino-zampa-stampa.pdf` (A4, va bene anche in A3) è nella scheda "Locandina del listino".
 - File: `public/zampa-logo.webp` (logo), `public/zampa-addestramento.webp` (stemma della sezione Addestramento), icone
   192/512/maskable/apple `public/zampa-*`, `zampa-favicon.png` (solo la zampa, leggibile in piccolo), `zampa-badge.png`
   (sagoma bianca per le notifiche Android). Originale 3000x3000 trasparente in `assets/dama-zampa/`, con gli script che lo
-  compongono in `assets/dama-zampa/sorgenti/` (partono dal PNG 3000x3000 di Manuel salvato come `orig.png`).
+  compongono in `assets/dama-zampa/sorgenti/` (partono da `logo-di-partenza-3000.webp`, da salvare come `orig.png`).
 - Migrazione una tantum in `server.ts` (`rebrandZampa`, segno `brand_zampa_20261218` nella tabella meta): nella configurazione
   salvata sostituisce "Dama Grooming"/"Dama Training" con "Dama Zampa", mette il tema `zampa` se era viola o arancio e il nome
   attività se mancava. Le foto (data:) non vengono toccate. Se fallisce, i dati restano come prima.

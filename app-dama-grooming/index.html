@@ -12,11 +12,11 @@
 <link rel="apple-touch-icon" href="/public/zampa-apple-touch-icon.png">
 <link rel="icon" type="image/png" href="/public/zampa-favicon.png">
 <title>Dama Zampa</title>
-<meta name="description" content="Dama Zampa · toelettatura e addestramento, grooming e pet therapy · gestionale del team">
+<meta name="description" content="Dama Zampa · addestramento e toelettatura, pet therapy · gestionale del team">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dama Zampa">
 <meta property="og:title" content="Dama Zampa">
-<meta property="og:description" content="Toelettatura e addestramento · gestionale del team">
+<meta property="og:description" content="Addestramento e toelettatura · gestionale del team">
 <meta property="og:image" content="https://app-production-4073aa21.up.railway.app/public/zampa-icon-512.png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
@@ -322,7 +322,7 @@ aside a span{flex:1}
 <body>
 <div id="login" class="login" hidden></div>
 <div class="app">
-<aside id="side"><div class="brand"><img id="brandlogo" src="/public/zampa-logo.webp" alt="Logo Dama Zampa"><div class="wm">Dama</div><div class="wm2">Zampa</div><small>TOELETTATURA · ADDESTRAMENTO</small></div><nav id="nav"></nav><div class="mecard" id="mecard"></div></aside>
+<aside id="side"><div class="brand"><img id="brandlogo" src="/public/zampa-logo.webp" alt="Logo Dama Zampa"><div class="wm">Dama</div><div class="wm2">Zampa</div><small>ADDESTRAMENTO · TOELETTATURA</small></div><nav id="nav"></nav><div class="mecard" id="mecard"></div></aside>
 <main id="main"><p>Caricamento…</p></main>
 </div>
 <nav class="mob" id="mob"></nav>
@@ -502,7 +502,7 @@ async function showLogin(){const L=$('#login');L.hidden=false;document.body.clas
  try{const j=await rpc('/api/pubblico');LOGIN.profili=j.profili||[];LOGIN.marchio=j.marchio||{}}catch(e){LOGIN.profili=CL.profili;LOGIN.err=navigator.onLine?'Server non raggiungibile: riprova tra poco':'Sei offline: per entrare serve la rete'}
  paintLogin()}
 function paintLogin(){const L=$('#login'),m=LOGIN.marchio||{},logo='/public/zampa-logo.webp';
- if(LOGIN.step==='who'){L.innerHTML=`<div class="lg-in"><img class="lg-logo" src="${esc(logo)}" alt="Dama Zampa"><h1 class="lg-t"><span class="wm">Dama</span><span class="wm2">Zampa</span></h1><p class="lg-s">Toelettatura · Addestramento · gestionale del team</p><h2 class="lg-q">Chi sei?</h2><div class="lg-who">${LOGIN.profili.map(p=>`<button class="pcard" data-lu="${esc(p.id)}" style="--uc:${esc(p.colore||'var(--vi)')}">${uavP(p,'xl')}<b>${esc(p.nome)}</b><small>Amministratore</small></button>`).join('')||'<p class="mute">Nessun profilo disponibile.</p>'}</div>${LOGIN.err?`<p class="lg-err">${esc(LOGIN.err)}</p><button class="sm" data-lretry>Riprova</button>`:''}<button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">↗ Condividi su WhatsApp</button><p class="lg-v">☁️ Dati nel cloud, aggiornati in tempo reale su tutti i dispositivi</p><div style="margin-top:10px">${dgContact("Contattaci · 352 030 6782")}</div></div>`;return}
+ if(LOGIN.step==='who'){L.innerHTML=`<div class="lg-in"><img class="lg-logo" src="${esc(logo)}" alt="Dama Zampa"><h1 class="lg-t"><span class="wm">Dama</span><span class="wm2">Zampa</span></h1><p class="lg-s">Addestramento · Toelettatura · gestionale del team</p><h2 class="lg-q">Chi sei?</h2><div class="lg-who">${LOGIN.profili.map(p=>`<button class="pcard" data-lu="${esc(p.id)}" style="--uc:${esc(p.colore||'var(--vi)')}">${uavP(p,'xl')}<b>${esc(p.nome)}</b><small>Amministratore</small></button>`).join('')||'<p class="mute">Nessun profilo disponibile.</p>'}</div>${LOGIN.err?`<p class="lg-err">${esc(LOGIN.err)}</p><button class="sm" data-lretry>Riprova</button>`:''}<button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">↗ Condividi su WhatsApp</button><p class="lg-v">☁️ Dati nel cloud, aggiornati in tempo reale su tutti i dispositivi</p><div style="margin-top:10px">${dgContact("Contattaci · 352 030 6782")}</div></div>`;return}
  const p=LOGIN.user;
  L.innerHTML=`<div class="lg-in"><button class="g sm lg-back" data-lback>‹ Cambia profilo</button>${uavP(p,'xl')}<h2 class="lg-q">Ciao ${esc(p.nome)}!</h2><p class="lg-s">Inserisci il tuo PIN di 6 cifre</p><div class="pindots ${LOGIN.err?'shake':''}" aria-label="${LOGIN.pin.length} cifre su 6">${[0,1,2,3,4,5].map(i=>`<i class="${i<LOGIN.pin.length?'on':''}"></i>`).join('')}</div><p class="lg-err" role="alert">${LOGIN.err?esc(LOGIN.err):'&nbsp;'}</p><div class="pinpad">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k===''?'<span></span>':`<button data-pk="${k}" ${LOGIN.busy?'disabled':''} aria-label="${k==='⌫'?'Cancella':k}">${k}</button>`).join('')}</div></div>`}
 function pinKey(v){if(LOGIN.busy)return;if(v==='⌫')LOGIN.pin=LOGIN.pin.slice(0,-1);else if(LOGIN.pin.length<6)LOGIN.pin+=v;LOGIN.err='';paintLogin();if(LOGIN.pin.length===6)doLogin()}
@@ -606,7 +606,7 @@ function cassaExtra(an){const tk=an&&an.specie!=='gatto'?(an.taglia||razzaTaglia
  <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><h3>Prodotti</h3><button class="sm g" data-a="goLt" data-v="prodotti">Gestisci</button></div>${pr.length?`<div class="pbtns" style="margin-top:10px">${pr.map(p=>`<button data-a="addRiga" data-k="prod" data-pid="${p.id}" data-n="${esc(p.nome)}" data-p="${+p.prezzo||0}"><b>${esc(p.nome)}</b><small>${eur(p.prezzo)} · ${+p.scorta||0} pz</small></button>`).join('')}</div>`:'<p class="mute" style="margin:8px 0 0">Nessun prodotto in vendita. <button class="sm" data-a="newProd">+ Aggiungi</button></p>'}</div>`}
 function cassaPromo(t){const pa=promoAttive();if(!pa.length||!t.righe.length)return'';const used=new Set(t.righe.filter(r=>r.promo).map(r=>r.promo));
  return`<div class="promoapp"><span>⭐ Promo attive:</span>${pa.map(p=>`<button class="sm ${used.has(p.id)?'on':''}" data-a="applyPromo" data-id="${p.id}" title="${esc(promoLabel(p))}">${esc(p.titolo)}</button>`).join('')}</div>`}
-const posterCard=()=>`<div class="card poster"><h3>Locandina del listino</h3><p class="mute" style="margin:4px 0 12px;font-size:14px">La locandina originale da mandare ai clienti. I prezzi aggiornati sono quelli dell’app.</p><img src="/public/listino-zampa.webp" alt="Locandina listino prezzi Dama Zampa" loading="lazy"><div class="row"><button class="sm p" data-a="sharePoster">Condividi locandina</button><a class="btnlike sm" href="/public/listino-zampa.jpg" target="_blank" rel="noopener">Apri grande</a></div></div>`;
+const posterCard=()=>`<div class="card poster"><h3>Locandina del listino</h3><p class="mute" style="margin:4px 0 12px;font-size:14px">Da mandare ai clienti o da stampare: il PDF è pronto per fogli A4 e A3. I prezzi aggiornati sono quelli dell’app.</p><img src="/public/listino-zampa.webp" alt="Locandina listino prezzi Dama Zampa" loading="lazy"><div class="row"><button class="sm p" data-a="sharePoster">Condividi locandina</button><a class="btnlike sm" href="/public/listino-zampa-stampa.pdf" target="_blank" rel="noopener">PDF per la stampa</a><a class="btnlike sm" href="/public/listino-zampa.jpg" target="_blank" rel="noopener">Apri grande</a></div></div>`;
 /* ---------- stato vista ---------- */
 const UI={giorno:today(),giornoTr:today(),cerca:'',ticket:{righe:[],animale:'',sconto:0,metodo:'Contanti',pagato:'',app:''},prev:{razza:'',taglia:'piccola',pelo:'medio',pack:'A',specie:'cane',min:60},lt:'prev',sp:'mese',trk:{taglia:'media',min:60},dirty:false,bip:null,profilo:null};
 try{const p=JSON.parse(localStorage.getItem(LK+'.ui')||'{}');if(p.passo)UI.passo=p.passo;if(p.vista)UI.vista=p.vista;if(p.lt)UI.lt=p.lt}catch(e){}

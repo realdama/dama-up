@@ -332,7 +332,7 @@ setInterval(() => { try { db.query("DELETE FROM attempts WHERE reset < ?").run(D
 
 /* ---------------- file dell'app e versione ---------------- */
 const PUB = join(ROOT, "public");
-const TYPES: Record<string, string> = { ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".json": "application/json", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".ico": "image/x-icon" };
+const TYPES: Record<string, string> = { ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".pdf": "application/pdf", ".json": "application/json", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".ico": "image/x-icon" };
 const indexSrc = await Bun.file(join(ROOT, "index.html")).text();
 const swSrc = await Bun.file(join(ROOT, "sw.js")).text();
 const manifest = await Bun.file(join(ROOT, "manifest.json")).text();

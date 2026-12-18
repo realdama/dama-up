@@ -40,10 +40,11 @@ q=np.maximum(q,gl*(yy<338)[...,None]); q=q*(1-al)+A[:,:,:3]
 k=612/mark.shape[1]; mk=cv2.resize(mark,None,fx=k,fy=k,interpolation=cv2.INTER_AREA); X,Y=382,28; h,w2=mk.shape[:2]; q[Y:Y+h,X:X+w2]=np.maximum(q[Y:Y+h,X:X+w2],mk)
 def riga(t,font,size,tr): return K.testo(t,font,size,tr)
 cx=688; s=''; f=30.2
-a1,w1=riga("TOELETTATURA","montserrat-latin-800-normal",f,1.4); ae,we=riga("&","montserrat-latin-800-normal",f,0); a2,w22=riga("ADDESTRAMENTO","montserrat-latin-800-normal",f,1.4); gp=11; WW=w1+we+w22+2*gp; x=cx-WW/2; y=288
+a1,w1=riga("ADDESTRAMENTO","montserrat-latin-800-normal",f,1.4); ae,we=riga("&","montserrat-latin-800-normal",f,0); a2,w22=riga("TOELETTATURA","montserrat-latin-800-normal",f,1.4); gp=11; WW=w1+we+w22+2*gp; x=cx-WW/2; y=288
 s+=f'<path transform="translate({x:.1f},{y})" d="{a1}" fill="url(#b)"/><path transform="translate({x+w1+gp:.1f},{y})" d="{ae}" fill="url(#o)"/><path transform="translate({x+w1+we+2*gp:.1f},{y})" d="{a2}" fill="url(#b)"/>'
-b1,v1=riga("GROOMING","montserrat-latin-700-normal",24,3.4); b2,v2=riga("PET THERAPY","montserrat-latin-700-normal",24,3.4); pw=46; WW2=v1+v2+pw; x=cx-WW2/2; y=316
-s+=f'<path transform="translate({x:.1f},{y})" d="{b1}" fill="url(#o)"/><path transform="translate({x+v1+pw:.1f},{y})" d="{b2}" fill="url(#o)"/><g transform="translate({x+v1+pw/2:.1f},{y-8.5}) scale(.19)" fill="#f2f2f2">{st.ZAMPA}</g>'
+b1,v1=riga("PET THERAPY","montserrat-latin-700-normal",24,4.6); WW2=v1; y=316
+s+=f'<path transform="translate({cx-v1/2:.1f},{y})" d="{b1}" fill="url(#o)"/>'
+for v in (-1,1): s+=f'<g transform="translate({cx+v*(v1/2+26):.1f},{y-8.5}) scale(.19)" fill="#f2f2f2">{st.ZAMPA}</g>'
 print("riga servizi",round(WW),"seconda",round(WW2))
 rende(svg(s,'<linearGradient id="b" gradientUnits="userSpaceOnUse" x1="0" y1="-22" x2="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d2d4d8"/></linearGradient><linearGradient id="o" gradientUnits="userSpaceOnUse" x1="0" y1="-22" x2="0" y2="0"><stop offset="0" stop-color="#ffa436"/><stop offset="1" stop-color="#ff7a12"/></linearGradient>',W,H),"l_loc.png",W,H)
 q=K.sopra(q,"l_loc.png"); q=np.clip(q,0,255).astype(np.uint8)

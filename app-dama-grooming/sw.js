@@ -23,9 +23,10 @@ self.addEventListener("fetch", (e) => {
   if (u.origin !== location.origin) return;
   const p = u.pathname;
   // dati, versione e controlli: sempre dalla rete
-  if (p.startsWith("/api/") || p === "/version.json" || p === "/sw.js" || p === "/health") return;
+  if (p.startsWith("/api/") || p === "/version.json" || p === "/sw.js" || p === "/health" || p.endsWith(".pdf")) return;
   // pagina: prima la rete (così si vede sempre l'ultima versione), copia di riserva per l'offline
-  if (r.mode === "navigate") {
+  // (locandina o foto aperte a tutto schermo non devono prendere il posto della pagina nella copia offline)
+  if (r.mode === "navigate" && !p.startsWith("/public/") && !p.startsWith("/media/")) {
     e.respondWith(
       fetch(r, { cache: "no-store" })
         .then((res) => { if (res.ok) { const cp = res.clone(); caches.open(C).then((c) => c.put("/", cp)); } return res; })
