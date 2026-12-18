@@ -1,0 +1,122 @@
+# Dama Zampa (ex Dama Grooming): stato del lavoro
+
+App gestionale di **Dama Zampa**: toelettatura e grooming (cani e gatti), addestramento cinofilo e pet therapy.
+Dal 18/12/2026 il marchio è Dama Zampa (prima Dama Grooming + Dama Training): vedi "Marchio Dama Zampa" sotto.
+Dal 14/12/2026 è un'app cloud: un server Bun con SQLite su volume, dati condivisi e aggiornati
+in tempo reale su tutti i dispositivi. È l'unica versione vera dell'app.
+
+## Dove gira
+- **Railway**: https://app-production-4073aa21.up.railway.app
+  progetto `dama-grooming` (713b6c59-864a-48a2-90e9-d1c0e2884d8c), servizio `app` (986431d7-e1dd-4bd4-adaa-ab690c2ee81e),
+  ambiente production (7eb5a858-a8d5-4395-9a1d-11a0ed07936a), root `/app-dama-grooming`, branch `claude/bold-edison-21n6ps`.
+  Si aggiorna da solo a ogni push che tocca `app-dama-grooming/` (build con il `Dockerfile`, immagine oven/bun).
+- **Volume** `dama-grooming-dati` montato su `/data`: `grooming.sqlite` (dati), `media/` (foto), `backup/` (copia giornaliera, 14 giorni).
+  Senza volume il server non parte (apposta: i dati sparirebbero).
+- **claude.ai**: l'artifact https://claude.ai/artifact/4R4DZZeg9dM1nJqfNYZfhT ora è solo una pagina che apre l'app Railway.
+
+## File
+- `server.ts`: login (profili + PIN di 6 cifre, sessioni di 180 giorni), `/api/sync` (documenti per raccolta con numero di
+  sequenza, modifiche per campo, eliminazioni), `/api/events` (tempo reale, cookie solo per quel percorso), `/api/media` (foto),
+  `/api/profilo`, `/api/pin`, `/api/utenti`, `/api/backup`, `/api/stato?k=STATUS_KEY` (riepilogo per il report delle 12 ore),
+  `/version.json`, `/health`.
+- `index.html`: tutta l'app (una pagina). Raccolte: animali, appuntamenti, vendite, ordini, schede, corsi, config, chat,
+  prodotti, promo, letture.
+- `sw.js` (service worker), `manifest.json`, `public/` (logo `zampa-logo.webp`, icone `zampa-*`, locandina listino
+  `listino-zampa.jpg/.webp`, avatar dei due profili), `logo.webp` (logo piccolo servito su `/logo.webp`).
+
+## Variabili Railway del servizio `app`
+- `DG_SEED_USERS`: profili iniziali (hash argon2 dei PIN). Usata solo se il database non ha ancora profili.
+- `STATUS_KEY`: chiave per `/api/stato` (la legge l'attività pianificata del report).
+
+## Cosa c'è
+- Accesso: scegli il profilo (Manuel o Christian, entrambi amministratori) e il PIN. Dopo resta collegato.
+- Cloud: ogni modifica parte subito; gli altri dispositivi la ricevono in tempo reale e comunque ogni 10 secondi.
+  Offline le modifiche restano sul telefono e partono appena torna la rete.
+- Aggiornamento automatico: ogni 10 secondi controlla `/version.json`; se c'è una versione nuova si ricarica da sola
+  (se c'è un modulo aperto aspetta e mostra un avviso). Mai reinstallare.
+- Oggi (saluto, prossimo cliente, promo attive, team online, richiami, compleanni, ultime attività), Agenda, Cassa (toelettatura,
+  lezioni a tariffa oraria, prodotti con scorte, promo con un tocco), Chat interna (foto, letto/inviato, notifiche e badge),
+  Animali, Addestramento (tariffe orarie per taglia: mini 20, piccola 30, media 40, grande 50, gigante 60 €/h; calcolatore,
+  percorsi con obiettivi, diario lezione, agenda lezioni), Listino e promo (preventivo, locandina condivisibile, prezzi,
+  prodotti, promozioni), Schede, Ordini (con prodotti sotto scorta), Statistiche (incassi, servizi, metodi, clienti,
+  operatori, soglia forfettario), Personalizza (profilo, foto, colore, PIN, temi, loghi, attività, messaggi WhatsApp, team,
+  backup, notifiche, installazione).
+- Alla prima apertura sul telefono, i dati salvati dalla vecchia versione (localStorage `damaGrooming.v1`) vengono portati nel cloud.
+
+## Marchio Dama Zampa (18/12/2026)
+- Nome "Dama Zampa" ovunque (titolo, manifest, notifiche, backup `dama-zampa-backup-…`, listino condiviso `listino-dama-zampa.jpg`);
+  la sezione "Dama Training" ora si chiama "Addestramento" (istruttori cinofili ENCI).
+- Colori: arancio #ff7a12 / #e05a00, nero, argento. Tema predefinito `zampa`; il vecchio viola resta sceglibile come "Viola neon".
+- Logo definitivo (18/12/2026, rivisto con Manuel: l'addestramento deve risaltare più della toelettatura): D rifatta nello
+  stile delle lettere "ama", divise invariate. Addestramento: fischietto al collo di Manuel e Christian, guinzaglio con
+  moschettone nel taschino, frisbee in volo, cono con fischietto, riportello in legno, pastore tedesco che salta l'ostacolo.
+  Toelettatura: solo tosatrice e forbici. Scritte: "ADDESTRAMENTO & TOELETTATURA", "PET THERAPY", "ISTRUTTORI CINOFILI ENCI".
+- Stampa: logo 6000x6000 (disegno ingrandito con Real-ESRGAN anime 6B, `sr.py`, più parti vettoriali native, `stampa.py`),
+  PDF CMYK FOGRA39 con inchiostro max 300% (`pdf.py`, `crea.py`), locandina 4096x6144 (`locandina4.py`). Nell'app il PDF
+  `public/listino-zampa-stampa.pdf` (A4, va bene anche in A3) è nella scheda "Locandina del listino".
+- File: `public/zampa-logo.webp` (logo), `public/zampa-addestramento.webp` (stemma della sezione Addestramento), icone
+  192/512/maskable/apple `public/zampa-*`, `zampa-favicon.png` (solo la zampa, leggibile in piccolo), `zampa-badge.png`
+  (sagoma bianca per le notifiche Android). Originale 3000x3000 trasparente in `assets/dama-zampa/`, con gli script che lo
+  compongono in `assets/dama-zampa/sorgenti/` (partono da `logo-di-partenza-3000.webp`, da salvare come `orig.png`).
+- Migrazioni una tantum in `server.ts` (`rebrandZampa`, segni nella tabella meta). `brand_zampa_20261218` e `_v2`: solo la
+  configurazione (nome, messaggi, tema `zampa` se era viola o arancio). `brand_zampa_20261218_v3`: il nome nuovo in TUTTI i dati
+  salvati, chat compresa (configurazione, promo, prodotti, percorsi, schede, ordini, animali, appuntamenti, vendite,
+  messaggi): "Dama Grooming", "Dama Training" e "Dama Grooming & Training" diventano "Dama Zampa" (maiuscolo resta maiuscolo),
+  "Lezione Dama Training" diventa "Lezione di addestramento"; il tema non viene toccato. Restano uguali foto (data:), link e
+  nomi senza spazio (damagrooming.it) e la parola "grooming" da sola. La configurazione che arriva da un telefono con dati
+  vecchi passa sempre da `brandConfig` (tutti i testi). Un documento si riscrive solo se il testo cambia; se la migrazione
+  fallisce, i dati restano come prima. Provata su una copia con dati vecchi in ogni raccolta: nessuna pagina col nome vecchio.
+- Report automatico ogni 12 ore (attività programmata): rinominato "Report Dama Zampa ogni 12 ore", testo e notifica col nome nuovo.
+- `manifest.json` (nome e icone dell'app installata) va tenuto JSON valido: il 18/12 una sostituzione delle icone `?v=pet1` lo
+  aveva rotto (Chrome: "Unexpected token", i telefoni non potevano aggiornare nome e icona). Corretto; all'avvio il server
+  scrive "ERRORE: manifest.json non valido" nei log se succede di nuovo. Prova: `python3 -c "import json;json.load(open('manifest.json'))"`.
+- Nomi tecnici lasciati apposta (cambiarli farebbe perdere dati o accessi): localStorage `damaGrooming.v1`, cache `dg-…`,
+  database `grooming.sqlite`, progetto/volume Railway `dama-grooming`, cartella `app-dama-grooming/`.
+- iPhone: icona e nome sulla schermata Home cambiano solo togliendo e rimettendo l'app (poi si rientra con il PIN).
+- Locandina: è quella originale ricolorata (viola → arancio, stessa luminosità) con intestazione nuova (logo, scritta del logo,
+  servizi, tricolore) e corretto "dell'animale". Prezzi e razze invariati.
+
+## Report ogni 12 ore
+Attività pianificata "Report Dama Grooming ogni 12 ore" (7:34 e 19:34 ora di Roma): legge `/api/stato` e lo stato del deploy
+e manda il riepilogo nella chat di Claude.
+
+## Come provare in locale
+```
+cd app-dama-grooming
+DATA_DIR=/tmp/dg PORT=3999 STATUS_KEY=prova DG_SEED_USERS='[{"id":"manuel","nome":"Manuel","pin":"<hash>","avatar":"sinistra"}]' bun server.ts
+```
+L'hash si crea con `bun -e 'console.log(await Bun.password.hash("111111"))'`. Poi Playwright su http://localhost:3999
+(due contesti = due dispositivi: login, chat, sync, cassa, aggiornamento automatico).
+
+## Idee per dopo
+- Notifiche push anche ad app chiusa (Web Push con chiavi VAPID).
+- WhatsApp Business API per promemoria automatici.
+- Prezzi gatti da inserire (il listino ricevuto ha solo i cani).
+
+
+## Dama Zampa · 18 dicembre 2026
+- Il logo integrale resta all’accesso. L’icona per smartphone e desktop raffigura il cane e il gatto senza testo. Il nome tecnico del progetto e le chiavi dei dati restano invariati.
+- Listino e promo mostra due listini. Ogni pulsante Modifica prezzi apre il modulo del singolo servizio. I prezzi salvati alimentano le anteprime, i PNG da condividere, la stampa e i nuovi preventivi. Le locandine statiche precedenti sono da considerare storiche.
+- Agenda riassume gli importi previsti senza le assenze e le somme pagate o da saldare sugli scontrini della data selezionata. Un saldo registrato più tardi viene attribuito al giorno dello scontrino.
+
+## Obiettivi e forfettario a testa (18/12/2026)
+- Piano deciso il 13/12/2026: **due partite IVA forfettarie, una a testa** (un dipendente non va: nel forfettario il personale ha un tetto
+  di 20.000 € l'anno). 7 toelettature al giorno in due a 50 €, 24 giorni al mese, 11 mesi l'anno = 8.400 € al mese (4.200 € a testa),
+  circa 2.000 € netti al mese a testa. Sono i valori predefiniti (`DEF_CFG`), tutti cambiabili.
+- **Cassa**: scelta "Incassa (partita IVA di)": predefinito l'operatore dell'appuntamento, altrimenti chi è collegato. Si salva in
+  `vendite.operatore`; colonna "Incassa" negli incassi di oggi. Gli scontrini vecchi senza operatore contano per l'operatore
+  dell'appuntamento, poi per chi li ha registrati (`by`): `opVendita()`.
+- **Oggi**: riquadro "Obiettivo di oggi" (toelettature pagate oggi su obiettivo, incasso su obiettivo, conteggio per persona).
+- **Statistiche**: "Obiettivi del mese" (incasso del mese su obiettivo; per persona giorni con incassi, toelettature, ritmo al mese e
+  netto stimato al mese, mostrato dopo 3 giorni di incassi) e "Forfettario: una soglia a testa" (85.000 € per ciascuno, barra rossa
+  dall'80%, proiezione a fine anno dal 30° giorno). Con regime "Una sola partita IVA" torna la soglia sul totale e in cassa c'è "Operatore".
+- **Personalizza**: blocco "Obiettivi e forfettario" nel modulo dell'attività. Campi della configurazione: `regime` (due/uno), `soglia`,
+  `obCani`, `obPrezzo`, `obGiorni`, `obMesi`, `obNetto`, `obSpese` (spese del negozio all'anno, in tutto), `obProd`, `obAliq` (5 o 15).
+  Toelettature a 0 = obiettivo nascosto.
+- Netto stimato (`nettoForf`): coefficiente 67%, INPS artigiani 2026 (fissi 4.521,36 € sul minimale di 18.808 €, poi 24%) con riduzione
+  del 35%, imposta 5% o 15%, metà delle spese del negozio a testa, prodotti per toelettatura. È una stima; i valori INPS vanno aggiornati
+  ogni anno.
+- `/api/stato` (report delle 12 ore): `incassi.perPartitaIva` (incassato e percentuale per persona) e `regimeForfettario`;
+  `percentualeSoglia` ora è quella della persona più vicina alla soglia.
+- Provato in locale con due profili e due dispositivi (cassa, oggi, statistiche, personalizza, cambio regime, `/api/stato`):
+  18 controlli superati, nessun errore in console.
