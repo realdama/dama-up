@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "Alfanauti Club",
+  "short_name": "Alfanauti",
+  "description": "Il club degli appassionati Alfa Romeo: raduni, tessere, divise e storia.",
+  "lang": "it",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#12122b",
+  "theme_color": "#12122b",
+  "icons": [
+    { "src": "/img/icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/img/icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/img/icona-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "La mia tessera", "url": "/#/tessera", "icons": [{ "src": "/img/icona-192.png", "sizes": "192x192" }] },
+    { "name": "Le tappe", "url": "/#/tappe", "icons": [{ "src": "/img/icona-192.png", "sizes": "192x192" }] }
+  ]
+}

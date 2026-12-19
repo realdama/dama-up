@@ -1,0 +1,55 @@
+# Alfanauti Club: stato dell'app
+
+App del club di appassionati Alfa Romeo di Dama (Manuel). Nata il 19/12/2026 dal "Piano del club 2027" e dalla "Guida dell'alfista".
+
+- **Online**: __LINK__
+- **Codice**: deposito `realdama/dama-up`, ramo `claude/alfanauti-club`, cartella `app-alfanauti/`. Il ramo contiene solo quest'app.
+- **Server**: Railway, progetto `alfanauti-club`, servizio `app`, Amsterdam, volume `/data`. Ogni push sul ramo pubblica da solo.
+- **I telefoni si aggiornano da soli** in pochi secondi, senza reinstallare. Chi sta scrivendo si aggiorna quando cambia pagina.
+
+Il deposito è pubblico: mai password, codici, dati dei soci o variabili in questi file.
+
+## Com'è fatta
+
+| File | Cosa fa |
+|---|---|
+| `server.ts` | Server Bun + SQLite: accessi, tessere, pagamenti, ordini, timbri, foto, copie di sicurezza, aggiornamenti dal vivo |
+| `public/js/club.js` | Tessere, kit, sconti, regole, tappe e gadget di partenza (usato anche dal server) |
+| `public/js/storia.js` | Testi della Storia: 48 tornanti, 42 modelli, corse, motori, quiz |
+| `public/js/grafica.js` | Tessere, divise, gadget, strumenti, timbri, icone, QR: tutto disegnato in SVG |
+| `public/js/viste.js` | Le pagine | 
+| `public/js/plancia.js` | Plancia del Presidente e dello staff |
+| `public/js/app.js` | Navigazione, comandi, moduli, sincronizzazione |
+| `public/js/strada.js` | La strada a tornanti con il biscione |
+| `public/js/lettore.js`, `jsqr.js` | Lettore dei QR con la fotocamera |
+| `public/css/app.css` | Stile. Colori dal logo e dal tramonto della foto di Dama |
+| `public/sw.js` | Funzionamento senza rete |
+
+Le modifiche fatte dall'app (tappe, prezzi, quote, testi, partner) stanno nell'archivio sul volume: i file `club.js` servono solo alla prima accensione.
+
+## Regole da tenere
+
+- Sotto la foto di Dama resta la frase «Il vostro Dama, il vostro Presidente».
+- Si usa solo il logo nuovo del club (lettere cromate, montagna ad A, luna rossa, biscione, 2030). Mai il logo Alfa Romeo: il club è indipendente.
+- Costi interni e margini del piano non si mettono nell'app.
+- Gli sconti dei partner valgono solo nei negozi inseriti in «Vantaggi».
+- Storia: solo fatti verificati, leggende indicate come tali.
+- Testi: frasi semplici, niente maiuscole per gridare.
+
+## Pagamenti
+
+PayPal.Me `@manueldesio` (si cambia in Plancia, Impostazioni). L'app apre PayPal con l'importo giusto e dà un codice da scrivere nella nota. Non riceve conferme da PayPal: il socio tocca «Ho pagato», il Presidente controlla e conferma. Stati della tessera: attesa (solo Racing), dapagare, verifica, attiva. Stati degli ordini: prenotato, dapagare, verifica, pagato, consegnato.
+
+## Presidente
+
+Si iscrive come tutti, poi in Profilo scrive il codice di attivazione (una volta sola). Il server conosce solo l'impronta del codice, nella variabile `CODICE_PRESIDENTE_HASH` (sha256 del codice, maiuscolo, solo lettere e numeri). Per dare la carica a un'altra persona, o se il Presidente perde l'accesso: nuovo codice, nuova impronta nella variabile, e chi lo scrive diventa Presidente.
+
+## Prove
+
+Cartella `prove/`: `avvia.sh <porta> <cartella dati>` accende un server di prova; `flusso.mjs` e `flusso2.mjs` provano tutto con Presidente e soci dal vivo; `safari.mjs` usa il motore di Safari; `lettore.mjs` usa una fotocamera finta; `accessibile.mjs` controlla la leggibilità. Servono Playwright e Chrome.
+
+Le password e il codice scritti nelle prove valgono solo sul server di prova.
+
+## Idee per dopo
+
+Notifiche sul telefono quando esce una tappa, album foto dei raduni, conferma automatica dei pagamenti (serve un conto PayPal Business del club), dominio proprio.
