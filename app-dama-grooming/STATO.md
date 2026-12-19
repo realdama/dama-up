@@ -76,6 +76,16 @@ in tempo reale su tutti i dispositivi. È l'unica versione vera dell'app.
 - Locandina: è quella originale ricolorata (viola → arancio, stessa luminosità) con intestazione nuova (logo, scritta del logo,
   servizi, tricolore) e corretto "dell'animale". Prezzi e razze invariati.
 
+## Logo in alta definizione, stemmi e scritta (19/12/2026, sera)
+- Il logo caricato il 19/12 (be55331) era lo stesso disegno del definitivo, ma preso da un'immagine a 800 px: colori spenti, fondo grigio e
+  due strisce nere ai lati. Ora `public/zampa-logo.webp` viene dall'originale 3000x3000 di `assets/dama-zampa/`: 1100 px, sfondo trasparente.
+- Le teste escono dal cerchio: dove c'è il logo non usare `border-radius:50%` né `clip-path`.
+- Stemmi fatti con i pezzi del logo: `public/zampa-addestramento.webp` (pastore tedesco e fischietto), `public/zampa-toelettatura.webp`
+  (gatto e tosatrice). `public/zampa-scritta.webp` è la scritta vera del logo: sta nell'intestazione del telefono, all'accesso e sui listini.
+- Le icone dell'app (cane e gatto) non cambiano: nessuno deve reinstallare.
+- Script in `assets/dama-zampa/sorgenti/stemmi/` (ordine: `ritaglia.py`, `fischietto.py`, `stemmi.py`, `esporta.py`).
+- Immagini nuove: cambiare il numero `?v=dz20` in `index.html` e in `sw.js` (elenco CORE).
+
 ## Controlli interni ogni 12 ore
 
 Il server esegue un controllo iniziale e riparte dall’orario registrato dopo ogni riavvio.

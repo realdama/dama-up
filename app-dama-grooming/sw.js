@@ -2,7 +2,7 @@
 const V = "__VERSION__";
 const C = "dg-" + V;
 const MEDIA = "dg-media";
-const CORE = ["/", "/manifest.json", "/public/zampa-logo.webp?v=dz19", "/public/zampa-addestramento.webp?v=dz2", "/public/zampa-icon-192.png?v=pet19", "/public/zampa-apple-touch-icon.png?v=pet19", "/public/zampa-badge.png?v=dz2", "/public/zampa-favicon.png?v=pet19", "/public/av-sinistra.webp", "/public/av-destra.webp"];
+const CORE = ["/", "/manifest.json", "/public/zampa-logo.webp?v=dz20", "/public/zampa-addestramento.webp?v=dz20", "/public/zampa-toelettatura.webp?v=dz20", "/public/zampa-scritta.webp?v=dz20", "/public/zampa-icon-192.png?v=pet19", "/public/zampa-apple-touch-icon.png?v=pet19", "/public/zampa-badge.png?v=dz2", "/public/zampa-favicon.png?v=pet19", "/public/av-sinistra.webp", "/public/av-destra.webp"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(C).then(async c=>{
