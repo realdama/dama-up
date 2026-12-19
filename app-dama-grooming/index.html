@@ -9,15 +9,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dama Zampa">
 <link rel="manifest" href="/manifest.json">
-<link rel="apple-touch-icon" href="/public/zampa-apple-touch-icon.png?v=pet1">
-<link rel="icon" type="image/png" href="/public/zampa-favicon.png?v=pet1">
+<link rel="apple-touch-icon" href="/public/zampa-apple-touch-icon.png?v=pet19">
+<link rel="icon" type="image/png" href="/public/zampa-favicon.png?v=pet19">
 <title>Dama Zampa</title>
 <meta name="description" content="Dama Zampa · addestramento e toelettatura, pet therapy · gestionale del team">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dama Zampa">
 <meta property="og:title" content="Dama Zampa">
 <meta property="og:description" content="Addestramento e toelettatura · gestionale del team">
-<meta property="og:image" content="https://app-production-4073aa21.up.railway.app/public/zampa-icon-512.png?v=pet1">
+<meta property="og:image" content="https://app-production-4073aa21.up.railway.app/public/zampa-icon-512.png?v=pet19">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -380,13 +380,59 @@ aside a span{flex:1}
 .logo-b img{object-fit:contain;aspect-ratio:1}.mhead img{filter:none}
 @media(max-width:550px){.dzUpdates{font-size:14px;padding:10px 12px}.dzUpdates summary{gap:9px}.dzUpdates summary img{width:37px;height:37px}}
 
+
+/* Dama Zampa · 19.12 · identità del team e marchio compatto */
+.login{background:radial-gradient(ellipse at 22% 43%,#341c0f 0,transparent 52%),#0a0a0b;align-items:safe center}
+.lg-home{isolation:isolate;position:relative;max-width:1080px}
+.lg-home .lg-logo{object-fit:contain;clip-path:circle(49.8%);filter:none}
+.lg-identity{position:relative}
+.lg-identity::before{content:"";position:absolute;width:96%;height:90%;z-index:-1;background:radial-gradient(closest-side,#ff7c143b,transparent)}
+.lg-home .lg-access{gap:12px}
+.lg-home .lg-access .lg-t{gap:10px}
+.lg-t .wm,.lg-t .wm2{font-size:clamp(34px,4.4vw,48px)}
+.lg-home .lg-q{font:700 clamp(21px,2.1vw,30px)/1.2 Barlow,system-ui,sans-serif;letter-spacing:-.03em;margin-top:12px}
+.lg-home .pcard{border-radius:20px;gap:12px;background:linear-gradient(150deg,#242221,#161516 72%);box-shadow:0 6px 24px #0003;transition:background .16s,transform .16s,border-color .16s}
+.lg-home .pcard b{font-style:normal;font-size:25px}
+.lg-home .pcard small{margin-top:-6px}
+.lg-home .pcard:hover,.lg-home .pcard:focus-visible{transform:translateY(-2px);background:#281e17}
+.lg-home .uav.xl{box-shadow:0 0 0 2px #f58427;width:clamp(72px,20vw,108px)}
+.lg-home .lg-links :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;font-size:15px}
+.lg-in .lg-back{background:#211b16;color:#ffaf65;border:1px solid #553622}
+.lg-in .pinpad button{background:#211e1d;box-shadow:none;border:1px solid #423831}
+.lg-in .pinpad button:active{background:#d7650e;color:#fff}
+aside .brand img{width:144px;height:144px;filter:none;object-fit:contain}
+aside .brand .wm,aside .brand .wm2,aside .brand small{display:none}
+aside .brand{padding-bottom:17px}
+.mhead img{width:54px;height:54px;object-fit:contain}
+.hero img,.hero.tr img{filter:none;object-fit:contain}
+html:is([data-tema=zampa],:not([data-tema])){--bg:#0e0e10;--bgg:#24170f;--panel:#1a191b;--panel2:#282629;--line:#39363a;--vi:#ff9b45;--vi2:#382515;--glow:0 0 0 1px #ffffff0b;--pop:0 6px 16px #0002}
+html[data-tema=zampa] :is(aside,.card,.hero,.hero.tr,.item,.rateLinks button,.dzUpdates){border:1px solid var(--line);box-shadow:none}
+html[data-tema=zampa] aside{background:#101011}
+html[data-tema=zampa] aside a{border:none;font-weight:600}
+html[data-tema=zampa] aside a.on{background:#392313;color:#ffad5c;box-shadow:inset 3px 0 #ff841c}
+html[data-tema=zampa] h1{filter:none;background:none;color:white}
+html[data-tema=zampa] .hero{border-color:#5d3920;background:radial-gradient(ellipse at right bottom,#512808,transparent 74%),linear-gradient(110deg,#171617,#282124)}
+html[data-tema=zampa] .hero.tr{background:linear-gradient(135deg,#151417,#432107)}
+html[data-tema=zampa] .card.kpi{background:#1c1b1c;color:var(--vi);border-radius:17px}
+html[data-tema=zampa] .card.kpi span{color:#f4eee8;opacity:1;font-size:15px}
+html[data-tema=zampa] .card.kpi::after{opacity:.075}
+html[data-tema=zampa] .kpi.m b{color:#56dea3}
+html[data-tema=zampa] .kpi.y b{color:#ffe27d}
+html[data-tema=zampa] .kpi.s b{color:#8edbff}
+html[data-tema=zampa] button{box-shadow:none;border-width:1px}
+html[data-tema=zampa] :is(button.p,button.or){background:#ff8a24;color:#221003;border-color:#ff963b}
+@media(min-width:840px){.lg-home{padding:clamp(24px,4vw,56px);background:#101011de;border:1px solid #392e27;border-radius:32px;box-shadow:0 30px 75px #0005}.lg-home .lg-logo{width:min(35vw,365px,56vh)}.lg-home .lg-identity{padding-right:3vw}.lg-home .lg-access{padding:4px 0 4px 4vw}}
+@media(max-width:839px){.lg-home{gap:16px}.lg-home .lg-logo{width:min(60vw,250px,30dvh)}.lg-home .lg-who{margin:4px 0;gap:12px}.lg-home .lg-access{gap:10px}.lg-home .lg-q{margin:4px 0}.lg-home .pcard{padding:16px 5px 13px}.lg-home .lg-s{font-size:15px}.lg-home .lg-t{display:none}.lg-home .lg-links{gap:8px}.lg-home .lg-links :is(a,button){padding-inline:10px;font-size:14px}.lg-home .lg-s{color:#f5bc87}.login{background:radial-gradient(ellipse at center top,#342012,transparent 48%),#0d0d0f}.mhead .wm,.mhead .wm2{font-size:22px}}
+@media(max-height:700px){.lg-home .lg-logo{width:min(46vw,23dvh)}.lg-home .uav.xl{width:68px}.lg-home .lg-access{gap:6px}.lg-home{gap:10px}.lg-home .lg-v{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.lg-home .pcard{transition:none}}
+
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <div id="login" class="login" hidden></div>
 <div class="app">
-<aside id="side"><div class="brand"><img id="brandlogo" src="/public/zampa-logo.webp?v=dz2" alt="Logo Dama Zampa"><div class="wm">Dama</div><div class="wm2">Zampa</div><small>ADDESTRAMENTO · TOELETTATURA</small></div><nav id="nav"></nav><div class="mecard" id="mecard"></div></aside>
+<aside id="side"><div class="brand"><img id="brandlogo" src="/public/zampa-logo.webp?v=dz19" alt="Logo Dama Zampa"><div class="wm">Dama</div><div class="wm2">Zampa</div><small>ADDESTRAMENTO · TOELETTATURA</small></div><nav id="nav"></nav><div class="mecard" id="mecard"></div></aside>
 <main id="main"><p>Caricamento…</p></main>
 </div>
 <nav class="mob" id="mob"></nav>
@@ -566,7 +612,7 @@ function healthBody(expanded=false){
  const r=healthLog[0];
  if(!r)return '<span class="mute">Il riepilogo delle 12 ore sarà disponibile alla prossima sincronizzazione.</span>';
  const stale=Date.now()+CL.skew>r.at+HALF_DAY+300000;
- return `<details ${expanded?'open':''}><summary><img src="/public/zampa-icon-192.png?v=pet1" alt="" width="44" height="44">
+ return `<details ${expanded?'open':''}><summary><img src="/public/zampa-icon-192.png?v=pet19" alt="" width="44" height="44">
  <span><small>Aggiornamenti · ${clockRome(r.at)}</small><b>${stale?'In attesa del prossimo controllo':healthText(r)}</b></span>
  <span class="dzChev" aria-hidden="true">⌄</span></summary>
  <p>Controllo ogni 12 ore, in ora italiana. ${stale?'Verifica la connessione.':'Prossimo controllo il '+clockRome(r.at+HALF_DAY)+'.'}</p>
@@ -640,8 +686,8 @@ const LOGIN={step:'who',user:null,pin:'',profili:[],marchio:{},err:'',busy:false
 async function showLogin(){const L=$('#login');L.hidden=false;document.body.classList.add('locked');stopEvents();LOGIN.step='who';LOGIN.pin='';LOGIN.err='';LOGIN.busy=false;
  try{const j=await rpc('/api/pubblico');LOGIN.profili=j.profili||[];LOGIN.marchio=j.marchio||{}}catch(e){LOGIN.profili=CL.profili;LOGIN.err=navigator.onLine?'Server non raggiungibile: riprova tra poco':'Sei offline: per entrare serve la rete'}
  paintLogin()}
-function paintLogin(){const L=$('#login'),m=LOGIN.marchio||{},logo='/public/zampa-logo.webp?v=dz2';
- if(LOGIN.step==='who'){L.innerHTML=`<div class="lg-home"><div class="lg-identity"><img class="lg-logo" fetchpriority="high" decoding="async" src="${esc(logo)}" alt="Dama Zampa"></div><div class="lg-access"><h1 class="lg-t"><span class="wm">Dama</span><span class="wm2">Zampa</span></h1><p class="lg-s">Addestramento · Toelettatura · Pet therapy</p><h2 class="lg-q">Scegli il tuo profilo</h2><div class="lg-who">${LOGIN.profili.map(p=>`<button class="pcard" data-lu="${esc(p.id)}" style="--uc:${esc(p.colore||'var(--vi)')}">${uavP(p,'xl')}<b>${esc(p.nome)}</b><small>Amministratore</small></button>`).join('')||'<p class="mute">Nessun profilo disponibile.</p>'}</div>${LOGIN.err?`<p class="lg-err">${esc(LOGIN.err)}</p><button class="sm" data-lretry>Riprova</button>`:''}<div class="lg-links"><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">Condividi app ↗</button>${dgContact("WhatsApp ufficiale")}</div><p class="lg-v">Area riservata al team · Accesso con PIN</p></div></div>`;return}
+function paintLogin(){const L=$('#login'),m=LOGIN.marchio||{},logo='/public/zampa-logo.webp?v=dz19';
+ if(LOGIN.step==='who'){L.innerHTML=`<div class="lg-home"><div class="lg-identity"><img class="lg-logo" fetchpriority="high" decoding="async" src="${esc(logo)}" alt="Dama Zampa"></div><div class="lg-access"><h1 class="lg-t"><span class="wm">Dama</span><span class="wm2">Zampa</span></h1><p class="lg-s">Addestramento · Toelettatura · Pet therapy</p><h2 class="lg-q">Scegli il tuo profilo</h2><div class="lg-who">${LOGIN.profili.map(p=>`<button class="pcard" data-lu="${esc(p.id)}" style="--uc:${esc(p.colore||'var(--vi)')}">${uavP(p,'xl')}<b>${esc(p.nome)}</b><small>Amministratore</small></button>`).join('')||'<p class="mute">Nessun profilo disponibile.</p>'}</div>${LOGIN.err?`<p class="lg-err">${esc(LOGIN.err)}</p><button class="sm" data-lretry>Riprova</button>`:''}<div class="lg-links"><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">Condividi app</button>${dgContact("WhatsApp ufficiale")}</div><p class="lg-v">Area riservata al team · Accesso con PIN</p></div></div>`;return}
  const p=LOGIN.user;
  L.innerHTML=`<div class="lg-in"><button class="g sm lg-back" data-lback>‹ Cambia profilo</button>${uavP(p,'xl')}<h2 class="lg-q">Ciao ${esc(p.nome)}!</h2><p class="lg-s">Inserisci il tuo PIN di 6 cifre</p><div class="pindots ${LOGIN.err?'shake':''}" aria-label="${LOGIN.pin.length} cifre su 6">${[0,1,2,3,4,5].map(i=>`<i class="${i<LOGIN.pin.length?'on':''}"></i>`).join('')}</div><p class="lg-err" role="alert">${LOGIN.err?esc(LOGIN.err):'&nbsp;'}</p><div class="pinpad">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k===''?'<span></span>':`<button data-pk="${k}" ${LOGIN.busy?'disabled':''} aria-label="${k==='⌫'?'Cancella':k}">${k}</button>`).join('')}</div></div>`}
 function pinKey(v){if(LOGIN.busy)return;if(v==='⌫')LOGIN.pin=LOGIN.pin.slice(0,-1);else if(LOGIN.pin.length<6)LOGIN.pin+=v;LOGIN.err='';paintLogin();if(LOGIN.pin.length===6)doLogin()}
@@ -682,7 +728,7 @@ function inviaMsg(o){if(!me())return;save('chat',{da:me(),ts:new Date(Date.now()
 function avvisaMsg(list){const m=list[list.length-1],p=prof(m.da),txt=(p?p.nome+': ':'')+(m.testo||'📷 Foto');updBadge();
  if(view()==='chat'&&!document.hidden)return;
  toast('💬 '+txt.slice(0,90));try{navigator.vibrate&&navigator.vibrate([70,50,70])}catch(e){}
- if(document.hidden&&'Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification('Chat '+(cfg().nomeAttivita||'Dama Zampa'),{body:txt.slice(0,140),icon:'/public/zampa-icon-192.png?v=pet1',badge:'/public/zampa-badge.png?v=dz2',tag:'dg-chat',renotify:true})).catch(()=>{})}
+ if(document.hidden&&'Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification('Chat '+(cfg().nomeAttivita||'Dama Zampa'),{body:txt.slice(0,140),icon:'/public/zampa-icon-192.png?v=pet19',badge:'/public/zampa-badge.png?v=dz2',tag:'dg-chat',renotify:true})).catch(()=>{})}
 
 /* ---------- foto ---------- */
 function loadImg(file){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('Immagine non leggibile'));im.src=URL.createObjectURL(file)})}
@@ -735,7 +781,7 @@ function attTxt({c,x}){const nuovo=x.creato===x.agg;const w=c==='appuntamenti'?(
 const TEMI=[['zampa','Dama Zampa','#ff7a12','#e05a00'],['viola','Viola neon','#a855f7','#7a1fd6'],['arancio','Arancio caldo','#ff8a1f','#e0550b'],['oro','Oro reale','#f2c230','#c08a12'],['rosa','Rosa','#ec4899','#be185d'],['blu','Blu notte','#3b82f6','#1d4ed8']];
 const COLORI=['#c07bff','#ff8a1f','#3ddc97','#4cc9ff','#ff6fb5','#ffd23f','#2dd4bf','#ff5d73'];
 function applyTheme(){const t=cfg().tema||'zampa';if(document.documentElement.dataset.tema!==t)document.documentElement.dataset.tema=t}
-const logoG=()=>'/public/zampa-logo.webp?v=dz2';
+const logoG=()=>'/public/zampa-logo.webp?v=dz19';
 const logoT=()=>'/public/zampa-addestramento.webp?v=dz2';
 const operatori=()=>{const c=cfg();return c.operatori&&c.operatori.length?[...c.operatori]:CL.profili.map(p=>p.nome)};
 const notifTxt=()=>!('Notification'in window)?'Su questo dispositivo si attivano dall’app installata (iPhone: dalla schermata Home)':Notification.permission==='granted'?'Attive: ti avviso dei nuovi messaggi':Notification.permission==='denied'?'Bloccate nelle impostazioni del telefono':'Ricevi un avviso quando arriva un messaggio';
@@ -767,7 +813,7 @@ function priceTable(cols,rows,title){
 function rateView(tab){
  const r=rateSheet(tab);
  return `<div class="rateView">
- <section class="card sheetData"><div class="sheetHead"><img src="${r.tr?logoT():'/public/zampa-icon-192.png?v=pet1'}" width="72" height="72" alt=""><div><small>${r.animal}</small><h2>${r.title}</h2></div></div>
+ <section class="card sheetData"><div class="sheetHead"><img src="${r.tr?logoT():'/public/zampa-icon-192.png?v=pet19'}" width="72" height="72" alt=""><div><small>${r.animal}</small><h2>${r.title}</h2></div></div>
  <p class="mute">${r.tr?'Costo della singola lezione per durata':'Cani · prezzi per tipo di pelo, in ordine A / B'}</p>
  ${priceTable(r.cols,r.priceRows,r.title)}
  <div class="rateNotes">${r.note.map(s=>'<p>'+esc(s)+'</p>').join('')}</div>
@@ -780,7 +826,7 @@ function rateView(tab){
  <canvas id="rateCanvas" width="1440" height="1800" role="img" aria-label="Anteprima del listino di ${r.title.toLowerCase()}"></canvas>
  <p class="mute">Solo servizi, prezzi e contatto ufficiale. Le promozioni si applicano in cassa.</p></section></div>`;
 }
-const ratesShortcuts=()=>`<div class="rateLinks">${[['cura','Toelettatura','Cani e gatti','/public/zampa-icon-192.png?v=pet1'],['lezioni','Addestramento','Prezzi per durata',logoT()]].map(([k,t,d,i])=>`<button data-a="goLt" data-v="${k}"><img width="58" height="58" alt="" src="${i}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`).join('')}</div>`;
+const ratesShortcuts=()=>`<div class="rateLinks">${[['cura','Toelettatura','Cani e gatti','/public/zampa-icon-192.png?v=pet19'],['lezioni','Addestramento','Prezzi per durata',logoT()]].map(([k,t,d,i])=>`<button data-a="goLt" data-v="${k}"><img width="58" height="58" alt="" src="${i}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`).join('')}</div>`;
 function drawRate(canvas,r,logo,art){
  const c=canvas.getContext('2d'),ink='#faf8f3',amber='#ff8a28',grey='#bab8bb';
  const fill=(x,y,w,h,color,rad=0)=>{c.fillStyle=color;c.beginPath();if(rad&&c.roundRect)c.roundRect(x,y,w,h,rad);else c.rect(x,y,w,h);c.fill()};
@@ -865,7 +911,7 @@ function navHtml(){const v=view(),n=nonLetti(),bd=k=>k==='chat'?`<span class="bd
  $('#more').innerHTML=VIEWS.filter(x=>!main.includes(x[0])).map(([k,nn])=>`<a href="#${k}" class="${k===v?'on':''}">${ic(k)}${nn}</a>`).join('')+`<a href="#" data-a="esci">${ic('esci')}Esci</a>`;
  const io=prof(me()),mc=$('#mecard');if(mc)mc.innerHTML=io?`${uav(me(),'m')}<div class="grow"><b>${esc(io.nome)}</b><small><span class="cdot" data-cloud="${CL.state}" title="${esc(cloudTxt())}"></span> <span data-cloudtxt>${esc(cloudShort())}</span></small></div><button class="g sm" data-a="esci" title="Esci" aria-label="Esci">${ic('esci')}</button>`:'';
  const bl=$('#brandlogo');if(bl&&bl.getAttribute('src')!==logoG())bl.setAttribute('src',logoG())}
-function mhead(){return`<div class="mhead"><img src="/public/zampa-icon-192.png?v=pet1" alt=""><div><div class="wm">Dama</div><div class="wm2">Zampa</div></div><span class="sp"></span><button class="uchip" data-a="go" data-v="impostazioni" aria-label="Il tuo profilo e le impostazioni"><span class="cdot" data-cloud="${CL.state}"></span>${uav(me(),'s')}</button></div>`}
+function mhead(){return`<div class="mhead"><img src="/public/zampa-icon-192.png?v=pet19" alt="Dama Zampa"><div><div class="wm">Dama</div><div class="wm2">Zampa</div></div><span class="sp"></span><button class="uchip" data-a="go" data-v="impostazioni" aria-label="Il tuo profilo e le impostazioni"><span class="cdot" data-cloud="${CL.state}"></span>${uav(me(),'s')}</button></div>`}
 const head=(t,sub,btns='')=>mhead()+`<div class="top"><div><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div><div class="row">${btns}</div></div>`;
 const animaleNome=id=>{const a=get('animali',id);return a?a.nome:''};
 const appOf=d=>all('appuntamenti').filter(a=>a.data===d).sort((a,b)=>mins(a.ora)-mins(b.ora));
@@ -893,7 +939,7 @@ V.oggi=()=>{const d=today(),ap=appOf(d).filter(a=>a.stato!=='noshow'),apT=ap.fil
  const pr=promoAttive(),ri=daRichiamare(),co=compleanni(),nl=nonLetti(),io=prof(me()),c=cfg(),att=attivita(6);
  return mhead()+`<div class="hero"><div><h1>${saluto}${io?', '+esc(io.nome):''}!</h1><p>${fmtD(d).replace(/^./,x=>x.toUpperCase())} · aperti ${c.apre}–${c.chiude} · ${apT.length} ${apT.length===1?'toelettatura':'toelettature'} · ${apL.length} ${apL.length===1?'lezione':'lezioni'}${prev?' · previsti '+eur(prev):''}</p>
  ${nx?`<p class="nx">${avatar(nxa,'s')} Prossimo: <b>${esc(nx.ora)} ${esc(nxa?nxa.nome:nx.nomeLibero||'')}</b>${nx.tipo==='addestramento'?' · lezione':''}${nx.operatore?' · '+esc(nx.operatore):''}</p>`:''}
- <div class="row" style="margin-top:16px"><button class="gd" data-a="newApp" data-d="${d}">+ Toelettatura</button><button class="or" data-a="newApp" data-tipo="addestramento" data-d="${d}">+ Lezione</button><button data-a="go" data-v="cassa">Cassa</button><button data-a="goLt" data-v="prev">Listini</button><button data-a="go" data-v="chat">Chat <span class="bdg" data-bdg="chat" ${nl?'':'hidden'}>${nl}</span></button><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">↗ Condividi su WhatsApp</button></div></div><img src="${esc(logoG())}" alt=""></div>`+
+ <div class="row" style="margin-top:16px"><button class="gd" data-a="newApp" data-d="${d}">+ Toelettatura</button><button class="or" data-a="newApp" data-tipo="addestramento" data-d="${d}">+ Lezione</button><button data-a="go" data-v="cassa">Cassa</button><button data-a="goLt" data-v="prev">Listini</button><button data-a="go" data-v="chat">Chat <span class="bdg" data-bdg="chat" ${nl?'':'hidden'}>${nl}</span></button><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">Condividi su WhatsApp</button></div></div><img src="${esc(logoG())}" alt=""></div>`+
  healthPanel()+dgOfficialCard()+
  (isEmpty?`<div class="empty" style="margin-bottom:18px">L'archivio è vuoto. Inizia aggiungendo un animale, oppure <button class="sm" data-a="demo">carica dati di esempio</button> per provare l'app (si eliminano da Personalizza).</div>`:'')+
  (pr.length?`<div class="promobar"><span class="lbl">⭐ Promo attive</span>${pr.map(p=>`<div class="promo-chip"><b>${esc(p.titolo)}</b><span>${esc(promoLabel(p))}${p.al?' · fino al '+fmtD(p.al):''}</span></div>`).join('')}<button class="sm" data-a="sharePromo">Condividi</button></div>`:'')+
@@ -1116,7 +1162,7 @@ V.impostazioni=()=>{const c=cfg(),io=prof(me())||AUTH.user||{},t=c.tema||'zampa'
  <div class="row" style="margin-top:16px"><button class="d" data-a="esci">Esci da questo dispositivo</button></div></div>
 
  <div class="card"><h3>Tema dei colori</h3><p class="mute" style="margin:6px 0 10px">Cambia l’aspetto dell’app per tutto il team.</p><div class="temi">${TEMI.map(([k,n,a,b])=>`<button class="tema ${t===k?'on':''}" data-a="setTema" data-v="${k}" style="--a:${a};--b:${b}"><i></i>${n}</button>`).join('')}</div>
- <h3 style="margin-top:20px">Loghi</h3><div class="loghi">${[['logoZampa','Dama Zampa',logoG(),'Logo ufficiale'],['pet','Icona app','/public/zampa-icon-512.png?v=pet1','Cane e gatto'],['stemmaAdd','Addestramento',logoT(),'Stemma senza testo'],['paw','Notifiche','/public/zampa-badge.png?v=dz2','Zampa monocromatica']].map(([k,n,u,d])=>`<div class="logo-b"><img src="${esc(u)}" loading="lazy" decoding="async" alt="${n}"><b>${n}</b><small>${d}</small><a href="${esc(u)}" download="Dama-Zampa-${k}.${u.includes('.webp')?'webp':'png'}" aria-label="Scarica ${n}">Scarica</a></div>`).join('')}</div></div>
+ <h3 style="margin-top:20px">Loghi</h3><div class="loghi">${[['logoZampa','Dama Zampa',logoG(),'Logo ufficiale'],['pet','Icona app','/public/zampa-icon-512.png?v=pet19','Cane e gatto'],['stemmaAdd','Addestramento',logoT(),'Stemma senza testo'],['paw','Notifiche','/public/zampa-badge.png?v=dz2','Zampa monocromatica']].map(([k,n,u,d])=>`<div class="logo-b"><img src="${esc(u)}" loading="lazy" decoding="async" alt="${n}"><b>${n}</b><small>${d}</small><a href="${esc(u)}" download="Dama-Zampa-${k}.${u.includes('.webp')?'webp':'png'}" aria-label="Scarica ${n}">Scarica</a></div>`).join('')}</div></div>
 
  ${dgOfficialCard()}<div class="card"><h3>Messaggio di benvenuto WhatsApp</h3><p>${esc(DG_GREETING)}</p><p class="mute">Copia questo testo nel messaggio di benvenuto di WhatsApp Business. L’invio automatico e i gruppi non sono ancora collegati.</p><button type="button" class="sm" data-copy-greeting>Copia messaggio</button></div><form id="cfgF" class="card" style="display:grid;gap:14px"><h3>Attività</h3><div class="f2"><label>Nome attività<input name="nomeAttivita" value="${esc(c.nomeAttivita||'Dama Zampa')}" maxlength="60"></label><label>Apertura<input type="time" name="apre" value="${c.apre}" step="1800"></label><label>Chiusura<input type="time" name="chiude" value="${c.chiude}" step="1800"></label><label>Slot dell’agenda<select name="passo"><option value="30" ${c.passo==30?'selected':''}>30 minuti</option><option value="60" ${c.passo==60?'selected':''}>1 ora</option></select></label><label>Soglia forfettario €<input type="number" name="soglia" value="${+c.soglia||85000}" step="1000" min="0"></label></div>
  <label>Operatori in agenda (uno per riga, vuoto = i profili del team)<textarea name="operatori" placeholder="${esc(CL.profili.map(p=>p.nome).join('\n'))}">${esc((c.operatori||[]).join('\n'))}</textarea></label>
