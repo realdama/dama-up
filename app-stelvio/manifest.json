@@ -1,0 +1,18 @@
+{
+  "name": "Stelvio Concierge",
+  "short_name": "Stelvio Concierge",
+  "description": "Il maggiordomo personale: agenda, promemoria, medicine, note, scadenze e spesa, con Siri e notifiche.",
+  "lang": "it",
+  "id": "/",
+  "start_url": "/?app=1",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07080C",
+  "theme_color": "#07080C",
+  "icons": [
+    { "src": "/public/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/public/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/public/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

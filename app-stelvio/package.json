@@ -1,0 +1,10 @@
+{
+  "name": "stelvio-concierge",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "bun server.ts" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "web-push": "^4.0.0"
+  }
+}

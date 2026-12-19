@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stelvio Concierge">
+<meta name="application-name" content="Stelvio Concierge">
+<meta name="theme-color" content="#12061C">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.png">
+<title>Stelvio Concierge</title>
+<style>
+@font-face{font-family:M;font-weight:600;src:url(/public/montserrat-600.woff2) format('woff2');font-display:swap}
+@font-face{font-family:M;font-weight:700;src:url(/public/montserrat-700.woff2) format('woff2');font-display:swap}
+:root{color-scheme:dark;--bg:#0E0517;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--line:rgba(226,194,122,.18);--line2:rgba(255,255,255,.085);--gold:#E2C27A;--gold2:#C9A45C;--cream:#F3EBDD;--mut:rgba(243,235,221,.64);--mut2:rgba(243,235,221,.42);--ame:#B06CF0;--ok:#7FD6A0;--warn:#F2C14E;--bad:#FF8F8F;--r:18px;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--cream);font:16px/1.42 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{min-height:100vh;background:radial-gradient(130% 55% at 50% -8%,#2B0D40 0%,rgba(14,5,23,0) 62%),var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--gold)}
+.hidden{display:none!important}
+/* struttura */
+#view{padding:calc(var(--st) + 10px) 0 calc(104px + var(--sb));min-height:100vh}
+#view.bleed{padding-top:0}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;align-items:flex-end;padding:7px 4px calc(7px + var(--sb));background:rgba(13,5,21,.88);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border-top:1px solid var(--line2)}
+body.kb #tabs{display:none}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mut2);font:600 10.5px/1.1 -apple-system,sans-serif;letter-spacing:.02em;background:none;border:0;padding:3px 0;position:relative}
+.tab svg{width:26px;height:26px}
+.tab.on{color:var(--gold)}
+.tab .bdg{position:absolute;top:0;left:calc(50% + 8px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:#E0566A;color:#fff;font-size:11px;line-height:17px}
+.tab.owl .av{width:54px;height:54px;margin-top:-24px;margin-bottom:1px;border-radius:50%;padding:2px;background:linear-gradient(135deg,#F6E3A8,#B98A3C 50%,#E8C77E);box-shadow:0 6px 22px rgba(150,70,220,.5)}
+.tab.owl .av img{width:100%;height:100%;border-radius:50%;display:block;background:#2a0b3a}
+.tab.owl.on .av{box-shadow:0 0 0 3px rgba(226,194,122,.25),0 6px 22px rgba(150,70,220,.6)}
+#banner{position:sticky;top:0;z-index:15}
+.bnr{margin:0;padding:calc(var(--st) + 8px) 16px 9px;background:#3A1A12;color:#FFD9B0;font-size:13.5px;text-align:center;border-bottom:1px solid rgba(255,200,150,.2)}
+/* testi */
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px 6px}
+.h1{font:700 30px/1.12 M;letter-spacing:-.015em;margin:0}
+.h2{font:700 21px/1.2 M;margin:0}
+.sub{color:var(--mut);font-size:14.5px}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:22px 20px 8px}
+.sec b{font:700 13px/1 M;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.sec span{font-size:13px;color:var(--mut2)}
+.note{color:var(--mut2);font-size:13px;margin:14px 22px;text-align:center}
+.back{display:inline-flex;align-items:center;gap:2px;background:none;border:0;color:var(--gold);font-size:17px;padding:6px 8px 6px 2px;margin-left:8px}
+.back svg{width:22px;height:22px}
+/* card e righe */
+.card{margin:10px 14px;padding:4px 14px;border-radius:var(--r);background:var(--card);border:1px solid var(--line2)}
+.card.pad{padding:14px 16px}
+.card.gold{border-color:var(--line);background:linear-gradient(160deg,rgba(226,194,122,.12),rgba(164,91,232,.08) 60%,rgba(255,255,255,.04))}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line2);min-height:56px}
+.row:last-child{border-bottom:0}
+.row.dim .rt,.row.dim .tm,.row.dim .ico{opacity:.45}
+.row.tap{cursor:pointer}
+.tm{width:46px;flex:none;font:600 14px/1.1 M;color:var(--gold);text-align:center}
+.tm small{font:600 10px/1.15 -apple-system,sans-serif;color:var(--mut2);letter-spacing:.02em}
+.ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;font-size:19px;background:rgba(255,255,255,.07)}
+.i-ev{background:rgba(164,91,232,.2)}.i-med{background:rgba(127,214,160,.16)}.i-rem{background:rgba(226,194,122,.17)}.i-sc{background:rgba(255,143,143,.15)}.i-nt{background:rgba(120,170,255,.15)}.i-sp{background:rgba(242,193,78,.15)}
+.rt{flex:1;min-width:0}
+.t1{font-weight:600;font-size:16px;overflow-wrap:anywhere}
+.t2{font-size:13.5px;color:var(--mut);margin-top:1px;overflow-wrap:anywhere}
+.done .t1{text-decoration:line-through;color:var(--mut)}
+.chk{width:30px;height:30px;border-radius:50%;border:2px solid var(--gold2);flex:none;display:grid;place-items:center;background:none;color:#1a0b26;padding:0}
+.chk svg{width:17px;height:17px;opacity:0}
+.chk.on{background:linear-gradient(135deg,#F6E3A8,#C9A45C);border-color:transparent}
+.chk.on svg{opacity:1}
+.bdgs{font:600 12px/1 -apple-system,sans-serif;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.08);color:var(--mut);white-space:nowrap}
+.bdgs.red{background:rgba(255,120,120,.16);color:var(--bad)}.bdgs.yel{background:rgba(242,193,78,.16);color:var(--warn)}.bdgs.grn{background:rgba(127,214,160,.14);color:var(--ok)}
+.chev{width:18px;height:18px;color:var(--mut2);flex:none}
+.empty{padding:22px 8px;text-align:center;color:var(--mut)}
+.empty .e1{font-size:30px;margin-bottom:6px}
+/* bottoni */
+.btn{appearance:none;border:0;border-radius:14px;padding:13px 18px;font:600 16px/1.1 M;color:#1B0B28;background:linear-gradient(180deg,#F5E2A6,#D2AB5E);box-shadow:0 6px 18px rgba(201,164,92,.22);display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn svg{width:18px;height:18px}
+.btn.sec{background:var(--card2);color:var(--cream);box-shadow:none;border:1px solid var(--line2)}
+.btn.danger{background:rgba(255,120,120,.12);color:var(--bad);box-shadow:none}
+.btn.sm{padding:9px 13px;font-size:14px;border-radius:12px}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.5}
+.btns{display:flex;gap:10px;margin-top:16px}
+.btns>*{flex:1}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:14px 14px 6px}
+.qb{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:16px;background:var(--card);border:1px solid var(--line2);font-size:12px;font-weight:600;color:var(--mut)}
+.qb span{font-size:22px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 14px 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:var(--card2);border:1px solid var(--line2);color:var(--cream);font-size:14px;white-space:nowrap;flex:none}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:600;background:rgba(14,5,23,.55);border:1px solid var(--line2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.pill.w i{background:var(--warn)}.pill.b i{background:var(--bad)}.pill.g i{background:var(--mut2)}
+/* oggi */
+.hero{position:relative;padding:calc(var(--st) + 22px) 18px 26px;background:linear-gradient(180deg,rgba(14,5,23,.1) 0%,rgba(14,5,23,.42) 50%,var(--bg) 100%),url(/public/panorama.webp) center 38%/cover}
+.hrow{display:flex;align-items:center;gap:14px}
+.avl{width:62px;height:62px;border-radius:50%;padding:2px;flex:none;background:linear-gradient(135deg,#F6E3A8,#B98A3C 50%,#E8C77E);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.avl img{width:100%;height:100%;border-radius:50%;display:block}
+.hello{font:700 25px/1.15 M;letter-spacing:-.01em;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.hdate{color:var(--mut);font-size:15px;margin-top:2px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.bull{display:flex;gap:12px;align-items:flex-start}
+.bull .t2{white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.steps .row{min-height:50px}
+/* agenda */
+.calh{display:flex;align-items:center;justify-content:space-between;padding:10px 4px 6px}
+.calh b{font:700 18px M;text-transform:capitalize}
+.calh button{background:var(--card2);border:1px solid var(--line2);width:36px;height:36px;border-radius:11px;color:var(--gold);font-size:18px}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:0 0 10px}
+.calg .wd{font:600 11px/1 -apple-system,sans-serif;color:var(--mut2);text-align:center;padding:6px 0}
+.cd{position:relative;aspect-ratio:1/1;max-height:46px;border:0;background:none;border-radius:12px;font:600 15px/1 -apple-system,sans-serif;color:var(--cream);display:grid;place-items:center}
+.cd.out{visibility:hidden}
+.cd.oggi{box-shadow:inset 0 0 0 1.5px var(--gold2);color:var(--gold)}
+.cd.sel{background:linear-gradient(180deg,#F5E2A6,#D2AB5E);color:#1B0B28;box-shadow:none}
+.cd .dt{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);display:flex;gap:2px}
+.cd .dt i{width:4px;height:4px;border-radius:50%;background:var(--ame)}
+.cd .dt i.s{background:var(--bad)}.cd .dt i.r{background:var(--gold)}
+.cd.sel .dt i{background:#5a2b7a}
+.dayh{font:600 13px/1 -apple-system,sans-serif;color:var(--mut);padding:12px 2px 2px;text-transform:capitalize}
+/* chat */
+.chat-h{display:flex;align-items:center;gap:12px;padding:6px 18px 10px;border-bottom:1px solid var(--line2)}
+.chat-h .avl{width:46px;height:46px}
+.msgs{padding:12px 12px 6px;min-height:calc(100vh - 300px)}
+.msg{display:flex;gap:8px;margin:10px 0;align-items:flex-end}
+.msg.me{justify-content:flex-end}
+.mav{width:30px;height:30px;border-radius:50%;flex:none;border:1.5px solid var(--gold2)}
+.bub{max-width:80%;padding:10px 13px 7px;border-radius:19px;background:var(--card2);border:1px solid var(--line2);border-bottom-left-radius:6px}
+.me .bub{background:linear-gradient(180deg,#F1DDA0,#D6B169);color:#22102F;border:0;border-bottom-left-radius:19px;border-bottom-right-radius:6px}
+.btx{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
+.bts{font-size:11px;color:var(--mut2);margin-top:4px;text-align:right}
+.me .bts{color:rgba(34,16,47,.55)}
+.az{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.az span{font-size:13px;padding:6px 9px;border-radius:10px;background:rgba(226,194,122,.12);border:1px solid var(--line)}
+.typing span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--gold);animation:tp 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes tp{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
+.composer{position:sticky;bottom:calc(70px + var(--sb));padding:8px 10px 10px;background:linear-gradient(180deg,rgba(14,5,23,0),var(--bg) 30%)}
+body.kb .composer{bottom:0}
+.cbox{display:flex;align-items:flex-end;gap:8px;padding:6px;border-radius:24px;background:#1B0D2A;border:1px solid var(--line)}
+.cbox textarea{flex:1;border:0;background:none;resize:none;max-height:130px;min-height:40px;padding:9px 6px 9px 10px;color:var(--cream);font:16px/1.35 -apple-system,sans-serif;outline:none}
+.cbtn{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;flex:none;background:var(--card2);color:var(--gold)}
+.cbtn.go{background:linear-gradient(180deg,#F5E2A6,#D2AB5E);color:#1B0B28}
+.cbtn svg{width:21px;height:21px}
+.prev{display:flex;align-items:center;gap:8px;padding:0 4px 8px}
+.prev img{width:54px;height:54px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+/* moduli e fogli */
+#sheet{position:fixed;inset:0;z-index:50;display:none}
+#sheet.on{display:block}
+.shade{position:absolute;inset:0;background:rgba(5,2,9,.62);opacity:0;transition:opacity .25s}
+.sh{position:absolute;left:0;right:0;bottom:0;max-height:93vh;overflow:auto;-webkit-overflow-scrolling:touch;background:#1A0C28;border-radius:24px 24px 0 0;border-top:1px solid var(--line);padding:8px 18px calc(20px + var(--sb));transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#sheet.show .shade{opacity:1}#sheet.show .sh{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin:0 auto 12px}
+.shh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.x{background:var(--card2);border:0;width:32px;height:32px;border-radius:50%;color:var(--mut);font-size:18px}
+.f{display:block;margin:13px 0}
+.f>span{display:block;font-size:13px;color:var(--mut);margin:0 0 6px 2px;font-weight:600}
+.f small{display:block;color:var(--mut2);font-size:12.5px;margin:5px 2px 0}
+input,select,textarea{width:100%;font:16px/1.35 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--cream);background:rgba(255,255,255,.065);border:1px solid var(--line2);border-radius:13px;padding:12px 13px;outline:none;-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold2);background:rgba(255,255,255,.085)}
+input[type=date],input[type=time]{min-height:48px;display:block}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(100% - 20px) 21px,calc(100% - 15px) 21px;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
+textarea{resize:vertical;min-height:90px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two .f{margin:13px 0 0}
+.tg{display:inline-flex}
+.tg input{display:none}
+.tg span{display:inline-grid;place-items:center;min-width:40px;height:40px;padding:0 10px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line2);font-weight:600;font-size:14px;color:var(--mut)}
+.tg input:checked+span{background:linear-gradient(180deg,#F5E2A6,#D2AB5E);color:#1B0B28;border-color:transparent}
+.tgs{display:flex;flex-wrap:wrap;gap:7px}
+.swr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+.sw{position:relative;width:51px;height:31px;flex:none}
+.sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;z-index:2}
+.sw span{position:absolute;inset:0;border-radius:16px;background:rgba(255,255,255,.14);transition:.2s}
+.sw span:after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.sw input:checked+span{background:linear-gradient(180deg,#E9CD86,#C9A45C)}
+.sw input:checked+span:after{transform:translateX(20px)}
+.seg{display:flex;background:rgba(255,255,255,.06);border:1px solid var(--line2);border-radius:13px;padding:3px}
+.seg label{flex:1}
+.seg input{display:none}
+.seg span{display:block;text-align:center;padding:9px 6px;border-radius:10px;font-weight:600;font-size:14.5px;color:var(--mut)}
+.seg input:checked+span{background:linear-gradient(180deg,#F5E2A6,#D2AB5E);color:#1B0B28}
+.orari{display:flex;flex-direction:column;gap:8px}
+.orari .o{display:flex;gap:8px}
+.orari .o button{width:48px;flex:none;border-radius:13px;border:1px solid var(--line2);background:rgba(255,120,120,.1);color:var(--bad);font-size:20px}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:8px;text-align:center}
+/* toast */
+#toast{position:fixed;left:50%;bottom:calc(98px + var(--sb));transform:translate(-50%,16px);background:#2B1642;border:1px solid var(--line);color:var(--cream);padding:11px 16px;border-radius:14px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:70;max-width:88vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+/* accesso */
+.login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 24px) 22px calc(var(--sb) + 24px);text-align:center;background:radial-gradient(80% 50% at 50% 28%,rgba(120,40,170,.35),rgba(14,5,23,0) 70%)}
+.badge{width:118px;height:118px;border-radius:27px;overflow:hidden;box-shadow:0 0 0 3px rgba(226,194,122,.8),0 0 0 5px rgba(60,20,80,.9),0 20px 60px rgba(150,60,220,.5)}
+.badge img{width:100%;height:100%;display:block}
+.wm{display:inline-flex;flex-direction:column;align-items:stretch;margin:22px auto 8px}
+.wm-st{font:700 52px/1 M;letter-spacing:-.012em;background:linear-gradient(180deg,#FFFBF3,#F6EEDF 45%,#E4D3B6);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 3px 7px}
+.wm-rule{position:relative;height:1.5px;margin:1px 0 9px;background:linear-gradient(90deg,rgba(201,164,92,0),#C9A45C 18%,#F3DE9F 50%,#C9A45C 82%,rgba(201,164,92,0))}
+.wm-rule i{position:absolute;left:50%;top:50%;width:8px;height:8px;transform:translate(-50%,-50%) rotate(45deg);background:linear-gradient(135deg,#E7B8FF,#A64BE8 40%,#5A1690);box-shadow:0 0 0 1.5px #E6C98A,0 0 10px rgba(190,110,255,.7)}
+.wm-cc{font:600 13px/1 M;white-space:nowrap;background:linear-gradient(180deg,#FFF0C2,#EBCB82 30%,#B98A3C 58%,#E8C77E 78%,#A07834);-webkit-background-clip:text;background-clip:text;color:transparent;text-align:left}
+.pin-t{margin-top:26px;color:var(--mut);font-size:16px}
+.dots{display:flex;gap:16px;justify-content:center;margin:16px 0 4px}
+.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--gold2)}
+.dots i.on{background:var(--gold);border-color:var(--gold)}
+.dots.shake{animation:sh .4s}
+@keyframes sh{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:16px 26px;justify-content:center;margin-top:18px}
+.pad button{width:76px;height:76px;border-radius:50%;border:1px solid var(--line2);background:rgba(255,255,255,.07);font:500 30px/1 -apple-system,sans-serif;color:var(--cream)}
+.pad button:active{background:rgba(226,194,122,.3)}
+.pad button.nb{background:none;border:0;font-size:16px;color:var(--mut)}
+.att{width:100%;max-width:420px;text-align:left;margin-top:10px}
+.hint{margin-top:22px;max-width:380px;font-size:14px;color:var(--mut);padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line2);text-align:left}
+.steps-siri li{margin:0 0 12px;line-height:1.45}
+.code{display:flex;gap:8px;align-items:center;margin:8px 0}
+.code input{font:13px ui-monospace,Menlo,monospace;padding:10px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line2);font-size:15px}
+.kv:last-child{border:0}.kv span{color:var(--mut)}
+.mtx{white-space:pre-line;font-size:15px;color:var(--cream);margin-top:6px}
+.spin{width:26px;height:26px;border-radius:50%;border:3px solid rgba(226,194,122,.25);border-top-color:var(--gold);animation:rot 1s linear infinite;margin:30px auto}
+@keyframes rot{to{transform:rotate(360deg)}}
+@media (min-width:700px){#view,.composer{max-width:640px;margin:0 auto}.hero{border-radius:0 0 26px 26px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sheet"><div class="shade" data-act="close"></div><div class="sh" id="shc"></div></div>
+<div id="toast"></div>
+<input type="file" id="foto" accept="image/*" class="hidden">
+<script>
+"use strict";
+const APP_VERSION="__VERSION__",APP_LABEL="__LABEL__",TZ="Europe/Rome";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem("st_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("st_"+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem("st_"+k)}catch(e){}}};
+let TOKEN=LS.get("token","");
+const S={items:new Map(),seq:0,epoch:"",stato:null,route:"oggi",chat:[],chatOk:false,msg:null,imp:null,cestino:null,lastSync:0,fail:0,typing:false,load:{},cal:null,pin:"",pub:undefined,foto:null,showDone:false,q:""};
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const standalone=()=>!!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);
+
+/* ---------- icone ---------- */
+const IC={
+oggi:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.3"/><path d="M12 2.6v2.3M12 19.1v2.3M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.6 12h2.3M19.1 12h2.3M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>',
+agenda:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.6" r=".9" fill="currentColor"/><circle cx="12" cy="14.6" r=".9" fill="currentColor"/><circle cx="15.5" cy="14.6" r=".9" fill="currentColor"/></svg>',
+med:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.6" y="8.3" width="18.8" height="7.4" rx="3.7" transform="rotate(-40 12 12)"/><path d="M9.2 8.9l5.6 6.2"/></svg>',
+altro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6.6" height="6.6" rx="2"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="2"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="2"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="2"/></svg>',
+back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+send:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.4-7.5c.8-.4.8-1.5 0-1.8L3.4 3.6c-.7-.3-1.4.3-1.2 1l1.8 6.4 9 1-9 1-1.8 6.4c-.2.7.5 1.3 1.2 1z"/></svg>',
+cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.6"/></svg>',
+check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>',
+plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+chev:'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>'
+};
+
+/* ---------- tempo (ora italiana) ---------- */
+const FMT=new Intl.DateTimeFormat("en-GB",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+function parts(ts){const o={};for(const p of FMT.formatToParts(new Date(ts)))o[p.type]=p.value;return{y:+o.year,m:+o.month,d:+o.day,hh:+o.hour%24,mm:+o.minute}}
+const pad=n=>String(n).padStart(2,"0");
+const today=()=>{const p=parts(Date.now());return`${p.y}-${pad(p.m)}-${pad(p.d)}`};
+const nowHM=()=>{const p=parts(Date.now());return`${pad(p.hh)}:${pad(p.mm)}`};
+const hmOf=ts=>{const p=parts(ts);return`${pad(p.hh)}:${pad(p.mm)}`};
+const dayOf=ts=>{const p=parts(ts);return`${p.y}-${pad(p.m)}-${pad(p.d)}`};
+const dayNum=s=>Math.round(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5);
+const numDay=n=>new Date(n*864e5).toISOString().slice(0,10);
+const addDays=(s,n)=>numDay(dayNum(s)+n);
+const wd=s=>new Date(dayNum(s)*864e5).getUTCDay();
+const dim=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate();
+const GIORNI=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"];
+const MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+function quando(day,ora){if(!day)return"";const t=today(),diff=dayNum(day)-dayNum(t);let s;
+ if(diff===0)s="oggi";else if(diff===1)s="domani";else if(diff===2)s="dopodomani";else if(diff===-1)s="ieri";
+ else{s=(diff>0&&diff<7?GIORNI[wd(day)]+" ":"")+(+day.slice(8))+" "+MESI[+day.slice(5,7)-1];if(day.slice(0,4)!==t.slice(0,4))s+=" "+day.slice(0,4)}
+ return ora?s+" alle "+ora:s}
+const lungo=day=>`${GIORNI[wd(day)]} ${+day.slice(8)} ${MESI[+day.slice(5,7)-1]}`;
+const giorniA=day=>dayNum(day)-dayNum(today());
+const euro=n=>n==null?"":Number(n).toLocaleString("it-IT",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+" €";
+const usd=n=>Number(n||0).toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:n<.1?3:2})+" $";
+const RIPN={no:"Mai",giorno:"Ogni giorno",settimana:"Ogni settimana",mese:"Ogni mese",anno:"Ogni anno"};
+
+/* ---------- dati ---------- */
+const list=k=>{const o=[];for(const i of S.items.values())if(!i.del&&i.kind===k)o.push(i);return o};
+function occursOn(e,day){if(!e.data||day<e.data)return false;if(e.fino&&day>e.fino)return false;
+ switch(e.ripeti){case"giorno":return true;case"settimana":return(dayNum(day)-dayNum(e.data))%7===0;case"mese":return day.slice(8)===e.data.slice(8);case"anno":return day.slice(5)===e.data.slice(5);default:return day===e.data}}
+const medOnDay=(m,day)=>m.attiva!==false&&(!m.dal||day>=m.dal)&&(!m.al||day<=m.al)&&(!(m.giorni&&m.giorni.length)||m.giorni.includes(wd(day)));
+const presaId=(med,day,ora)=>`p_${med}_${day.replace(/-/g,"")}_${ora.replace(":","")}`;
+const isPresa=(med,day,ora)=>{const i=S.items.get(presaId(med,day,ora));return!!i&&!i.del};
+function eventiGiorno(day){return list("evento").filter(e=>occursOn(e.data,day)).sort((a,b)=>(a.data.ora||"").localeCompare(b.data.ora||""))}
+function dosi(day){const o=[];for(const m of list("medicina"))if(medOnDay(m.data,day))for(const ora of m.data.orari)o.push({m,ora,presa:isPresa(m.id,day,ora)});return o.sort((a,b)=>a.ora.localeCompare(b.ora))}
+const aperti=()=>list("promemoria").filter(r=>!r.data.fatto).sort((a,b)=>((a.data.data||"9999")+(a.data.ora||"99")).localeCompare((b.data.data||"9999")+(b.data.ora||"99"))||b.created-a.created);
+function scadenze(gg){const lim=addDays(today(),gg);return list("scadenza").filter(s=>!s.data.fatto&&s.data.data<=lim).sort((a,b)=>a.data.data.localeCompare(b.data.data))}
+let saveT=0;
+function saveCache(){clearTimeout(saveT);saveT=setTimeout(()=>LS.set("cache",{items:[...S.items.values()].filter(i=>!i.del),seq:S.seq,epoch:S.epoch,stato:S.stato}),300)}
+function loadCache(){const c=LS.get("cache",null);if(!c)return;S.items=new Map(c.items.map(i=>[i.id,i]));S.seq=c.seq||0;S.epoch=c.epoch||"";S.stato=c.stato||null}
+function applica(arr){if(!arr)return;for(const it of arr){if(it.del)S.items.delete(it.id);else S.items.set(it.id,it)}saveCache()}
+
+/* ---------- server ---------- */
+async function api(path,body){
+ const o={method:body!==undefined?"POST":"GET",headers:{}};
+ if(TOKEN)o.headers.Authorization="Bearer "+TOKEN;
+ if(body!==undefined){o.headers["Content-Type"]="application/json";o.headers["X-Stelvio"]="1";o.body=JSON.stringify(body)}
+ let r;try{r=await fetch(path,o)}catch(e){throw new Error(navigator.onLine?"Stelvio non risponde: riprova tra poco":"Sei offline")}
+ let j={};try{j=await r.json()}catch(e){}
+ if(r.status===401&&TOKEN&&!/\/api\/(entra|attiva|pin)/.test(path)){esci(true);throw new Error(j.error||"Sessione scaduta")}
+ if(!r.ok)throw new Error(j.error||("Errore "+r.status));
+ return j}
+let syncing=false;
+async function sync(full){
+ if(!TOKEN||syncing)return;syncing=true;
+ try{const j=await api(`/api/sync?since=${full?0:S.seq}&epoch=${S.epoch}`);
+  if(j.full)S.items=new Map();
+  for(const it of j.items){if(it.del)S.items.delete(it.id);else S.items.set(it.id,it)}
+  S.seq=j.seq;S.epoch=j.epoch;S.stato=j.stato;S.lastSync=Date.now();S.fail=0;LS.set("lastSync",S.lastSync);saveCache();render()}
+ catch(e){S.fail++;renderBanner()}
+ finally{syncing=false}}
+const imp=()=>(S.stato&&S.stato.impostazioni)||{nome:"",tono:"lei"};
+const T=(l,t)=>imp().tono==="tu"?t:l;
+
+/* ---------- interfaccia di base ---------- */
+function toast(t,ms){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),ms||2600)}
+function shell(){return`<div id="banner"></div><main id="view"></main><nav id="tabs"></nav>`}
+const TABS=[["oggi","Oggi","oggi"],["agenda","Agenda","agenda"],["stelvio","Stelvio",""],["medicine","Medicine","med"],["altro","Altro","altro"]];
+const ALTRO=["altro","ricordare","note","scadenze","spesa","messaggi","impostazioni","permessi","siri","cestino","novita"];
+function tabOf(r){return ALTRO.includes(r)?"altro":r}
+function renderTabs(){const t=$("#tabs");if(!t)return;const cur=tabOf(S.route),nl=(S.stato&&S.stato.nonLetti)||0;
+ t.innerHTML=TABS.map(([k,l,ic])=>k==="stelvio"?`<button class="tab owl${cur===k?" on":""}" data-act="go" data-to="stelvio"><div class="av"><img src="/public/avatar-128.webp" alt=""></div>${l}</button>`:`<button class="tab${cur===k?" on":""}" data-act="go" data-to="${k}">${IC[ic]}${l}${k==="altro"&&nl?`<span class="bdg">${nl}</span>`:""}</button>`).join("")}
+function renderBanner(){const b=$("#banner");if(!b)return;let t="";
+ if(!navigator.onLine)t="Sei offline: vedi i dati salvati sul telefono.";
+ else if(S.fail>=3){const ore=S.lastSync?Math.floor((Date.now()-S.lastSync)/36e5):0;t=ore>=3?`Non riesco a raggiungere Stelvio da ${ore} ore. Se continua, controlla l'abbonamento Railway (railway.com → Billing).`:"Non riesco a raggiungere Stelvio: riprovo tra poco."}
+ b.innerHTML=t?`<div class="bnr">${esc(t)}</div>`:""}
+function render(force){
+ const app=$("#app");
+ if(!TOKEN)return renderLogin();
+ if(!$("#view"))app.innerHTML=shell();
+ const ae=document.activeElement;
+ if(!force&&ae&&ae.closest&&ae.closest("#view")&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)){S.dirty=true;renderTabs();return}
+ S.dirty=false;
+ const r=S.route,v=$("#view"),same=S.lastRoute===r,y=window.scrollY;
+ v.className=r==="oggi"?"bleed":"";
+ v.innerHTML=(VIEWS[r]||VIEWS.oggi)();
+ renderTabs();renderBanner();
+ if(r==="stelvio"){scrollChat(!same)}else window.scrollTo(0,same?y:0);
+ S.lastRoute=r}
+function go(r){if(location.hash.slice(1)!==r)location.hash=r;else{S.route=r;render(true)}}
+window.addEventListener("hashchange",()=>{S.route=location.hash.slice(1)||"oggi";closeSheet(true);render(true);onRoute()});
+function onRoute(){const r=S.route;
+ if(r==="stelvio"&&!S.chatOk)caricaChat();
+ if(r==="messaggi")caricaMessaggi(true);
+ if(["impostazioni","permessi","siri"].includes(r))caricaImp();
+ if(r==="cestino")caricaCestino()}
+const back=()=>`<button class="back" data-act="go" data-to="altro">${IC.back}Altro</button>`;
+const sec=(t,s)=>`<div class="sec"><b>${t}</b>${s?`<span>${s}</span>`:""}</div>`;
+const spinner='<div class="spin"></div>';
+
+/* ---------- righe ---------- */
+function rigaEvento(e,day,showDay){const d=e.data,past=day===today()&&d.ora&&(d.fine||d.ora)<nowHM();
+ return`<div class="row tap${past?" dim":""}" data-act="edit" data-id="${e.id}"><div class="tm">${d.ora||"<small>tutto il<br>giorno</small>"}</div><div class="ico i-ev">${d.cat==="compleanno"?"🎂":"📅"}</div><div class="rt"><div class="t1">${esc(d.titolo)}</div>${showDay||d.luogo||d.fine||d.ripeti!=="no"?`<div class="t2">${esc([showDay?quando(day):"",d.fine?"fino alle "+d.fine:"",d.luogo,d.ripeti!=="no"?RIPN[d.ripeti].toLowerCase():""].filter(Boolean).join(" · "))}</div>`:""}</div></div>`}
+function rigaDose(x,day){const past=day===today()&&x.ora<nowHM()&&!x.presa;
+ return`<div class="row${x.presa?" done":""}"><div class="tm">${x.ora}</div><div class="ico i-med">💊</div><div class="rt tap" data-act="edit" data-id="${x.m.id}"><div class="t1">${esc(x.m.data.nome)}</div><div class="t2">${esc([x.m.data.dose,x.presa?"presa ✓":past?"da prendere":"",x.m.data.note].filter(Boolean).join(" · "))}</div></div><button class="chk${x.presa?" on":""}" data-act="presa" data-med="${x.m.id}" data-day="${day}" data-ora="${x.ora}" aria-label="Presa">${IC.check}</button></div>`}
+function rigaProm(r,showDay){const d=r.data,late=d.data&&!d.fatto&&(d.data<today()||(d.data===today()&&d.ora&&d.ora<nowHM()));
+ return`<div class="row${d.fatto?" done":""}"><button class="chk${d.fatto?" on":""}" data-act="fatto" data-id="${r.id}" aria-label="Fatto">${IC.check}</button><div class="rt tap" data-act="edit" data-id="${r.id}"><div class="t1">${d.importante?"⭐ ":""}${esc(d.testo)}</div>${d.data||d.ripeti!=="no"?`<div class="t2"${late?' style="color:var(--warn)"':""}>${esc([showDay!==false&&d.data?quando(d.data,d.ora):d.ora,d.ripeti!=="no"?RIPN[d.ripeti].toLowerCase():"",late?"in ritardo":""].filter(Boolean).join(" · "))}</div>`:""}</div><div class="ico i-rem">🔔</div></div>`}
+function badgeGiorni(g,rin){if(g<0)return`<span class="bdgs red">${rin&&rin!=="no"?"da rinnovare":"scaduta"}</span>`;if(g===0)return'<span class="bdgs red">oggi</span>';if(g===1)return'<span class="bdgs red">domani</span>';return`<span class="bdgs ${g<=7?"red":g<=30?"yel":""}">tra ${g} gg</span>`}
+const TIPI={abbonamento:"🔁 Abbonamento",bolletta:"💡 Bolletta",documento:"🪪 Documento",auto:"🚗 Auto",casa:"🏠 Casa",salute:"🩺 Salute",altro:"⏳ Altro"};
+function rigaScad(s){const d=s.data,g=giorniA(d.data);
+ return`<div class="row tap${d.fatto?" done":""}" data-act="edit" data-id="${s.id}"><div class="ico i-sc">${(TIPI[d.tipo]||"⏳").split(" ")[0]}</div><div class="rt"><div class="t1">${esc(d.titolo)}</div><div class="t2">${esc([quando(d.data),d.importo!=null?euro(d.importo):"",d.rinnovo!=="no"?(d.rinnovo==="mese"?"ogni mese":"ogni anno"):""].filter(Boolean).join(" · "))}</div></div>${d.fatto?'<span class="bdgs grn">pagata</span>':badgeGiorni(g,d.rinnovo)}</div>`}
+
+/* ---------- vista: Oggi ---------- */
+function statoPills(){const st=S.stato,p=[];
+ if(st){const a=st.ai;const cls=a.stato==="ok"?"":a.stato==="nessuna_chiave"?"g":["occupato","errore"].includes(a.stato)?"w":"b";
+  p.push(`<button class="pill ${cls}" data-act="go" data-to="impostazioni"><i></i>${a.stato==="ok"?"AI attiva":a.stato==="nessuna_chiave"?"AI da collegare":a.stato==="budget"?"Budget AI finito":a.stato==="occupato"||a.stato==="errore"?"AI occupata":"AI da controllare"}</button>`);
+  if(!pushAttivo())p.push(`<button class="pill w" data-act="go" data-to="permessi"><i></i>Notifiche spente</button>`);
+  if(st.nonLetti)p.push(`<button class="pill" data-act="go" data-to="messaggi"><i style="background:var(--ame)"></i>${st.nonLetti} ${st.nonLetti===1?"messaggio":"messaggi"}</button>`)}
+ return p.join("")}
+function saluto(){const h=nowHM();return h<"05:00"?"Buonanotte":h<"12:30"?"Buongiorno":h<"18:00"?"Buon pomeriggio":"Buonasera"}
+function vOggi(){
+ const t=today(),nome=imp().nome;
+ const items=[];
+ for(const e of eventiGiorno(t))items.push({k:e.data.ora||"",h:rigaEvento(e,t)});
+ for(const x of dosi(t))items.push({k:x.ora,h:rigaDose(x,t)});
+ for(const r of aperti())if(r.data.data&&r.data.data<=t)items.push({k:r.data.data<t?"":(r.data.ora||""),h:rigaProm(r,r.data.data<t)});
+ for(const s of list("scadenza"))if(!s.data.fatto&&s.data.data===t)items.push({k:"",h:rigaScad(s)});
+ items.sort((a,b)=>a.k.localeCompare(b.k));
+ const dom=addDays(t,1),ev2=eventiGiorno(dom),pr2=aperti().filter(r=>r.data.data===dom);
+ const sc=scadenze(30).filter(s=>s.data.data!==t);
+ const bol=S.ultimo;
+ const da=aperti().filter(r=>!r.data.data).slice(0,3);
+ return`<section class="hero"><div class="hrow"><div class="avl"><img src="/public/avatar-128.webp" alt=""></div><div><div class="hello">${saluto()}${nome?", "+esc(nome):""}</div><div class="hdate">${lungo(t)} · ${nowHM()}</div></div></div><div class="pills">${statoPills()}</div></section>
+ ${setupCard()}
+ ${bol?`<div class="card pad gold tap" data-act="go" data-to="messaggi"><div class="bull"><div class="ico" style="background:rgba(164,91,232,.25)">🦉</div><div class="rt"><div class="t1">${esc(bol.titolo)}</div><div class="t2">${esc(bol.testo.split("\n").slice(2).join("\n").trim()||bol.testo)}</div></div>${IC.chev}</div></div>`:""}
+ ${sec("Oggi",items.length?items.length+(items.length===1?" cosa":" cose"):"")}
+ <div class="card">${items.length?items.map(x=>x.h).join(""):`<div class="empty"><div class="e1">🌄</div>${T("Giornata libera. Mi dica pure se devo segnare qualcosa.","Giornata libera. Dimmi pure se devo segnare qualcosa.")}</div>`}</div>
+ <div class="quick"><button class="qb" data-act="nuovo" data-k="evento"><span>📅</span>Appunt.</button><button class="qb" data-act="nuovo" data-k="promemoria"><span>🔔</span>Ricorda</button><button class="qb" data-act="nuovo" data-k="medicina"><span>💊</span>Medicina</button><button class="qb" data-act="nuovo" data-k="nota"><span>📝</span>Nota</button></div>
+ ${ev2.length||pr2.length?sec("Domani",lungo(dom))+`<div class="card">${ev2.map(e=>rigaEvento(e,dom)).join("")}${pr2.map(r=>rigaProm(r,false)).join("")}</div>`:""}
+ ${sc.length?sec("Scadenze in arrivo","30 giorni")+`<div class="card">${sc.slice(0,5).map(rigaScad).join("")}</div>`:""}
+ ${da.length?sec("Da ricordare",`<a data-act="go" data-to="ricordare">tutti</a>`)+`<div class="card">${da.map(r=>rigaProm(r)).join("")}</div>`:""}`}
+function pushAttivo(){return LS.get("push",false)&&("Notification"in window)&&Notification.permission==="granted"}
+function setupCard(){
+ const st=S.stato;if(!st)return"";
+ const passi=[];
+ if(isIOS&&!standalone())passi.push(["📲","Installa l'app sull'iPhone","Condividi → «Aggiungi alla schermata Home»","permessi"]);
+ if(!pushAttivo())passi.push(["🔔","Attiva le notifiche","Medicine, promemoria e bollettino","permessi"]);
+ if(!LS.get("siriOk",false))passi.push(["🎙️","Collega Siri","«Ehi Siri, Stelvio Concierge»","siri"]);
+ if(!LS.get("calOk",false))passi.push(["📆","Calendario dell'iPhone","Vedi l'agenda anche in Calendario","permessi"]);
+ if(st.ai.stato==="nessuna_chiave")passi.push(["🧠","Collega l'AI","Per parlare con Stelvio liberamente","impostazioni"]);
+ if(!passi.length||LS.get("setupNascosto",0)>Date.now())return"";
+ return`<div class="card pad steps"><div class="shh"><div class="t1">Prepariamo Stelvio</div><button class="x" data-act="nascondi-setup" aria-label="Nascondi">×</button></div>${passi.map(p=>`<div class="row tap" data-act="go" data-to="${p[3]}"><div class="ico">${p[0]}</div><div class="rt"><div class="t1">${p[1]}</div><div class="t2">${p[2]}</div></div>${IC.chev}</div>`).join("")}</div>`}
+
+/* ---------- vista: Agenda ---------- */
+function vAgenda(){
+ const t=today();if(!S.cal){S.cal={y:+t.slice(0,4),m:+t.slice(5,7),sel:t}}
+ const {y,m,sel}=S.cal,first=`${y}-${pad(m)}-01`,start=(wd(first)+6)%7,nd=dim(y,m);
+ const ev=list("evento"),sc=list("scadenza").filter(s=>!s.data.fatto),pr=list("promemoria").filter(r=>!r.data.fatto&&r.data.data);
+ let cells=["L","M","M","G","V","S","D"].map(x=>`<div class="wd">${x}</div>`).join("");
+ for(let i=0;i<start;i++)cells+='<button class="cd out"></button>';
+ for(let d=1;d<=nd;d++){const day=`${y}-${pad(m)}-${pad(d)}`;const de=ev.some(e=>occursOn(e.data,day)),ds=sc.some(s=>s.data.data===day),dr=pr.some(r=>r.data.data===day);
+  cells+=`<button class="cd${day===t?" oggi":""}${day===sel?" sel":""}" data-act="cal-day" data-day="${day}">${d}${de||ds||dr?`<span class="dt">${de?"<i></i>":""}${dr?'<i class="r"></i>':""}${ds?'<i class="s"></i>':""}</span>`:""}</button>`}
+ const evS=eventiGiorno(sel),prS=pr.filter(r=>r.data.data===sel),scS=sc.filter(s=>s.data.data===sel);
+ let next="";
+ for(let k=0;k<21;k++){const day=addDays(t,k);if(day===sel)continue;const e=eventiGiorno(day);if(e.length)next+=`<div class="dayh">${quando(day)===lungo(day)?lungo(day):quando(day)+" · "+lungo(day)}</div>`+e.map(x=>rigaEvento(x,day)).join("")}
+ return`<div class="head"><h1 class="h1">Agenda</h1><button class="btn sm" data-act="nuovo" data-k="evento" data-day="${sel}">${IC.plus}Nuovo</button></div>
+ <div class="card"><div class="calh"><button data-act="cal-prev" aria-label="Mese precedente">‹</button><b>${MESI[m-1]} ${y}</b><button data-act="cal-next" aria-label="Mese successivo">›</button></div><div class="calg">${cells}</div></div>
+ ${sec(sel===t?"Oggi":quando(sel),lungo(sel))}
+ <div class="card">${evS.length||prS.length||scS.length?evS.map(e=>rigaEvento(e,sel)).join("")+prS.map(r=>rigaProm(r,false)).join("")+scS.map(rigaScad).join(""):`<div class="empty">Nessun impegno.<div style="margin-top:12px"><button class="btn sm sec" data-act="nuovo" data-k="evento" data-day="${sel}">${IC.plus}Aggiungi</button></div></div>`}</div>
+ ${next?sec("Prossimi giorni","3 settimane")+`<div class="card">${next}</div>`:""}
+ <p class="note">Ripetizioni, compleanni e avvisi si impostano aprendo un appuntamento.</p>`}
+
+/* ---------- vista: Stelvio (chat) ---------- */
+function vChat(){
+ const st=S.stato,a=st?st.ai:null;
+ const stTxt=!a?"":a.stato==="ok"?T("Al suo servizio","Al tuo servizio"):a.stato==="nessuna_chiave"?"AI non collegata: capisco i comandi semplici":a.testo;
+ return`<div class="chat-h"><div class="avl"><img src="/public/avatar-128.webp" alt=""></div><div class="rt"><div class="h2">Stelvio</div><div class="t2">${esc(stTxt)}</div></div><button class="btn sm sec" data-act="bollettino">Il punto</button></div>
+ <div class="msgs" id="msgs">${msgsHTML()}</div>
+ <div class="composer"><div class="chips">${["Cosa ho oggi?","Cosa ho domani?","Medicine di oggi","Ricordami di ","Scadenze","Lista della spesa"].map(c=>`<button class="chip" data-act="chip" data-t="${esc(c)}">${esc(c.trim())}</button>`).join("")}</div>
+ <div id="prev"></div><div class="cbox"><button class="cbtn" data-act="foto" aria-label="Foto">${IC.cam}</button><textarea id="cin" rows="1" placeholder="${T("Mi dica, o detti con il microfono","Dimmi, o detta con il microfono")} 🎙️" enterkeyhint="send"></textarea><button class="cbtn go" data-act="invia" aria-label="Invia">${IC.send}</button></div></div>`}
+function msgsHTML(){
+ if(!S.chatOk)return spinner;
+ const out=[];
+ if(!S.chat.length)out.push(`<div class="msg"><img class="mav" src="/public/avatar-128.webp" alt=""><div class="bub"><div class="btx">${esc(T(`Buongiorno${imp().nome?" "+imp().nome:""}, sono Stelvio. Mi chieda pure: «ricordami di chiamare Marco domani alle 10», «cosa ho venerdì?», «ho preso la pastiglia», «aggiungi latte alla spesa».`,`Ciao${imp().nome?" "+imp().nome:""}, sono Stelvio. Chiedimi pure: «ricordami di chiamare Marco domani alle 10», «cosa ho venerdì?», «ho preso la pastiglia», «aggiungi latte alla spesa».`))}</div></div></div>`);
+ let lastDay="";
+ for(const mm of S.chat){const d=dayOf(mm.ts||Date.now());if(d!==lastDay){out.push(`<div class="note" style="margin:14px 0 4px">${esc(quando(d)===lungo(d)?lungo(d):quando(d))}</div>`);lastDay=d}
+  const me=mm.ruolo==="utente",az=(mm.info&&mm.info.azioni)||[];
+  out.push(`<div class="msg ${me?"me":""}">${me?"":'<img class="mav" src="/public/avatar-128.webp" alt="">'}<div class="bub"><div class="btx">${esc(mm.testo)}</div>${az.length?`<div class="az">${az.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}<div class="bts">${mm.ts?hmOf(mm.ts):""}${mm.info&&mm.info.fonte==="siri"?" · via Siri":""}</div></div></div>`)}
+ if(S.typing)out.push(`<div class="msg"><img class="mav" src="/public/avatar-128.webp" alt=""><div class="bub"><div class="typing"><span></span><span></span><span></span></div></div></div>`);
+ return out.join("")}
+function renderMsgs(){const m=$("#msgs");if(m){m.innerHTML=msgsHTML();scrollChat(true)}}
+function scrollChat(force){requestAnimationFrame(()=>{if(force)window.scrollTo(0,document.body.scrollHeight)})}
+async function caricaChat(){if(S.load.chat)return;S.load.chat=1;try{const j=await api("/api/chat");S.chat=j.messaggi;S.chatOk=true;if(S.route==="stelvio")renderMsgs()}catch(e){toast(e.message)}finally{S.load.chat=0}}
+async function invia(testo){
+ const ta=$("#cin");testo=(testo!=null?testo:(ta?ta.value:"")).trim();const img=S.foto;
+ if(!testo&&!img)return;
+ if(ta){ta.value="";autoGrow(ta)}
+ S.foto=null;const pv=$("#prev");if(pv)pv.innerHTML="";
+ S.chat.push({ruolo:"utente",testo:testo+(img?" 📷":""),ts:Date.now(),info:{fonte:"app"}});S.typing=true;renderMsgs();
+ try{const j=await api("/api/chat",{testo,immagine:img||""});S.chat.push({ruolo:"stelvio",testo:j.risposta,ts:Date.now(),info:{azioni:j.azioni,via:j.via}});if(j.stato)S.stato=j.stato}
+ catch(e){S.chat.push({ruolo:"stelvio",testo:"⚠️ "+e.message,ts:Date.now(),info:{}})}
+ S.typing=false;renderMsgs();sync()}
+function autoGrow(ta){ta.style.height="auto";ta.style.height=Math.min(130,ta.scrollHeight)+"px"}
+function leggiFoto(file){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);
+ img.onload=()=>{const max=1280;let w=img.naturalWidth,h=img.naturalHeight;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",.82))};
+ img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("Foto non leggibile"))};img.src=url})}
+
+/* ---------- vista: Medicine ---------- */
+function vMedicine(){
+ const t=today(),ds=dosi(t),prese=ds.filter(x=>x.presa).length,meds=list("medicina").sort((a,b)=>(b.data.attiva!==false)-(a.data.attiva!==false)||a.data.nome.localeCompare(b.data.nome));
+ const GG=["D","L","M","M","G","V","S"];
+ return`<div class="head"><h1 class="h1">Medicine</h1><button class="btn sm" data-act="nuovo" data-k="medicina">${IC.plus}Aggiungi</button></div>
+ ${sec("Oggi",ds.length?`${prese} di ${ds.length} prese`:"")}
+ <div class="card">${ds.length?ds.map(x=>rigaDose(x,t)).join(""):`<div class="empty"><div class="e1">💊</div>Nessuna medicina in programma oggi.</div>`}</div>
+ ${meds.length?sec("Le mie medicine")+`<div class="card">${meds.map(m=>{const d=m.data,pg=(d.orari.length||1)*(d.perDose||1),gg=d.scorta!=null?Math.floor(d.scorta/pg):null;
+  return`<div class="row tap" data-act="edit" data-id="${m.id}"><div class="ico i-med">💊</div><div class="rt"><div class="t1">${esc(d.nome)}${d.dose?` <span class="t2">· ${esc(d.dose)}</span>`:""}</div><div class="t2">${esc(d.orari.join(" · "))} · ${d.giorni&&d.giorni.length?d.giorni.map(g=>GG[g]).join(" "):"tutti i giorni"}${d.al?" · fino al "+quando(d.al):""}${d.attiva===false?" · sospesa":""}</div></div>${gg!=null?`<span class="bdgs ${gg<=5?"red":gg<=10?"yel":"grn"}">${gg<=0?"finita":gg+" gg"}</span>`:""}${IC.chev}</div>`}).join("")}</div>`:""}
+ <p class="note">Stelvio ricorda gli orari e le scorte, ma non sostituisce il medico o il farmacista. In emergenza chiama il 112.</p>`}
+
+/* ---------- vista: Altro e sottopagine ---------- */
+function vAltro(){
+ const st=S.stato||{},nl=st.nonLetti||0,ap=aperti().length,nt=list("nota").length,sc=scadenze(30).length,sp=list("spesa").filter(x=>!x.data.fatto).length;
+ const r=(to,ic,cl,t,sub,b)=>`<div class="row tap" data-act="go" data-to="${to}"><div class="ico ${cl}">${ic}</div><div class="rt"><div class="t1">${t}</div>${sub?`<div class="t2">${sub}</div>`:""}</div>${b||""}${IC.chev}</div>`;
+ return`<div class="head"><h1 class="h1">Altro</h1></div>
+ <div class="card">${r("ricordare","🔔","i-rem","Da ricordare",ap?ap+" aperti":"Nessuno in sospeso")}${r("note","📝","i-nt","Note",nt?nt+" note":"")}${r("scadenze","⏳","i-sc","Scadenze e abbonamenti",sc?sc+" nei prossimi 30 giorni":"")}${r("spesa","🛒","i-sp","Lista della spesa",sp?sp+" da comprare":"")}</div>
+ <div class="card">${r("messaggi","🦉","","Messaggi di Stelvio","Bollettini, novità e avvisi",nl?`<span class="bdgs red">${nl}</span>`:"")}${r("permessi","🔗","","Permessi e collegamenti","Notifiche, Siri, Calendario, AI")}${r("impostazioni","⚙️","","Impostazioni","Nome, AI, bollettino, PIN, backup")}</div>
+ <div class="card">${r("cestino","🗑️","","Cestino","Recupera ciò che hai eliminato")}${r("novita","✨","","Novità",`Versione ${APP_LABEL}`)}<div class="row tap" data-act="esci"><div class="ico">🚪</div><div class="rt"><div class="t1">Esci</div><div class="t2">Per rientrare serve il PIN</div></div></div></div>
+ <p class="note">Stelvio Concierge ${APP_LABEL} · dati salvati nel cloud e sincronizzati</p>`}
+function vRicordare(){
+ const ap=aperti(),fatti=list("promemoria").filter(r=>r.data.fatto).sort((a,b)=>(b.data.fattoIl||0)-(a.data.fattoIl||0)).slice(0,25);
+ return`${back()}<div class="head"><h1 class="h1">Da ricordare</h1><button class="btn sm" data-act="nuovo" data-k="promemoria">${IC.plus}Nuovo</button></div>
+ <form class="card pad" data-form="veloce-prom" style="display:flex;gap:8px"><input name="t" placeholder="${T("Cosa devo ricordarle?","Cosa devo ricordarti?")}" autocomplete="off"><button class="btn sm">${IC.plus}</button></form>
+ <div class="card">${ap.length?ap.map(r=>rigaProm(r)).join(""):`<div class="empty"><div class="e1">✨</div>Niente in sospeso.</div>`}</div>
+ <p class="note">Suggerimento: scrivi «domani alle 10 chiamare Marco» e Stelvio capisce giorno e ora.</p>
+ ${fatti.length?`<div class="sec"><b>Fatti</b><span><a data-act="mostra-fatti">${S.showDone?"nascondi":"mostra"}</a></span></div>${S.showDone?`<div class="card">${fatti.map(r=>rigaProm(r)).join("")}</div>`:""}`:""}`}
+function vNote(){
+ const q=S.q.toLowerCase();
+ const ns=list("nota").filter(n=>!q||(n.data.titolo+" "+n.data.testo).toLowerCase().includes(q)).sort((a,b)=>(b.data.fissata?1:0)-(a.data.fissata?1:0)||b.updated-a.updated);
+ return`${back()}<div class="head"><h1 class="h1">Note</h1><button class="btn sm" data-act="nuovo" data-k="nota">${IC.plus}Nuova</button></div>
+ <div style="margin:4px 14px 0"><input id="cerca-note" placeholder="Cerca nelle note" value="${esc(S.q)}" autocomplete="off"></div>
+ <div class="card">${ns.length?ns.map(n=>`<div class="row tap" data-act="edit" data-id="${n.id}"><div class="ico i-nt">${n.data.fissata?"📌":"📝"}</div><div class="rt"><div class="t1">${esc(n.data.titolo||n.data.testo.split("\n")[0].slice(0,60))}</div><div class="t2">${esc((n.data.titolo?n.data.testo:n.data.testo.split("\n").slice(1).join(" ")).slice(0,110)||quando(dayOf(n.updated)))}</div></div>${IC.chev}</div>`).join(""):`<div class="empty"><div class="e1">📝</div>${q?"Nessuna nota trovata.":"Nessuna nota. Puoi anche dire a Stelvio: «prendi nota che…»"}</div>`}</div>`}
+function vScadenze(){
+ const all=list("scadenza").sort((a,b)=>(a.data.fatto?1:0)-(b.data.fatto?1:0)||a.data.data.localeCompare(b.data.data));
+ let mese=0;for(const s of all)if(!s.data.fatto&&s.data.importo!=null){if(s.data.rinnovo==="mese")mese+=s.data.importo;else if(s.data.rinnovo==="anno")mese+=s.data.importo/12}
+ return`${back()}<div class="head"><h1 class="h1">Scadenze</h1><button class="btn sm" data-act="nuovo" data-k="scadenza">${IC.plus}Nuova</button></div>
+ ${mese?`<div class="card pad"><div class="kv"><span>Abbonamenti e rinnovi</span><b>${euro(Math.round(mese*100)/100)} al mese</b></div><div class="kv"><span>All'anno</span><b>${euro(Math.round(mese*1200)/100)}</b></div></div>`:""}
+ <div class="card">${all.length?all.map(rigaScad).join(""):`<div class="empty"><div class="e1">⏳</div>Nessuna scadenza.<div class="t2" style="margin-top:6px">Esempi: abbonamento Claude, Railway, assicurazione e bollo auto, revisione, carta d'identità, patente, bollette.</div></div>`}</div>
+ <p class="note">Stelvio avvisa 30, 7 e 1 giorno prima e il giorno stesso (si cambia aprendo la scadenza). Gli abbonamenti che si rinnovano da soli passano alla data successiva.</p>`}
+function vSpesa(){
+ const sp=list("spesa").sort((a,b)=>(a.data.fatto?1:0)-(b.data.fatto?1:0)||a.created-b.created),prese=sp.filter(x=>x.data.fatto).length;
+ return`${back()}<div class="head"><h1 class="h1">Spesa</h1>${prese?`<button class="btn sm sec" data-act="pulisci-spesa">Togli le prese</button>`:""}</div>
+ <form class="card pad" data-form="spesa" style="display:flex;gap:8px"><input name="t" placeholder="Latte, pane, uova…" autocomplete="off"><button class="btn sm">${IC.plus}</button></form>
+ <div class="card">${sp.length?sp.map(x=>`<div class="row${x.data.fatto?" done":""}"><button class="chk${x.data.fatto?" on":""}" data-act="fatto" data-id="${x.id}" data-on="${x.data.fatto?0:1}">${IC.check}</button><div class="rt"><div class="t1">${esc(x.data.testo)}</div></div><button class="x" data-act="elimina" data-id="${x.id}" aria-label="Togli">×</button></div>`).join(""):`<div class="empty"><div class="e1">🛒</div>La lista è vuota. Puoi dire: «aggiungi latte e pane alla spesa».</div>`}</div>`}
+async function caricaMessaggi(segna){if(S.load.msg)return;S.load.msg=1;try{const j=await api("/api/messaggi");S.msg=j.messaggi;if(j.messaggi[0])S.ultimo=j.messaggi[0];if(segna&&j.messaggi.some(x=>!x.letto)){await api("/api/messaggi/letti",{});if(S.stato)S.stato.nonLetti=0}render()}catch(e){toast(e.message)}finally{S.load.msg=0}}
+const TIPIM={bollettino:"🦉",aggiornamento:"✨",avviso:"🔔",benvenuto:"👋"};
+function vMessaggi(){
+ return`${back()}<div class="head"><h1 class="h1">Messaggi</h1><button class="btn sm" data-act="bollettino">Il punto adesso</button></div>
+ ${S.msg?S.msg.length?S.msg.map(x=>`<div class="card pad${x.letto?"":" gold"}"><div class="bull"><div class="ico">${TIPIM[x.tipo]||"🦉"}</div><div class="rt"><div class="t1">${esc(x.titolo)}</div><div class="t2">${esc(quando(dayOf(x.ts),hmOf(x.ts)))}</div><div class="mtx">${esc(x.testo)}</div></div></div></div>`).join(""):`<div class="card"><div class="empty">Ancora nessun messaggio.</div></div>`:spinner}
+ <p class="note">Il bollettino arriva ogni 12 ore (orari nelle Impostazioni).</p>`}
+async function caricaImp(){if(S.load.imp)return;S.load.imp=1;try{S.imp=await api("/api/impostazioni");S.stato=Object.assign(S.stato||{},{ai:S.imp.ai,impostazioni:S.imp.impostazioni,nonLetti:S.imp.nonLetti});render()}catch(e){toast(e.message)}finally{S.load.imp=0}}
+function vPermessi(){
+ const I=S.imp;const perm=("Notification"in window)?Notification.permission:"non disponibile";
+ const pushTxt=pushAttivo()?"Attive su questo telefono ✓":perm==="denied"?"Bloccate: Impostazioni iPhone → Notifiche → Stelvio Concierge":isIOS&&!standalone()?"Prima installa l'app (passo 1)":"Spente";
+ return`${back()}<div class="head"><h1 class="h1">Permessi e collegamenti</h1></div>
+ <div class="card pad"><div class="t1">1 · App sull'iPhone</div><div class="t2" style="margin:6px 0 4px">${standalone()?"Installata ✓ (aperta dalla schermata Home)":"In Safari tocca <b>Condividi</b> (il quadrato con la freccia) → <b>Aggiungi alla schermata Home</b> → <b>Aggiungi</b>. Poi apri Stelvio dall'icona: notifiche e Siri funzionano solo così."}</div></div>
+ <div class="card pad"><div class="t1">2 · Notifiche</div><div class="t2" style="margin:6px 0 12px">${esc(pushTxt)}</div><div class="btns" style="margin-top:0"><button class="btn sm" data-act="push-on">${pushAttivo()?"Riattiva":"Attiva le notifiche"}</button><button class="btn sm sec" data-act="push-prova">Prova</button></div></div>
+ <div class="card pad tap" data-act="go" data-to="siri"><div class="bull"><div class="rt"><div class="t1">3 · Siri</div><div class="t2" style="margin-top:6px">«Ehi Siri, Stelvio Concierge» e poi parli: Stelvio risponde a voce. Si collega una volta con l'app Comandi.</div></div>${IC.chev}</div></div>
+ <div class="card pad"><div class="t1">4 · Calendario dell'iPhone</div><div class="t2" style="margin:6px 0 12px">Appuntamenti, promemoria con data e scadenze compaiono anche nell'app Calendario (si aggiorna da solo).</div>${I?`<div class="btns" style="margin-top:0"><a class="btn sm" href="${esc(I.calUrl)}" data-act="cal-ok">Aggiungi al Calendario</a><button class="btn sm sec" data-act="copia" data-v="${esc(I.calHttps)}">Copia link</button></div><small class="t2" style="display:block;margin-top:10px">Se il tasto non apre Calendario: Impostazioni iPhone → Calendario → Account → Aggiungi account → Altro → Aggiungi calendario sottoscritto, e incolla il link.</small>`:spinner}</div>
+ <div class="card pad tap" data-act="go" data-to="impostazioni"><div class="bull"><div class="rt"><div class="t1">5 · AI (Claude)</div><div class="t2" style="margin-top:6px">${esc(S.stato?S.stato.ai.testo:"")}</div></div>${IC.chev}</div></div>
+ <div class="card pad"><div class="t1">Microfono e fotocamera</div><div class="t2" style="margin-top:6px">Per dettare usa il microfono 🎙️ della tastiera. La fotocamera (per fotografare la scatola di una medicina o una bolletta) la chiede l'iPhone la prima volta che tocchi 📷 nella chat.</div></div>
+ <p class="note">Un'app web non può leggere Salute, Contatti o il Calendario dell'iPhone: per quelli servirebbe un'app nativa (Mac con Xcode e account sviluppatore Apple).</p>`}
+function vSiri(){
+ const I=S.imp;
+ return`<button class="back" data-act="go" data-to="permessi">${IC.back}Permessi</button><div class="head"><h1 class="h1">Siri</h1></div>
+ ${I?`<div class="card pad"><div class="t1">Il tuo indirizzo personale per Siri</div><div class="code"><input readonly value="${esc(I.siriUrl)}"><button class="btn sm" data-act="copia" data-v="${esc(I.siriUrl)}">Copia</button></div><small class="t2">Tienilo per te: chi lo ha può parlare con Stelvio. Si può cambiare nelle Impostazioni.</small></div>
+ <div class="card pad"><ol class="steps-siri" style="padding-left:20px;margin:4px 0">
+ <li>Apri l'app <b>Comandi</b> (Shortcuts) e tocca <b>+</b>. In alto rinomina il comando: <b>Stelvio Concierge</b>.</li>
+ <li>Aggiungi l'azione <b>Detta testo</b> (lingua: Italiano).</li>
+ <li>Aggiungi <b>Ottieni contenuti dell'URL</b> e incolla l'indirizzo copiato sopra. Tocca la freccia per <b>mostrare altro</b>: Metodo <b>POST</b>, Corpo richiesta <b>JSON</b>, aggiungi un campo di tipo <b>Testo</b> con chiave <b>testo</b> e come valore la variabile <b>Testo dettato</b>.</li>
+ <li>Aggiungi <b>Pronuncia testo</b> con <b>Contenuti dell'URL</b>.</li>
+ <li>Fatto! Di': <b>«Ehi Siri, Stelvio Concierge»</b>, poi per esempio «ricordami di chiamare Marco domani alle 10».</li></ol>
+ <small class="t2">Extra: un secondo comando «Bollettino Stelvio» con solo «Ottieni contenuti dell'URL» (indirizzo + <b>&amp;t=bollettino</b>) e «Pronuncia testo» ti legge il punto della giornata.</small></div>
+ <form class="card pad" data-form="prova-siri"><div class="t1">Prova come risponderebbe</div><div class="code"><input name="t" placeholder="Es. cosa ho domani?" autocomplete="off"><button class="btn sm">Prova</button></div><div class="mtx" id="siri-out"></div></form>
+ <div style="margin:10px 14px"><button class="btn block sec" data-act="siri-ok">✓ Ho collegato Siri</button></div>`:spinner}`}
+function vImpostazioni(){
+ const I=S.imp,i=imp();if(!I)return`${back()}<div class="head"><h1 class="h1">Impostazioni</h1></div>${spinner}`;
+ const a=I.ai,b=i.bollettino||["08:00","20:00"];
+ return`${back()}<div class="head"><h1 class="h1">Impostazioni</h1></div>
+ <form class="card pad" data-form="profilo"><div class="t1">Come ti tratta Stelvio</div>
+ <label class="f"><span>Come vuoi che Stelvio ti chiami</span><input name="nome" value="${esc(i.nome)}" placeholder="Es. Manuel, Signor Rossi" maxlength="40"></label>
+ <div class="seg"><label><input type="radio" name="tono" value="lei"${i.tono!=="tu"?" checked":""}><span>Mi dia del Lei</span></label><label><input type="radio" name="tono" value="tu"${i.tono==="tu"?" checked":""}><span>Dammi del tu</span></label></div>
+ <div class="two"><label class="f"><span>Bollettino mattina</span><input type="time" name="b1" value="${esc(b[0]||"08:00")}"></label><label class="f"><span>Bollettino sera</span><input type="time" name="b2" value="${esc(b[1]||"")}"></label></div>
+ <label class="f"><span>Avviso predefinito degli appuntamenti</span><select name="avvisoEventi">${[[0,"All'ora esatta"],[10,"10 minuti prima"],[15,"15 minuti prima"],[30,"30 minuti prima"],[60,"1 ora prima"],[120,"2 ore prima"]].map(([v,l])=>`<option value="${v}"${+i.avvisoEventi===v?" selected":""}>${l}</option>`).join("")}</select></label>
+ <button class="btn block">Salva</button></form>
+ <form class="card pad" data-form="cervello"><div class="t1">🧠 Cervello di Stelvio (AI)</div><div class="t2" style="margin:6px 0 2px">${esc(a.testo)}${a.stato==="ok"&&I.ultimoPing?" Ultimo controllo del credito: "+esc(quando(dayOf(I.ultimoPing),hmOf(I.ultimoPing)))+".":""}</div>
+ <label class="f"><span>Modello</span><div class="seg"><label><input type="radio" name="modello" value="massimo"${i.modello!=="economico"?" checked":""}><span>Massimo</span></label><label><input type="radio" name="modello" value="economico"${i.modello==="economico"?" checked":""}><span>Economico</span></label></div>
+ <small>Massimo = Claude Opus 5.5, il più intelligente: circa 1–2 centesimi a messaggio. Economico = Claude Haiku 5.5: circa 40 volte meno (0,05 centesimi), ottimo per promemoria e domande semplici. Se Opus rifiuta una richiesta, il server passa da solo a un modello di riserva.</small></label>
+ <div class="swr"><div><div class="t1" style="font-size:15px">Risparmio crediti</div><div class="t2">Promemoria, note, spesa e domande sull'agenda senza usare l'AI</div></div><label class="sw"><input type="checkbox" name="risparmio"${i.risparmio!==false?" checked":""}><span></span></label></div>
+ <div class="two"><label class="f"><span>Budget al mese ($)</span><input name="budget" inputmode="decimal" value="${esc(String(i.budget).replace(".",","))}"></label><label class="f"><span>Speso questo mese</span><input readonly value="${esc(usd(a.spesa))} · ${a.richieste} rich."></label></div>
+ <small class="t2">Raggiunto il budget, Stelvio continua con i comandi semplici fino al mese prossimo. All'80% ti avvisa.</small>
+ <button class="btn block" style="margin-top:14px">Salva</button></form>
+ <form class="card pad" data-form="chiave"><div class="t1">🔑 Chiave AI (Anthropic)</div><div class="t2" style="margin:6px 0 8px">${I.chiave?(I.chiaveDaServer?"Impostata sul server":"Impostata: termina con …"+esc(I.chiaveFine)):"Non impostata."} La chiave resta solo sul server, non viene mai mostrata.</div>
+ <label class="f"><span>${I.chiave?"Sostituisci la chiave":"Incolla la chiave"}</span><input name="k" type="password" placeholder="sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+ <div class="btns"><button class="btn sm">Salva e verifica</button>${I.chiave?'<button type="button" class="btn sm sec" data-act="ai-prova">Controlla credito</button>':""}</div>
+ ${I.chiave&&!I.chiaveDaServer?'<button type="button" class="btn sm danger block" style="margin-top:10px" data-act="ai-togli">Rimuovi la chiave</button>':""}
+ <small class="t2" style="display:block;margin-top:12px">Come averla: vai su <b>console.anthropic.com</b> (account separato dall'abbonamento Claude), <b>Billing</b> → aggiungi credito (bastano 5 $), poi <b>API Keys</b> → <b>Create Key</b> e copiala qui. Se il credito finisce, Stelvio ti avvisa con una notifica.</small>
+ ${I.aiDettaglio&&a.stato!=="ok"?`<small class="t2" style="display:block;margin-top:8px">Dettaglio tecnico: ${esc(I.aiDettaglio)}</small>`:""}</form>
+ <form class="card pad" data-form="memoria"><div class="t1">📖 Cosa sa Stelvio di te</div><div class="t2" style="margin:6px 0 0">Ogni 12 ore Stelvio rilegge le conversazioni e aggiorna questa memoria (con l'AI attiva). Puoi correggerla.</div>
+ <label class="f"><textarea name="m" rows="6" placeholder="Ancora vuota">${esc(I.memoria)}</textarea></label><div class="btns"><button class="btn sm">Salva</button><button type="button" class="btn sm sec" data-act="memoria-svuota">Svuota</button></div></form>
+ <form class="card pad" data-form="pin"><div class="t1">🔒 Cambia PIN</div><div class="two"><label class="f"><span>PIN attuale</span><input name="v" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label><label class="f"><span>Nuovo PIN</span><input name="n" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label></div><button class="btn sm block" style="margin-top:14px">Cambia PIN</button></form>
+ <div class="card pad"><div class="t1">Sicurezza e dati</div>
+ <div class="btns"><button class="btn sm sec" data-act="token" data-tipo="siri">Nuovo link Siri</button><button class="btn sm sec" data-act="token" data-tipo="cal">Nuovo link Calendario</button></div>
+ <div class="btns"><button class="btn sm sec" data-act="backup">Scarica backup</button><button class="btn sm sec" data-act="chat-svuota">Svuota chat</button></div>
+ <small class="t2" style="display:block;margin-top:10px">I dati sono sul server (con una copia di sicurezza ogni giorno) e sul telefono per vederli anche offline.</small></div>
+ <div class="card pad"><div class="kv"><span>Versione</span><b>${esc(APP_LABEL)}</b></div><div class="kv"><span>Build</span><b>${esc(APP_VERSION)}</b></div><div class="kv"><span>Notifiche attive</span><b>${I.push}</b></div></div>`}
+async function caricaCestino(){if(S.load.ces)return;S.load.ces=1;try{const j=await api("/api/cestino");S.cestino=j.items;render()}catch(e){toast(e.message)}finally{S.load.ces=0}}
+const KN={evento:"📅",promemoria:"🔔",medicina:"💊",nota:"📝",scadenza:"⏳",spesa:"🛒"};
+function vCestino(){return`${back()}<div class="head"><h1 class="h1">Cestino</h1></div>
+ <div class="card">${S.cestino?S.cestino.length?S.cestino.map(x=>`<div class="row"><div class="ico">${KN[x.kind]||"•"}</div><div class="rt"><div class="t1">${esc(x.riassunto)}</div><div class="t2">eliminato ${esc(quando(dayOf(x.updated)))}</div></div><button class="btn sm sec" data-act="ripristina" data-id="${x.id}">Ripristina</button></div>`).join(""):'<div class="empty">Il cestino è vuoto.</div>':spinner}</div>
+ <p class="note">Dopo 30 giorni gli elementi eliminati spariscono per sempre.</p>`}
+function vNovita(){const c=(S.imp&&S.imp.changelog)||null;if(!c&&!S.load.imp)caricaImp();
+ return`${back()}<div class="head"><h1 class="h1">Novità</h1></div>${c?c.map(v=>`<div class="card pad"><div class="t1">Versione ${esc(v.v)} <span class="t2">· ${esc(v.data.split("-").reverse().join("/"))}</span></div><ul style="padding-left:18px;margin:8px 0 2px">${v.novita.map(n=>`<li style="margin:6px 0">${esc(n)}</li>`).join("")}</ul></div>`).join(""):spinner}
+ <p class="note">Stelvio si aggiorna da solo: quando c'è una versione nuova arriva un messaggio con le novità.</p>`}
+const VIEWS={oggi:vOggi,agenda:vAgenda,stelvio:vChat,medicine:vMedicine,altro:vAltro,ricordare:vRicordare,note:vNote,scadenze:vScadenze,spesa:vSpesa,messaggi:vMessaggi,impostazioni:vImpostazioni,permessi:vPermessi,siri:vSiri,cestino:vCestino,novita:vNovita};
+
+/* ---------- fogli (moduli) ---------- */
+let sheetClose=null;
+function openSheet(html){const s=$("#sheet");$("#shc").innerHTML=`<div class="grab"></div>${html}`;s.classList.add("on");requestAnimationFrame(()=>requestAnimationFrame(()=>s.classList.add("show")));$("#shc").scrollTop=0}
+function closeSheet(now){const s=$("#sheet");if(!s.classList.contains("on"))return;s.classList.remove("show");const done=()=>{s.classList.remove("on");$("#shc").innerHTML="";if(S.dirty||S.reloadDopo)render(true);if(S.reloadDopo)location.reload()};if(now)done();else setTimeout(done,280)}
+const opt=(v,l,cur)=>`<option value="${esc(v)}"${String(cur)===String(v)?" selected":""}>${esc(l)}</option>`;
+const shHead=(t)=>`<div class="shh"><h2 class="h2">${t}</h2><button type="button" class="x" data-act="close" aria-label="Chiudi">×</button></div>`;
+function formEvento(it,day){const d=it?it.data:{titolo:"",data:day||today(),ora:"",fine:"",luogo:"",note:"",ripeti:"no",fino:"",avviso:imp().avvisoEventi??30,cat:""};
+ const av=d.avviso==null?"no":String(d.avviso);
+ openSheet(`<form data-form="evento" data-id="${it?it.id:""}">${shHead(it?"Appuntamento":"Nuovo appuntamento")}
+ <label class="f"><span>Titolo</span><input name="titolo" value="${esc(d.titolo)}" placeholder="Es. Dentista, Cena con Luca" required maxlength="120"></label>
+ <label class="f"><span>Giorno</span><input type="date" name="data" value="${esc(d.data)}" required></label>
+ <div class="two"><label class="f"><span>Ora</span><input type="time" name="ora" value="${esc(d.ora)}"></label><label class="f"><span>Fine</span><input type="time" name="fine" value="${esc(d.fine)}"></label></div>
+ <small class="t2" style="display:block;margin:6px 2px 0">Senza ora è un evento di tutto il giorno.</small>
+ <label class="f"><span>Luogo</span><input name="luogo" value="${esc(d.luogo)}" maxlength="120"></label>
+ <div class="two"><label class="f"><span>Ripeti</span><select name="ripeti">${Object.entries(RIPN).map(([v,l])=>opt(v,l,d.ripeti)).join("")}</select></label><label class="f"><span>Fino al</span><input type="date" name="fino" value="${esc(d.fino)}"></label></div>
+ <div class="two"><label class="f"><span>Avviso</span><select name="avviso">${[["no","Nessuno"],["0","All'ora esatta"],["5","5 min prima"],["15","15 min prima"],["30","30 min prima"],["60","1 ora prima"],["120","2 ore prima"],["1440","1 giorno prima"],["2880","2 giorni prima"]].map(([v,l])=>opt(v,l,av)).join("")}</select></label><label class="f"><span>Tipo</span><select name="cat">${[["","Appuntamento"],["compleanno","🎂 Compleanno"],["salute","Salute"],["lavoro","Lavoro"],["personale","Personale"]].map(([v,l])=>opt(v,l,d.cat)).join("")}</select></label></div>
+ <label class="f"><span>Note</span><textarea name="note" rows="3">${esc(d.note)}</textarea></label>
+ <div class="err"></div><div class="btns">${it?`<button type="button" class="btn danger" data-act="elimina" data-id="${it.id}">Elimina</button>`:""}<button class="btn">Salva</button></div></form>`)}
+function formProm(it){const d=it?it.data:{testo:"",data:"",ora:"",ripeti:"no",importante:false};
+ openSheet(`<form data-form="promemoria" data-id="${it?it.id:""}">${shHead(it?"Da ricordare":"Nuova cosa da ricordare")}
+ <label class="f"><span>Cosa</span><input name="testo" value="${esc(d.testo)}" placeholder="Es. Chiamare Marco" required maxlength="300"></label>
+ <div class="two"><label class="f"><span>Giorno</span><input type="date" name="data" value="${esc(d.data)}"></label><label class="f"><span>Ora (notifica)</span><input type="time" name="ora" value="${esc(d.ora)}"></label></div>
+ <label class="f"><span>Ripeti</span><select name="ripeti">${Object.entries(RIPN).map(([v,l])=>opt(v,l,d.ripeti)).join("")}</select><small>La ripetizione vale solo con un giorno impostato.</small></label>
+ <div class="swr"><div class="t1" style="font-size:15px">⭐ Importante</div><label class="sw"><input type="checkbox" name="importante"${d.importante?" checked":""}><span></span></label></div>
+ <div class="err"></div><div class="btns">${it?`<button type="button" class="btn danger" data-act="elimina" data-id="${it.id}">Elimina</button>`:""}<button class="btn">Salva</button></div></form>`)}
+function oraRiga(v){return`<div class="o"><input type="time" name="orari" value="${esc(v||"")}" required><button type="button" data-act="ora-togli" aria-label="Togli orario">−</button></div>`}
+function formMed(it){const d=it?it.data:{nome:"",dose:"",orari:["08:00"],giorni:[],dal:"",al:"",scorta:null,perDose:1,note:"",attiva:true};
+ const G=[[1,"L"],[2,"M"],[3,"M"],[4,"G"],[5,"V"],[6,"S"],[0,"D"]];const tutti=!(d.giorni&&d.giorni.length);
+ openSheet(`<form data-form="medicina" data-id="${it?it.id:""}">${shHead(it?"Medicina":"Nuova medicina")}
+ <label class="f"><span>Nome</span><input name="nome" value="${esc(d.nome)}" placeholder="Es. Eutirox" required maxlength="80"></label>
+ <label class="f"><span>Dose</span><input name="dose" value="${esc(d.dose)}" placeholder="Es. 1 compressa, 20 gocce" maxlength="80"></label>
+ <div class="f"><span>Orari</span><div class="orari" id="orari">${d.orari.map(oraRiga).join("")}</div><button type="button" class="btn sm sec" style="margin-top:8px" data-act="ora-agg">${IC.plus}Aggiungi orario</button></div>
+ <div class="f"><span>Giorni</span><div class="tgs">${G.map(([v,l])=>`<label class="tg"><input type="checkbox" name="giorni" value="${v}"${tutti||d.giorni.includes(v)?" checked":""}><span>${l}</span></label>`).join("")}</div></div>
+ <div class="two"><label class="f"><span>Dal</span><input type="date" name="dal" value="${esc(d.dal)}"></label><label class="f"><span>Al (fine cura)</span><input type="date" name="al" value="${esc(d.al)}"></label></div>
+ <div class="two"><label class="f"><span>Scorta (dosi)</span><input name="scorta" inputmode="decimal" value="${d.scorta==null?"":esc(String(d.scorta).replace(".",","))}" placeholder="Es. 30"></label><label class="f"><span>Per ogni dose</span><input name="perDose" inputmode="decimal" value="${esc(String(d.perDose||1).replace(".",","))}"></label></div>
+ <small class="t2" style="display:block;margin:6px 2px 0">Con la scorta, Stelvio scala le dosi prese e avvisa quando ne restano per 5 giorni.</small>
+ <label class="f"><span>Note</span><input name="note" value="${esc(d.note)}" placeholder="Es. a stomaco vuoto" maxlength="500"></label>
+ ${it?`<div class="swr"><div class="t1" style="font-size:15px">Attiva</div><label class="sw"><input type="checkbox" name="attiva"${d.attiva!==false?" checked":""}><span></span></label></div>`:""}
+ <div class="err"></div><div class="btns">${it?`<button type="button" class="btn danger" data-act="elimina" data-id="${it.id}">Elimina</button>`:""}<button class="btn">Salva</button></div></form>`)}
+function formNota(it){const d=it?it.data:{titolo:"",testo:"",fissata:false};
+ openSheet(`<form data-form="nota" data-id="${it?it.id:""}">${shHead(it?"Nota":"Nuova nota")}
+ <label class="f"><span>Titolo</span><input name="titolo" value="${esc(d.titolo)}" maxlength="120"></label>
+ <label class="f"><span>Testo</span><textarea name="testo" rows="9">${esc(d.testo)}</textarea></label>
+ <div class="swr"><div class="t1" style="font-size:15px">📌 Fissa in alto</div><label class="sw"><input type="checkbox" name="fissata"${d.fissata?" checked":""}><span></span></label></div>
+ <div class="err"></div><div class="btns">${it?`<button type="button" class="btn danger" data-act="elimina" data-id="${it.id}">Elimina</button>`:""}<button class="btn">Salva</button></div></form>`)}
+function formScad(it){const d=it?it.data:{titolo:"",data:"",tipo:"abbonamento",importo:null,rinnovo:"no",avvisa:[30,7,1,0],note:"",fatto:false};
+ openSheet(`<form data-form="scadenza" data-id="${it?it.id:""}">${shHead(it?"Scadenza":"Nuova scadenza")}
+ <label class="f"><span>Cosa scade</span><input name="titolo" value="${esc(d.titolo)}" placeholder="Es. Assicurazione auto" required maxlength="120"></label>
+ <div class="two"><label class="f"><span>Data</span><input type="date" name="data" value="${esc(d.data)}" required></label><label class="f"><span>Importo (€)</span><input name="importo" inputmode="decimal" value="${d.importo==null?"":esc(String(d.importo).replace(".",","))}"></label></div>
+ <div class="two"><label class="f"><span>Tipo</span><select name="tipo">${Object.entries(TIPI).map(([v,l])=>opt(v,l,d.tipo)).join("")}</select></label><label class="f"><span>Si rinnova</span><select name="rinnovo">${[["no","No"],["mese","Ogni mese"],["anno","Ogni anno"]].map(([v,l])=>opt(v,l,d.rinnovo)).join("")}</select></label></div>
+ <div class="f"><span>Avvisami</span><div class="tgs">${[[60,"60 gg"],[30,"30 gg"],[14,"14 gg"],[7,"7 gg"],[3,"3 gg"],[1,"1 g"],[0,"il giorno"]].map(([v,l])=>`<label class="tg"><input type="checkbox" name="avvisa" value="${v}"${(d.avvisa||[]).includes(v)?" checked":""}><span>${l}</span></label>`).join("")}</div></div>
+ <label class="f"><span>Note</span><input name="note" value="${esc(d.note)}" maxlength="1000"></label>
+ ${it?`<div class="swr"><div class="t1" style="font-size:15px">Pagata / sistemata</div><label class="sw"><input type="checkbox" name="fatto"${d.fatto?" checked":""}><span></span></label></div>`:""}
+ <div class="err"></div><div class="btns">${it?`<button type="button" class="btn danger" data-act="elimina" data-id="${it.id}">Elimina</button>`:""}<button class="btn">Salva</button></div></form>`)}
+const FORMS_OPEN={evento:formEvento,promemoria:formProm,medicina:formMed,nota:formNota,scadenza:formScad};
+function raccogli(f){const o={};const fd=new FormData(f);for(const [k,v] of fd.entries()){if(o[k]!==undefined){if(!Array.isArray(o[k]))o[k]=[o[k]];o[k].push(v)}else o[k]=v}return o}
+const num=v=>v===""||v==null?null:Number(String(v).replace(",","."));
+const arr=v=>v==null?[]:Array.isArray(v)?v:[v];
+async function salva(kind,id,data,f){const e=f&&f.querySelector(".err");if(e)e.textContent="";const btn=f&&f.querySelector("button:not([type=button])");if(btn)btn.disabled=true;
+ try{const j=await api("/api/salva",{kind,id:id||undefined,data});applica(j.items);closeSheet();render(true);toast("Salvato ✓")}
+ catch(err){if(e)e.textContent=err.message;else toast(err.message)}finally{if(btn)btn.disabled=false}}
+const FORMS={
+ evento(f){const o=raccogli(f);return salva("evento",f.dataset.id,{titolo:o.titolo,data:o.data,ora:o.ora,fine:o.fine,luogo:o.luogo,note:o.note,ripeti:o.ripeti,fino:o.fino,avviso:o.avviso==="no"?null:+o.avviso,cat:o.cat},f)},
+ promemoria(f){const o=raccogli(f);const it=f.dataset.id?S.items.get(f.dataset.id):null;return salva("promemoria",f.dataset.id,{testo:o.testo,data:o.data,ora:o.ora,ripeti:o.ripeti,importante:!!o.importante,fatto:it?it.data.fatto:false,fattoIl:it?it.data.fattoIl:null},f)},
+ medicina(f){const o=raccogli(f);const g=arr(o.giorni).map(Number);return salva("medicina",f.dataset.id,{nome:o.nome,dose:o.dose,orari:arr(o.orari).filter(Boolean),giorni:g.length===7?[]:g,dal:o.dal,al:o.al,scorta:num(o.scorta),perDose:num(o.perDose)||1,note:o.note,attiva:f.dataset.id?!!o.attiva:true},f)},
+ nota(f){const o=raccogli(f);return salva("nota",f.dataset.id,{titolo:o.titolo,testo:o.testo,fissata:!!o.fissata},f)},
+ scadenza(f){const o=raccogli(f);return salva("scadenza",f.dataset.id,{titolo:o.titolo,data:o.data,tipo:o.tipo,importo:num(o.importo),rinnovo:o.rinnovo,avvisa:arr(o.avvisa).map(Number),note:o.note,fatto:!!o.fatto},f)},
+ async "veloce-prom"(f){const t=f.t.value.trim();if(!t)return;f.t.value="";try{const j=await api("/api/chat",{testo:/^(ricordami|ricorda)/i.test(t)?t:"ricordami "+t});toast(j.risposta,3500);sync()}catch(e){toast(e.message)}},
+ async spesa(f){const t=f.t.value.trim();if(!t)return;f.t.value="";const voci=t.split(/\s*,\s*|\s+e\s+/).map(x=>x.trim()).filter(Boolean);
+  try{for(const v of voci){const j=await api("/api/salva",{kind:"spesa",data:{testo:v[0].toUpperCase()+v.slice(1)}});applica(j.items)}render(true);setTimeout(()=>{const i=document.querySelector('[data-form="spesa"] input');if(i)i.focus()},50)}catch(e){toast(e.message)}},
+ async profilo(f){const o=raccogli(f);try{const j=await api("/api/impostazioni",{nome:o.nome,tono:o.tono,bollettino:[o.b1,o.b2].filter(Boolean),avvisoEventi:+o.avvisoEventi});S.stato=j.stato;toast("Salvato ✓");S.imp=null;caricaImp()}catch(e){toast(e.message)}},
+ async cervello(f){const o=raccogli(f);try{const j=await api("/api/impostazioni",{modello:o.modello,risparmio:!!o.risparmio,budget:o.budget});S.stato=j.stato;toast("Salvato ✓");S.imp=null;caricaImp()}catch(e){toast(e.message)}},
+ async chiave(f){const k=f.k.value.trim();if(!k)return toast("Incolla prima la chiave");const b=f.querySelector("button:not([type=button])");b.disabled=true;b.textContent="Verifico…";
+  try{const j=await api("/api/ai/chiave",{chiave:k});f.k.value="";S.stato=j.stato;toast(j.verificata?"Chiave salvata e funzionante ✓":"Chiave salvata (verifica non riuscita ora: riprovo più tardi)",3500);S.imp=null;caricaImp()}catch(e){toast(e.message,4500)}finally{b.disabled=false;b.textContent="Salva e verifica"}},
+ async memoria(f){try{await api("/api/memoria",{testo:f.m.value});toast("Memoria salvata ✓")}catch(e){toast(e.message)}},
+ async pin(f){const v=f.v.value,n=f.n.value;if(!/^\d{6}$/.test(n))return toast("Il nuovo PIN deve avere 6 cifre");try{await api("/api/pin",{vecchio:v,nuovo:n});f.reset();toast("PIN cambiato ✓")}catch(e){toast(e.message)}},
+ async "prova-siri"(f){const t=f.t.value.trim();if(!t)return;const out=$("#siri-out");out.textContent="…";try{const j=await api("/api/chat",{testo:t});out.textContent="🦉 "+j.risposta;sync()}catch(e){out.textContent=e.message}},
+ async attiva(f){const o=raccogli(f),e=f.querySelector(".err");e.textContent="";
+  if(!/^\d{6}$/.test(o.pin))return e.textContent="Il PIN deve avere 6 cifre";if(o.pin!==o.pin2)return e.textContent="I due PIN non coincidono";
+  const b=f.querySelector("button");b.disabled=true;
+  try{const j=await api("/api/attiva",{codice:o.codice||"",nome:o.nome||"",tono:o.tono||"lei",pin:o.pin,device:navigator.userAgent.slice(0,80)});accesso(j)}catch(err){e.textContent=err.message}finally{b.disabled=false}}
+};
+document.addEventListener("submit",e=>{const f=e.target.closest("form[data-form]");if(!f)return;e.preventDefault();const fn=FORMS[f.dataset.form];if(fn)fn(f)});
+
+/* ---------- azioni ---------- */
+async function azioneSemplice(path,body,msg){try{const j=await api(path,body);applica(j.items);render(true);if(msg)toast(msg);return j}catch(e){toast(e.message)}}
+const ACT={
+ go:el=>go(el.dataset.to),
+ close:()=>closeSheet(),
+ nuovo:el=>{const k=el.dataset.k;if(k==="evento")formEvento(null,el.dataset.day);else FORMS_OPEN[k](null)},
+ edit:el=>{const it=S.items.get(el.dataset.id);if(!it)return;const fn=FORMS_OPEN[it.kind];if(fn)fn(it,it.data.data)},
+ presa:el=>{const on=!el.classList.contains("on");el.classList.toggle("on",on);azioneSemplice("/api/presa",{med:el.dataset.med,data:el.dataset.day,ora:el.dataset.ora,presa:on},on?"Segnata come presa ✓":"Tolta")},
+ fatto:el=>{const it=S.items.get(el.dataset.id);if(!it)return;const on=!it.data.fatto;el.classList.toggle("on",on);azioneSemplice("/api/fatto",{id:it.id,fatto:on},it.kind==="promemoria"&&on?(it.data.ripeti!=="no"&&it.data.data?"Fatto ✓ Ripasso alla prossima volta":"Fatto ✓"):"")},
+ elimina:async el=>{const it=S.items.get(el.dataset.id);if(!it)return;if(it.kind!=="spesa"&&!confirm("Eliminare? Resta nel cestino per 30 giorni."))return;const j=await azioneSemplice("/api/elimina",{id:it.id});if(j)closeSheet()},
+ ripristina:async el=>{await azioneSemplice("/api/ripristina",{id:el.dataset.id},"Ripristinato ✓");S.cestino=null;caricaCestino()},
+ "pulisci-spesa":()=>azioneSemplice("/api/spesa/pulisci",{}),
+ "cal-day":el=>{S.cal.sel=el.dataset.day;render(true)},
+ "cal-prev":()=>{let{y,m}=S.cal;m--;if(m<1){m=12;y--}S.cal.y=y;S.cal.m=m;render(true)},
+ "cal-next":()=>{let{y,m}=S.cal;m++;if(m>12){m=1;y++}S.cal.y=y;S.cal.m=m;render(true)},
+ chip:el=>{const t=el.dataset.t;if(/ $/.test(t)){const ta=$("#cin");ta.value=t;ta.focus();ta.setSelectionRange(t.length,t.length)}else invia(t)},
+ invia:()=>invia(),
+ foto:()=>$("#foto").click(),
+ "foto-togli":()=>{S.foto=null;$("#prev").innerHTML=""},
+ bollettino:async el=>{el.disabled=true;try{const j=await api("/api/bollettino",{});toast("Ecco il punto 🦉");S.msg=null;S.ultimo={titolo:j.titolo,testo:j.testo};if(S.route==="messaggi")caricaMessaggi(true);else go("messaggi")}catch(e){toast(e.message)}finally{el.disabled=false}},
+ "mostra-fatti":()=>{S.showDone=!S.showDone;render(true)},
+ "nascondi-setup":()=>{LS.set("setupNascosto",Date.now()+3*864e5);render(true)},
+ "push-on":()=>attivaNotifiche(),
+ "push-prova":async()=>{try{const j=await api("/api/push/prova",{});toast(j.inviate?"Notifica inviata: guarda in alto 🔔":"Nessun telefono iscritto: attiva prima le notifiche",3500)}catch(e){toast(e.message)}},
+ copia:el=>copia(el.dataset.v),
+ "cal-ok":()=>{LS.set("calOk",true)},
+ "siri-ok":()=>{LS.set("siriOk",true);toast("Perfetto ✓");go("oggi")},
+ "ai-prova":async el=>{el.disabled=true;try{const j=await api("/api/ai/prova",{});S.stato=j.stato;toast(j.testo,4000);S.imp=null;caricaImp()}catch(e){toast(e.message)}finally{el.disabled=false}},
+ "ai-togli":async()=>{if(!confirm("Rimuovere la chiave AI? Stelvio continuerà con i comandi semplici."))return;try{const j=await api("/api/ai/chiave",{chiave:""});S.stato=j.stato;S.imp=null;caricaImp();toast("Chiave rimossa")}catch(e){toast(e.message)}},
+ "memoria-svuota":async()=>{if(!confirm("Svuotare la memoria di Stelvio?"))return;try{await api("/api/memoria",{svuota:true});S.imp=null;caricaImp();toast("Memoria svuotata")}catch(e){toast(e.message)}},
+ token:async el=>{if(!confirm("Creare un nuovo link? Quello vecchio smetterà di funzionare e andrà aggiornato "+(el.dataset.tipo==="siri"?"nel comando di Siri.":"nel Calendario dell'iPhone.")))return;try{await api("/api/token",{tipo:el.dataset.tipo});S.imp=null;caricaImp();toast("Nuovo link creato ✓")}catch(e){toast(e.message)}},
+ backup:async()=>{try{const r=await fetch("/api/backup",{headers:{Authorization:"Bearer "+TOKEN}});if(!r.ok)throw new Error("Backup non riuscito");const b=await r.blob();const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`stelvio-backup-${today()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}catch(e){toast(e.message)}},
+ "chat-svuota":async()=>{if(!confirm("Cancellare tutta la conversazione con Stelvio?"))return;try{await api("/api/chat/svuota",{});S.chat=[];toast("Chat svuotata")}catch(e){toast(e.message)}},
+ "ora-agg":()=>{const o=$("#orari");if(o.children.length>=8)return;o.insertAdjacentHTML("beforeend",oraRiga(""));o.lastElementChild.querySelector("input").focus()},
+ "ora-togli":el=>{const o=$("#orari");if(o.children.length>1)el.parentElement.remove();else toast("Serve almeno un orario")},
+ esci:()=>{if(confirm("Uscire da Stelvio su questo telefono?"))esci()},
+ pin:el=>pinTasto(el.dataset.k)
+};
+document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el)return;const fn=ACT[el.dataset.act];if(!fn)return;if(el.tagName!=="A"||el.dataset.act!=="cal-ok")e.preventDefault();fn(el,e)});
+document.addEventListener("keydown",e=>{if(e.target.id==="cin"&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();invia()}});
+document.addEventListener("input",e=>{if(e.target.id==="cin")autoGrow(e.target);if(e.target.id==="cerca-note"){S.q=e.target.value;const pos=e.target.selectionStart;render(true);const i=$("#cerca-note");if(i){i.focus();i.setSelectionRange(pos,pos)}}});
+document.addEventListener("focusin",e=>{if(e.target.id==="cin")document.body.classList.add("kb")});
+document.addEventListener("focusout",e=>{if(e.target.id==="cin")setTimeout(()=>document.body.classList.remove("kb"),120);setTimeout(()=>{if(S.dirty&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render(true)},200)});
+$("#foto").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;try{S.foto=await leggiFoto(f);const pv=$("#prev");if(pv)pv.innerHTML=`<div class="prev"><img src="${S.foto}" alt=""><span class="t2">Foto pronta: scrivi cosa farne o invia.</span><button class="x" data-act="foto-togli">×</button></div>`}catch(err){toast(err.message)}});
+function copia(v){const ok=()=>toast("Copiato ✓");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(ok,()=>fallback());else fallback();
+ function fallback(){const t=document.createElement("textarea");t.value=v;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();try{document.execCommand("copy");ok()}catch(e){prompt("Copia questo:",v)}t.remove()}}
+
+/* ---------- notifiche push ---------- */
+function b64u(s){const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))}
+async function attivaNotifiche(){
+ if(isIOS&&!standalone())return toast("Prima installa Stelvio: Condividi → Aggiungi alla schermata Home, poi aprilo dall'icona.",5000);
+ if(!("Notification"in window)||!("serviceWorker"in navigator)||!("PushManager"in window))return toast("Questo browser non supporta le notifiche.",4000);
+ try{const perm=await Notification.requestPermission();
+  if(perm!=="granted")return toast("Notifiche non consentite: si attivano da Impostazioni iPhone → Notifiche → Stelvio Concierge.",5000);
+  const reg=await navigator.serviceWorker.ready;const{chiave}=await api("/api/push/chiave");
+  let sub=await reg.pushManager.getSubscription();
+  if(sub&&sub.options&&sub.options.applicationServerKey){const a=new Uint8Array(sub.options.applicationServerKey),b=b64u(chiave);if(a.length!==b.length||a.some((x,i)=>x!==b[i])){await sub.unsubscribe();sub=null}}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(chiave)});
+  const j=await api("/api/push/iscrivi",{sub:sub.toJSON()});S.stato=j.stato;LS.set("push",true);toast("Notifiche attive ✓");render(true)}
+ catch(e){toast("Non riesco ad attivare le notifiche: "+e.message,5000)}}
+async function rinnovaIscrizione(){try{if(!("serviceWorker"in navigator)||!("Notification"in window)||Notification.permission!=="granted")return;const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub){await api("/api/push/iscrivi",{sub:sub.toJSON()});LS.set("push",true)}else LS.set("push",false)}catch(e){}}
+
+/* ---------- accesso ---------- */
+const WM='<div class="wm" id="wm"><div class="wm-st">Stelvio</div><div class="wm-rule"><i></i></div><div class="wm-cc">CONCIERGE</div></div>';
+function fitWM(){const w=$("#wm");if(!w)return;const st=w.querySelector(".wm-st"),cc=w.querySelector(".wm-cc");cc.style.letterSpacing="0px";const target=st.getBoundingClientRect().width-6,w0=cc.getBoundingClientRect().width,ls=(target-w0)/8;cc.style.letterSpacing=ls+"px";cc.style.marginRight=(-ls)+"px";cc.style.paddingLeft="3px"}
+const installHint=()=>isIOS&&!standalone()?`<div class="hint">📲 <b>Consiglio:</b> in Safari tocca <b>Condividi</b> → <b>Aggiungi alla schermata Home</b>. Così Stelvio diventa un'app con icona, notifiche e Siri.</div>`:"";
+function renderLogin(){
+ const app=$("#app");
+ if(S.pub===undefined){app.innerHTML=`<div class="login"><div class="badge"><img src="/public/owl-512.webp" alt=""></div>${WM}<div class="spin"></div></div>`;fitWM();
+  api("/api/pubblico").then(j=>{S.pub=j;renderLogin()}).catch(()=>{app.innerHTML=`<div class="login"><div class="badge"><img src="/public/owl-512.webp" alt=""></div>${WM}<p class="sub">Non riesco a contattare Stelvio. Controlla la connessione e riprova.</p><button class="btn" onclick="location.reload()">Riprova</button></div>`;fitWM()});return}
+ if(S.pub.attivato){S.pin="";app.innerHTML=`<div class="login"><div class="badge"><img src="/public/owl-512.webp" alt=""></div>${WM}<div class="pin-t">Inserisci il PIN</div><div class="dots" id="dots">${"<i></i>".repeat(6)}</div><div class="err" id="perr"></div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-act="pin" data-k="${n}">${n}</button>`).join("")}<button class="nb" disabled></button><button data-act="pin" data-k="0">0</button><button class="nb" data-act="pin" data-k="del">⌫</button></div>${installHint()}</div>`}
+ else app.innerHTML=`<div class="login"><div class="badge"><img src="/public/owl-512.webp" alt=""></div>${WM}<p class="sub" style="max-width:360px">Ciao! Attiviamo il tuo maggiordomo personale: serve un minuto.</p>
+ <form class="att card pad" data-form="attiva" autocomplete="off">${S.pub.codiceRichiesto?'<label class="f"><span>Codice di attivazione</span><input name="codice" required autocapitalize="characters" spellcheck="false" placeholder="Te l\'ha dato Claude"></label>':""}
+ <label class="f"><span>Come vuoi che Stelvio ti chiami?</span><input name="nome" maxlength="40" placeholder="Es. Manuel, Signor Rossi"></label>
+ <div class="seg"><label><input type="radio" name="tono" value="lei" checked><span>Mi dia del Lei</span></label><label><input type="radio" name="tono" value="tu"><span>Dammi del tu</span></label></div>
+ <div class="two"><label class="f"><span>Scegli un PIN (6 cifre)</span><input name="pin" type="password" inputmode="numeric" maxlength="6" required></label><label class="f"><span>Ripeti il PIN</span><input name="pin2" type="password" inputmode="numeric" maxlength="6" required></label></div>
+ <div class="err"></div><button class="btn block" style="margin-top:6px">Attiva Stelvio</button></form>${installHint()}</div>`;
+ fitWM()}
+async function pinTasto(k){
+ if(k==="del")S.pin=S.pin.slice(0,-1);else if(S.pin.length<6)S.pin+=k;
+ const d=$("#dots");if(d)[...d.children].forEach((x,i)=>x.classList.toggle("on",i<S.pin.length));
+ if(S.pin.length===6){const pin=S.pin;S.pin="";
+  try{const j=await api("/api/entra",{pin,device:navigator.userAgent.slice(0,80)});accesso(j)}
+  catch(e){const p=$("#perr");if(p)p.textContent=e.message;if(d){d.classList.add("shake");setTimeout(()=>{d.classList.remove("shake");[...d.children].forEach(x=>x.classList.remove("on"))},420)}}}}
+function accesso(j){TOKEN=j.token;LS.set("token",TOKEN);if(j.epoch&&j.epoch!==S.epoch){S.items=new Map();S.seq=0}S.epoch=j.epoch||S.epoch;S.pub=undefined;$("#app").innerHTML="";avvio()}
+async function esci(scaduta){if(!scaduta){try{await api("/api/esci",{})}catch(e){}}TOKEN="";LS.del("token");LS.del("cache");S.items=new Map();S.seq=0;S.stato=null;S.chat=[];S.chatOk=false;S.imp=null;S.msg=null;S.pub=undefined;closeSheet(true);$("#app").innerHTML="";renderLogin()}
+
+/* ---------- aggiornamenti dell'app ---------- */
+let checking=false;
+async function checkVersion(){if(checking||document.hidden)return;checking=true;try{const r=await fetch("/version.json?t="+Date.now(),{cache:"no-store"});const v=await r.json();if(v&&v.version&&v.version!==APP_VERSION){const busy=$("#sheet").classList.contains("on")||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));if(busy)S.reloadDopo=true;else location.reload()}}catch(e){}finally{checking=false}}
+if("serviceWorker"in navigator){navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{})}).catch(()=>{});
+ navigator.serviceWorker.addEventListener("message",e=>{const d=e.data||{};if(d.tipo==="push"){sync();S.msg=null}if(d.tipo==="apri"&&d.url){const h=new URL(d.url,location.href).hash;if(h)location.hash=h}})}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){sync();checkVersion();if(S.route==="stelvio"){S.chatOk&&caricaChat()}}});
+window.addEventListener("online",()=>{renderBanner();sync()});window.addEventListener("offline",renderBanner);
+setInterval(()=>{if(!document.hidden)sync()},20000);
+setInterval(checkVersion,60000);
+setInterval(()=>{if(!document.hidden&&TOKEN&&["oggi","medicine"].includes(S.route))render()},60000);
+
+/* ---------- avvio ---------- */
+async function avvio(){
+ S.route=location.hash.slice(1)||"oggi";
+ if(!TOKEN)return renderLogin();
+ loadCache();S.lastSync=LS.get("lastSync",0);
+ render(true);onRoute();
+ await sync(!S.seq);
+ rinnovaIscrizione();
+ api("/api/messaggi").then(j=>{S.msg=j.messaggi;S.ultimo=j.messaggi.find(x=>x.tipo==="bollettino")||j.messaggi[0];if(S.route==="oggi")render()}).catch(()=>{})}
+avvio();
+</script>
+</body>
+</html>
