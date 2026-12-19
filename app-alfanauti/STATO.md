@@ -2,9 +2,9 @@
 
 App del club di appassionati Alfa Romeo di Dama (Manuel). Nata il 19/12/2026 dal "Piano del club 2027" e dalla "Guida dell'alfista".
 
-- **Online**: __LINK__
+- **Online**: https://alfanauti-club.up.railway.app
 - **Codice**: deposito `realdama/dama-up`, ramo `claude/alfanauti-club`, cartella `app-alfanauti/`. Il ramo contiene solo quest'app.
-- **Server**: Railway, progetto `alfanauti-club`, servizio `app`, Amsterdam, volume `/data`. Ogni push sul ramo pubblica da solo.
+- **Server**: Railway, progetto `alfanauti-club` (ea1b9204-49ef-477b-aee6-4f580627d866), servizio `app` (fc8277cd-f963-431c-9fce-344d526bf846), Amsterdam, volume `alfanauti-dati` su `/data`. Ogni push sul ramo pubblica da solo: dopo ogni push controllare che il deploy parta e che `/version.json` cambi.
 - **I telefoni si aggiornano da soli** in pochi secondi, senza reinstallare. Chi sta scrivendo si aggiorna quando cambia pagina.
 
 Il deposito è pubblico: mai password, codici, dati dei soci o variabili in questi file.
@@ -17,7 +17,7 @@ Il deposito è pubblico: mai password, codici, dati dei soci o variabili in ques
 | `public/js/club.js` | Tessere, kit, sconti, regole, tappe e gadget di partenza (usato anche dal server) |
 | `public/js/storia.js` | Testi della Storia: 48 tornanti, 42 modelli, corse, motori, quiz |
 | `public/js/grafica.js` | Tessere, divise, gadget, strumenti, timbri, icone, QR: tutto disegnato in SVG |
-| `public/js/viste.js` | Le pagine | 
+| `public/js/viste.js` | Le pagine |
 | `public/js/plancia.js` | Plancia del Presidente e dello staff |
 | `public/js/app.js` | Navigazione, comandi, moduli, sincronizzazione |
 | `public/js/strada.js` | La strada a tornanti con il biscione |

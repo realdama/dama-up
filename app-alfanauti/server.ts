@@ -580,10 +580,10 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
     }
     if (p.startsWith("verifica/")) {
       if (bloccato("ver:" + IP, 400)) no("Troppe verifiche. Riprova tra un po’.", 429); conta("ver:" + IP, 10);
-      const c = p.slice(9).toUpperCase(), t = /^[A-Z0-9]{16}$/.test(c) ? uno("SELECT t.*, u.nome, u.foto, u.nascita FROM tessere t JOIN utenti u ON u.id=t.utente WHERE t.codice=?", c) : null;
+      const c = p.slice(9).toUpperCase(), t = /^[A-Z0-9]{16}$/.test(c) ? uno("SELECT t.*, u.nome, u.sopra, u.nascita FROM tessere t JOIN utenti u ON u.id=t.utente WHERE t.codice=?", c) : null;
       if (!t) return json({ valida: false, motivo: "Questa tessera non esiste" });
       const ok = t.stato === "attiva" && t.anno >= annoVero();
-      return json({ valida: ok, motivo: ok ? "" : "Questa tessera non è più valida", tipo: t.tipo, nome: ok ? t.nome : "", numero: t.numero, anno: t.anno, ...(u && staff(u) ? { utente: t.utente, timbri: tutti("SELECT evento FROM timbri WHERE utente=?", t.utente).map((x) => x.evento), minore: (eta(t.nascita) ?? 99) < 18 } : {}) });
+      return json({ valida: ok, motivo: ok ? "" : "Questa tessera non è più valida", tipo: t.tipo, nome: ok ? (t.tipo === "president" && t.sopra ? t.sopra : t.nome) : "", numero: t.numero, anno: t.anno, ...(u && staff(u) ? { utente: t.utente, timbri: tutti("SELECT evento FROM timbri WHERE utente=?", t.utente).map((x) => x.evento), minore: (eta(t.nascita) ?? 99) < 18 } : {}) });
     }
     if (p === "plancia/soci.csv" || p === "plancia/entrate.csv") { if (!u) no("Accedi", 401); soloStaff(u); logga(u.id, "Ha scaricato " + (p.includes("soci") ? "il libro soci" : "le entrate")); return p.includes("soci") ? libroSoci() : libroCassa(); }
     return json({ errore: "Non trovato" }, 404);
