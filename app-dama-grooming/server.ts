@@ -183,32 +183,7 @@ function brandAll(x: any): any {
 }
 /* La configurazione che arriva da un telefono con dati vecchi viene sempre corretta (nome, messaggi, testi). */
 function brandConfig(v: any) { return brandAll(v); }
-/* Una volta sola (segno nella tabella meta): il nome nuovo in TUTTI i dati salvati, chat compresa
-   (configurazione, promo, prodotti, percorsi, schede, ordini, animali, appuntamenti, vendite, messaggi).
-   Le migrazioni precedenti (brand_zampa_20261218 e _v2) avevano cambiato solo la configurazione e il tema;
-   questa non tocca il tema, così resta quello scelto dopo. Un documento si riscrive solo se il testo cambia. */
-function rebrandZampa() {
-  const marker = "brand_zampa_20261218_v3";
-  if (metaGet(marker)) return;
-  try {
-    let n = 0;
-    db.transaction(() => {
-      const rows = db.query("SELECT c, id, v FROM docs WHERE del=0 AND v IS NOT NULL AND c <> 'letture' ORDER BY seq").all() as any[];
-      for (const r of rows) {
-        let v: any; try { v = JSON.parse(r.v); } catch { continue; }
-        if (!v || typeof v !== "object" || Array.isArray(v)) continue;
-        const before = JSON.stringify(v);
-        const str = JSON.stringify(brandAll(v));
-        if (str !== before) { putDoc.run(r.c, r.id, ++SEQ, str, 0, "sistema", Date.now()); n++; }
-      }
-      metaSet(marker, new Date().toISOString());
-    })();
-    console.info(`Marchio Dama Zampa: ${n} documenti aggiornati con il nome nuovo`);
-  } catch (e) {
-    console.error("Marchio Dama Zampa: non applicato, dati invariati", e);
-  }
-}
-
+// Il marchio viene adattato in visualizzazione. I documenti storici restano invariati.
 function applyChanges(changes: any[], user: string) {
   const now = Date.now();
   const ok: string[] = [], bad: string[] = [];
@@ -346,7 +321,6 @@ function backup() {
   } catch (e) { console.error("Backup non riuscito", e); }
 }
 backup();
-rebrandZampa();
 setInterval(backup, 3 * 3600000);
 setInterval(() => { try { db.query("DELETE FROM attempts WHERE reset < ?").run(Date.now()); db.query("DELETE FROM sessions WHERE exp < ?").run(Date.now()); } catch {} }, 3600000);
 
@@ -387,7 +361,7 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
 
   if (p === "/api/pubblico" && m === "GET") {
     const cfg = allOf("config").find((x) => x.id === "cfg") || {};
-    return json({ profili: users().map(pubUser), marchio: { nome: cfg.nomeAttivita || "Dama Zampa", logo: "", tema: cfg.tema || "" }, versione: VERSION });
+    return json({ profili: users().map(pubUser), marchio: { nome: brandText(cfg.nomeAttivita || "Dama Zampa"), logo: "", tema: cfg.tema || "" }, versione: VERSION });
   }
 
   if (p === "/api/login" && m === "POST") {
