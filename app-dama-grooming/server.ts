@@ -283,6 +283,16 @@ function stato() {
   const daSaldare = ven.map((v) => Math.max(0, (+v.totale || 0) - pag(v))).filter((x) => x > 0);
   const soglia = +cfg.soglia || 85000;
   const incAnno = sum((v) => dayOf(v).startsWith(anno));
+  // due partite IVA forfettarie (una a testa): ogni scontrino conta per chi incassa, poi per l'operatore dell'appuntamento, poi per chi l'ha registrato
+  const regime = cfg.regime === "uno" ? "uno" : "due";
+  const opApp = new Map(app.map((a) => [a.id, a.operatore || ""]));
+  const opDi = (v: any) => v.operatore || opApp.get(v.app) || users().find((u) => u.id === v.by)?.nome || "Da assegnare";
+  const perIva: Record<string, { incassato: number; percentuale: number }> = {};
+  if (regime === "due") for (const v of ven) if (dayOf(v).startsWith(anno)) {
+    const k = opDi(v), x = perIva[k] || (perIva[k] = { incassato: 0, percentuale: 0 });
+    x.incassato = Math.round((x.incassato + pag(v)) * 100) / 100; x.percentuale = Math.round((x.incassato / soglia) * 1000) / 10;
+  }
+  const pcSoglia = regime === "due" ? Math.max(0, ...Object.values(perIva).map((x) => x.percentuale)) : Math.round((incAnno / soglia) * 1000) / 10;
   const t12 = Date.now() - 12 * 3600000;
   const msg12 = chat.filter((m) => Date.parse(m.ts || "") >= t12);
   const nonLetti: Record<string, number> = {};
@@ -297,7 +307,7 @@ function stato() {
   return {
     app: "Dama Zampa", versione: VERSION, avviato: new Date(STARTED).toISOString(), ora: new Date().toISOString(), oggi, domani,
     agendaOggi: giorno(oggi), agendaDomani: giorno(domani),
-    incassi: { oggi: sum((v) => dayOf(v) === oggi), ultimi7giorni: sum((v) => dayOf(v) >= d7), mese: sum((v) => dayOf(v).startsWith(mese)), anno: incAnno, sogliaForfettario: soglia, percentualeSoglia: Math.round((incAnno / soglia) * 1000) / 10 },
+    incassi: { oggi: sum((v) => dayOf(v) === oggi), ultimi7giorni: sum((v) => dayOf(v) >= d7), mese: sum((v) => dayOf(v).startsWith(mese)), anno: incAnno, regimeForfettario: regime === "due" ? "due partite IVA, soglia a testa" : "una partita IVA", sogliaForfettario: soglia, percentualeSoglia: pcSoglia, perPartitaIva: perIva },
     daSaldare: { totale: Math.round(daSaldare.reduce((s, x) => s + x, 0) * 100) / 100, conti: daSaldare.length },
     ordini: { daOrdinare: ord.filter((o) => (o.stato || "da ordinare") === "da ordinare").map((o) => o.nome), inArrivo: ord.filter((o) => o.stato === "ordinato").map((o) => o.nome) },
     prodottiSottoScorta: prod.filter((p) => p.attivo !== false && p.scortaMin != null && p.scortaMin !== "" && +p.scorta <= +p.scortaMin).map((p) => `${p.nome} (${+p.scorta || 0})`),
