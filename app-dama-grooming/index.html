@@ -572,7 +572,7 @@ async function syncNow(){if(!AUTH.token)return;if(CL.busy){CL.again=true;return}
   if(CL.first){CL.first=false;migraLocale();scheduleRender()}
  }
  catch(e){CL.err=e.message||String(e);setCloud(navigator.onLine?'err':'off');if(e.status===401&&AUTH.token)esci(true)}
- finally{CL.busy=false;if(CL.again){CL.again=false;syncSoon(80)}}}
+ finally{CL.busy=false;if(newVer)tryReload();if(CL.again){CL.again=false;syncSoon(80)}}}
 const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v);
 function applyRemote(docs){if(!docs.length)return;const pend=new Set(CL.pending.map(x=>x.c+'/'+x.id));const touched=new Set(),msgs=[],apps=[];
  for(const d of docs){if(!S[d.c])S[d.c]={};if(pend.has(d.c+'/'+d.id))continue;const old=S[d.c][d.id];
@@ -649,14 +649,14 @@ function checkVersion(force=false){
  if(document.hidden&&!force)return Promise.resolve(false);
  if(checking)return checking;
  if(!force&&Date.now()<nextCheck)return Promise.resolve(true);
- nextCheck=Date.now()+5*60000;
+ nextCheck=Date.now()+9500;
  checking=(async()=>{
   try{
    const r=await fetch('/version.json',{cache:'no-store'});if(!r.ok)return false;
    const v=(await r.json()).version;if(!/^[a-f0-9]{12}$/.test(v))return false;
-   nextCheck=Date.now()+HALF_DAY;
+   nextCheck=Date.now()+9500;
    if(v!==APP_VERSION)newVersion(v);
-   if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{});
+   if((force||newVer)&&'serviceWorker' in navigator)navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{});
    return true
   }catch(e){return false}
  })().finally(()=>{checking=null});
@@ -1534,7 +1534,7 @@ function start(){startEvents();if(started){render();syncNow();return}started=tru
   if(navigator.onLine)syncNow()
  },10000);
  setInterval(()=>{if(!document.hidden&&AUTH.token&&['oggi','impostazioni','chat'].includes(view()))paintPres()},10000);
- setInterval(()=>{if(newVer)tryReload()},15000)}
+ setInterval(()=>{if(newVer)tryReload()},10000)}
 let lastWake=-Infinity;
 function wake(){
  if(document.hidden||Date.now()-lastWake<750)return;
@@ -1544,7 +1544,7 @@ function wake(){
 function boot(){try{const u=JSON.parse(sessionStorage.getItem('dg.ui')||'null');if(u){Object.assign(UI,u);sessionStorage.removeItem('dg.ui')}}catch(e){}
  applyTheme();
  if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>{});
- setInterval(()=>{if(!document.hidden&&Date.now()>=nextCheck)checkVersion()},60000);
+ setInterval(()=>{if(!document.hidden&&navigator.onLine&&(!AUTH.token||CL.err)&&Date.now()>=nextCheck)checkVersion()},10000);
  ['focus','online','pageshow'].forEach(ev=>window.addEventListener(ev,wake));
  document.addEventListener('visibilitychange',wake);
  window.addEventListener('offline',()=>setCloud('off'));
