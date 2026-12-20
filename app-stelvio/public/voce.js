@@ -250,9 +250,9 @@ function altoparlante(ctx, o) {
       const audio = inCoda / ctx.sampleRate;
       if (!partito) { // margine d'avvio: calcolato sulla velocità vera di questo telefono
         const ritmo = (prodotti / SR / vel) / Math.max(.05, (performance.now() - t0) / 1000), stima = (o.caratteri || 60) / 13 / vel;
-        if (audio < (ritmo > 1.25 ? .24 : Math.max(.5, stima * (1 - Math.min(1, ritmo) * .92) + .3))) return;
+        if (audio < (ritmo > 1.25 ? .44 : Math.max(.5, stima * (1 - Math.min(1, ritmo) * .92) + .3))) return;
         suona();
-      } else if (audio > .14) suona();
+      } else if (audio > .22) suona();
     },
     inizia() { t0 = performance.now() },
     chiudi() { const x = unione([rc.passa(st.resto()), rc.resto()]); coda.push(x); inCoda += x.length; finito = true; suona(); if (!nodi.size) fuori() },

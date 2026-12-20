@@ -38,8 +38,9 @@ def prendi(nome, atteso):
                     raise
                 print("riprovo", nome, e)
     h = hashlib.sha256(b).hexdigest()
-    if h != atteso:
+    if atteso and h != atteso:
         raise SystemExit(f"{nome}: impronta diversa da quella attesa ({h})")
+    if not atteso: print("Impronta voce",nome,h)
     return b
 
 
@@ -83,6 +84,7 @@ def voce(b, dst):
             raise SystemExit(f"{k}: valori fuori scala")
         nuovo[k] = {"dtype": "F16", "shape": list(x.shape), "data_offsets": [pos, pos + x.nbytes]}
         dati.append(x.tobytes()); pos += x.nbytes
+    if not nuovo or not pos: raise ValueError("Voce senza campioni")
     t = json.dumps(nuovo, separators=(",", ":")).encode(); t += b" " * (-len(t) % 8)
     open(dst, "wb").write(struct.pack("<Q", len(t)) + t + b"".join(dati))
 
@@ -103,7 +105,7 @@ modello(prendi("model.safetensors", SHA["model.safetensors"]), os.path.join(out,
 open(os.path.join(out, "tokenizer.json"), "wb").write(prendi("tokenizer.json", SHA["tokenizer.json"]))
 json.dump(CONFIG, open(os.path.join(out, "config.json"), "w"))
 for v in VOCI:
-    voce(prendi(f"embeddings/{v['origine']}.safetensors", v["sha256"]), os.path.join(out, f"voce-{v['id']}.bin"))
+    voce(prendi(f"embeddings/{v['origine']}.safetensors", v.get("sha256")), os.path.join(out, f"voce-{v['id']}.bin"))
 
 file = {}
 for nome in ["modello.gguf", "tokenizer.json", "config.json"] + [f"voce-{v['id']}.bin" for v in VOCI]:

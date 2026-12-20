@@ -6,7 +6,7 @@
   "origine": "michael",
   "sha256": "fcb8bcbfe18f9875f2aa6c5d404972f7e46f9a9e155ecf88967d82cbc53dd143",
   "volume": 1.1,
-  "ritmo": 1.0
+  "ritmo": 1
  },
  {
   "id": "giulia",
@@ -15,6 +15,38 @@
   "origine": "eponine",
   "sha256": "c199f2a04f4c101ebe573b7c978c47cdf2c8c626a5539cb73fda6c5a8b385a8f",
   "volume": 0.96,
-  "ritmo": 1.0
+  "ritmo": 1
+ },
+ {
+  "id": "giovanni",
+  "nome": "Giovanni",
+  "origine": "giovanni",
+  "genere": "m",
+  "ritmo": 1,
+  "volume": 1
+ },
+ {
+  "id": "alba",
+  "nome": "Alba",
+  "origine": "alba",
+  "genere": "f",
+  "ritmo": 1,
+  "volume": 1
+ },
+ {
+  "id": "leone",
+  "nome": "Leone",
+  "origine": "george",
+  "genere": "m",
+  "ritmo": 1,
+  "volume": 1
+ },
+ {
+  "id": "elena",
+  "nome": "Elena",
+  "origine": "fantine",
+  "genere": "f",
+  "ritmo": 1,
+  "volume": 1
  }
 ]

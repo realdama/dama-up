@@ -41,8 +41,8 @@ async function suonaSigla(){
  catch{if(inizioRock===segno)inizioRock=null}
 }
 function fermaSigla(){const x=inizioRock;inizioRock=null;if(x)x.stop()}
-// sottofondo: il file ha un margine prima e dopo il giro, così il punto di ripresa non si sente
-const MUS={on:false,src:null,g:null},MUSV=.17,GIRO=[.5,.5+26.6666667];
+// sottofondo: otto battute a 128 bpm
+const MUS={on:false,src:null,g:null},MUSV=.17,GIRO=[0,15];
 async function musicaOn(){const c=ac();if(!c)return;MUS.on=true;aggMus();fermaSigla();
  let b;try{b=await audio("st-sottofondo.m4a")}catch(e){MUS.on=false;aggMus();return toast("Musica non disponibile adesso")}
  if(!MUS.on||MUS.src)return;
@@ -54,7 +54,28 @@ const musBtn=()=>`<button class="hud-mus${MUS.on?" on":""}" data-act="musica" ar
 function aggMus(){document.querySelectorAll(".hud-mus").forEach(b=>{b.classList.toggle("on",MUS.on);b.setAttribute("aria-pressed",MUS.on);b.lastChild.textContent=" "+(MUS.on?"ON":"OFF")})}
 
 /* ---------- voce ---------- */
-const TIMBRI={stelvio:["Stelvio","Voce maschile, calda e sicura"],giulia:["Giulia","Voce femminile, limpida e gentile"]};
+const TIMBRI={stelvio:["Stelvio","Calda e sicura"],giulia:["Giulia","Chiara e gentile"],giovanni:["Giovanni","Italiana e colloquiale"],alba:["Alba","Luminosa e vivace"],leone:["Leone","Piena e posata"],elena:["Elena","Morbida e distesa"]};
+const assetKey=id=>"voce54_"+(S.utente||"io")+"_"+id;
+function assettoVoce(id){
+ const a=LS.get(assetKey(id),{})||{};
+ return {velocita: Math.max(.85,Math.min(1.15,+a.velocita||1)),tono:Math.max(-2,Math.min(2,+a.tono||0)),effetto:["naturale","profonda","sala"].includes(a.effetto)?a.effetto:id==="stelvio"?"profonda":"naturale"}
+}
+function regolaVoce(id){
+ const v=assettoVoce(id);
+ return `<div class="st-mix"><div class="kv"><strong>${TIMBRI[id][0]}</strong><button class="lnk" data-act="voce-reset" type="button">Ripristina</button></div>
+ <label>Velocità <output>${Math.round(v.velocita*100)}%</output><input type="range" min="85" max="115" value="${Math.round(v.velocita*100)}" data-mix="velocita" data-id="${id}"></label>
+ <label>Tono <output>${v.tono}</output><input type="range" min="-2" max="2" step=".25" value="${v.tono}" data-mix="tono" data-id="${id}"></label>
+ <label>Suono<select data-mix="effetto" data-id="${id}">${Object.entries({naturale:"Naturale",profonda:"Profondo",sala:"Ambiente"}).map(([v1,n])=>`<option value="${v1}" ${v.effetto===v1?"selected":""}>${n}</option>`).join("")}</select></label>
+ <button type="button" class="btn sm sec block" data-act="voce-prova" data-t="${id}">Ascolta ${TIMBRI[id][0]}</button><div class="t2">Regolazioni salvate su questo dispositivo</div></div>`
+}
+document.addEventListener("input",e=>{
+ const el=e.target,k=el.dataset?.mix;if(!k)return;
+ const id=el.dataset.id,v=assettoVoce(id);
+ v[k]=k==="velocita"?+el.value/100:k==="tono"?+el.value:el.value;
+ LS.set(assetKey(id),v);const o=el.parentElement.querySelector("output");if(o)o.textContent=el.value+(k==="velocita"?"%":"")
+});
+document.addEventListener("keydown",e=>{if(e.target.matches?.(".timbro")&&["Enter"," "].includes(e.key)){e.preventDefault();e.target.click()}});
+
 const timbro=()=>TIMBRI[pref().timbro]?pref().timbro:"stelvio";
 let VS=null,vsT=0;
 async function aggiornaVoce(){const t=++vsT;try{const s=await Voce.stato(Object.keys(TIMBRI));if(t===vsT)VS=s}catch{}document.querySelectorAll("[data-voce]").forEach(el=>{el.innerHTML=pannelloVoce(el.dataset.voce)});return VS}
@@ -64,13 +85,14 @@ const mb=b=>Math.round(b/1e6)+" MB";
 function pannelloVoce(dove){
  const q=Voce.quota(),st=VS,tutte=st&&Object.keys(TIMBRI).every(t=>st.installate.includes(t));
  if(!st)return'<div class="t2">Controllo la voce…</div>';
- if(!st.possibile)return'<div class="t2">Questo browser non può tenere la voce sul telefono: uso quella del server.</div>';
  let h="";
  if(q!==null)h=`<div class="vprog"><div class="vbar"><i style="width:${(q*100).toFixed(1)}%"></i></div><div class="kv" style="border:0;padding:8px 0 0"><span>Scarico le voci · ${Math.round(q*100)}%</span><button class="lnk" style="padding:0" data-act="voce-stop">Ferma</button></div></div>`;
+ else if(!st.possibile)h='<div class="t2">Le sei voci sono disponibili online. Qui il download offline non è supportato.</div>';
+ else if(!st.totale)h='<div class="t2">Per scaricare le voci torna online.</div>';
  else if(!tutte)h=`<div class="t2" style="margin:2px 0 12px">${st.byte?`Scaricati ${mb(st.byte)} di ${mb(st.totale)}: riparte da qui.`:`Si scaricano una volta sola (${mb(st.totale)}, meglio con il Wi-Fi), poi parlano dal telefono anche senza rete.`}</div><button class="btn ${dove==="foglio"?"":"sm "}block" data-act="voce-scarica">${st.byte?"Riprendi":"Scarica le voci"}</button>`;
  else if(dove!=="foglio")h=`<div class="t2 ok">✓ Sul telefono · funzionano senza rete</div>`;
  const s=timbro();
- return h+`<div class="timbri">${Object.entries(TIMBRI).map(([id,[n,d]])=>`<div class="timbro${id===s?" on":""}" data-act="timbro" data-t="${id}" role="radio" aria-checked="${id===s}" tabindex="0"><span class="vto">${n[0]}</span><div class="rt"><div class="t1">${n}</div><div class="t2">${d}</div></div><button class="cbtn" data-act="voce-prova" data-t="${id}" aria-label="Ascolta ${n}">▶</button></div>`).join("")}</div>`+(dove==="foglio"?`<div class="stato-voce t2" role="status" style="text-align:center;min-height:20px;margin-top:10px"></div><button class="btn ${tutte?"":"sec "}block" style="margin-top:12px" data-act="voce-dopo">${tutte?"Perfetto":"Più tardi"}</button>`:"");
+ return h+`<div class="timbri" role="radiogroup" aria-label="Voce di Stelvio">${Object.entries(TIMBRI).map(([id,[n,d]])=>`<div class="timbro${id===s?" on":""}" data-act="timbro" data-t="${id}" role="radio" aria-checked="${id===s}" tabindex="0"><span class="vto">${n[0]}</span><div class="rt"><div class="t1">${n}</div><div class="t2">${d} · ${haVoce(id)?"Sul telefono":"Online"}</div></div><button class="cbtn" data-act="voce-prova" data-t="${id}" aria-label="Ascolta ${n}">▶</button></div>`).join("")}</div>${regolaVoce(s)}`+(dove==="foglio"?`<div class="stato-voce t2" role="status" style="text-align:center;min-height:20px;margin-top:10px"></div><button class="btn ${tutte?"":"sec "}block" style="margin-top:12px" data-act="voce-dopo">${tutte?"Perfetto":"Più tardi"}</button>`:"");
 }
 async function scaricaVoce(){
  aggiornaVoce();const t=setInterval(()=>document.querySelectorAll("[data-voce]").forEach(el=>{const b=el.querySelector(".vbar i"),q=Voce.quota();if(b&&q!==null){b.style.width=(q*100).toFixed(1)+"%";const s=el.querySelector(".kv span");if(s)s.textContent=`Scarico le voci · ${Math.round(q*100)}%`}else if(!b&&q!==null)el.innerHTML=pannelloVoce(el.dataset.voce)}),250);
@@ -79,7 +101,7 @@ async function scaricaVoce(){
  finally{clearInterval(t);aggiornaVoce()}
 }
 function presentaVoce(){const n=imp().nome;parla(T(`Buongiorno${n?" "+n:""}. Sono ${TIMBRI[timbro()][0]}. Da adesso parlo direttamente dal suo telefono, anche quando manca la rete.`,`Ciao${n?" "+n:""}. Sono ${TIMBRI[timbro()][0]}. Da adesso parlo direttamente dal tuo telefono, anche quando manca la rete.`))}
-const FRASI={stelvio:()=>T(`Buongiorno${imp().nome?" "+imp().nome:""}. Sono Stelvio: tutti i sistemi sono pronti, la giornata può cominciare.`,`Buongiorno${imp().nome?" "+imp().nome:""}. Sono Stelvio: tutti i sistemi sono pronti, la giornata può cominciare.`),giulia:()=>T(`Buongiorno${imp().nome?" "+imp().nome:""}. Sono Giulia: le leggo l'agenda, i promemoria e tutto quello che le serve.`,`Ciao${imp().nome?" "+imp().nome:""}. Sono Giulia: ti leggo l'agenda, i promemoria e tutto quello che ti serve.`)};
+const FRASI={stelvio:()=>S.utente==="dama"?"Eccomi, Boss. Ho l’agenda sotto mano. Da dove cominciamo?":"Eccomi. Ho l’agenda sotto mano. Da dove cominciamo?",giulia:()=>"Ciao, sono Giulia. Facciamo il punto sulla giornata?",giovanni:()=>"Buongiorno. Partiamo dagli appuntamenti o dalle cose da fare?",alba:()=>"Eccomi, sono Alba. Prendiamoci un minuto per organizzare la giornata.",leone:()=>"Ci sono. Procediamo con calma, una cosa alla volta.",elena:()=>"Ciao, sono Elena. Vuoi che ti legga i prossimi impegni?"};
 
 /** Scalda il motore quando si apre la chat: così la prima risposta parte subito. */
 let scaldaT=0;
@@ -118,13 +140,13 @@ async function parla(t,o={}){
  const c=ac();if(c&&c.state!=="running")await Promise.race([c.resume().catch(()=>{}),new Promise(ok=>setTimeout(ok,700))]);
  if(!vivo())return;
  if(!VS)await aggiornaVoce();if(!vivo())return;
- if(c&&haVoce(tm)){try{await Voce.parla(x,{voce:tm,ctx:c,suInizio:via});return fine()}catch(e){if(!vivo())return;console.warn("voce sul telefono",e)}}
- if(c&&navigator.onLine&&TOKEN){try{await Voce.daServer(x,{voce:tm,ctx:c,suInizio:via});return fine()}catch(e){if(!vivo())return}}
+ if(c&&haVoce(tm)){try{await Voce.parla(x,{...assettoVoce(tm),voce:tm,ctx:c,suInizio:via});return fine()}catch(e){if(!vivo())return;console.warn("voce sul telefono",e)}}
+ if(c&&navigator.onLine&&TOKEN){try{await Voce.daServer(x,{...assettoVoce(tm),voce:tm,ctx:c,suInizio:via});return fine()}catch(e){if(!vivo())return}}
  voceSistema(x,fine,vivo)
 }
 function voceSistema(x,fine,vivo){
  if(!("speechSynthesis"in window)){fine();return toast("Audio non disponibile: scarica la voce da Impostazioni")}
- try{const u=fraseInCorso=new SpeechSynthesisUtterance(Voce.pronuncia(x));u.lang="it-IT";SIST=scegliVoce();if(SIST)u.voice=SIST;u.rate=1;u.pitch=1;
+ try{const u=fraseInCorso=new SpeechSynthesisUtterance(Voce.pronuncia(x));u.lang="it-IT";SIST=scegliVoce();if(SIST)u.voice=SIST;const p=assettoVoce(timbro());u.rate=p.velocita;u.pitch=2**(p.tono/12);
   u.onstart=()=>{if(!vivo())return;musicaVol(.02,.1);statoVoce("Voce del telefono",true);timerVoce=setTimeout(()=>{if(vivo())fermaVoce()},Math.max(12000,x.length*175))};
   u.onerror=u.onend=()=>{if(vivo())fine()};if(speechSynthesis.paused)speechSynthesis.resume();speechSynthesis.speak(u)}catch{fine()}
 }

@@ -35,6 +35,7 @@ const TZ = "Europe/Rome";
 /* Novità: la prima riga è la versione attuale. A ogni aggiornamento si aggiunge una voce in cima
    e l'app manda il messaggio "Stelvio aggiornato" con le novità. */
 const CHANGELOG = [
+  {v:"5.4",data:"2026-12-20",novita:["Versione definitiva · Sei voci italiane online e offline. Regola velocità, tono e suono per ognuna.","Nuova sigla, suoneria rock e sottofondo. La musica si abbassa quando parlo.","Sincronizzazione ogni 10 secondi ad app aperta e recupero delle modifiche dopo la riconnessione."]},
   {
     v: "5.3", data: "2026-12-20", novita: [
       "Due voci nuove, naturali e fluide: Stelvio e Giulia. Si scaricano una volta sola e poi parlano dal telefono, anche senza rete.",
