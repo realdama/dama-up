@@ -8,217 +8,276 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Stelvio Concierge">
 <meta name="application-name" content="Stelvio Concierge">
-<meta name="theme-color" content="#12061C">
+<meta name="theme-color" content="#07080C">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="/favicon.png">
 <title>Stelvio Concierge</title>
 <style>
-@font-face{font-family:M;font-weight:600;src:url(/public/montserrat-600.woff2) format('woff2');font-display:swap}
-@font-face{font-family:M;font-weight:700;src:url(/public/montserrat-700.woff2) format('woff2');font-display:swap}
-:root{color-scheme:dark;--bg:#0E0517;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--line:rgba(226,194,122,.18);--line2:rgba(255,255,255,.085);--gold:#E2C27A;--gold2:#C9A45C;--cream:#F3EBDD;--mut:rgba(243,235,221,.64);--mut2:rgba(243,235,221,.42);--ame:#B06CF0;--ok:#7FD6A0;--warn:#F2C14E;--bad:#FF8F8F;--r:18px;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+@font-face{font-family:O;font-weight:500;src:url(/public/orbitron-500.woff2) format('woff2');font-display:swap}
+@font-face{font-family:O;font-weight:700;src:url(/public/orbitron-700.woff2) format('woff2');font-display:swap}
+@font-face{font-family:R;font-weight:600;src:url(/public/rajdhani-600.woff2) format('woff2');font-display:swap}
+@font-face{font-family:R;font-weight:700;src:url(/public/rajdhani-700.woff2) format('woff2');font-display:swap}
+:root{color-scheme:dark;--bg:#07080C;--panel:rgba(13,18,27,.84);--panel2:rgba(21,28,41,.94);--line:rgba(92,225,255,.18);--line2:rgba(255,255,255,.075);--cyan:#5CE1FF;--gold:#F2C14E;--gold2:#C9962B;--red:#C8102E;--red2:#8E0B21;--cream:#EAF2F8;--mut:rgba(234,242,248,.68);--mut2:rgba(234,242,248,.44);--ok:#53E3A6;--warn:#F2C14E;--bad:#FF6B6B;--r:14px;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--cream);font:16px/1.42 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
-body{min-height:100vh;background:radial-gradient(130% 55% at 50% -8%,#2B0D40 0%,rgba(14,5,23,0) 62%),var(--bg)}
+body{min-height:100vh;background:radial-gradient(120% 46% at 50% -8%,rgba(200,16,46,.24),rgba(7,8,12,0) 62%),linear-gradient(rgba(92,225,255,.03) 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,rgba(92,225,255,.03) 1px,transparent 1px) 0 0/34px 100%,var(--bg)}
 button{font:inherit;color:inherit;cursor:pointer}
-a{color:var(--gold)}
+a{color:var(--cyan)}
 .hidden{display:none!important}
 /* struttura */
 #view{padding:calc(var(--st) + 10px) 0 calc(104px + var(--sb));min-height:100vh}
 #view.bleed{padding-top:0}
-#tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;align-items:flex-end;padding:7px 4px calc(7px + var(--sb));background:rgba(13,5,21,.88);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border-top:1px solid var(--line2)}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;align-items:flex-end;padding:7px 4px calc(7px + var(--sb));background:rgba(7,9,14,.97);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-top:1px solid var(--line)}
+#tabs:before{content:"";position:absolute;left:18%;right:18%;top:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.7}
 body.kb #tabs{display:none}
-.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mut2);font:600 10.5px/1.1 -apple-system,sans-serif;letter-spacing:.02em;background:none;border:0;padding:3px 0;position:relative}
-.tab svg{width:26px;height:26px}
-.tab.on{color:var(--gold)}
-.tab .bdg{position:absolute;top:0;left:calc(50% + 8px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:#E0566A;color:#fff;font-size:11px;line-height:17px}
-.tab.owl .av{width:54px;height:54px;margin-top:-24px;margin-bottom:1px;border-radius:50%;padding:2px;background:linear-gradient(135deg,#F6E3A8,#B98A3C 50%,#E8C77E);box-shadow:0 6px 22px rgba(150,70,220,.5)}
-.tab.owl .av img{width:100%;height:100%;border-radius:50%;display:block;background:#2a0b3a}
-.tab.owl.on .av{box-shadow:0 0 0 3px rgba(226,194,122,.25),0 6px 22px rgba(150,70,220,.6)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mut2);font:700 11px/1.1 R,-apple-system,sans-serif;letter-spacing:.09em;text-transform:uppercase;background:none;border:0;padding:3px 0;position:relative}
+.tab svg{width:25px;height:25px}
+.tab.on{color:var(--gold);text-shadow:0 0 10px rgba(242,193,78,.45)}
+.tab.on svg{filter:drop-shadow(0 0 6px rgba(242,193,78,.5))}
+.tab .bdg{position:absolute;top:0;left:calc(50% + 8px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font:700 11px/17px -apple-system,sans-serif;letter-spacing:0}
+.tab.owl .av{position:relative;width:56px;height:56px;margin-top:-26px;margin-bottom:1px;border-radius:50%;padding:3px;background:radial-gradient(circle,#1a0a10 60%,#07080C);box-shadow:0 0 0 1.5px rgba(242,193,78,.85),0 0 22px rgba(200,16,46,.55)}
+.tab.owl .av:before{content:"";position:absolute;inset:-6px;border-radius:50%;border:1.5px dashed rgba(92,225,255,.6);animation:rot 14s linear infinite}
+.tab.owl .av img{width:100%;height:100%;border-radius:50%;display:block}
+.tab.owl.on .av{box-shadow:0 0 0 2px var(--gold),0 0 28px rgba(92,225,255,.45)}
 #banner{position:sticky;top:0;z-index:15}
-.bnr{margin:0;padding:calc(var(--st) + 8px) 16px 9px;background:#3A1A12;color:#FFD9B0;font-size:13.5px;text-align:center;border-bottom:1px solid rgba(255,200,150,.2)}
+.bnr{margin:0;padding:calc(var(--st) + 8px) 16px 9px;background:#3A0D14;color:#FFD3C2;font-size:13.5px;text-align:center;border-bottom:1px solid rgba(255,120,120,.25)}
 /* testi */
 .head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px 6px}
-.h1{font:700 30px/1.12 M;letter-spacing:-.015em;margin:0}
-.h2{font:700 21px/1.2 M;margin:0}
+.h1{font:700 23px/1.15 O,sans-serif;letter-spacing:.05em;text-transform:uppercase;margin:0;background:linear-gradient(180deg,#FFFFFF,#CFE3EE 55%,#9FB8C8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.h2{font:700 19px/1.2 O,sans-serif;letter-spacing:.04em;margin:0}
 .sub{color:var(--mut);font-size:14.5px}
 .sec{display:flex;align-items:baseline;justify-content:space-between;margin:22px 20px 8px}
-.sec b{font:700 13px/1 M;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
-.sec span{font-size:13px;color:var(--mut2)}
+.sec b{font:700 13.5px/1 R,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);display:flex;align-items:center;gap:8px}
+.sec b:before{content:"";width:14px;height:2px;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.sec span{font:600 14px R,sans-serif;color:var(--mut2);letter-spacing:.04em}
 .note{color:var(--mut2);font-size:13px;margin:14px 22px;text-align:center}
-.back{display:inline-flex;align-items:center;gap:2px;background:none;border:0;color:var(--gold);font-size:17px;padding:6px 8px 6px 2px;margin-left:8px}
+.back{display:inline-flex;align-items:center;gap:2px;background:none;border:0;color:var(--cyan);font:700 17px R,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:6px 8px 6px 2px;margin-left:8px}
 .back svg{width:22px;height:22px}
-/* card e righe */
-.card{margin:10px 14px;padding:4px 14px;border-radius:var(--r);background:var(--card);border:1px solid var(--line2)}
+/* pannelli con angoli HUD */
+.card{position:relative;margin:10px 14px;padding:4px 14px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line2);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.card:before,.card:after{content:"";position:absolute;width:12px;height:12px;pointer-events:none}
+.card:before{left:-1px;top:-1px;border-left:2px solid var(--gold);border-top:2px solid var(--gold);border-top-left-radius:var(--r);opacity:.85}
+.card:after{right:-1px;bottom:-1px;border-right:2px solid var(--cyan);border-bottom:2px solid var(--cyan);border-bottom-right-radius:var(--r);opacity:.7}
 .card.pad{padding:14px 16px}
-.card.gold{border-color:var(--line);background:linear-gradient(160deg,rgba(226,194,122,.12),rgba(164,91,232,.08) 60%,rgba(255,255,255,.04))}
+.card.gold{border-color:rgba(242,193,78,.3);background:linear-gradient(160deg,rgba(242,193,78,.1),rgba(200,16,46,.08) 60%,rgba(13,18,27,.85))}
 .row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line2);min-height:56px}
 .row:last-child{border-bottom:0}
 .row.dim .rt,.row.dim .tm,.row.dim .ico{opacity:.45}
 .row.tap{cursor:pointer}
-.tm{width:46px;flex:none;font:600 14px/1.1 M;color:var(--gold);text-align:center}
-.tm small{font:600 10px/1.15 -apple-system,sans-serif;color:var(--mut2);letter-spacing:.02em}
-.ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;font-size:19px;background:rgba(255,255,255,.07)}
-.i-ev{background:rgba(164,91,232,.2)}.i-med{background:rgba(127,214,160,.16)}.i-rem{background:rgba(226,194,122,.17)}.i-sc{background:rgba(255,143,143,.15)}.i-nt{background:rgba(120,170,255,.15)}.i-sp{background:rgba(242,193,78,.15)}
+.tm{width:48px;flex:none;font:700 14px/1.1 O,sans-serif;color:var(--gold);text-align:center;letter-spacing:.02em}
+.tm small{font:700 10px/1.15 R,sans-serif;color:var(--mut2);letter-spacing:.06em;text-transform:uppercase}
+.ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;font-size:19px;background:rgba(255,255,255,.06);border:1px solid var(--line2)}
+.i-ev{background:rgba(92,225,255,.12);border-color:rgba(92,225,255,.22)}.i-med{background:rgba(83,227,166,.12)}.i-rem{background:rgba(242,193,78,.14)}.i-sc{background:rgba(200,16,46,.18)}.i-nt{background:rgba(120,170,255,.13)}.i-sp{background:rgba(242,193,78,.12)}
 .rt{flex:1;min-width:0}
 .t1{font-weight:600;font-size:16px;overflow-wrap:anywhere}
 .t2{font-size:13.5px;color:var(--mut);margin-top:1px;overflow-wrap:anywhere}
 .done .t1{text-decoration:line-through;color:var(--mut)}
-.chk{width:30px;height:30px;border-radius:50%;border:2px solid var(--gold2);flex:none;display:grid;place-items:center;background:none;color:#1a0b26;padding:0}
+.chk{width:30px;height:30px;border-radius:50%;border:2px solid var(--gold2);flex:none;display:grid;place-items:center;background:none;color:#1A1205;padding:0}
 .chk svg{width:17px;height:17px;opacity:0}
-.chk.on{background:linear-gradient(135deg,#F6E3A8,#C9A45C);border-color:transparent}
+.chk.on{background:linear-gradient(135deg,#FFE29A,#D9A538);border-color:transparent;box-shadow:0 0 12px rgba(242,193,78,.5)}
 .chk.on svg{opacity:1}
-.bdgs{font:600 12px/1 -apple-system,sans-serif;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.08);color:var(--mut);white-space:nowrap}
-.bdgs.red{background:rgba(255,120,120,.16);color:var(--bad)}.bdgs.yel{background:rgba(242,193,78,.16);color:var(--warn)}.bdgs.grn{background:rgba(127,214,160,.14);color:var(--ok)}
+.bdgs{font:700 12.5px/1 R,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:7px;background:rgba(255,255,255,.07);color:var(--mut);white-space:nowrap;border:1px solid var(--line2)}
+.bdgs.red{background:rgba(200,16,46,.2);color:#FF8A8A;border-color:rgba(255,90,90,.3)}.bdgs.yel{background:rgba(242,193,78,.14);color:var(--warn);border-color:rgba(242,193,78,.3)}.bdgs.grn{background:rgba(83,227,166,.12);color:var(--ok);border-color:rgba(83,227,166,.28)}.bdgs.cy{background:rgba(92,225,255,.1);color:var(--cyan);border-color:rgba(92,225,255,.3)}
 .chev{width:18px;height:18px;color:var(--mut2);flex:none}
 .empty{padding:22px 8px;text-align:center;color:var(--mut)}
 .empty .e1{font-size:30px;margin-bottom:6px}
 /* bottoni */
-.btn{appearance:none;border:0;border-radius:14px;padding:13px 18px;font:600 16px/1.1 M;color:#1B0B28;background:linear-gradient(180deg,#F5E2A6,#D2AB5E);box-shadow:0 6px 18px rgba(201,164,92,.22);display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn{appearance:none;border:1px solid rgba(255,190,150,.35);border-radius:12px;padding:12px 18px;font:700 16px/1.1 R,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:linear-gradient(180deg,#E3203F,#A10D26);box-shadow:0 6px 20px rgba(200,16,46,.35),inset 0 1px 0 rgba(255,255,255,.25);display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}
 .btn svg{width:18px;height:18px}
-.btn.sec{background:var(--card2);color:var(--cream);box-shadow:none;border:1px solid var(--line2)}
-.btn.danger{background:rgba(255,120,120,.12);color:var(--bad);box-shadow:none}
-.btn.sm{padding:9px 13px;font-size:14px;border-radius:12px}
+.btn.sec{background:rgba(92,225,255,.06);color:var(--cyan);box-shadow:none;border:1px solid rgba(92,225,255,.4)}
+.btn.gold{background:linear-gradient(180deg,#FFE08F,#D29A2A);color:#1A1205;border-color:rgba(255,240,200,.5);box-shadow:0 6px 18px rgba(242,193,78,.3)}
+.btn.danger{background:rgba(200,16,46,.1);color:#FF8A8A;box-shadow:none;border-color:rgba(255,90,90,.4)}
+.btn.sm{padding:9px 13px;font-size:14.5px;border-radius:10px}
 .btn.block{width:100%}
 .btn[disabled]{opacity:.5}
+.btn:active{transform:translateY(1px)}
 .btns{display:flex;gap:10px;margin-top:16px}
 .btns>*{flex:1}
 .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:14px 14px 6px}
-.qb{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:16px;background:var(--card);border:1px solid var(--line2);font-size:12px;font-weight:600;color:var(--mut)}
+.qb{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:13px;background:var(--panel);border:1px solid var(--line);font:700 12.5px R,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .qb span{font-size:22px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 14px 10px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:var(--card2);border:1px solid var(--line2);color:var(--cream);font-size:14px;white-space:nowrap;flex:none}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:600;background:rgba(14,5,23,.55);border:1px solid var(--line2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.pill i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(92,225,255,.07);border:1px solid var(--line);color:var(--cream);font:600 15px R,sans-serif;letter-spacing:.03em;white-space:nowrap;flex:none}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:8px;font:700 12.5px R,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:rgba(7,8,12,.6);border:1px solid var(--line);color:var(--cream);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px currentColor}
 .pill.w i{background:var(--warn)}.pill.b i{background:var(--bad)}.pill.g i{background:var(--mut2)}
-/* oggi */
-.hero{position:relative;padding:calc(var(--st) + 22px) 18px 26px;background:linear-gradient(180deg,rgba(14,5,23,.1) 0%,rgba(14,5,23,.42) 50%,var(--bg) 100%),url(/public/panorama.webp) center 38%/cover}
-.hrow{display:flex;align-items:center;gap:14px}
-.avl{width:62px;height:62px;border-radius:50%;padding:2px;flex:none;background:linear-gradient(135deg,#F6E3A8,#B98A3C 50%,#E8C77E);box-shadow:0 8px 24px rgba(0,0,0,.45)}
-.avl img{width:100%;height:100%;border-radius:50%;display:block}
-.hello{font:700 25px/1.15 M;letter-spacing:-.01em;text-shadow:0 2px 12px rgba(0,0,0,.5)}
-.hdate{color:var(--mut);font-size:15px;margin-top:2px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+/* reattore attorno al gufo */
+.reactor{position:relative;display:grid;place-items:center;flex:none;border-radius:50%;background:radial-gradient(circle,rgba(200,16,46,.28) 0%,rgba(92,225,255,.08) 55%,transparent 70%)}
+.reactor svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.reactor .r1,.reactor .r2,.reactor .r3{transform-origin:100px 100px;transform-box:view-box}
+.reactor .r1{animation:rot 26s linear infinite}.reactor .r2{animation:rot 15s linear infinite reverse}.reactor .r3{animation:rot 9s linear infinite}
+.reactor img{position:relative;width:66%;height:66%;border-radius:50%;display:block;box-shadow:0 0 0 2px rgba(242,193,78,.85),0 0 26px rgba(200,16,46,.6)}
+.r-sm{width:52px;height:52px}.r-md{width:124px;height:124px}.r-lg{width:178px;height:178px}.r-xl{width:230px;height:230px}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes glow{0%,100%{opacity:.55}50%{opacity:1}}
+/* oggi: plancia HUD */
+.hero{position:relative;padding:calc(var(--st) + 12px) 16px 20px;background:linear-gradient(180deg,rgba(7,8,12,.55) 0%,rgba(7,8,12,.35) 40%,rgba(7,8,12,.82) 80%,var(--bg) 100%),url(/public/panorama.webp) center 62%/cover;border-bottom:1px solid var(--line)}
+.hud-top{display:flex;align-items:center;justify-content:space-between;font:700 12px/1 R,sans-serif;letter-spacing:.24em;color:var(--mut);text-transform:uppercase}
+.hud-top b{color:var(--cream);font-weight:700}
+.hud-on{display:inline-flex;align-items:center;gap:7px;color:var(--ok)}
+.hud-on i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:glow 2s infinite}
+.hud-mus{background:rgba(7,8,12,.5);border:1px solid var(--line);border-radius:7px;color:var(--mut);font:700 11.5px/1 R,sans-serif;letter-spacing:.14em;padding:6px 8px;margin-left:8px}
+.hud-mus.on{color:var(--gold);border-color:rgba(242,193,78,.5)}
+.hrow{display:flex;align-items:center;gap:16px;margin-top:14px}
+.clk{font:700 46px/1 O,sans-serif;letter-spacing:.04em;color:#EAF6FF;text-shadow:0 0 22px rgba(92,225,255,.45),0 2px 10px rgba(0,0,0,.6)}
+.clk .cl{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:.2}}
+.hello{font:700 21px/1.15 R,sans-serif;letter-spacing:.03em;margin-top:6px;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.hdate{color:var(--cyan);font:700 13px/1.2 R,sans-serif;letter-spacing:.18em;text-transform:uppercase;margin-top:5px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:16px}
+.stat{appearance:none;color:inherit;font:inherit;width:100%;position:relative;background:rgba(7,10,16,.66);border:1px solid var(--line);border-radius:10px;padding:9px 4px 8px;text-align:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.stat b{display:block;font:700 19px/1 O,sans-serif;color:var(--gold);text-shadow:0 0 12px rgba(242,193,78,.35)}
+.stat span{display:block;margin-top:5px;font:700 10.5px/1.1 R,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.stat:after{content:"";position:absolute;left:30%;right:30%;bottom:-1px;height:2px;background:var(--cyan);opacity:.6}
 .pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
 .bull{display:flex;gap:12px;align-items:flex-start}
 .bull .t2{white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .steps .row{min-height:50px}
 /* agenda */
 .calh{display:flex;align-items:center;justify-content:space-between;padding:10px 4px 6px}
-.calh b{font:700 18px M;text-transform:capitalize}
-.calh button{background:var(--card2);border:1px solid var(--line2);width:36px;height:36px;border-radius:11px;color:var(--gold);font-size:18px}
+.calh b{font:700 16px O,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.calh button{background:rgba(92,225,255,.06);border:1px solid var(--line);width:36px;height:36px;border-radius:10px;color:var(--cyan);font-size:18px}
 .calg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:0 0 10px}
-.calg .wd{font:600 11px/1 -apple-system,sans-serif;color:var(--mut2);text-align:center;padding:6px 0}
-.cd{position:relative;aspect-ratio:1/1;max-height:46px;border:0;background:none;border-radius:12px;font:600 15px/1 -apple-system,sans-serif;color:var(--cream);display:grid;place-items:center}
+.calg .wd{font:700 12px/1 R,sans-serif;color:var(--mut2);text-align:center;padding:6px 0;letter-spacing:.1em}
+.cd{position:relative;aspect-ratio:1/1;max-height:46px;border:0;background:none;border-radius:10px;font:600 15px/1 -apple-system,sans-serif;color:var(--cream);display:grid;place-items:center}
 .cd.out{visibility:hidden}
-.cd.oggi{box-shadow:inset 0 0 0 1.5px var(--gold2);color:var(--gold)}
-.cd.sel{background:linear-gradient(180deg,#F5E2A6,#D2AB5E);color:#1B0B28;box-shadow:none}
+.cd.oggi{box-shadow:inset 0 0 0 1.5px var(--cyan);color:var(--cyan)}
+.cd.sel{background:linear-gradient(180deg,#FFE08F,#D29A2A);color:#1A1205;box-shadow:0 0 14px rgba(242,193,78,.4)}
 .cd .dt{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);display:flex;gap:2px}
-.cd .dt i{width:4px;height:4px;border-radius:50%;background:var(--ame)}
-.cd .dt i.s{background:var(--bad)}.cd .dt i.r{background:var(--gold)}
-.cd.sel .dt i{background:#5a2b7a}
-.dayh{font:600 13px/1 -apple-system,sans-serif;color:var(--mut);padding:12px 2px 2px;text-transform:capitalize}
+.cd .dt i{width:4px;height:4px;border-radius:50%;background:var(--cyan)}
+.cd .dt i.s{background:var(--red)}.cd .dt i.r{background:var(--gold)}
+.cd.sel .dt i{background:#5a3a08}
+.dayh{font:700 13px/1 R,sans-serif;color:var(--mut);padding:12px 2px 2px;text-transform:uppercase;letter-spacing:.12em}
 /* chat */
-.chat-h{display:flex;align-items:center;gap:12px;padding:6px 18px 10px;border-bottom:1px solid var(--line2)}
-.chat-h .avl{width:46px;height:46px}
+.chat-h{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:12px;padding:calc(var(--st) + 8px) 16px 10px;margin-top:calc(-10px - var(--st));background:rgba(7,8,12,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .msgs{padding:12px 12px 6px;min-height:calc(100vh - 300px)}
 .msg{display:flex;gap:8px;margin:10px 0;align-items:flex-end}
 .msg.me{justify-content:flex-end}
-.mav{width:30px;height:30px;border-radius:50%;flex:none;border:1.5px solid var(--gold2)}
-.bub{max-width:80%;padding:10px 13px 7px;border-radius:19px;background:var(--card2);border:1px solid var(--line2);border-bottom-left-radius:6px}
-.me .bub{background:linear-gradient(180deg,#F1DDA0,#D6B169);color:#22102F;border:0;border-bottom-left-radius:19px;border-bottom-right-radius:6px}
+.mav{width:30px;height:30px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px var(--gold),0 0 10px rgba(200,16,46,.5)}
+.bub{max-width:82%;padding:10px 13px 7px;border-radius:16px;background:var(--panel2);border:1px solid var(--line);border-left:2px solid var(--cyan);border-bottom-left-radius:5px}
+.me .bub{background:linear-gradient(180deg,#D51734,#9A0C24);color:#fff;border:1px solid rgba(255,170,150,.35);border-bottom-left-radius:16px;border-bottom-right-radius:5px;box-shadow:0 4px 16px rgba(200,16,46,.25)}
+.attesa{font-style:italic;opacity:.8}
 .btx{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
-.bts{font-size:11px;color:var(--mut2);margin-top:4px;text-align:right}
-.me .bts{color:rgba(34,16,47,.55)}
+.spk{background:none;border:0;padding:0 0 0 8px;font-size:13px;line-height:1;vertical-align:-1px;opacity:.75}
+.bts{font:600 12px R,sans-serif;letter-spacing:.06em;color:var(--mut2);margin-top:4px;text-align:right}
+.me .bts{color:rgba(255,255,255,.65)}
 .az{display:flex;flex-direction:column;gap:4px;margin-top:8px}
-.az span{font-size:13px;padding:6px 9px;border-radius:10px;background:rgba(226,194,122,.12);border:1px solid var(--line)}
-.typing span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--gold);animation:tp 1.2s infinite}
+.az span{font-size:13px;padding:6px 9px;border-radius:9px;background:rgba(242,193,78,.1);border:1px solid rgba(242,193,78,.28)}
+.typing span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--cyan);animation:tp 1.2s infinite}
 .typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
 @keyframes tp{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
-.composer{position:sticky;bottom:calc(70px + var(--sb));padding:8px 10px 10px;background:linear-gradient(180deg,rgba(14,5,23,0),var(--bg) 30%)}
+.composer{position:sticky;bottom:calc(70px + var(--sb));padding:8px 10px 10px;background:linear-gradient(180deg,rgba(7,8,12,0),var(--bg) 30%)}
 body.kb .composer{bottom:0}
-.cbox{display:flex;align-items:flex-end;gap:8px;padding:6px;border-radius:24px;background:#1B0D2A;border:1px solid var(--line)}
+.cbox,.recbar{display:flex;align-items:flex-end;gap:8px;padding:6px;border-radius:22px;background:#0E141F;border:1px solid var(--line);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 24px rgba(92,225,255,.07)}
 .cbox textarea{flex:1;border:0;background:none;resize:none;max-height:130px;min-height:40px;padding:9px 6px 9px 10px;color:var(--cream);font:16px/1.35 -apple-system,sans-serif;outline:none}
-.cbtn{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;flex:none;background:var(--card2);color:var(--gold)}
-.cbtn.go{background:linear-gradient(180deg,#F5E2A6,#D2AB5E);color:#1B0B28}
+.cbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none;background:rgba(92,225,255,.06);color:var(--cyan)}
+.cbtn.go{background:linear-gradient(180deg,#FFE08F,#D29A2A);color:#1A1205;border-color:transparent}
+.cbtn.mic{background:linear-gradient(180deg,#E3203F,#A10D26);color:#fff;border-color:rgba(255,190,150,.4);box-shadow:0 0 14px rgba(200,16,46,.45)}
 .cbtn svg{width:21px;height:21px}
+.recbar{align-items:center;border-color:rgba(255,90,90,.45)}
+.recinfo{flex:1;display:flex;align-items:center;gap:10px;min-width:0;padding:0 4px}
+.recdot{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:glow 1s infinite;flex:none}
+#rect{font:700 15px O,sans-serif;color:var(--cream);min-width:42px}
+.lv{flex:1;display:flex;align-items:center;gap:2px;height:28px;overflow:hidden}
+.lv i{flex:1;max-width:5px;min-width:2px;height:4px;border-radius:2px;background:var(--cyan);opacity:.85;transition:height .08s}
 .prev{display:flex;align-items:center;gap:8px;padding:0 4px 8px}
 .prev img{width:54px;height:54px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 /* moduli e fogli */
 #sheet{position:fixed;inset:0;z-index:50;display:none}
 #sheet.on{display:block}
-.shade{position:absolute;inset:0;background:rgba(5,2,9,.62);opacity:0;transition:opacity .25s}
-.sh{position:absolute;left:0;right:0;bottom:0;max-height:93vh;overflow:auto;-webkit-overflow-scrolling:touch;background:#1A0C28;border-radius:24px 24px 0 0;border-top:1px solid var(--line);padding:8px 18px calc(20px + var(--sb));transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.shade{position:absolute;inset:0;background:rgba(2,3,6,.66);opacity:0;transition:opacity .25s}
+.sh{position:absolute;left:0;right:0;bottom:0;max-height:93vh;overflow:auto;-webkit-overflow-scrolling:touch;background:#0C111A;border-radius:22px 22px 0 0;border-top:1px solid var(--line);box-shadow:0 -10px 40px rgba(0,0,0,.5);padding:8px 18px calc(20px + var(--sb));transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.sh:before{content:"";position:absolute;left:25%;right:25%;top:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
 #sheet.show .shade{opacity:1}#sheet.show .sh{transform:none}
-.grab{width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin:0 auto 12px}
+.grab{width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);margin:0 auto 12px}
 .shh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
-.x{background:var(--card2);border:0;width:32px;height:32px;border-radius:50%;color:var(--mut);font-size:18px}
+.x{background:rgba(255,255,255,.07);border:1px solid var(--line2);width:32px;height:32px;border-radius:50%;color:var(--mut);font-size:18px}
 .f{display:block;margin:13px 0}
-.f>span{display:block;font-size:13px;color:var(--mut);margin:0 0 6px 2px;font-weight:600}
+.f>span{display:block;font:700 13.5px R,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:0 0 6px 2px}
 .f small{display:block;color:var(--mut2);font-size:12.5px;margin:5px 2px 0}
-input,select,textarea{width:100%;font:16px/1.35 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--cream);background:rgba(255,255,255,.065);border:1px solid var(--line2);border-radius:13px;padding:12px 13px;outline:none;-webkit-appearance:none;appearance:none}
-input:focus,select:focus,textarea:focus{border-color:var(--gold2);background:rgba(255,255,255,.085)}
+input,select,textarea{width:100%;font:16px/1.35 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--cream);background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:11px;padding:12px 13px;outline:none;-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{border-color:rgba(92,225,255,.6);background:rgba(92,225,255,.06);box-shadow:0 0 0 3px rgba(92,225,255,.12)}
 input[type=date],input[type=time]{min-height:48px;display:block}
 input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left}
-select{background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(100% - 20px) 21px,calc(100% - 15px) 21px;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--cyan) 50%),linear-gradient(135deg,var(--cyan) 50%,transparent 50%);background-position:calc(100% - 20px) 21px,calc(100% - 15px) 21px;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
 textarea{resize:vertical;min-height:90px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .two .f{margin:13px 0 0}
 .tg{display:inline-flex}
 .tg input{display:none}
-.tg span{display:inline-grid;place-items:center;min-width:40px;height:40px;padding:0 10px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line2);font-weight:600;font-size:14px;color:var(--mut)}
-.tg input:checked+span{background:linear-gradient(180deg,#F5E2A6,#D2AB5E);color:#1B0B28;border-color:transparent}
+.tg span{display:inline-grid;place-items:center;min-width:40px;height:40px;padding:0 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--line2);font:700 15px R,sans-serif;color:var(--mut)}
+.tg input:checked+span{background:linear-gradient(180deg,#FFE08F,#D29A2A);color:#1A1205;border-color:transparent}
 .tgs{display:flex;flex-wrap:wrap;gap:7px}
 .swr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
 .sw{position:relative;width:51px;height:31px;flex:none}
 .sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;z-index:2}
-.sw span{position:absolute;inset:0;border-radius:16px;background:rgba(255,255,255,.14);transition:.2s}
-.sw span:after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.3)}
-.sw input:checked+span{background:linear-gradient(180deg,#E9CD86,#C9A45C)}
-.sw input:checked+span:after{transform:translateX(20px)}
-.seg{display:flex;background:rgba(255,255,255,.06);border:1px solid var(--line2);border-radius:13px;padding:3px}
+.sw span{position:absolute;inset:0;border-radius:16px;background:rgba(255,255,255,.12);border:1px solid var(--line2);transition:.2s}
+.sw span:after{content:"";position:absolute;left:2px;top:2px;width:25px;height:25px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.sw input:checked+span{background:linear-gradient(180deg,#E3203F,#A10D26);border-color:rgba(255,190,150,.4)}
+.sw input:checked+span:after{transform:translateX(20px);background:#FFE7B0}
+.seg{display:flex;background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:11px;padding:3px}
 .seg label{flex:1}
 .seg input{display:none}
-.seg span{display:block;text-align:center;padding:9px 6px;border-radius:10px;font-weight:600;font-size:14.5px;color:var(--mut)}
-.seg input:checked+span{background:linear-gradient(180deg,#F5E2A6,#D2AB5E);color:#1B0B28}
+.seg span{display:block;text-align:center;padding:9px 4px;border-radius:9px;font:700 14.5px R,sans-serif;letter-spacing:.05em;color:var(--mut)}
+.seg input:checked+span{background:linear-gradient(180deg,#FFE08F,#D29A2A);color:#1A1205}
 .orari{display:flex;flex-direction:column;gap:8px}
 .orari .o{display:flex;gap:8px}
-.orari .o button{width:48px;flex:none;border-radius:13px;border:1px solid var(--line2);background:rgba(255,120,120,.1);color:var(--bad);font-size:20px}
+.orari .o button{width:48px;flex:none;border-radius:11px;border:1px solid var(--line2);background:rgba(200,16,46,.12);color:#FF8A8A;font-size:20px}
 .err{color:var(--bad);font-size:14px;min-height:20px;margin-top:8px;text-align:center}
-/* toast */
-#toast{position:fixed;left:50%;bottom:calc(98px + var(--sb));transform:translate(-50%,16px);background:#2B1642;border:1px solid var(--line);color:var(--cream);padding:11px 16px;border-radius:14px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:70;max-width:88vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+/* avviso */
+#toast{position:fixed;left:50%;bottom:calc(98px + var(--sb));transform:translate(-50%,16px);width:max-content;max-width:88vw;background:rgba(12,17,26,.96);border:1px solid var(--line);border-left:3px solid var(--gold);color:var(--cream);padding:11px 16px;border-radius:11px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:70;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 20px rgba(92,225,255,.1)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 /* accesso */
-.login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 24px) 22px calc(var(--sb) + 24px);text-align:center;background:radial-gradient(80% 50% at 50% 28%,rgba(120,40,170,.35),rgba(14,5,23,0) 70%)}
-.badge{width:118px;height:118px;border-radius:27px;overflow:hidden;box-shadow:0 0 0 3px rgba(226,194,122,.8),0 0 0 5px rgba(60,20,80,.9),0 20px 60px rgba(150,60,220,.5)}
-.badge img{width:100%;height:100%;display:block}
-.wm{display:inline-flex;flex-direction:column;align-items:stretch;margin:22px auto 8px}
-.wm-st{font:700 52px/1 M;letter-spacing:-.012em;background:linear-gradient(180deg,#FFFBF3,#F6EEDF 45%,#E4D3B6);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 3px 7px}
-.wm-rule{position:relative;height:1.5px;margin:1px 0 9px;background:linear-gradient(90deg,rgba(201,164,92,0),#C9A45C 18%,#F3DE9F 50%,#C9A45C 82%,rgba(201,164,92,0))}
-.wm-rule i{position:absolute;left:50%;top:50%;width:8px;height:8px;transform:translate(-50%,-50%) rotate(45deg);background:linear-gradient(135deg,#E7B8FF,#A64BE8 40%,#5A1690);box-shadow:0 0 0 1.5px #E6C98A,0 0 10px rgba(190,110,255,.7)}
-.wm-cc{font:600 13px/1 M;white-space:nowrap;background:linear-gradient(180deg,#FFF0C2,#EBCB82 30%,#B98A3C 58%,#E8C77E 78%,#A07834);-webkit-background-clip:text;background-clip:text;color:transparent;text-align:left}
-.pin-t{margin-top:26px;color:var(--mut);font-size:16px}
-.dots{display:flex;gap:16px;justify-content:center;margin:16px 0 4px}
-.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--gold2)}
-.dots i.on{background:var(--gold);border-color:var(--gold)}
+.login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 24px) 22px calc(var(--sb) + 24px);text-align:center;background:radial-gradient(80% 45% at 50% 26%,rgba(200,16,46,.3),rgba(7,8,12,0) 70%)}
+.wm{display:inline-flex;flex-direction:column;align-items:stretch;margin:18px auto 6px}
+.wm-st{font:700 40px/1 O,sans-serif;letter-spacing:.1em;padding:0 0 6px .1em;background:linear-gradient(180deg,#FFFFFF,#E3EEF4 45%,#9DB6C6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wm-rule{position:relative;height:1.5px;margin:2px 0 8px;background:linear-gradient(90deg,rgba(242,193,78,0),#F2C14E 20%,#FFE9A8 50%,#F2C14E 80%,rgba(242,193,78,0))}
+.wm-rule i{position:absolute;left:50%;top:50%;width:8px;height:8px;transform:translate(-50%,-50%) rotate(45deg);background:linear-gradient(135deg,#FF6A80,#C8102E 50%,#7A0A1C);box-shadow:0 0 0 1.5px #F2C14E,0 0 12px rgba(255,60,80,.8)}
+.wm-cc{align-self:center;font:700 15px/1 R,sans-serif;white-space:nowrap;color:var(--gold);letter-spacing:.62em;padding-left:.62em;text-shadow:0 0 14px rgba(242,193,78,.35)}
+.who{margin-top:22px;font:700 15px R,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.who b{color:var(--cyan);letter-spacing:.06em;text-transform:none;font-size:18px}
+.pin-t{margin-top:8px;color:var(--mut);font-size:15px}
+.dots{display:flex;gap:16px;justify-content:center;margin:14px 0 4px}
+.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--cyan);box-shadow:0 0 8px rgba(92,225,255,.3)}
+.dots i.on{background:var(--gold);border-color:var(--gold);box-shadow:0 0 12px rgba(242,193,78,.7)}
 .dots.shake{animation:sh .4s}
 @keyframes sh{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
-.pad{display:grid;grid-template-columns:repeat(3,76px);gap:16px 26px;justify-content:center;margin-top:18px}
-.pad button{width:76px;height:76px;border-radius:50%;border:1px solid var(--line2);background:rgba(255,255,255,.07);font:500 30px/1 -apple-system,sans-serif;color:var(--cream)}
-.pad button:active{background:rgba(226,194,122,.3)}
-.pad button.nb{background:none;border:0;font-size:16px;color:var(--mut)}
+.keypad{display:grid;grid-template-columns:repeat(3,74px);gap:14px 26px;justify-content:center;margin-top:14px}
+.keypad button{width:74px;height:74px;border-radius:50%;border:1px solid rgba(92,225,255,.28);background:radial-gradient(circle at 50% 35%,rgba(92,225,255,.1),rgba(13,18,27,.9));font:500 29px/1 O,sans-serif;color:var(--cream);box-shadow:inset 0 0 12px rgba(92,225,255,.08);font:700 32px/1 R,sans-serif}
+.keypad button:active{background:rgba(242,193,78,.28);border-color:var(--gold)}
+.keypad button.nb{background:none;border:0;box-shadow:none;font:700 15px R,sans-serif;letter-spacing:.08em;color:var(--mut)}
+.lnks{display:flex;flex-direction:column;gap:8px;margin-top:18px;align-items:center}
+.lnk{background:none;border:0;color:var(--cyan);font:700 15px R,sans-serif;letter-spacing:.08em;padding:6px 10px}
 .att{width:100%;max-width:420px;text-align:left;margin-top:10px}
-.hint{margin-top:22px;max-width:380px;font-size:14px;color:var(--mut);padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line2);text-align:left}
+.hint{margin-top:20px;max-width:380px;font-size:14px;color:var(--mut);padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);text-align:left}
 .steps-siri li{margin:0 0 12px;line-height:1.45}
 .code{display:flex;gap:8px;align-items:center;margin:8px 0}
 .code input{font:13px ui-monospace,Menlo,monospace;padding:10px}
+.invito{margin:12px 0 4px;text-align:center;font:700 30px/1 O,sans-serif;letter-spacing:.16em;color:var(--gold);text-shadow:0 0 18px rgba(242,193,78,.4);padding:14px 8px;border:1px dashed rgba(242,193,78,.45);border-radius:12px;background:rgba(242,193,78,.05)}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line2);font-size:15px}
 .kv:last-child{border:0}.kv span{color:var(--mut)}
 .mtx{white-space:pre-line;font-size:15px;color:var(--cream);margin-top:6px}
-.spin{width:26px;height:26px;border-radius:50%;border:3px solid rgba(226,194,122,.25);border-top-color:var(--gold);animation:rot 1s linear infinite;margin:30px auto}
-@keyframes rot{to{transform:rotate(360deg)}}
-@media (min-width:700px){#view,.composer{max-width:640px;margin:0 auto}.hero{border-radius:0 0 26px 26px}}
+.spin{width:26px;height:26px;border-radius:50%;border:3px solid rgba(92,225,255,.2);border-top-color:var(--cyan);animation:rot 1s linear infinite;margin:30px auto}
+/* avvio */
+#boot{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(70% 45% at 50% 42%,rgba(200,16,46,.28),rgba(7,8,12,0) 70%),linear-gradient(rgba(92,225,255,.04) 1px,transparent 1px) 0 0/100% 30px,#05060A;transition:opacity .55s,transform .55s;padding:24px}
+#boot.out{opacity:0;transform:scale(1.04);pointer-events:none}
+#boot .reactor{animation:accendi .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes accendi{from{opacity:0;transform:scale(.6);filter:brightness(2.4)}to{opacity:1;transform:none;filter:none}}
+.boot-wm{margin-top:22px;font:700 34px/1 O,sans-serif;letter-spacing:.14em;padding-left:.14em;background:linear-gradient(180deg,#fff,#A9C3D2);-webkit-background-clip:text;background-clip:text;color:transparent;animation:su .6s .25s both}
+.boot-cc{margin-top:8px;font:700 14px R,sans-serif;letter-spacing:.6em;padding-left:.6em;color:var(--gold);animation:su .6s .4s both}
+.boot-lines{margin-top:22px;min-height:96px;font:700 13px/1.75 R,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);text-align:left}
+.boot-lines div{opacity:0;animation:su .35s both}
+.boot-lines div b{color:var(--ok);font-weight:700}
+.boot-bar{width:210px;height:3px;margin-top:16px;background:rgba(92,225,255,.15);border-radius:2px;overflow:hidden}
+.boot-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--red),var(--gold),var(--cyan));transform-origin:left;animation:barra var(--dur,1.4s) linear both}
+.boot-skip{position:absolute;bottom:calc(var(--sb) + 22px);font:700 12px R,sans-serif;letter-spacing:.2em;color:var(--mut2);text-transform:uppercase}
+@keyframes su{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes barra{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.reactor .r1,.reactor .r2,.reactor .r3,.tab.owl .av:before{animation:none}}
+@media (min-width:700px){#view,.composer{max-width:640px;margin:0 auto}.hero{border-radius:0 0 22px 22px}}
 </style>
 </head>
 <body>
@@ -233,7 +292,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem("st_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("st_"+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem("st_"+k)}catch(e){}}};
 let TOKEN=LS.get("token","");
-const S={items:new Map(),seq:0,epoch:"",stato:null,route:"oggi",chat:[],chatOk:false,msg:null,imp:null,cestino:null,lastSync:0,fail:0,typing:false,load:{},cal:null,pin:"",pub:undefined,foto:null,showDone:false,q:""};
+const S={items:new Map(),seq:0,epoch:"",stato:null,route:"oggi",chat:[],chatOk:false,msg:null,imp:null,cestino:null,lastSync:0,fail:0,typing:false,load:{},cal:null,pin:"",pub:undefined,foto:null,showDone:false,q:"",utente:LS.get("utente",""),modo:"",np:null,utenti:null,rec:null};
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const standalone=()=>!!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);
 
@@ -246,6 +305,8 @@ altro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="
 back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
 send:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.4-7.5c.8-.4.8-1.5 0-1.8L3.4 3.6c-.7-.3-1.4.3-1.2 1l1.8 6.4 9 1-9 1-1.8 6.4c-.2.7.5 1.3 1.2 1z"/></svg>',
 cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.6"/></svg>',
+mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/></svg>',
+x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
 check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>',
 plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
 chev:'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>'
@@ -288,8 +349,8 @@ function dosi(day){const o=[];for(const m of list("medicina"))if(medOnDay(m.data
 const aperti=()=>list("promemoria").filter(r=>!r.data.fatto).sort((a,b)=>((a.data.data||"9999")+(a.data.ora||"99")).localeCompare((b.data.data||"9999")+(b.data.ora||"99"))||b.created-a.created);
 function scadenze(gg){const lim=addDays(today(),gg);return list("scadenza").filter(s=>!s.data.fatto&&s.data.data<=lim).sort((a,b)=>a.data.data.localeCompare(b.data.data))}
 let saveT=0;
-function saveCache(){clearTimeout(saveT);saveT=setTimeout(()=>LS.set("cache",{items:[...S.items.values()].filter(i=>!i.del),seq:S.seq,epoch:S.epoch,stato:S.stato}),300)}
-function loadCache(){const c=LS.get("cache",null);if(!c)return;S.items=new Map(c.items.map(i=>[i.id,i]));S.seq=c.seq||0;S.epoch=c.epoch||"";S.stato=c.stato||null}
+function saveCache(){clearTimeout(saveT);saveT=setTimeout(()=>LS.set("cache",{items:[...S.items.values()].filter(i=>!i.del),seq:S.seq,epoch:S.epoch,stato:S.stato,utente:S.utente}),300)}
+function loadCache(){const c=LS.get("cache",null);if(!c||(c.utente||"")!==S.utente)return;S.items=new Map(c.items.map(i=>[i.id,i]));S.seq=c.seq||0;S.epoch=c.epoch||"";S.stato=c.stato||null}
 function applica(arr){if(!arr)return;for(const it of arr){if(it.del)S.items.delete(it.id);else S.items.set(it.id,it)}saveCache()}
 
 /* ---------- server ---------- */
@@ -299,8 +360,8 @@ async function api(path,body){
  if(body!==undefined){o.headers["Content-Type"]="application/json";o.headers["X-Stelvio"]="1";o.body=JSON.stringify(body)}
  let r;try{r=await fetch(path,o)}catch(e){throw new Error(navigator.onLine?"Stelvio non risponde: riprova tra poco":"Sei offline")}
  let j={};try{j=await r.json()}catch(e){}
- if(r.status===401&&TOKEN&&!/\/api\/(entra|attiva|pin)/.test(path)){esci(true);throw new Error(j.error||"Sessione scaduta")}
- if(!r.ok)throw new Error(j.error||("Errore "+r.status));
+ if(r.status===401&&TOKEN&&!/\/api\/(entra|attiva|pin|registra|nuovopin)$/.test(path)){esci(true);throw new Error(j.error||"Sessione scaduta")}
+ if(!r.ok){const er=new Error(j.error||("Errore "+r.status));er.status=r.status;er.data=j;throw er}
  return j}
 let syncing=false;
 async function sync(full){
@@ -308,7 +369,7 @@ async function sync(full){
  try{const j=await api(`/api/sync?since=${full?0:S.seq}&epoch=${S.epoch}`);
   if(j.full)S.items=new Map();
   for(const it of j.items){if(it.del)S.items.delete(it.id);else S.items.set(it.id,it)}
-  S.seq=j.seq;S.epoch=j.epoch;S.stato=j.stato;S.lastSync=Date.now();S.fail=0;LS.set("lastSync",S.lastSync);saveCache();render()}
+  S.seq=j.seq;S.epoch=j.epoch;S.stato=j.stato;salvaPref();S.lastSync=Date.now();S.fail=0;LS.set("lastSync",S.lastSync);saveCache();render()}
  catch(e){S.fail++;renderBanner()}
  finally{syncing=false}}
 const imp=()=>(S.stato&&S.stato.impostazioni)||{nome:"",tono:"lei"};
@@ -318,7 +379,7 @@ const T=(l,t)=>imp().tono==="tu"?t:l;
 function toast(t,ms){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),ms||2600)}
 function shell(){return`<div id="banner"></div><main id="view"></main><nav id="tabs"></nav>`}
 const TABS=[["oggi","Oggi","oggi"],["agenda","Agenda","agenda"],["stelvio","Stelvio",""],["medicine","Medicine","med"],["altro","Altro","altro"]];
-const ALTRO=["altro","ricordare","note","scadenze","spesa","messaggi","impostazioni","permessi","siri","cestino","novita"];
+const ALTRO=["altro","ricordare","note","scadenze","spesa","messaggi","impostazioni","permessi","siri","cestino","novita","utenti"];
 function tabOf(r){return ALTRO.includes(r)?"altro":r}
 function renderTabs(){const t=$("#tabs");if(!t)return;const cur=tabOf(S.route),nl=(S.stato&&S.stato.nonLetti)||0;
  t.innerHTML=TABS.map(([k,l,ic])=>k==="stelvio"?`<button class="tab owl${cur===k?" on":""}" data-act="go" data-to="stelvio"><div class="av"><img src="/public/avatar-128.webp" alt=""></div>${l}</button>`:`<button class="tab${cur===k?" on":""}" data-act="go" data-to="${k}">${IC[ic]}${l}${k==="altro"&&nl?`<span class="bdg">${nl}</span>`:""}</button>`).join("")}
@@ -340,12 +401,13 @@ function render(force){
  if(r==="stelvio"){scrollChat(!same)}else window.scrollTo(0,same?y:0);
  S.lastRoute=r}
 function go(r){if(location.hash.slice(1)!==r)location.hash=r;else{S.route=r;render(true)}}
-window.addEventListener("hashchange",()=>{S.route=location.hash.slice(1)||"oggi";closeSheet(true);render(true);onRoute()});
+window.addEventListener("hashchange",()=>{if(S.rec)fermaRec(true);S.route=location.hash.slice(1)||"oggi";closeSheet(true);render(true);onRoute()});
 function onRoute(){const r=S.route;
  if(r==="stelvio"&&!S.chatOk)caricaChat();
  if(r==="messaggi")caricaMessaggi(true);
  if(["impostazioni","permessi","siri"].includes(r))caricaImp();
- if(r==="cestino")caricaCestino()}
+ if(r==="cestino")caricaCestino();
+ if(r==="utenti")caricaUtenti()}
 const back=()=>`<button class="back" data-act="go" data-to="altro">${IC.back}Altro</button>`;
 const sec=(t,s)=>`<div class="sec"><b>${t}</b>${s?`<span>${s}</span>`:""}</div>`;
 const spinner='<div class="spin"></div>';
@@ -367,7 +429,7 @@ function statoPills(){const st=S.stato,p=[];
  if(st){const a=st.ai;const cls=a.stato==="ok"?"":a.stato==="nessuna_chiave"?"g":["occupato","errore"].includes(a.stato)?"w":"b";
   p.push(`<button class="pill ${cls}" data-act="go" data-to="impostazioni"><i></i>${a.stato==="ok"?"AI attiva":a.stato==="nessuna_chiave"?"AI da collegare":a.stato==="budget"?"Budget AI finito":a.stato==="occupato"||a.stato==="errore"?"AI occupata":"AI da controllare"}</button>`);
   if(!pushAttivo())p.push(`<button class="pill w" data-act="go" data-to="permessi"><i></i>Notifiche spente</button>`);
-  if(st.nonLetti)p.push(`<button class="pill" data-act="go" data-to="messaggi"><i style="background:var(--ame)"></i>${st.nonLetti} ${st.nonLetti===1?"messaggio":"messaggi"}</button>`)}
+  if(st.nonLetti)p.push(`<button class="pill" data-act="go" data-to="messaggi"><i style="background:var(--cyan)"></i>${st.nonLetti} ${st.nonLetti===1?"messaggio":"messaggi"}</button>`)}
  return p.join("")}
 function saluto(){const h=nowHM();return h<"05:00"?"Buonanotte":h<"12:30"?"Buongiorno":h<"18:00"?"Buon pomeriggio":"Buonasera"}
 function vOggi(){
@@ -382,9 +444,11 @@ function vOggi(){
  const sc=scadenze(30).filter(s=>s.data.data!==t);
  const bol=S.ultimo;
  const da=aperti().filter(r=>!r.data.data).slice(0,3);
- return`<section class="hero"><div class="hrow"><div class="avl"><img src="/public/avatar-128.webp" alt=""></div><div><div class="hello">${saluto()}${nome?", "+esc(nome):""}</div><div class="hdate">${lungo(t)} · ${nowHM()}</div></div></div><div class="pills">${statoPills()}</div></section>
+ return`<section class="hero"><div class="hud-top"><span class="hud-on"><i></i>Sistemi online</span><span>${S.utente?`<b>@${esc(S.utente)}</b>`:""}${musBtn()}</span></div>
+ <div class="hrow">${reactor("md")}<div><div class="clk" id="clk">${clockHTML()}</div><div class="hdate">${lungo(t)}</div><div class="hello">${saluto()}${nome?", "+esc(nome):""}</div></div></div>
+ ${heroStats(items.length)}<div class="pills">${statoPills()}</div></section>
  ${setupCard()}
- ${bol?`<div class="card pad gold tap" data-act="go" data-to="messaggi"><div class="bull"><div class="ico" style="background:rgba(164,91,232,.25)">🦉</div><div class="rt"><div class="t1">${esc(bol.titolo)}</div><div class="t2">${esc(bol.testo.split("\n").slice(2).join("\n").trim()||bol.testo)}</div></div>${IC.chev}</div></div>`:""}
+ ${bol?`<div class="card pad gold tap" data-act="go" data-to="messaggi"><div class="bull"><div class="ico" style="background:rgba(200,16,46,.22)">🦉</div><div class="rt"><div class="t1">${esc(bol.titolo)}</div><div class="t2">${esc(bol.testo.split("\n").slice(2).join("\n").trim()||bol.testo)}</div></div>${IC.chev}</div></div>`:""}
  ${sec("Oggi",items.length?items.length+(items.length===1?" cosa":" cose"):"")}
  <div class="card">${items.length?items.map(x=>x.h).join(""):`<div class="empty"><div class="e1">🌄</div>${T("Giornata libera. Mi dica pure se devo segnare qualcosa.","Giornata libera. Dimmi pure se devo segnare qualcosa.")}</div>`}</div>
  <div class="quick"><button class="qb" data-act="nuovo" data-k="evento"><span>📅</span>Appunt.</button><button class="qb" data-act="nuovo" data-k="promemoria"><span>🔔</span>Ricorda</button><button class="qb" data-act="nuovo" data-k="medicina"><span>💊</span>Medicina</button><button class="qb" data-act="nuovo" data-k="nota"><span>📝</span>Nota</button></div>
@@ -399,7 +463,7 @@ function setupCard(){
  if(!pushAttivo())passi.push(["🔔","Attiva le notifiche","Medicine, promemoria e bollettino","permessi"]);
  if(!LS.get("siriOk",false))passi.push(["🎙️","Collega Siri","«Ehi Siri, Stelvio Concierge»","siri"]);
  if(!LS.get("calOk",false))passi.push(["📆","Calendario dell'iPhone","Vedi l'agenda anche in Calendario","permessi"]);
- if(st.ai.stato==="nessuna_chiave")passi.push(["🧠","Collega l'AI","Per parlare con Stelvio liberamente","impostazioni"]);
+ if(st.ai.stato==="nessuna_chiave"&&st.utente&&st.utente.admin)passi.push(["🧠","Collega l'AI","Per parlare con Stelvio liberamente","impostazioni"]);
  if(!passi.length||LS.get("setupNascosto",0)>Date.now())return"";
  return`<div class="card pad steps"><div class="shh"><div class="t1">Prepariamo Stelvio</div><button class="x" data-act="nascondi-setup" aria-label="Nascondi">×</button></div>${passi.map(p=>`<div class="row tap" data-act="go" data-to="${p[3]}"><div class="ico">${p[0]}</div><div class="rt"><div class="t1">${p[1]}</div><div class="t2">${p[2]}</div></div>${IC.chev}</div>`).join("")}</div>`}
 
@@ -423,21 +487,31 @@ function vAgenda(){
  <p class="note">Ripetizioni, compleanni e avvisi si impostano aprendo un appuntamento.</p>`}
 
 /* ---------- vista: Stelvio (chat) ---------- */
+const CHIPS=["Cosa ho oggi?","Cosa ho domani?","Medicine di oggi","Ricordami di ","Scadenze","Lista della spesa"];
 function vChat(){
  const st=S.stato,a=st?st.ai:null;
  const stTxt=!a?"":a.stato==="ok"?T("Al suo servizio","Al tuo servizio"):a.stato==="nessuna_chiave"?"AI non collegata: capisco i comandi semplici":a.testo;
- return`<div class="chat-h"><div class="avl"><img src="/public/avatar-128.webp" alt=""></div><div class="rt"><div class="h2">Stelvio</div><div class="t2">${esc(stTxt)}</div></div><button class="btn sm sec" data-act="bollettino">Il punto</button></div>
+ return`<div class="chat-h">${reactor("sm","/public/avatar-128.webp")}<div class="rt"><div class="h2">Stelvio</div><div class="t2">${esc(stTxt)}</div></div><button class="btn sm sec" data-act="bollettino">Il punto</button></div>
  <div class="msgs" id="msgs">${msgsHTML()}</div>
- <div class="composer"><div class="chips">${["Cosa ho oggi?","Cosa ho domani?","Medicine di oggi","Ricordami di ","Scadenze","Lista della spesa"].map(c=>`<button class="chip" data-act="chip" data-t="${esc(c)}">${esc(c.trim())}</button>`).join("")}</div>
- <div id="prev"></div><div class="cbox"><button class="cbtn" data-act="foto" aria-label="Foto">${IC.cam}</button><textarea id="cin" rows="1" placeholder="${T("Mi dica, o detti con il microfono","Dimmi, o detta con il microfono")} 🎙️" enterkeyhint="send"></textarea><button class="cbtn go" data-act="invia" aria-label="Invia">${IC.send}</button></div></div>`}
+ <div class="composer" id="composer">${composerHTML()}</div>`}
+function sendKind(){const ta=$("#cin");return!(ta&&ta.value.trim())&&!S.foto&&S.stato&&S.stato.vocali?"mic":"go"}
+function sendBtn(k){return k==="mic"?`<button class="cbtn mic" data-act="rec" aria-label="Messaggio vocale">${IC.mic}</button>`:`<button class="cbtn go" data-act="invia" aria-label="Invia">${IC.send}</button>`}
+function aggSend(){const s=$("#sendb");if(!s)return;const k=sendKind();if(s.dataset.k!==k){s.dataset.k=k;s.innerHTML=sendBtn(k)}}
+const prevHTML=()=>S.foto?`<div class="prev"><img src="${S.foto}" alt=""><span class="t2">Foto pronta: scrivi cosa farne o invia.</span><button class="x" data-act="foto-togli" aria-label="Togli la foto">×</button></div>`:"";
+function composerHTML(){
+ if(S.rec)return`<div class="recbar"><button class="cbtn" data-act="rec-annulla" aria-label="Annulla il vocale">${IC.x}</button><div class="recinfo"><span class="recdot"></span><span id="rect">0:00</span><div class="lv" id="lv">${"<i></i>".repeat(28)}</div></div><button class="cbtn go" data-act="rec-invia" aria-label="Invia il vocale">${IC.send}</button></div><div class="note" style="margin:8px 0 0">${T("Parli pure, poi tocchi","Parla pure, poi tocca")} ➤ · massimo 2 minuti</div>`;
+ const k=!S.foto&&S.stato&&S.stato.vocali?"mic":"go";
+ return`<div class="chips">${CHIPS.map(c=>`<button class="chip" data-act="chip" data-t="${esc(c)}">${esc(c.trim())}</button>`).join("")}</div>
+ <div id="prev">${prevHTML()}</div><div class="cbox"><button class="cbtn" data-act="foto" aria-label="Foto">${IC.cam}</button><textarea id="cin" rows="1" placeholder="${T("Mi dica…","Dimmi…")}" enterkeyhint="send"></textarea><span id="sendb" data-k="${k}">${sendBtn(k)}</span></div>`}
 function msgsHTML(){
  if(!S.chatOk)return spinner;
- const out=[];
- if(!S.chat.length)out.push(`<div class="msg"><img class="mav" src="/public/avatar-128.webp" alt=""><div class="bub"><div class="btx">${esc(T(`Buongiorno${imp().nome?" "+imp().nome:""}, sono Stelvio. Mi chieda pure: «ricordami di chiamare Marco domani alle 10», «cosa ho venerdì?», «ho preso la pastiglia», «aggiungi latte alla spesa».`,`Ciao${imp().nome?" "+imp().nome:""}, sono Stelvio. Chiedimi pure: «ricordami di chiamare Marco domani alle 10», «cosa ho venerdì?», «ho preso la pastiglia», «aggiungi latte alla spesa».`))}</div></div></div>`);
+ const out=[],nome=imp().nome,voc=S.stato&&S.stato.vocali,canta="speechSynthesis"in window;
+ if(!S.chat.length)out.push(`<div class="msg"><img class="mav" src="/public/avatar-128.webp" alt=""><div class="bub"><div class="btx">${esc(`${saluto()}${nome?" "+nome:""}, sono Stelvio. `+T(`Mi scriva${voc?", mi mandi un vocale 🎙️":""} o una foto 📷. Per esempio: «ricordami di chiamare Marco domani alle 10», «cosa ho venerdì?», «ho preso la pastiglia», «aggiungi latte alla spesa».`,`Scrivimi${voc?", mandami un vocale 🎙️":""} o una foto 📷. Per esempio: «ricordami di chiamare Marco domani alle 10», «cosa ho venerdì?», «ho preso la pastiglia», «aggiungi latte alla spesa».`))}</div></div></div>`);
  let lastDay="";
- for(const mm of S.chat){const d=dayOf(mm.ts||Date.now());if(d!==lastDay){out.push(`<div class="note" style="margin:14px 0 4px">${esc(quando(d)===lungo(d)?lungo(d):quando(d))}</div>`);lastDay=d}
-  const me=mm.ruolo==="utente",az=(mm.info&&mm.info.azioni)||[];
-  out.push(`<div class="msg ${me?"me":""}">${me?"":'<img class="mav" src="/public/avatar-128.webp" alt="">'}<div class="bub"><div class="btx">${esc(mm.testo)}</div>${az.length?`<div class="az">${az.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}<div class="bts">${mm.ts?hmOf(mm.ts):""}${mm.info&&mm.info.fonte==="siri"?" · via Siri":""}</div></div></div>`)}
+ S.chat.forEach((mm,i)=>{const d=dayOf(mm.ts||Date.now());if(d!==lastDay){out.push(`<div class="note" style="margin:14px 0 4px">${esc(quando(d)===lungo(d)?lungo(d):quando(d))}</div>`);lastDay=d}
+  const me=mm.ruolo==="utente",info=mm.info||{},az=info.azioni||[],voce=info.fonte==="vocale";
+  const txt=me&&voce?(info.attesa?'<span class="attesa">🎙️ Ascolto il vocale…</span>':"🎙️ "+esc(mm.testo)):esc(mm.testo);
+  out.push(`<div class="msg ${me?"me":""}">${me?"":'<img class="mav" src="/public/avatar-128.webp" alt="">'}<div class="bub"><div class="btx">${txt}</div>${az.length?`<div class="az">${az.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}<div class="bts">${mm.ts?hmOf(mm.ts):""}${info.fonte==="siri"?" · via Siri":""}${me&&voce&&!info.attesa?" · vocale":""}${!me&&canta&&mm.testo?`<button class="spk" data-act="parla" data-i="${i}" aria-label="Ascolta">🔊</button>`:""}</div></div></div>`)});
  if(S.typing)out.push(`<div class="msg"><img class="mav" src="/public/avatar-128.webp" alt=""><div class="bub"><div class="typing"><span></span><span></span><span></span></div></div></div>`);
  return out.join("")}
 function renderMsgs(){const m=$("#msgs");if(m){m.innerHTML=msgsHTML();scrollChat(true)}}
@@ -447,14 +521,14 @@ async function invia(testo){
  const ta=$("#cin");testo=(testo!=null?testo:(ta?ta.value:"")).trim();const img=S.foto;
  if(!testo&&!img)return;
  if(ta){ta.value="";autoGrow(ta)}
- S.foto=null;const pv=$("#prev");if(pv)pv.innerHTML="";
+ S.foto=null;const pv=$("#prev");if(pv)pv.innerHTML="";aggSend();
  S.chat.push({ruolo:"utente",testo:testo+(img?" 📷":""),ts:Date.now(),info:{fonte:"app"}});S.typing=true;renderMsgs();
- try{const j=await api("/api/chat",{testo,immagine:img||""});S.chat.push({ruolo:"stelvio",testo:j.risposta,ts:Date.now(),info:{azioni:j.azioni,via:j.via}});if(j.stato)S.stato=j.stato}
- catch(e){S.chat.push({ruolo:"stelvio",testo:"⚠️ "+e.message,ts:Date.now(),info:{}})}
+ try{const j=await api("/api/chat",{testo,immagine:img||""});S.chat.push({ruolo:"stelvio",testo:j.risposta,ts:Date.now(),info:{azioni:j.azioni,via:j.via}});if(j.stato)S.stato=j.stato;blip("msg");if(pref().voce==="sempre")parla(j.risposta)}
+ catch(e){S.chat.push({ruolo:"stelvio",testo:"⚠️ "+e.message,ts:Date.now(),info:{}});blip("err")}
  S.typing=false;renderMsgs();sync()}
 function autoGrow(ta){ta.style.height="auto";ta.style.height=Math.min(130,ta.scrollHeight)+"px"}
 function leggiFoto(file){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);
- img.onload=()=>{const max=1280;let w=img.naturalWidth,h=img.naturalHeight;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",.82))};
+ img.onload=()=>{const max=1568;let w=img.naturalWidth,h=img.naturalHeight;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",.85))};
  img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("Foto non leggibile"))};img.src=url})}
 
 /* ---------- vista: Medicine ---------- */
@@ -470,13 +544,13 @@ function vMedicine(){
 
 /* ---------- vista: Altro e sottopagine ---------- */
 function vAltro(){
- const st=S.stato||{},nl=st.nonLetti||0,ap=aperti().length,nt=list("nota").length,sc=scadenze(30).length,sp=list("spesa").filter(x=>!x.data.fatto).length;
+ const st=S.stato||{},nl=st.nonLetti||0,ap=aperti().length,nt=list("nota").length,sc=scadenze(30).length,sp=list("spesa").filter(x=>!x.data.fatto).length,adm=!!(st.utente&&st.utente.admin);
  const r=(to,ic,cl,t,sub,b)=>`<div class="row tap" data-act="go" data-to="${to}"><div class="ico ${cl}">${ic}</div><div class="rt"><div class="t1">${t}</div>${sub?`<div class="t2">${sub}</div>`:""}</div>${b||""}${IC.chev}</div>`;
  return`<div class="head"><h1 class="h1">Altro</h1></div>
  <div class="card">${r("ricordare","🔔","i-rem","Da ricordare",ap?ap+" aperti":"Nessuno in sospeso")}${r("note","📝","i-nt","Note",nt?nt+" note":"")}${r("scadenze","⏳","i-sc","Scadenze e abbonamenti",sc?sc+" nei prossimi 30 giorni":"")}${r("spesa","🛒","i-sp","Lista della spesa",sp?sp+" da comprare":"")}</div>
- <div class="card">${r("messaggi","🦉","","Messaggi di Stelvio","Bollettini, novità e avvisi",nl?`<span class="bdgs red">${nl}</span>`:"")}${r("permessi","🔗","","Permessi e collegamenti","Notifiche, Siri, Calendario, AI")}${r("impostazioni","⚙️","","Impostazioni","Nome, AI, bollettino, PIN, backup")}</div>
- <div class="card">${r("cestino","🗑️","","Cestino","Recupera ciò che hai eliminato")}${r("novita","✨","","Novità",`Versione ${APP_LABEL}`)}<div class="row tap" data-act="esci"><div class="ico">🚪</div><div class="rt"><div class="t1">Esci</div><div class="t2">Per rientrare serve il PIN</div></div></div></div>
- <p class="note">Stelvio Concierge ${APP_LABEL} · dati salvati nel cloud e sincronizzati</p>`}
+ <div class="card">${r("messaggi","🦉","","Messaggi di Stelvio","Bollettini, novità e avvisi",nl?`<span class="bdgs red">${nl}</span>`:"")}${r("permessi","🔗","","Permessi e collegamenti","Notifiche, Siri, Calendario, microfono")}${r("impostazioni","⚙️","","Impostazioni","Account, suoni e voce, AI, PIN, backup")}${adm?r("utenti","👑","","Utenti e inviti","Fino a 10 persone, ognuna con i suoi dati"):""}</div>
+ <div class="card">${r("cestino","🗑️","","Cestino","Recupera ciò che hai eliminato")}${r("novita","✨","","Novità",`Versione ${APP_LABEL}`)}<div class="row tap" data-act="esci"><div class="ico">🚪</div><div class="rt"><div class="t1">Esci</div><div class="t2">Per rientrare: nome utente e PIN</div></div></div></div>
+ <p class="note">Stelvio Concierge ${APP_LABEL}${S.utente?" · @"+esc(S.utente):""} · dati nel cloud, sincronizzati su ogni dispositivo</p>`}
 function vRicordare(){
  const ap=aperti(),fatti=list("promemoria").filter(r=>r.data.fatto).sort((a,b)=>(b.data.fattoIl||0)-(a.data.fattoIl||0)).slice(0,25);
  return`${back()}<div class="head"><h1 class="h1">Da ricordare</h1><button class="btn sm" data-act="nuovo" data-k="promemoria">${IC.plus}Nuovo</button></div>
@@ -518,7 +592,7 @@ function vPermessi(){
  <div class="card pad tap" data-act="go" data-to="siri"><div class="bull"><div class="rt"><div class="t1">3 · Siri</div><div class="t2" style="margin-top:6px">«Ehi Siri, Stelvio Concierge» e poi parli: Stelvio risponde a voce. Si collega una volta con l'app Comandi.</div></div>${IC.chev}</div></div>
  <div class="card pad"><div class="t1">4 · Calendario dell'iPhone</div><div class="t2" style="margin:6px 0 12px">Appuntamenti, promemoria con data e scadenze compaiono anche nell'app Calendario (si aggiorna da solo).</div>${I?`<div class="btns" style="margin-top:0"><a class="btn sm" href="${esc(I.calUrl)}" data-act="cal-ok">Aggiungi al Calendario</a><button class="btn sm sec" data-act="copia" data-v="${esc(I.calHttps)}">Copia link</button></div><small class="t2" style="display:block;margin-top:10px">Se il tasto non apre Calendario: Impostazioni iPhone → Calendario → Account → Aggiungi account → Altro → Aggiungi calendario sottoscritto, e incolla il link.</small>`:spinner}</div>
  <div class="card pad tap" data-act="go" data-to="impostazioni"><div class="bull"><div class="rt"><div class="t1">5 · AI (Claude)</div><div class="t2" style="margin-top:6px">${esc(S.stato?S.stato.ai.testo:"")}</div></div>${IC.chev}</div></div>
- <div class="card pad"><div class="t1">Microfono e fotocamera</div><div class="t2" style="margin-top:6px">Per dettare usa il microfono 🎙️ della tastiera. La fotocamera (per fotografare la scatola di una medicina o una bolletta) la chiede l'iPhone la prima volta che tocchi 📷 nella chat.</div></div>
+ <div class="card pad"><div class="t1">Microfono e fotocamera</div><div class="t2" style="margin-top:6px">${S.stato&&S.stato.vocali?"Tocca 🎙️ nella chat per mandare un vocale: lo trascrive il server (senza costi) e Stelvio risponde, anche a voce. La prima volta l'iPhone chiede il permesso del microfono; nell'app installata può chiederlo di nuovo dopo un riavvio.":"Per dettare usa il microfono 🎙️ della tastiera."} Con 📷 mandi una foto (scatola di una medicina, ricetta, bolletta, biglietto): la legge l'AI e salva quello che serve.</div></div>
  <p class="note">Un'app web non può leggere Salute, Contatti o il Calendario dell'iPhone: per quelli servirebbe un'app nativa (Mac con Xcode e account sviluppatore Apple).</p>`}
 function vSiri(){
  const I=S.imp;
@@ -535,35 +609,40 @@ function vSiri(){
  <div style="margin:10px 14px"><button class="btn block sec" data-act="siri-ok">✓ Ho collegato Siri</button></div>`:spinner}`}
 function vImpostazioni(){
  const I=S.imp,i=imp();if(!I)return`${back()}<div class="head"><h1 class="h1">Impostazioni</h1></div>${spinner}`;
- const a=I.ai,b=i.bollettino||["08:00","20:00"];
+ const a=I.ai,b=i.bollettino||["08:00","20:00"],U=(S.stato&&S.stato.utente)||I.utente||{},P=pref();
+ const sw=(n,t,sub)=>`<div class="swr"><div><div class="t1" style="font-size:15px">${t}</div><div class="t2">${sub}</div></div><label class="sw"><input type="checkbox" name="${n}" data-suono${P[n]?" checked":""}><span></span></label></div>`;
  return`${back()}<div class="head"><h1 class="h1">Impostazioni</h1></div>
+ <div class="card pad"><div class="t1">👤 Account</div><div class="kv"><span>Nome utente</span><b>@${esc(U.nome||S.utente)}</b></div><div class="kv"><span>Ruolo</span><b>${U.admin?"Amministratore":"Utente"}</b></div><div class="kv"><span>Dispositivi collegati</span><b>${I.dispositivi} di ${I.maxDispositivi}</b></div>${U.admin?'<button class="btn sm sec block" style="margin-top:12px" data-act="go" data-to="utenti">Utenti e inviti</button>':""}</div>
  <form class="card pad" data-form="profilo"><div class="t1">Come ti tratta Stelvio</div>
  <label class="f"><span>Come vuoi che Stelvio ti chiami</span><input name="nome" value="${esc(i.nome)}" placeholder="Es. Manuel, Signor Rossi" maxlength="40"></label>
  <div class="seg"><label><input type="radio" name="tono" value="lei"${i.tono!=="tu"?" checked":""}><span>Mi dia del Lei</span></label><label><input type="radio" name="tono" value="tu"${i.tono==="tu"?" checked":""}><span>Dammi del tu</span></label></div>
  <div class="two"><label class="f"><span>Bollettino mattina</span><input type="time" name="b1" value="${esc(b[0]||"08:00")}"></label><label class="f"><span>Bollettino sera</span><input type="time" name="b2" value="${esc(b[1]||"")}"></label></div>
  <label class="f"><span>Avviso predefinito degli appuntamenti</span><select name="avvisoEventi">${[[0,"All'ora esatta"],[10,"10 minuti prima"],[15,"15 minuti prima"],[30,"30 minuti prima"],[60,"1 ora prima"],[120,"2 ore prima"]].map(([v,l])=>`<option value="${v}"${+i.avvisoEventi===v?" selected":""}>${l}</option>`).join("")}</select></label>
  <button class="btn block">Salva</button></form>
- <form class="card pad" data-form="cervello"><div class="t1">🧠 Cervello di Stelvio (AI)</div><div class="t2" style="margin:6px 0 2px">${esc(a.testo)}${a.stato==="ok"&&I.ultimoPing?" Ultimo controllo del credito: "+esc(quando(dayOf(I.ultimoPing),hmOf(I.ultimoPing)))+".":""}</div>
- <label class="f"><span>Modello</span><div class="seg"><label><input type="radio" name="modello" value="massimo"${i.modello!=="economico"?" checked":""}><span>Massimo</span></label><label><input type="radio" name="modello" value="economico"${i.modello==="economico"?" checked":""}><span>Economico</span></label></div>
- <small>Massimo = Claude Opus 5.5, il più intelligente: circa 1–2 centesimi a messaggio. Economico = Claude Haiku 5.5: circa 40 volte meno (0,05 centesimi), ottimo per promemoria e domande semplici. Se Opus rifiuta una richiesta, il server passa da solo a un modello di riserva.</small></label>
+ <form class="card pad" data-form="suoni"><div class="t1">🔊 Suoni e voce</div>${sw("sigla","Sigla all'accesso","Breve tema musicale quando entri")}${sw("tasti","Suoni dei tasti","Piccoli segnali quando tocchi")}${sw("musica","Musica di sottofondo","Tema in loop: si abbassa quando Stelvio parla")}
+ <div class="f"><span>Stelvio risponde a voce</span><div class="seg">${[["vocali","Ai vocali"],["sempre","Sempre"],["mai","Mai"]].map(([v,l])=>`<label><input type="radio" name="voce" value="${v}" data-suono${P.voce===v?" checked":""}><span>${l}</span></label>`).join("")}</div><small>«Ai vocali»: quando ${T("mi manda","mi mandi")} un vocale, la risposta si sente anche ad alta voce. Le scelte valgono su tutti i dispositivi.</small></div>
+ <button type="button" class="btn sm sec block" data-act="prova-voce">Ascolta la voce di Stelvio</button></form>
+ ${U.admin?`<form class="card pad" data-form="cervello"><div class="t1">🧠 Cervello di Stelvio (AI)</div><div class="t2" style="margin:6px 0 2px">${esc(a.testo)}${a.stato==="ok"&&I.ultimoPing?" Ultimo controllo del credito: "+esc(quando(dayOf(I.ultimoPing),hmOf(I.ultimoPing)))+".":""}</div>
+ <div class="f"><span>Modello</span><div class="seg"><label><input type="radio" name="modello" value="massimo"${i.modello!=="economico"?" checked":""}><span>Massimo</span></label><label><input type="radio" name="modello" value="economico"${i.modello==="economico"?" checked":""}><span>Economico</span></label></div>
+ <small>Massimo = Claude Opus 5.5, il più intelligente: circa 1–2 centesimi a messaggio. Economico = Claude Haiku 5.5: circa 40 volte meno (0,05 centesimi), ottimo per promemoria e domande semplici. Se Opus rifiuta una richiesta, il server passa da solo a un modello di riserva. I vocali li trascrive il server senza costi.</small></div>
  <div class="swr"><div><div class="t1" style="font-size:15px">Risparmio crediti</div><div class="t2">Promemoria, note, spesa e domande sull'agenda senza usare l'AI</div></div><label class="sw"><input type="checkbox" name="risparmio"${i.risparmio!==false?" checked":""}><span></span></label></div>
  <div class="two"><label class="f"><span>Budget al mese ($)</span><input name="budget" inputmode="decimal" value="${esc(String(i.budget).replace(".",","))}"></label><label class="f"><span>Speso questo mese</span><input readonly value="${esc(usd(a.spesa))} · ${a.richieste} rich."></label></div>
- <small class="t2">Raggiunto il budget, Stelvio continua con i comandi semplici fino al mese prossimo. All'80% ti avvisa.</small>
+ <small class="t2">Il budget vale per tutti gli utenti. Raggiunto il budget, Stelvio continua con i comandi semplici fino al mese prossimo. All'80% ti avvisa.</small>
  <button class="btn block" style="margin-top:14px">Salva</button></form>
  <form class="card pad" data-form="chiave"><div class="t1">🔑 Chiave AI (Anthropic)</div><div class="t2" style="margin:6px 0 8px">${I.chiave?(I.chiaveDaServer?"Impostata sul server":"Impostata: termina con …"+esc(I.chiaveFine)):"Non impostata."} La chiave resta solo sul server, non viene mai mostrata.</div>
  <label class="f"><span>${I.chiave?"Sostituisci la chiave":"Incolla la chiave"}</span><input name="k" type="password" placeholder="sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
  <div class="btns"><button class="btn sm">Salva e verifica</button>${I.chiave?'<button type="button" class="btn sm sec" data-act="ai-prova">Controlla credito</button>':""}</div>
  ${I.chiave&&!I.chiaveDaServer?'<button type="button" class="btn sm danger block" style="margin-top:10px" data-act="ai-togli">Rimuovi la chiave</button>':""}
  <small class="t2" style="display:block;margin-top:12px">Come averla: vai su <b>console.anthropic.com</b> (account separato dall'abbonamento Claude), <b>Billing</b> → aggiungi credito (bastano 5 $), poi <b>API Keys</b> → <b>Create Key</b> e copiala qui. Se il credito finisce, Stelvio ti avvisa con una notifica.</small>
- ${I.aiDettaglio&&a.stato!=="ok"?`<small class="t2" style="display:block;margin-top:8px">Dettaglio tecnico: ${esc(I.aiDettaglio)}</small>`:""}</form>
+ ${I.aiDettaglio&&a.stato!=="ok"?`<small class="t2" style="display:block;margin-top:8px">Dettaglio tecnico: ${esc(I.aiDettaglio)}</small>`:""}</form>`:`<div class="card pad"><div class="t1">🧠 Cervello di Stelvio (AI)</div><div class="t2" style="margin-top:6px">${esc(a.testo)}</div><small class="t2" style="display:block;margin-top:8px">Modello, budget e chiave li gestisce l'amministratore.</small></div>`}
  <form class="card pad" data-form="memoria"><div class="t1">📖 Cosa sa Stelvio di te</div><div class="t2" style="margin:6px 0 0">Ogni 12 ore Stelvio rilegge le conversazioni e aggiorna questa memoria (con l'AI attiva). Puoi correggerla.</div>
  <label class="f"><textarea name="m" rows="6" placeholder="Ancora vuota">${esc(I.memoria)}</textarea></label><div class="btns"><button class="btn sm">Salva</button><button type="button" class="btn sm sec" data-act="memoria-svuota">Svuota</button></div></form>
- <form class="card pad" data-form="pin"><div class="t1">🔒 Cambia PIN</div><div class="two"><label class="f"><span>PIN attuale</span><input name="v" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label><label class="f"><span>Nuovo PIN</span><input name="n" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label></div><button class="btn sm block" style="margin-top:14px">Cambia PIN</button></form>
+ <form class="card pad" data-form="pin"><div class="t1">🔒 Cambia PIN</div><div class="two"><label class="f"><span>PIN attuale</span><input name="v" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label><label class="f"><span>Nuovo PIN</span><input name="n" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label></div><button class="btn sm block" style="margin-top:14px">Cambia PIN</button><small class="t2" style="display:block;margin-top:10px">Cambiando il PIN escono gli altri dispositivi collegati al tuo utente.</small></form>
  <div class="card pad"><div class="t1">Sicurezza e dati</div>
  <div class="btns"><button class="btn sm sec" data-act="token" data-tipo="siri">Nuovo link Siri</button><button class="btn sm sec" data-act="token" data-tipo="cal">Nuovo link Calendario</button></div>
  <div class="btns"><button class="btn sm sec" data-act="backup">Scarica backup</button><button class="btn sm sec" data-act="chat-svuota">Svuota chat</button></div>
- <small class="t2" style="display:block;margin-top:10px">I dati sono sul server (con una copia di sicurezza ogni giorno) e sul telefono per vederli anche offline.</small></div>
- <div class="card pad"><div class="kv"><span>Versione</span><b>${esc(APP_LABEL)}</b></div><div class="kv"><span>Build</span><b>${esc(APP_VERSION)}</b></div><div class="kv"><span>Notifiche attive</span><b>${I.push}</b></div></div>`}
+ <small class="t2" style="display:block;margin-top:10px">I tuoi dati sono sul server (con una copia di sicurezza ogni giorno) e sul telefono per vederli anche offline. Gli altri utenti non li vedono.</small></div>
+ <div class="card pad"><div class="kv"><span>Versione</span><b>${esc(APP_LABEL)}</b></div><div class="kv"><span>Build</span><b>${esc(APP_VERSION)}</b></div><div class="kv"><span>Notifiche attive</span><b>${I.push}</b></div><div class="kv"><span>Vocali sul server</span><b>${I.vocali?"attivi":"non attivi"}</b></div></div>`}
 async function caricaCestino(){if(S.load.ces)return;S.load.ces=1;try{const j=await api("/api/cestino");S.cestino=j.items;render()}catch(e){toast(e.message)}finally{S.load.ces=0}}
 const KN={evento:"📅",promemoria:"🔔",medicina:"💊",nota:"📝",scadenza:"⏳",spesa:"🛒"};
 function vCestino(){return`${back()}<div class="head"><h1 class="h1">Cestino</h1></div>
@@ -572,7 +651,20 @@ function vCestino(){return`${back()}<div class="head"><h1 class="h1">Cestino</h1
 function vNovita(){const c=(S.imp&&S.imp.changelog)||null;if(!c&&!S.load.imp)caricaImp();
  return`${back()}<div class="head"><h1 class="h1">Novità</h1></div>${c?c.map(v=>`<div class="card pad"><div class="t1">Versione ${esc(v.v)} <span class="t2">· ${esc(v.data.split("-").reverse().join("/"))}</span></div><ul style="padding-left:18px;margin:8px 0 2px">${v.novita.map(n=>`<li style="margin:6px 0">${esc(n)}</li>`).join("")}</ul></div>`).join(""):spinner}
  <p class="note">Stelvio si aggiorna da solo: quando c'è una versione nuova arriva un messaggio con le novità.</p>`}
-const VIEWS={oggi:vOggi,agenda:vAgenda,stelvio:vChat,medicine:vMedicine,altro:vAltro,ricordare:vRicordare,note:vNote,scadenze:vScadenze,spesa:vSpesa,messaggi:vMessaggi,impostazioni:vImpostazioni,permessi:vPermessi,siri:vSiri,cestino:vCestino,novita:vNovita};
+async function caricaUtenti(){if(S.load.ut)return;S.load.ut=1;try{S.utenti=await api("/api/utenti");render()}catch(e){toast(e.message)}finally{S.load.ut=0}}
+function vUtenti(){
+ const U=S.utenti,head=`${back()}<div class="head"><h1 class="h1">Utenti</h1></div>`;
+ if(!(S.stato&&S.stato.utente&&S.stato.utente.admin))return head+'<div class="card"><div class="empty">Questa pagina la vede solo chi gestisce Stelvio.</div></div>';
+ if(!U)return head+spinner;
+ const liberi=U.max-U.utenti.length;
+ return head+`<div class="card pad gold"><div class="t1">Codice d'invito</div><div class="t2" style="margin-top:4px">${liberi>0?`Chi lo usa crea il suo utente con nome e PIN: ${liberi} ${liberi===1?"posto libero":"posti liberi"} su ${U.max}.`:`Tutti i ${U.max} posti sono occupati: per invitare qualcuno elimina prima un utente.`}</div>
+ <div class="invito">${esc(U.codiceInvito)}</div>
+ <div class="btns"><button class="btn sm" data-act="copia" data-v="${esc(U.codiceInvito)}">Copia</button><button class="btn sm sec" data-act="nuovo-invito">Nuovo codice</button></div>
+ <small class="t2" style="display:block;margin-top:10px">Manda il codice insieme al link dell'app (${esc(location.origin)}): nella schermata d'accesso si tocca «Sono nuovo: ho un codice d'invito».</small></div>
+ ${sec("Utenti",U.utenti.length+" di "+U.max)}
+ <div class="card">${U.utenti.map(u=>`<div class="row"><div class="ico">${u.admin?"👑":"👤"}</div><div class="rt"><div class="t1">@${esc(u.utente)}${u.nome?` <span class="t2">· ${esc(u.nome)}</span>`:""}${u.io?' <span class="bdgs cy">tu</span>':""}</div><div class="t2">${u.elementi} elementi · ${u.dispositivi} ${u.dispositivi===1?"dispositivo":"dispositivi"} · ${u.ultimo?"ultimo accesso "+esc(quando(dayOf(u.ultimo))):"mai entrato"}${u.pinDaImpostare?" · PIN da impostare":""}</div>${u.io?"":`<div class="btns" style="margin-top:8px"><button class="btn sm sec" data-act="utente-pin" data-id="${esc(u.id)}" data-u="${esc(u.utente)}">Reimposta PIN</button><button class="btn sm danger" data-act="utente-elimina" data-id="${esc(u.id)}" data-u="${esc(u.utente)}">Elimina</button></div>`}</div></div>`).join("")}</div>
+ <p class="note">Ognuno vede solo i suoi dati (agenda, promemoria, medicine, note, chat). La chiave AI e il budget sono comuni e li gestisci tu.</p>`}
+const VIEWS={utenti:vUtenti,oggi:vOggi,agenda:vAgenda,stelvio:vChat,medicine:vMedicine,altro:vAltro,ricordare:vRicordare,note:vNote,scadenze:vScadenze,spesa:vSpesa,messaggi:vMessaggi,impostazioni:vImpostazioni,permessi:vPermessi,siri:vSiri,cestino:vCestino,novita:vNovita};
 
 /* ---------- fogli (moduli) ---------- */
 let sheetClose=null;
@@ -633,7 +725,7 @@ function raccogli(f){const o={};const fd=new FormData(f);for(const [k,v] of fd.e
 const num=v=>v===""||v==null?null:Number(String(v).replace(",","."));
 const arr=v=>v==null?[]:Array.isArray(v)?v:[v];
 async function salva(kind,id,data,f){const e=f&&f.querySelector(".err");if(e)e.textContent="";const btn=f&&f.querySelector("button:not([type=button])");if(btn)btn.disabled=true;
- try{const j=await api("/api/salva",{kind,id:id||undefined,data});applica(j.items);closeSheet();render(true);toast("Salvato ✓")}
+ try{const j=await api("/api/salva",{kind,id:id||undefined,data});applica(j.items);closeSheet();render(true);toast("Salvato ✓");blip("ok")}
  catch(err){if(e)e.textContent=err.message;else toast(err.message)}finally{if(btn)btn.disabled=false}}
 const FORMS={
  evento(f){const o=raccogli(f);return salva("evento",f.dataset.id,{titolo:o.titolo,data:o.data,ora:o.ora,fine:o.fine,luogo:o.luogo,note:o.note,ripeti:o.ripeti,fino:o.fino,avviso:o.avviso==="no"?null:+o.avviso,cat:o.cat},f)},
@@ -651,15 +743,15 @@ const FORMS={
  async memoria(f){try{await api("/api/memoria",{testo:f.m.value});toast("Memoria salvata ✓")}catch(e){toast(e.message)}},
  async pin(f){const v=f.v.value,n=f.n.value;if(!/^\d{6}$/.test(n))return toast("Il nuovo PIN deve avere 6 cifre");try{await api("/api/pin",{vecchio:v,nuovo:n});f.reset();toast("PIN cambiato ✓")}catch(e){toast(e.message)}},
  async "prova-siri"(f){const t=f.t.value.trim();if(!t)return;const out=$("#siri-out");out.textContent="…";try{const j=await api("/api/chat",{testo:t});out.textContent="🦉 "+j.risposta;sync()}catch(e){out.textContent=e.message}},
- async attiva(f){const o=raccogli(f),e=f.querySelector(".err");e.textContent="";
-  if(!/^\d{6}$/.test(o.pin))return e.textContent="Il PIN deve avere 6 cifre";if(o.pin!==o.pin2)return e.textContent="I due PIN non coincidono";
-  const b=f.querySelector("button");b.disabled=true;
-  try{const j=await api("/api/attiva",{codice:o.codice||"",nome:o.nome||"",tono:o.tono||"lei",pin:o.pin,device:navigator.userAgent.slice(0,80)});accesso(j)}catch(err){e.textContent=err.message}finally{b.disabled=false}}
+ utente(f){const u=f.u.value.trim().toLowerCase(),e=f.querySelector(".err");if(!RE_UTENTE.test(u))return e.textContent=ERR_UTENTE;S.utente=u;LS.set("utente",u);renderLogin()},
+ attiva(f){return nuovoAccesso(f,"/api/attiva",o=>({codice:o.codice||"",utente:o.utente,nome:o.nome||"",tono:o.tono||"lei",pin:o.pin}))},
+ registra(f){return nuovoAccesso(f,"/api/registra",o=>({codice:o.codice||"",utente:o.utente,nome:o.nome||"",tono:o.tono||"lei",pin:o.pin}))},
+ nuovopin(f){return nuovoAccesso(f,"/api/nuovopin",o=>({codice:o.codice||"",utente:S.np?S.np.utente:"",pin:o.pin}))}
 };
 document.addEventListener("submit",e=>{const f=e.target.closest("form[data-form]");if(!f)return;e.preventDefault();const fn=FORMS[f.dataset.form];if(fn)fn(f)});
 
 /* ---------- azioni ---------- */
-async function azioneSemplice(path,body,msg){try{const j=await api(path,body);applica(j.items);render(true);if(msg)toast(msg);return j}catch(e){toast(e.message)}}
+async function azioneSemplice(path,body,msg){try{const j=await api(path,body);applica(j.items);render(true);if(msg){toast(msg);blip("ok")}return j}catch(e){toast(e.message);blip("err")}}
 const ACT={
  go:el=>go(el.dataset.to),
  close:()=>closeSheet(),
@@ -676,7 +768,7 @@ const ACT={
  chip:el=>{const t=el.dataset.t;if(/ $/.test(t)){const ta=$("#cin");ta.value=t;ta.focus();ta.setSelectionRange(t.length,t.length)}else invia(t)},
  invia:()=>invia(),
  foto:()=>$("#foto").click(),
- "foto-togli":()=>{S.foto=null;$("#prev").innerHTML=""},
+ "foto-togli":()=>{S.foto=null;const p=$("#prev");if(p)p.innerHTML="";aggSend()},
  bollettino:async el=>{el.disabled=true;try{const j=await api("/api/bollettino",{});toast("Ecco il punto 🦉");S.msg=null;S.ultimo={titolo:j.titolo,testo:j.testo};if(S.route==="messaggi")caricaMessaggi(true);else go("messaggi")}catch(e){toast(e.message)}finally{el.disabled=false}},
  "mostra-fatti":()=>{S.showDone=!S.showDone;render(true)},
  "nascondi-setup":()=>{LS.set("setupNascosto",Date.now()+3*864e5);render(true)},
@@ -693,15 +785,28 @@ const ACT={
  "chat-svuota":async()=>{if(!confirm("Cancellare tutta la conversazione con Stelvio?"))return;try{await api("/api/chat/svuota",{});S.chat=[];toast("Chat svuotata")}catch(e){toast(e.message)}},
  "ora-agg":()=>{const o=$("#orari");if(o.children.length>=8)return;o.insertAdjacentHTML("beforeend",oraRiga(""));o.lastElementChild.querySelector("input").focus()},
  "ora-togli":el=>{const o=$("#orari");if(o.children.length>1)el.parentElement.remove();else toast("Serve almeno un orario")},
- esci:()=>{if(confirm("Uscire da Stelvio su questo telefono?"))esci()},
+ rec:()=>avviaRec(),
+ "rec-annulla":()=>fermaRec(true),
+ "rec-invia":()=>fermaRec(false),
+ parla:el=>{const m=S.chat[+el.dataset.i];if(m)parla(m.testo)},
+ musica:()=>salvaSuoni({musica:!MUS.on}),
+ "prova-voce":()=>parla(`${saluto()}${imp().nome?" "+imp().nome:""}. `+T("Sono Stelvio, al suo servizio. Come posso esserle utile?","Sono Stelvio. Come posso aiutarti?")),
+ modo:el=>{S.modo=el.dataset.m||"";renderLogin()},
+ "cambia-utente":()=>{S.utente="";LS.del("utente");S.modo="";renderLogin()},
+ ricarica:()=>location.reload(),
+ "nuovo-invito":async()=>{if(!confirm("Creare un nuovo codice d'invito? Quello vecchio non funzionerà più."))return;try{const j=await api("/api/invito",{});if(S.utenti)S.utenti.codiceInvito=j.codiceInvito;render(true);toast("Nuovo codice creato ✓")}catch(e){toast(e.message)}},
+ "utente-pin":async el=>{if(!confirm(`Reimpostare il PIN di @${el.dataset.u}? Uscirà da tutti i dispositivi e al prossimo accesso sceglierà un PIN nuovo con il codice d'invito.`))return;try{await api("/api/utenti/pin",{id:el.dataset.id});toast("PIN reimpostato ✓");S.utenti=null;caricaUtenti()}catch(e){toast(e.message)}},
+ "utente-elimina":async el=>{const u=el.dataset.u;if(!confirm(`Eliminare @${u} e TUTTI i suoi dati? Non si può annullare.`))return;if((prompt(`Per confermare scrivi il nome utente: ${u}`)||"").trim().toLowerCase()!==u)return toast("Eliminazione annullata");try{await api("/api/utenti/elimina",{id:el.dataset.id});toast("Utente eliminato");S.utenti=null;caricaUtenti()}catch(e){toast(e.message)}},
+ esci:()=>{if(confirm("Uscire da Stelvio su questo dispositivo?"))esci()},
  pin:el=>pinTasto(el.dataset.k)
 };
-document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el)return;const fn=ACT[el.dataset.act];if(!fn)return;if(el.tagName!=="A"||el.dataset.act!=="cal-ok")e.preventDefault();fn(el,e)});
+document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el)return;const fn=ACT[el.dataset.act];if(!fn)return;if(el.tagName!=="A"||el.dataset.act!=="cal-ok")e.preventDefault();const a=el.dataset.act;if(a==="pin")blip("tap");else if(a==="go")blip("nav");fn(el,e)});
 document.addEventListener("keydown",e=>{if(e.target.id==="cin"&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();invia()}});
-document.addEventListener("input",e=>{if(e.target.id==="cin")autoGrow(e.target);if(e.target.id==="cerca-note"){S.q=e.target.value;const pos=e.target.selectionStart;render(true);const i=$("#cerca-note");if(i){i.focus();i.setSelectionRange(pos,pos)}}});
+document.addEventListener("change",e=>{const t=e.target;if(t&&t.hasAttribute&&t.hasAttribute("data-suono")){const o=raccogli(t.closest("form"));salvaSuoni({sigla:!!o.sigla,tasti:!!o.tasti,musica:!!o.musica,voce:o.voce||"vocali"})}});
+document.addEventListener("input",e=>{if(e.target.id==="cin"){autoGrow(e.target);aggSend()}if(e.target.id==="cerca-note"){S.q=e.target.value;const pos=e.target.selectionStart;render(true);const i=$("#cerca-note");if(i){i.focus();i.setSelectionRange(pos,pos)}}});
 document.addEventListener("focusin",e=>{if(e.target.id==="cin")document.body.classList.add("kb")});
 document.addEventListener("focusout",e=>{if(e.target.id==="cin")setTimeout(()=>document.body.classList.remove("kb"),120);setTimeout(()=>{if(S.dirty&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render(true)},200)});
-$("#foto").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;try{S.foto=await leggiFoto(f);const pv=$("#prev");if(pv)pv.innerHTML=`<div class="prev"><img src="${S.foto}" alt=""><span class="t2">Foto pronta: scrivi cosa farne o invia.</span><button class="x" data-act="foto-togli">×</button></div>`}catch(err){toast(err.message)}});
+$("#foto").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;try{S.foto=await leggiFoto(f);const pv=$("#prev");if(pv)pv.innerHTML=prevHTML();aggSend()}catch(err){toast(err.message)}});
 function copia(v){const ok=()=>toast("Copiato ✓");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(ok,()=>fallback());else fallback();
  function fallback(){const t=document.createElement("textarea");t.value=v;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();try{document.execCommand("copy");ok()}catch(e){prompt("Copia questo:",v)}t.remove()}}
 
@@ -721,47 +826,216 @@ async function attivaNotifiche(){
 async function rinnovaIscrizione(){try{if(!("serviceWorker"in navigator)||!("Notification"in window)||Notification.permission!=="granted")return;const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub){await api("/api/push/iscrivi",{sub:sub.toJSON()});LS.set("push",true)}else LS.set("push",false)}catch(e){}}
 
 /* ---------- accesso ---------- */
-const WM='<div class="wm" id="wm"><div class="wm-st">Stelvio</div><div class="wm-rule"><i></i></div><div class="wm-cc">CONCIERGE</div></div>';
-function fitWM(){const w=$("#wm");if(!w)return;const st=w.querySelector(".wm-st"),cc=w.querySelector(".wm-cc");cc.style.letterSpacing="0px";const target=st.getBoundingClientRect().width-6,w0=cc.getBoundingClientRect().width,ls=(target-w0)/8;cc.style.letterSpacing=ls+"px";cc.style.marginRight=(-ls)+"px";cc.style.paddingLeft="3px"}
+const RE_UTENTE=/^[a-z0-9][a-z0-9._-]{2,19}$/,ERR_UTENTE="Nome utente non valido: da 3 a 20 caratteri, lettere senza accenti, numeri, punto o trattino";
+const WM='<div class="wm" id="wm"><div class="wm-st">STELVIO</div><div class="wm-rule"><i></i></div><div class="wm-cc">CONCIERGE</div></div>';
+function fitWM(){const w=$("#wm");if(!w)return;const st=w.querySelector(".wm-st"),cc=w.querySelector(".wm-cc");cc.style.letterSpacing="0px";cc.style.paddingLeft="0px";const target=st.getBoundingClientRect().width,w0=cc.getBoundingClientRect().width,ls=Math.max(0,(target-w0)/10);cc.style.letterSpacing=ls+"px";cc.style.paddingLeft=ls+"px"}
+function fitWMpoi(){fitWM();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitWM)}
 const installHint=()=>isIOS&&!standalone()?`<div class="hint">📲 <b>Consiglio:</b> in Safari tocca <b>Condividi</b> → <b>Aggiungi alla schermata Home</b>. Così Stelvio diventa un'app con icona, notifiche e Siri.</div>`:"";
+const campiPin='<div class="two"><label class="f"><span>Scegli un PIN (6 cifre)</span><input name="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" required></label><label class="f"><span>Ripeti il PIN</span><input name="pin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" required></label></div>';
+const campoUtente=(lbl,hint)=>`<label class="f"><span>${lbl}</span><input name="utente" required autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" placeholder="Es. manuel, anna.r" autocomplete="username"><small>${hint}</small></label>`;
+const campiNome='<label class="f"><span>Come vuoi che Stelvio ti chiami?</span><input name="nome" maxlength="40" placeholder="Es. Manuel, Signor Rossi"></label><div class="seg"><label><input type="radio" name="tono" value="lei" checked><span>Mi dia del Lei</span></label><label><input type="radio" name="tono" value="tu"><span>Dammi del tu</span></label></div>';
 function renderLogin(){
- const app=$("#app");
- if(S.pub===undefined){app.innerHTML=`<div class="login"><div class="badge"><img src="/public/owl-512.webp" alt=""></div>${WM}<div class="spin"></div></div>`;fitWM();
-  api("/api/pubblico").then(j=>{S.pub=j;renderLogin()}).catch(()=>{app.innerHTML=`<div class="login"><div class="badge"><img src="/public/owl-512.webp" alt=""></div>${WM}<p class="sub">Non riesco a contattare Stelvio. Controlla la connessione e riprova.</p><button class="btn" onclick="location.reload()">Riprova</button></div>`;fitWM()});return}
- if(S.pub.attivato){S.pin="";app.innerHTML=`<div class="login"><div class="badge"><img src="/public/owl-512.webp" alt=""></div>${WM}<div class="pin-t">Inserisci il PIN</div><div class="dots" id="dots">${"<i></i>".repeat(6)}</div><div class="err" id="perr"></div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-act="pin" data-k="${n}">${n}</button>`).join("")}<button class="nb" disabled></button><button data-act="pin" data-k="0">0</button><button class="nb" data-act="pin" data-k="del">⌫</button></div>${installHint()}</div>`}
- else app.innerHTML=`<div class="login"><div class="badge"><img src="/public/owl-512.webp" alt=""></div>${WM}<p class="sub" style="max-width:360px">Ciao! Attiviamo il tuo maggiordomo personale: serve un minuto.</p>
- <form class="att card pad" data-form="attiva" autocomplete="off">${S.pub.codiceRichiesto?'<label class="f"><span>Codice di attivazione</span><input name="codice" required autocapitalize="characters" spellcheck="false" placeholder="Te l\'ha dato Claude"></label>':""}
- <label class="f"><span>Come vuoi che Stelvio ti chiami?</span><input name="nome" maxlength="40" placeholder="Es. Manuel, Signor Rossi"></label>
- <div class="seg"><label><input type="radio" name="tono" value="lei" checked><span>Mi dia del Lei</span></label><label><input type="radio" name="tono" value="tu"><span>Dammi del tu</span></label></div>
- <div class="two"><label class="f"><span>Scegli un PIN (6 cifre)</span><input name="pin" type="password" inputmode="numeric" maxlength="6" required></label><label class="f"><span>Ripeti il PIN</span><input name="pin2" type="password" inputmode="numeric" maxlength="6" required></label></div>
- <div class="err"></div><button class="btn block" style="margin-top:6px">Attiva Stelvio</button></form>${installHint()}</div>`;
- fitWM()}
+ const app=$("#app"),top=reactor("lg")+WM;caricaSigla();
+ const fine=h=>{app.innerHTML=`<div class="login">${top}${h}</div>`;fitWMpoi()};
+ if(S.pub===undefined){fine('<div class="spin"></div>');
+  api("/api/pubblico").then(j=>{S.pub=j;renderLogin()}).catch(()=>fine('<p class="sub">Non riesco a contattare Stelvio. Controlla la connessione e riprova.</p><button class="btn" data-act="ricarica">Riprova</button>'));return}
+ const P=S.pub;
+ if(!P.attivato)return fine(`<p class="sub" style="max-width:360px">Ciao! Attiviamo il tuo maggiordomo personale: serve un minuto.</p>
+ <form class="att card pad" data-form="attiva" autocomplete="off">${P.codiceRichiesto?'<label class="f"><span>Codice di attivazione</span><input name="codice" required autocapitalize="characters" spellcheck="false" placeholder="Te l\'ha dato Claude"></label>':""}
+ ${campoUtente("Scegli il tuo nome utente","Serve per entrare da ogni dispositivo. Sarai l'amministratore: potrai invitare fino a "+(P.max-1)+" persone.")}${campiNome}${campiPin}
+ <div class="err"></div><button class="btn block" style="margin-top:6px">Attiva Stelvio</button></form>${installHint()}`);
+ if(S.modo==="registra")return fine(`<p class="sub">Nuovo utente · ${P.posti} ${P.posti===1?"posto libero":"posti liberi"} su ${P.max}</p>
+ ${P.posti>0?`<form class="att card pad" data-form="registra" autocomplete="off"><label class="f"><span>Codice d'invito</span><input name="codice" required autocapitalize="characters" spellcheck="false" placeholder="Es. ABCD-EFGH"><small>Te lo dà chi gestisce Stelvio.</small></label>
+ ${campoUtente("Scegli il tuo nome utente","Da 3 a 20 caratteri: lettere senza accenti, numeri, punto o trattino. Serve per entrare da ogni dispositivo.")}${campiNome}${campiPin}
+ <div class="err"></div><button class="btn block" style="margin-top:6px">Crea il mio utente</button></form>`:'<p class="sub">Tutti i posti sono occupati: chiedi a chi gestisce Stelvio.</p>'}
+ <div class="lnks"><button class="lnk" data-act="modo" data-m="">Ho già un utente: entra</button></div>`);
+ if(S.modo==="nuovopin"&&S.np)return fine(`<p class="sub" style="max-width:360px">Imposta un nuovo PIN per <b>@${esc(S.np.utente)}</b></p>
+ <form class="att card pad" data-form="nuovopin" autocomplete="off"><label class="f"><span>${S.np.admin?"Codice di attivazione":"Codice d'invito"}</span><input name="codice" required autocapitalize="characters" spellcheck="false"><small>${S.np.admin?"È il codice STELVIO_CODICE impostato sul server (Railway → Variables).":"Te lo dà chi gestisce Stelvio."}</small></label>${campiPin}
+ <div class="err"></div><button class="btn block" style="margin-top:6px">Salva il PIN ed entra</button></form>
+ <div class="lnks"><button class="lnk" data-act="modo" data-m="">Annulla</button></div>`);
+ if(S.utente){S.pin="";return fine(`<div class="who">Accesso · <b>@${esc(S.utente)}</b></div><div class="pin-t">Inserisci il PIN</div><div class="dots" id="dots">${"<i></i>".repeat(6)}</div><div class="err" id="perr"></div><div class="keypad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-act="pin" data-k="${n}">${n}</button>`).join("")}<button class="nb" disabled></button><button data-act="pin" data-k="0">0</button><button class="nb" data-act="pin" data-k="del" aria-label="Cancella">⌫</button></div>
+ <div class="lnks"><button class="lnk" data-act="cambia-utente">Non sei @${esc(S.utente)}? Cambia utente</button></div>${installHint()}`)}
+ fine(`<form class="att card pad" data-form="utente" autocomplete="off" style="margin-top:22px"><label class="f"><span>Nome utente</span><input name="u" required autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" placeholder="Es. manuel" autocomplete="username"></label><div class="err"></div><button class="btn block">Avanti</button></form>
+ <div class="lnks">${P.posti>0?'<button class="lnk" data-act="modo" data-m="registra">Sono nuovo: ho un codice d\'invito</button>':""}</div>${installHint()}`)}
+async function nuovoAccesso(f,path,corpo){const o=raccogli(f),e=f.querySelector(".err");e.textContent="";
+ if(o.utente!==undefined&&!RE_UTENTE.test(String(o.utente).trim().toLowerCase()))return e.textContent=ERR_UTENTE;
+ if(!/^\d{6}$/.test(o.pin))return e.textContent="Il PIN deve avere 6 cifre";if(o.pin!==o.pin2)return e.textContent="I due PIN non coincidono";
+ const b=f.querySelector("button:not([type=button])");b.disabled=true;
+ try{const j=await api(path,Object.assign(corpo(o),{device:navigator.userAgent.slice(0,80)}));accesso(j)}catch(err){e.textContent=err.message;blip("err")}finally{b.disabled=false}}
 async function pinTasto(k){
  if(k==="del")S.pin=S.pin.slice(0,-1);else if(S.pin.length<6)S.pin+=k;
  const d=$("#dots");if(d)[...d.children].forEach((x,i)=>x.classList.toggle("on",i<S.pin.length));
  if(S.pin.length===6){const pin=S.pin;S.pin="";
-  try{const j=await api("/api/entra",{pin,device:navigator.userAgent.slice(0,80)});accesso(j)}
-  catch(e){const p=$("#perr");if(p)p.textContent=e.message;if(d){d.classList.add("shake");setTimeout(()=>{d.classList.remove("shake");[...d.children].forEach(x=>x.classList.remove("on"))},420)}}}}
-function accesso(j){TOKEN=j.token;LS.set("token",TOKEN);if(j.epoch&&j.epoch!==S.epoch){S.items=new Map();S.seq=0}S.epoch=j.epoch||S.epoch;S.pub=undefined;$("#app").innerHTML="";avvio()}
-async function esci(scaduta){if(!scaduta){try{await api("/api/esci",{})}catch(e){}}TOKEN="";LS.del("token");LS.del("cache");S.items=new Map();S.seq=0;S.stato=null;S.chat=[];S.chatOk=false;S.imp=null;S.msg=null;S.pub=undefined;closeSheet(true);$("#app").innerHTML="";renderLogin()}
+  try{const j=await api("/api/entra",{utente:S.utente,pin,device:navigator.userAgent.slice(0,80)});accesso(j)}
+  catch(e){if(e.data&&e.data.nuovoPin){S.np={utente:S.utente,admin:!!e.data.admin};S.modo="nuovopin";renderLogin();return}
+   blip("err");const p=$("#perr");if(p)p.textContent=e.message;if(d){d.classList.add("shake");setTimeout(()=>{d.classList.remove("shake");[...d.children].forEach(x=>x.classList.remove("on"))},420)}}}}
+function accesso(j){TOKEN=j.token;LS.set("token",TOKEN);if(j.utente){S.utente=j.utente;LS.set("utente",j.utente)}
+ // dati di un altro utente sul telefono: si riparte da zero
+ LS.del("cache");S.items=new Map();S.seq=0;S.chat=[];S.chatOk=false;S.msg=null;S.imp=null;S.utenti=null;S.ultimo=null;
+ S.epoch=j.epoch||"";S.pub=undefined;S.modo="";S.np=null;$("#app").innerHTML="";try{history.replaceState(null,"","#oggi")}catch(e){}boot(true);suonaSigla();avvio()}
+async function esci(scaduta){
+ if(!scaduta){let endpoint;try{const reg="serviceWorker"in navigator&&await navigator.serviceWorker.getRegistration();const sub=reg&&reg.pushManager&&await reg.pushManager.getSubscription();if(sub)endpoint=sub.endpoint}catch(e){}try{await api("/api/esci",endpoint?{endpoint}:{})}catch(e){}}
+ if(S.rec)fermaRec(true);musicaOff();try{speechSynthesis.cancel()}catch(e){}
+ TOKEN="";LS.del("token");LS.del("cache");LS.del("push");S.items=new Map();S.seq=0;S.stato=null;S.chat=[];S.chatOk=false;S.imp=null;S.msg=null;S.utenti=null;S.ultimo=null;S.pub=undefined;S.modo="";closeSheet(true);$("#app").innerHTML="";renderLogin()}
 
 /* ---------- aggiornamenti dell'app ---------- */
 let checking=false;
-async function checkVersion(){if(checking||document.hidden)return;checking=true;try{const r=await fetch("/version.json?t="+Date.now(),{cache:"no-store"});const v=await r.json();if(v&&v.version&&v.version!==APP_VERSION){const busy=$("#sheet").classList.contains("on")||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));if(busy)S.reloadDopo=true;else location.reload()}}catch(e){}finally{checking=false}}
+async function checkVersion(){if(checking||document.hidden)return;checking=true;try{const r=await fetch("/version.json?t="+Date.now(),{cache:"no-store"});const v=await r.json();if(v&&v.version&&v.version!==APP_VERSION){const busy=!!S.rec||$("#sheet").classList.contains("on")||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));if(busy)S.reloadDopo=true;else location.reload()}}catch(e){}finally{checking=false}}
 if("serviceWorker"in navigator){navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{})}).catch(()=>{});
  navigator.serviceWorker.addEventListener("message",e=>{const d=e.data||{};if(d.tipo==="push"){sync();S.msg=null}if(d.tipo==="apri"&&d.url){const h=new URL(d.url,location.href).hash;if(h)location.hash=h}})}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){sync();checkVersion();if(S.route==="stelvio"){S.chatOk&&caricaChat()}}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(S.rec)fermaRec(true);if(AC&&AC.state==="running")AC.suspend().catch(()=>{})}else{if(AC&&MUS.on)AC.resume().catch(()=>{});sync();checkVersion();if(S.route==="stelvio"){S.chatOk&&caricaChat()}}});
 window.addEventListener("online",()=>{renderBanner();sync()});window.addEventListener("offline",renderBanner);
 setInterval(()=>{if(!document.hidden)sync()},20000);
 setInterval(checkVersion,60000);
 setInterval(()=>{if(!document.hidden&&TOKEN&&["oggi","medicine"].includes(S.route))render()},60000);
+
+/* ---------- suoni, musica e voce ---------- */
+const DEF_SUONI={sigla:true,tasti:true,voce:"vocali",musica:false};
+const pref=()=>Object.assign({},DEF_SUONI,LS.get("suoni",{}),(S.stato&&S.stato.impostazioni&&S.stato.impostazioni.suoni)||{});
+function salvaPref(){const s=S.stato&&S.stato.impostazioni&&S.stato.impostazioni.suoni;if(s)LS.set("suoni",s)}
+async function salvaSuoni(p){const nuovo=Object.assign(pref(),p);LS.set("suoni",nuovo);if(S.stato&&S.stato.impostazioni)S.stato.impostazioni.suoni=nuovo;
+ if("musica"in p){if(p.musica&&!MUS.on)musicaOn();else if(!p.musica&&MUS.on)musicaOff()}
+ try{const j=await api("/api/impostazioni",{suoni:nuovo});if(j.stato){S.stato=j.stato;salvaPref()}}catch(e){toast(e.message)}}
+let AC=null;
+function ac(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}if(AC.state!=="running"&&AC.state!=="closed")AC.resume().catch(()=>{});return AC}catch(e){return null}}
+const decodifica=(c,b)=>new Promise((res,rej)=>{try{const p=c.decodeAudioData(b,res,rej);if(p&&p.then)p.then(res,rej)}catch(e){rej(e)}});
+let sbloccato=false;
+// iPhone: l'audio parte solo dopo un tocco; al primo tocco si sblocca tutto
+function sblocca(e){if(AC&&AC.state!=="running")AC.resume().catch(()=>{});if(sbloccato)return;sbloccato=true;ac();
+ try{if("speechSynthesis"in window){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}}catch(er){}
+ const sulTasto=e&&e.target&&e.target.closest&&e.target.closest('[data-act="musica"]');
+ if(TOKEN&&pref().musica&&!MUS.on&&!sulTasto)musicaOn()}
+document.addEventListener("pointerdown",sblocca,{capture:true,passive:true});
+function blip(tipo){if(!pref().tasti)return;const c=AC;if(!c||c.state!=="running")return;const t=c.currentTime+.005;
+ const nota=(f,dt,d,g,f2,ty)=>{const o=c.createOscillator(),v=c.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t+dt);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dt+d);v.gain.setValueAtTime(.0001,t+dt);v.gain.exponentialRampToValueAtTime(g,t+dt+.01);v.gain.exponentialRampToValueAtTime(.0001,t+dt+d);o.connect(v);v.connect(c.destination);o.start(t+dt);o.stop(t+dt+d+.03)};
+ if(tipo==="tap")nota(1650,0,.05,.03,1250);
+ else if(tipo==="nav")nota(1250,0,.045,.02,1550);
+ else if(tipo==="ok"){nota(880,0,.09,.04);nota(1320,.07,.15,.04)}
+ else if(tipo==="err")nota(240,0,.2,.05,170,"triangle");
+ else if(tipo==="rec"){nota(660,0,.08,.045);nota(990,.08,.12,.045)}
+ else if(tipo==="stop"){nota(990,0,.08,.045);nota(660,.08,.12,.045)}
+ else if(tipo==="msg"){nota(1046.5,0,.25,.035);nota(1568,.09,.32,.03)}}
+let SIGLA=null;
+function caricaSigla(){if(SIGLA||!pref().sigla)return;const c=ac();if(!c)return;SIGLA=fetch("/public/sigla.m4a").then(r=>r.arrayBuffer()).then(b=>decodifica(c,b)).catch(()=>null)}
+async function suonaSigla(){if(!pref().sigla)return;const c=AC;if(!c)return;if(c.state!=="running"){try{await c.resume()}catch(e){}}if(c.state!=="running")return;caricaSigla();const b=await SIGLA;if(!b)return;const s=c.createBufferSource(),g=c.createGain();g.gain.value=.85;s.buffer=b;s.connect(g);g.connect(c.destination);s.start()}
+const MUS={on:false,buf:null,src:null,g:null},MUSV=.2;
+async function musicaOn(){const c=ac();if(!c)return;MUS.on=true;aggMus();
+ try{if(!MUS.buf)MUS.buf=await fetch("/public/sottofondo.m4a").then(r=>r.arrayBuffer()).then(b=>decodifica(c,b))}catch(e){MUS.on=false;aggMus();return toast("Musica non disponibile")}
+ if(!MUS.on||MUS.src)return;
+ const s=c.createBufferSource(),g=c.createGain();s.buffer=MUS.buf;s.loop=true;s.loopStart=.1;s.loopEnd=Math.min(32.1,MUS.buf.duration);g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(S.rec?0:MUSV,c.currentTime+1.5);s.connect(g);g.connect(c.destination);s.start(0,.1);MUS.src=s;MUS.g=g}
+function musicaOff(){MUS.on=false;aggMus();const c=AC,s=MUS.src,g=MUS.g;MUS.src=null;MUS.g=null;if(!c||!s)return;try{g.gain.cancelScheduledValues(c.currentTime);g.gain.setValueAtTime(g.gain.value,c.currentTime);g.gain.linearRampToValueAtTime(0,c.currentTime+.6);s.stop(c.currentTime+.7)}catch(e){}}
+function musicaVol(v,d){const c=AC,g=MUS.g;if(!c||!g)return;try{g.gain.cancelScheduledValues(c.currentTime);g.gain.setValueAtTime(g.gain.value,c.currentTime);g.gain.linearRampToValueAtTime(v,c.currentTime+(d||.4))}catch(e){}}
+function musicaPausa(si){if(MUS.on)musicaVol(si?0:MUSV,si?.25:.8)}
+const musBtn=()=>`<button class="hud-mus${MUS.on?" on":""}" data-act="musica" aria-label="Musica di sottofondo">♪ ${MUS.on?"ON":"OFF"}</button>`;
+function aggMus(){document.querySelectorAll(".hud-mus").forEach(b=>{b.classList.toggle("on",MUS.on);b.textContent="♪ "+(MUS.on?"ON":"OFF")})}
+let VOCE=null;
+function scegliVoce(){if(!("speechSynthesis"in window))return null;const vs=speechSynthesis.getVoices().filter(v=>/^it([-_]|$)/i.test(v.lang));if(!vs.length)return null;
+ for(const n of["Luca","Cosimo","Diego","Paolo","Riccardo","Giorgio","Google italiano","Alice","Federica","Emma"]){const v=vs.find(x=>x.name.includes(n)&&/premium|enhanced|miglior/i.test(x.name))||vs.find(x=>x.name.includes(n));if(v)return v}
+ return vs.find(v=>v.localService)||vs[0]}
+if("speechSynthesis"in window){VOCE=scegliVoce();try{speechSynthesis.addEventListener("voiceschanged",()=>{VOCE=scegliVoce()})}catch(e){}}
+const perVoce=t=>String(t||"").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu,"").replace(/[«»"*_#•]/g,"").replace(/\s+/g," ").trim();
+function parla(t){if(!("speechSynthesis"in window))return;const x=perVoce(t);if(!x)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang="it-IT";if(!VOCE)VOCE=scegliVoce();if(VOCE)u.voice=VOCE;u.rate=1.02;u.pitch=.95;u.onstart=()=>musicaVol(.05,.3);u.onend=u.onerror=()=>musicaPausa(false);speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- vocali: registra, converte in WAV 16 kHz e li manda al server ---------- */
+const MAXREC=120;
+async function avviaRec(){
+ if(S.rec)return;
+ if(!(S.stato&&S.stato.vocali))return toast("I vocali non sono attivi: usa il microfono della tastiera",4000);
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)return toast("Questo telefono non registra dall'app: usa il microfono 🎙️ della tastiera",4500);
+ const c=ac();
+ try{speechSynthesis.cancel()}catch(e){}
+ let stream;
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+ catch(e){return toast(e&&(e.name==="NotAllowedError"||e.name==="SecurityError")?"Microfono non consentito: Impostazioni iPhone → Safari → Microfono, poi riapri Stelvio e tocca Consenti":"Non riesco ad aprire il microfono",5500)}
+ const tipo=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||"";
+ let mr;try{mr=new MediaRecorder(stream,tipo?{mimeType:tipo}:undefined)}catch(e){stream.getTracks().forEach(t=>t.stop());return toast("Registrazione non disponibile su questo telefono",4000)}
+ const R={stream,mr,chunks:[],t0:Date.now(),annulla:false,raf:0,src:null,an:null,fatto:false};
+ mr.ondataavailable=e=>{if(e.data&&e.data.size)R.chunks.push(e.data)};
+ mr.onstop=()=>fineRec(R);
+ mr.start(250);
+ S.rec=R;musicaPausa(true);blip("rec");
+ const comp=$("#composer");if(comp)comp.innerHTML=composerHTML();
+ if(c){try{R.src=c.createMediaStreamSource(stream);R.an=c.createAnalyser();R.an.fftSize=1024;R.src.connect(R.an)}catch(e){}}
+ const lv=[];let last=0;
+ const tick=()=>{if(S.rec!==R)return;const sec=(Date.now()-R.t0)/1000;const el=$("#rect");if(el)el.textContent=Math.floor(sec/60)+":"+pad(Math.floor(sec%60));
+  if(sec>=MAXREC){fermaRec(false);return}
+  const now=performance.now();
+  if(R.an&&now-last>60){last=now;const d=new Uint8Array(R.an.fftSize);R.an.getByteTimeDomainData(d);let q=0;for(let k=0;k<d.length;k++){const x=(d[k]-128)/128;q+=x*x}
+   lv.push(Math.min(1,Math.sqrt(q/d.length)*5));if(lv.length>28)lv.shift();
+   const bars=$("#lv");if(bars){const ch=bars.children,off=28-lv.length;for(let k=0;k<ch.length;k++){const v=lv[k-off];ch[k].style.height=(v==null?4:4+v*24)+"px"}}}
+  R.raf=requestAnimationFrame(tick)};
+ R.raf=requestAnimationFrame(tick)}
+function fermaRec(annulla){const R=S.rec;if(!R)return;R.annulla=!!annulla;cancelAnimationFrame(R.raf);try{if(R.mr.state!=="inactive")R.mr.stop();else fineRec(R)}catch(e){fineRec(R)}}
+async function fineRec(R){
+ if(R.fatto)return;R.fatto=true;
+ try{R.stream.getTracks().forEach(t=>t.stop())}catch(e){}
+ try{if(R.src)R.src.disconnect()}catch(e){}
+ if(S.rec===R)S.rec=null;
+ const dur=(Date.now()-R.t0)/1000,comp=$("#composer");if(comp)comp.innerHTML=composerHTML();
+ if(R.annulla){blip("stop");musicaPausa(false);return}
+ if(dur<.7||!R.chunks.length){toast("Vocale troppo corto: tocca 🎙️, parla e poi ➤");musicaPausa(false);return}
+ blip("stop");
+ const pend={ruolo:"utente",testo:"",ts:Date.now(),info:{fonte:"vocale",attesa:true}};
+ S.chat.push(pend);S.typing=true;renderMsgs();
+ const togli=()=>{const i=S.chat.indexOf(pend);if(i>=0)S.chat.splice(i,1);S.typing=false;renderMsgs()};
+ try{
+  const wav=await aWav16k(new Blob(R.chunks,{type:R.mr.mimeType||R.chunks[0].type||"audio/mp4"}));
+  const r=await fetch("/api/vocale",{method:"POST",headers:{Authorization:"Bearer "+TOKEN,"Content-Type":"audio/wav","X-Stelvio":"1"},body:wav});
+  let j={};try{j=await r.json()}catch(e){}
+  if(r.status===401){togli();esci(true);return}
+  if(!r.ok){togli();toast(j.error||"Vocale non riuscito",4500);blip("err");return}
+  pend.testo=j.trascrizione;delete pend.info.attesa;
+  S.chat.push({ruolo:"stelvio",testo:j.risposta,ts:Date.now(),info:{fonte:"vocale",azioni:j.azioni,via:j.via}});
+  if(j.stato)S.stato=j.stato;S.typing=false;renderMsgs();blip("msg");
+  if(pref().voce!=="mai")parla(j.risposta);
+  sync()}
+ catch(e){togli();toast(navigator.onLine?(e.message||"Vocale non riuscito"):"Sei offline: il vocale non è partito",4500)}
+ finally{musicaPausa(false)}}
+async function aWav16k(blob){
+ const c=ac();if(!c)throw new Error("Audio non supportato da questo browser");
+ const buf=await decodifica(c,await blob.arrayBuffer());
+ let pcm;
+ try{const off=new OfflineAudioContext(1,Math.max(1,Math.ceil(buf.duration*16000)),16000);const s=off.createBufferSource();s.buffer=buf;s.connect(off.destination);s.start();pcm=(await off.startRendering()).getChannelData(0)}
+ catch(e){pcm=ricampiona(buf,16000)}
+ let pk=0;for(let i=0;i<pcm.length;i++){const a=Math.abs(pcm[i]);if(a>pk)pk=a}
+ if(pk>.002&&pk<.5){const g=Math.min(8,.5/pk);for(let i=0;i<pcm.length;i++)pcm[i]*=g}
+ return wav16(pcm,16000)}
+function ricampiona(buf,sr){
+ const n=buf.numberOfChannels,len=buf.length,src=new Float32Array(len);
+ for(let ch=0;ch<n;ch++){const d=buf.getChannelData(ch);for(let i=0;i<len;i++)src[i]+=d[i]/n}
+ const k=buf.sampleRate/sr,out=new Float32Array(Math.floor(len/k)),w=Math.max(1,Math.round(k))>>1;
+ for(let i=0;i<out.length;i++){const a=Math.floor(i*k);let s=0,m=0;for(let j=a-w;j<=a+w;j++)if(j>=0&&j<len){s+=src[j];m++}out[i]=m?s/m:0}
+ return out}
+function wav16(pcm,sr){
+ const n=pcm.length,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,pcm[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}
+ return new Blob([b],{type:"audio/wav"})}
+
+/* ---------- grafica HUD ---------- */
+function reactor(sz,img){return`<div class="reactor r-${sz}"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="71" fill="none" stroke="rgba(92,225,255,.35)" stroke-width="1"/><g class="r1"><circle cx="100" cy="100" r="96" fill="none" stroke="rgba(92,225,255,.6)" stroke-width="1.3" stroke-dasharray="2 6"/></g><g class="r2"><circle cx="100" cy="100" r="87" fill="none" stroke="#F2C14E" stroke-width="3" stroke-linecap="round" stroke-dasharray="92 90.2" opacity=".9"/></g><g class="r3"><circle cx="100" cy="100" r="79" fill="none" stroke="#C8102E" stroke-width="2.2" stroke-dasharray="20 11.025"/></g></svg><img src="${img||"/public/owl-512.webp"}" alt=""></div>`}
+function clockHTML(){const p=parts(Date.now());return`${pad(p.hh)}<span class="cl">:</span>${pad(p.mm)}`}
+setInterval(()=>{const c=$("#clk");if(c)c.innerHTML=clockHTML()},5000);
+function heroStats(nOggi){const t=today(),ds=dosi(t),dp=ds.filter(x=>x.presa).length;
+ return`<div class="stats"><button class="stat" data-act="go" data-to="agenda"><b>${nOggi}</b><span>Oggi</span></button><button class="stat" data-act="go" data-to="medicine"><b>${ds.length?dp+"/"+ds.length:"—"}</b><span>Medicine</span></button><button class="stat" data-act="go" data-to="ricordare"><b>${aperti().length}</b><span>Ricordare</span></button><button class="stat" data-act="go" data-to="scadenze"><b>${scadenze(30).length}</b><span>Scadenze</span></button></div>`}
+function boot(full){
+ if($("#boot"))return;
+ try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return}catch(e){}
+ if(!full){try{if(sessionStorage.getItem("st_boot"))return}catch(e){}}
+ try{sessionStorage.setItem("st_boot","1")}catch(e){}
+ const righe=full?["Avvio dei sistemi",S.utente?"Utente @"+S.utente:"Utente","Agenda, promemoria e medicine","Voce, foto e Siri","Stelvio è pronto"]:[];
+ const dur=full?3.2:1.2,el=document.createElement("div");el.id="boot";
+ el.innerHTML=`${reactor("xl")}<div class="boot-wm">STELVIO</div><div class="boot-cc">CONCIERGE</div>${righe.length?`<div class="boot-lines">${righe.map((r,i)=>`<div style="animation-delay:${(.5+i*.45).toFixed(2)}s">› ${esc(r)}${i<righe.length-1?" <b>OK</b>":""}</div>`).join("")}</div>`:""}<div class="boot-bar" style="--dur:${dur}s"><i></i></div>${full?'<div class="boot-skip">Tocca per entrare</div>':""}`;
+ document.body.appendChild(el);
+ let via=false;const fuori=()=>{if(via)return;via=true;el.classList.add("out");setTimeout(()=>el.remove(),600)};
+ el.addEventListener("click",fuori);setTimeout(fuori,dur*1000+200)}
 
 /* ---------- avvio ---------- */
 async function avvio(){
  S.route=location.hash.slice(1)||"oggi";
  if(!TOKEN)return renderLogin();
  loadCache();S.lastSync=LS.get("lastSync",0);
- render(true);onRoute();
+ boot(false);render(true);onRoute();
  await sync(!S.seq);
  rinnovaIscrizione();
  api("/api/messaggi").then(j=>{S.msg=j.messaggi;S.ultimo=j.messaggi.find(x=>x.tipo==="bollettino")||j.messaggi[0];if(S.route==="oggi")render()}).catch(()=>{})}

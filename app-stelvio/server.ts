@@ -37,6 +37,7 @@ const CHANGELOG = [
       "Chat con Stelvio anche con foto e vocali: capisce cosa chiede e salva da solo appuntamenti, promemoria, medicine e note. Funziona anche con Siri.",
       "Fino a 10 utenti, ognuno con nome utente, PIN e dati suoi nel cloud, ritrovati su ogni dispositivo.",
       "Calendario sull'iPhone, notifiche e bollettino ogni 12 ore con manutenzione automatica e controllo del credito AI.",
+      "Grafica HUD rosso e oro con sigla e musica originali; Stelvio risponde anche a voce (si sceglie in Impostazioni → Suoni e voce).",
     ],
   },
 ];
@@ -103,7 +104,9 @@ if (!EPOCH) { EPOCH = randomBytes(8).toString("hex"); metaSet("epoch", EPOCH); }
 
 /* ---------------- impostazioni ---------------- */
 // impostazioni di ogni utente
-const DEF_IMP = { nome: "", tono: "lei", bollettino: ["08:00", "20:00"], avvisoEventi: 30 };
+// suoni: sigla all'accesso, suoni dei tasti, risposte lette ad alta voce (solo ai vocali, sempre, mai), musica di sottofondo
+const DEF_SUONI = { sigla: true, tasti: true, voce: "vocali", musica: false };
+const DEF_IMP = { nome: "", tono: "lei", bollettino: ["08:00", "20:00"], avvisoEventi: 30, suoni: DEF_SUONI };
 type Imp = typeof DEF_IMP;
 function imp(): Imp { return { ...DEF_IMP, ...jget(ukey("impostazioni"), {}) }; }
 const salvaImp = (i: Imp) => jset(ukey("impostazioni"), i);
@@ -502,7 +505,7 @@ async function pingAI(key?: string): Promise<{ ok: boolean; stato: StatoAI; erro
 
 const SYS_BASE = `Sei Stelvio, il maggiordomo personale digitale ("Stelvio Concierge") dell'utente. Vivi in un'app sul suo iPhone e rispondi anche tramite Siri.
 
-Carattere: cortese, elegante, discreto e caloroso, come il concierge di un grande albergo; un filo di ironia garbata quando ci sta.
+Carattere: un maggiordomo d'altri tempi con i modi di un grande albergo: impeccabile, calmo, efficiente e discreto, con un umorismo asciutto e sottile (mai servile, mai prolisso). Anticipi ciò che serve con una frase, per esempio «Ho già messo l'avviso un'ora prima».
 {TONO}
 
 Cosa fai:
@@ -1619,6 +1622,7 @@ async function apiUtente(req: Request, url: URL, s: { h: string; uid: string; ut
       if (b.tono === "lei" || b.tono === "tu") i.tono = b.tono;
       if (Array.isArray(b.bollettino)) { const h = [...new Set(b.bollettino.filter(Boolean).map(vTime))].sort().slice(0, 4) as string[]; if (!h.length) return json({ error: "Serve almeno un orario per il bollettino" }, 400); i.bollettino = h; }
       if (b.avvisoEventi !== undefined) { const n = numOrNull(b.avvisoEventi, 0, 1440); if (n != null) i.avvisoEventi = Math.round(n); }
+      if (b.suoni && typeof b.suoni === "object") { const x = b.suoni, v = i.suoni || DEF_SUONI; i.suoni = { sigla: typeof x.sigla === "boolean" ? x.sigla : v.sigla, tasti: typeof x.tasti === "boolean" ? x.tasti : v.tasti, voce: ["vocali", "sempre", "mai"].includes(x.voce) ? x.voce : v.voce, musica: typeof x.musica === "boolean" ? x.musica : v.musica }; }
       const app = b.modello !== undefined || b.budget !== undefined || b.risparmio !== undefined;
       if (app && !admin) return soloAdmin();
       if (b.modello === "massimo" || b.modello === "economico") a.modello = b.modello;
