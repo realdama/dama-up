@@ -13,7 +13,7 @@ export async function api(p, corpo) {
 }
 const CASSA = "alfanauti.dati";
 export const daCopia = () => { try { return JSON.parse(localStorage.getItem(CASSA) || "null"); } catch { return null; } };
-export function inCopia(d) { try { if (d?.io) { const { plancia, garage, ...x } = d; localStorage.setItem(CASSA, JSON.stringify({ ...x, garage: [], copia: 1 })); } else localStorage.removeItem(CASSA); } catch {} }
+export function inCopia(d) { try { if (d) { const { plancia, garage, messaggi, ...x } = d; localStorage.setItem(CASSA, JSON.stringify({ ...x, messaggi: [], garage: [], copia: 1 })); } else localStorage.removeItem(CASSA); } catch {} }
 export const memo = (k, v) => { try { if (v === undefined) return localStorage.getItem("alfanauti." + k); localStorage.setItem("alfanauti." + k, v); } catch {} return null; };
 
 export const eur = (n) => (n == null ? "" : new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n));

@@ -273,10 +273,10 @@ const LIBERE: Record<string, Az> = {
   },
   async accesso(b, _u, x) {
     const mail = String(b.email || "").trim().toLowerCase().slice(0, 120);
-    if (bloccato("ip:" + x.ip, 12) || bloccato("u:" + mail, 10)) no("Troppi tentativi. Riprova tra 15 minuti.", 429);
+    if (bloccato("ip:" + x.ip, 12) || bloccato("u:" + mail, mail === "dama" ? 5 : 10)) no("Troppi tentativi. Riprova tra 15 minuti.", 429);
     const u = uno("SELECT * FROM utenti WHERE email=?", mail);
     const ok = await Bun.password.verify(String(b.password || "").slice(0, 200), u?.pass || FINTA).catch(() => false);
-    if (!u || !ok) { conta("ip:" + x.ip); conta("u:" + mail); no("E-mail o password non corrette", 401); }
+    if (!u || !ok) { conta("ip:" + x.ip); conta("u:" + mail); no("Nome utente o password non corretti", 401); }
     fai("DELETE FROM tentativi WHERE k IN (?,?)", "ip:" + x.ip, "u:" + mail);
     return entra(x.req, x.url, u.id);
   },
@@ -570,7 +570,7 @@ setInterval(pulisciFoto, 6 * 3600000);
 setInterval(() => { const n = Date.now(); fai("DELETE FROM tentativi WHERE reset<?", n); fai("DELETE FROM sessioni WHERE scade<?", n); fai("DELETE FROM recuperi WHERE creato<?", n - 14 * DAY); }, 3600000);
 
 /* ---------------- file dell'app ---------------- */
-const TIPI: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/manifest+json", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".txt": "text/plain; charset=utf-8" };
+const TIPI: Record<string, string> = { ".m4a": "audio/mp4", ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/manifest+json", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".txt": "text/plain; charset=utf-8" };
 const FILE = new Map<string, { b: Uint8Array | string; t: string; z?: Uint8Array }>();
 (function carica(d: string, p: string) { for (const f of readdirSync(d).sort()) { const x = join(d, f); if (statSync(x).isDirectory()) carica(x, p + f + "/"); else FILE.set(p + f, { b: readFileSync(x), t: TIPI[extname(f)] || "application/octet-stream" }); } })(PUB, "/");
 const h0 = createHash("sha256"); for (const [k, f] of FILE) { h0.update(k); h0.update(f.b as Uint8Array); } h0.update(readFileSync(import.meta.path));
@@ -578,6 +578,22 @@ const VERSIONE = h0.digest("hex").slice(0, 12);
 for (const [, f] of FILE) if (/javascript|css|html|manifest/.test(f.t)) { f.b = new TextDecoder().decode(f.b as Uint8Array).replaceAll("__VERSIONE__", VERSIONE).replaceAll("__ORIGINE__", Bun.env.RAILWAY_PUBLIC_DOMAIN ? "https://" + Bun.env.RAILWAY_PUBLIC_DOMAIN : ""); f.z = Bun.gzipSync(enc.encode(f.b)); }
 try { JSON.parse(FILE.get("/manifest.json")!.b as string); } catch { console.error("ERRORE: manifest.json non valido"); }
 const FINTA = await Bun.password.hash(randomBytes(12).toString("hex"));
+
+// Amministratore locale. Il nome di accesso non è un indirizzo registrabile.
+// La migrazione non cambia mai credenziali, cariche o tessere già assegnate.
+const improntaDama=Buffer.from(Bun.env.DAMA_BOOT_HASH||"", "base64").toString("utf8");
+if (/^\$2[aby]\$12\$[./a-zA-Z0-9]{53}$/.test(improntaDama) && !metaGet("owner-dama-v1")) {
+  db.transaction(()=>{
+    if (uno("SELECT 1 FROM utenti WHERE lower(email)='dama'")) return;
+    const id=nid(), adesso=Date.now();
+    const ruolo=uno("SELECT 1 FROM utenti WHERE ruolo='presidente'")?"staff":"presidente";
+    fai("INSERT INTO utenti(id,nome,sopra,email,pass,ruolo,invito,creato,visto) VALUES(?,?,?,?,?,?,?,?,?)",id,"Dama","Dama","dama",improntaDama,ruolo,codice(6),adesso,adesso);
+    assicuraTessera({id,ruolo});
+    if (ruolo==="presidente") metaSet("presidente", (Bun.env.CODICE_PRESIDENTE_HASH||"").trim()||"assegnata");
+    metaSet("owner-dama-v1","1"); cambia();
+    console.log("Account amministratore del club pronto",ruolo);
+  })();
+}
 
 function servi(req: Request, p: string) {
   const f = FILE.get(p); if (!f) return null;
@@ -668,7 +684,7 @@ const server = Bun.serve({
   async fetch(req, srv) {
     const url = new URL(req.url), p = url.pathname;
     try {
-      if (p === "/health") return json({ ok: true, versione: VERSIONE, avviato: new Date(STARTED).toISOString() });
+      if (p === "/health") return json({ ok: true, release:"5.3", versione: VERSIONE, avviato: new Date(STARTED).toISOString() });
       if (p === "/version.json") return json({ versione: VERSIONE });
       if (p.startsWith("/api/")) return await api(req, url, srv);
       if (p.startsWith("/media/")) {

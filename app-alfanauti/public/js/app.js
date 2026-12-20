@@ -70,12 +70,12 @@ function testata(r) {
   metti($("#barra"), [["", "home", "Home"], ["tappe", "strada", "Tappe"], ["tessera", "", "Tessera"], ["gadget", "maglia", "Gadget"], ["storia", "storia", "Storia"]].map(([k, i, t]) => `<a href="#/${k}" class="${i ? "" : "start"}" ${TAB[r.k] === k ? 'aria-current="page"' : ""}>${i ? ic(i) : '<img src="/img/medaglione.webp" width="60" height="60" alt="">'}<span>${t}</span></a>`).join(""));
 }
 function foglioDi(r) { // fogli legati a un indirizzo: si chiudono con «indietro»
-  if (!r.foglio) return null; return r.k === "tappe" ? () => V.foglioTappa(r.foglio) : r.k === "gadget" ? () => V.foglioGadget(r.foglio) : () => P.foglioSocio(r.foglio);
+  if (!r.foglio || (S.copia && r.k==="plancia")) return null; return r.k === "tappe" ? () => V.foglioTappa(r.foglio) : r.k === "gadget" ? () => V.foglioGadget(r.foglio) : () => P.foglioSocio(r.foglio);
 }
 function disegna() {
   if (!S.D) return; const r = rotta(), nuova = !ora || ora.id !== r.id, [f, nome] = ROTTE[r.k];
   document.body.classList.toggle("in-home", r.k === ""); document.title = nome ? `${nome} | Alfanauti Club` : "Alfanauti Club";
-  testata(r); const cambiata = metti(vista, f(r.a, r.b), nuova); ora = r;
+  testata(r); const cambiata = metti(vista, S.copia && ["plancia","verifica","messaggi"].includes(r.k) ? '<section class="pag"><h1>Connessione richiesta</h1><p>Appena torni online carico i dati aggiornati.</p><a class="b due" href="#/">Torna al club</a></section>' : f(r.a, r.b), nuova); ora = r;
   $("#rete").hidden = S.rete; if (cambiata) attacca(nuova);
   const g = foglioDi(r); if (g) { if (S.foglio?.r !== r.k + r.foglio) apri(g, r.k + r.foglio); else aggiornaFoglio(); } else if (S.foglio?.r) chiudi(true); else aggiornaFoglio();
 }
@@ -240,7 +240,7 @@ P.collega({ avviso, apri, chiudi, manda, disegna, vai, chiedi, carica });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 (async () => {
   const c = daCopia(), r = rotta(); if (r.k === "accesso" && r.b) S.invito = r.b;
-  if (c) { S.D = c; S.copia = true; S.rete = true; } // subito la copia salvata, poi i dati veri
+  if (c) { S.D = c; S.copia = true; S.rete = navigator.onLine; } // subito la copia salvata, poi i dati veri
   if (r.k === "verifica") cercaTessera(r.a); else if (c) disegna();
   await carica(); ascolta(); await aspetta(0); if (S.D && !ora) disegna();
 })();
