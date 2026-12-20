@@ -278,7 +278,24 @@ textarea{resize:vertical;min-height:90px}
 @keyframes barra{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){.reactor .r1,.reactor .r2,.reactor .r3,.tab.owl .av:before{animation:none}}
 @media (min-width:700px){#view,.composer{max-width:640px;margin:0 auto}.hero{border-radius:0 0 22px 22px}}
-textarea[data-ia]{display:block;width:100%;min-height:96px;font-size:16px;resize:vertical;line-height:1.45}a.btn.block{display:block;white-space:normal}</style>
+textarea[data-ia]{display:block;width:100%;min-height:96px;font-size:16px;resize:vertical;line-height:1.45}a.btn.block{display:block;white-space:normal}.chat-h{gap:7px;background:linear-gradient(115deg,#161420fa,#09101afc);border-bottom-color:#393446;padding-inline:12px}
+.chat-h .h2{font-size:18px}.chat-h .t2{font-size:12px;color:#90e6ef;line-height:1.35}
+.hud-key,.voice-deck button,.links-ia a{background:#121c29;border:1px solid #335164;border-radius:12px;color:#b8f5ff;padding:10px;font:700 14px R,sans-serif;letter-spacing:.025em;white-space:nowrap;min-height:40px}
+.hud-key:first-of-type{background:#251e30;border-color:#594365;color:#f5d6ff}
+.bub{background:linear-gradient(120deg,#172231,#101823);box-shadow:0 6px 16px #0002}
+.me .bub{background:linear-gradient(140deg,#ca2443,#920d32)}
+.spk{font:700 14px R,sans-serif;letter-spacing:.04em;color:#9ae9f6;opacity:1;padding:8px 0 7px 12px}
+.composer{background:linear-gradient(#090c14f5,#080b11);border-radius:20px 20px 0 0;border-top:1px solid #284353;backdrop-filter:blur(16px);padding-top:6px}
+.voice-deck{display:grid;grid-template-columns:1.35fr 1.18fr .84fr;gap:6px;margin:0 1px 5px}
+.voice-deck button{margin:0;padding:5px 3px;font-size:14px;min-height:38px;letter-spacing:0}
+.voice-deck button:first-child{color:#fbd88c;background:#251f17;border-color:#5e4d32}
+.voice-deck .hud-mus.on{color:#ffcb6e;border-color:#cb9753}
+.sta-parlando .voice-deck button:first-child{background:#31261e;border-color:#ffbe50}
+#stato-voce:not(:empty){text-align:center;font-size:12px;color:#a6e9f4;padding:2px 0 6px}
+.chips{padding:3px 1px 7px}.chip{padding:6px 9px;font-size:14px}
+.links-ia{display:grid;grid-template-columns:1fr 1fr;gap:9px}.links-ia a{text-align:center;text-decoration:none}
+@media(max-width:365px){.chat-h .reactor{display:none}.hud-key{padding:7px}.voice-deck button{font-size:13px}}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -369,7 +386,7 @@ async function sync(full){
  try{const j=await api(`/api/sync?since=${full?0:S.seq}&epoch=${S.epoch}`);
   if(j.full)S.items=new Map();
   for(const it of j.items){if(it.del)S.items.delete(it.id);else S.items.set(it.id,it)}
-  S.seq=j.seq;S.epoch=j.epoch;S.stato=j.stato;salvaPref();S.lastSync=Date.now();S.fail=0;LS.set("lastSync",S.lastSync);saveCache();render()}
+  S.seq=j.seq;S.epoch=j.epoch;S.stato=j.stato;if(j.stato?.build&&j.stato.build!==APP_VERSION)checkVersion();salvaPref();S.lastSync=Date.now();S.fail=0;LS.set("lastSync",S.lastSync);saveCache();render()}
  catch(e){S.fail++;renderBanner()}
  finally{syncing=false}}
 const imp=()=>(S.stato&&S.stato.impostazioni)||{nome:"",tono:"lei"};
@@ -392,6 +409,7 @@ function render(force){
  if(!TOKEN)return renderLogin();
  if(!$("#view"))app.innerHTML=shell();
  const ae=document.activeElement;
+ if(!force&&S.route==="stelvio"&&$("#cin")?.value){renderTabs();return}
  if(!force&&ae&&ae.closest&&ae.closest("#view")&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)){S.dirty=true;renderTabs();return}
  S.dirty=false;
  const r=S.route,v=$("#view"),same=S.lastRoute===r,y=window.scrollY;
@@ -490,8 +508,8 @@ function vAgenda(){
 const CHIPS=["Cosa ho oggi?","Cosa ho domani?","Medicine di oggi","Ricordami di ","Scadenze","Lista della spesa"];
 function vChat(){
  const st=S.stato,a=st?st.ai:null;
- const stTxt=!a?"":a.stato==="ok"?T("Al suo servizio","Al tuo servizio"):a.stato==="nessuna_chiave"?"AI non collegata: capisco i comandi semplici":a.testo;
- return`<div class="chat-h">${reactor("sm","/public/avatar-128.webp")}<div class="rt"><div class="h2">Stelvio</div><div class="t2">${esc(stTxt)}</div></div><button class="btn sm sec" data-act="bollettino">Il punto</button></div>
+ const stTxt=!a?"":a.stato==="ok"?T("Al suo servizio","Al tuo servizio"):a.stato==="nessuna_chiave"?(st.cpu?"IA locale · Qwen":"Comandi di base"):a.testo;
+ return`<div class="chat-h">${reactor("sm","/public/avatar-128.webp")}<div class="rt"><div class="h2">Stelvio</div><div class="t2">${esc(stTxt)}</div></div><button class="hud-key" data-act="go" data-to="confronto">4 IA</button><button class="hud-key" data-act="bollettino">Il punto</button></div>
  <div class="msgs" id="msgs">${msgsHTML()}</div>
  <div class="composer" id="composer">${composerHTML()}</div>`}
 function sendKind(){const ta=$("#cin");return!(ta&&ta.value.trim())&&!S.foto&&S.stato&&S.stato.vocali?"mic":"go"}
@@ -501,17 +519,17 @@ const prevHTML=()=>S.foto?`<div class="prev"><img src="${S.foto}" alt=""><span c
 function composerHTML(){
  if(S.rec)return`<div class="recbar"><button class="cbtn" data-act="rec-annulla" aria-label="Annulla il vocale">${IC.x}</button><div class="recinfo"><span class="recdot"></span><span id="rect">0:00</span><div class="lv" id="lv">${"<i></i>".repeat(28)}</div></div><button class="cbtn go" data-act="rec-invia" aria-label="Invia il vocale">${IC.send}</button></div><div class="note" style="margin:8px 0 0">${T("Parli pure, poi tocchi","Parla pure, poi tocca")} ➤ · massimo 2 minuti</div>`;
  const k=!S.foto&&S.stato&&S.stato.vocali?"mic":"go";
- return`<div class="chips">${CHIPS.map(c=>`<button class="chip" data-act="chip" data-t="${esc(c)}">${esc(c.trim())}</button>`).join("")}</div>
+ return`<div class="voice-deck"><button data-act="test-audio">▶ Prova voce</button><button data-act="alternativa">${LS.get("voceServer",false)?"Voce base":"Altra voce"}</button>${musBtn()}</div><div role="status" id="stato-voce"></div><div class="chips">${CHIPS.map(c=>`<button class="chip" data-act="chip" data-t="${esc(c)}">${esc(c.trim())}</button>`).join("")}</div>
  <div id="prev">${prevHTML()}</div><div class="cbox"><button class="cbtn" data-act="foto" aria-label="Foto">${IC.cam}</button><textarea id="cin" rows="1" placeholder="${T("Mi dica…","Dimmi…")}" enterkeyhint="send"></textarea><span id="sendb" data-k="${k}">${sendBtn(k)}</span></div>`}
 function msgsHTML(){
  if(!S.chatOk)return spinner;
- const out=[],nome=imp().nome,voc=S.stato&&S.stato.vocali,canta="speechSynthesis"in window;
+ const out=[],nome=imp().nome,voc=S.stato&&S.stato.vocali,canta=("speechSynthesis"in window)||S.stato?.voceServer;
  if(!S.chat.length)out.push(`<div class="msg"><img class="mav" src="/public/avatar-128.webp" alt=""><div class="bub"><div class="btx">${esc(`${saluto()}${nome?" "+nome:""}, sono Stelvio. `+T(`Mi scriva${voc?", mi mandi un vocale 🎙️":""} o una foto 📷. Per esempio: «ricordami di chiamare Marco domani alle 10», «cosa ho venerdì?», «ho preso la pastiglia», «aggiungi latte alla spesa».`,`Scrivimi${voc?", mandami un vocale 🎙️":""} o una foto 📷. Per esempio: «ricordami di chiamare Marco domani alle 10», «cosa ho venerdì?», «ho preso la pastiglia», «aggiungi latte alla spesa».`))}</div></div></div>`);
  let lastDay="";
  S.chat.forEach((mm,i)=>{const d=dayOf(mm.ts||Date.now());if(d!==lastDay){out.push(`<div class="note" style="margin:14px 0 4px">${esc(quando(d)===lungo(d)?lungo(d):quando(d))}</div>`);lastDay=d}
   const me=mm.ruolo==="utente",info=mm.info||{},az=info.azioni||[],voce=info.fonte==="vocale";
   const txt=me&&voce?(info.attesa?'<span class="attesa">🎙️ Ascolto il vocale…</span>':"🎙️ "+esc(mm.testo)):esc(mm.testo);
-  out.push(`<div class="msg ${me?"me":""}">${me?"":'<img class="mav" src="/public/avatar-128.webp" alt="">'}<div class="bub"><div class="btx">${txt}</div>${az.length?`<div class="az">${az.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}<div class="bts">${mm.ts?hmOf(mm.ts):""}${info.fonte==="siri"?" · via Siri":""}${me&&voce&&!info.attesa?" · vocale":""}${!me&&canta&&mm.testo?`<button class="spk" data-act="parla" data-i="${i}" aria-label="Ascolta">🔊</button>`:""}</div></div></div>`)});
+  out.push(`<div class="msg ${me?"me":""}">${me?"":'<img class="mav" src="/public/avatar-128.webp" alt="">'}<div class="bub"><div class="btx">${txt}</div>${az.length?`<div class="az">${az.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}<div class="bts">${!me&&info.via==="cpu"?"Qwen · ":""}${mm.ts?hmOf(mm.ts):""}${info.fonte==="siri"?" · via Siri":""}${me&&voce&&!info.attesa?" · vocale":""}${!me&&canta&&mm.testo?`<button class="spk" data-act="parla" data-i="${i}" aria-label="Ascolta">▷ Ascolta</button>`:""}</div></div></div>`)});
  if(S.typing)out.push(`<div class="msg"><img class="mav" src="/public/avatar-128.webp" alt=""><div class="bub"><div class="typing"><span></span><span></span><span></span></div></div></div>`);
  return out.join("")}
 function renderMsgs(){const m=$("#msgs");if(m){m.innerHTML=msgsHTML();scrollChat(true)}}
@@ -591,13 +609,14 @@ function vPermessi(){
  <div class="card pad"><div class="t1">2 · Notifiche</div><div class="t2" style="margin:6px 0 12px">${esc(pushTxt)}</div><div class="btns" style="margin-top:0"><button class="btn sm" data-act="push-on">${pushAttivo()?"Riattiva":"Attiva le notifiche"}</button><button class="btn sm sec" data-act="push-prova">Prova</button></div></div>
  <div class="card pad tap" data-act="go" data-to="siri"><div class="bull"><div class="rt"><div class="t1">3 · Siri</div><div class="t2" style="margin-top:6px">«Ehi Siri, Stelvio Concierge» e poi parli: Stelvio risponde a voce. Si collega una volta con l'app Comandi.</div></div>${IC.chev}</div></div>
  <div class="card pad"><div class="t1">4 · Calendario dell'iPhone</div><div class="t2" style="margin:6px 0 12px">Appuntamenti, promemoria con data e scadenze compaiono anche nell'app Calendario (si aggiorna da solo).</div>${I?`<div class="btns" style="margin-top:0"><a class="btn sm" href="${esc(I.calUrl)}" data-act="cal-ok">Aggiungi al Calendario</a><button class="btn sm sec" data-act="copia" data-v="${esc(I.calHttps)}">Copia link</button></div><small class="t2" style="display:block;margin-top:10px">Se il tasto non apre Calendario: Impostazioni iPhone → Calendario → Account → Aggiungi account → Altro → Aggiungi calendario sottoscritto, e incolla il link.</small>`:spinner}</div>
- <div class="card pad tap" data-act="go" data-to="impostazioni"><div class="bull"><div class="rt"><div class="t1">5 · AI (Claude)</div><div class="t2" style="margin-top:6px">${esc(S.stato?S.stato.ai.testo:"")}</div></div>${IC.chev}</div></div>
+ <div class="card pad tap" data-act="go" data-to="impostazioni"><div class="bull"><div class="rt"><div class="t1">5 · Intelligenza artificiale</div><div class="t2" style="margin-top:6px">${S.stato?.cpu?"Qwen sul server · Claude facoltativo":esc(S.stato?.ai?.testo||"")}</div></div>${IC.chev}</div></div>
  <div class="card pad"><div class="t1">Microfono e fotocamera</div><div class="t2" style="margin-top:6px">${S.stato&&S.stato.vocali?"Tocca 🎙️ nella chat per mandare un vocale: lo trascrive il server (senza costi) e Stelvio risponde, anche a voce. La prima volta l'iPhone chiede il permesso del microfono; nell'app installata può chiederlo di nuovo dopo un riavvio.":"Per dettare usa il microfono 🎙️ della tastiera."} Con 📷 mandi una foto (scatola di una medicina, ricetta, bolletta, biglietto): la legge l'AI e salva quello che serve.</div></div>
  <p class="note">Un'app web non può leggere Salute, Contatti o il Calendario dell'iPhone: per quelli servirebbe un'app nativa (Mac con Xcode e account sviluppatore Apple).</p>`}
 function vSiri(){
  const I=S.imp;
  return`<button class="back" data-act="go" data-to="permessi">${IC.back}Permessi</button><div class="head"><h1 class="h1">Siri</h1></div>
  ${I?`<div class="card pad"><div class="t1">1 · Copia il link per Siri</div><div class="code"><input type="password" aria-label="Link privato per Siri" readonly value="${esc(I.siriUrl)}"><button class="btn sm" data-act="copia" data-v="${esc(I.siriUrl)}">Copia</button></div><small class="t2">Tienilo per te: chi lo ha può parlare con Stelvio. Si può cambiare nelle Impostazioni.</small></div>
+ <div class="card pad"><div class="t1">Parla subito con Stelvio</div><p class="t2">Dentro l’app basta il microfono della chat. Configura Siri solo per chiamare Stelvio da fuori.</p><button class="btn block" data-act="go" data-to="stelvio">Apri chat vocale</button></div>
  <div class="card pad"><button class="btn block sec" data-act="test-siri">Verifica il server Siri</button><div class="t2" role="status" id="esito-siri" style="margin-top:8px">La verifica non crea promemoria e non richiede crediti IA.</div></div>
  <div class="card pad"><div class="t1">2 · Crea il comando su iPhone</div>
  ${isIOS?'<a class="btn block" style="margin:12px 0;text-align:center" href="shortcuts://create-shortcut">Apri Comandi Rapidi</a>':""}
@@ -622,10 +641,10 @@ function vImpostazioni(){
  <div class="two"><label class="f"><span>Bollettino mattina</span><input type="time" name="b1" value="${esc(b[0]||"08:00")}"></label><label class="f"><span>Bollettino sera</span><input type="time" name="b2" value="${esc(b[1]||"")}"></label></div>
  <label class="f"><span>Avviso predefinito degli appuntamenti</span><select name="avvisoEventi">${[[0,"All'ora esatta"],[10,"10 minuti prima"],[15,"15 minuti prima"],[30,"30 minuti prima"],[60,"1 ora prima"],[120,"2 ore prima"]].map(([v,l])=>`<option value="${v}"${+i.avvisoEventi===v?" selected":""}>${l}</option>`).join("")}</select></label>
  <button class="btn block">Salva</button></form>
- <form class="card pad" data-form="suoni"><div class="t1">🔊 Suoni e voce</div>${sw("sigla","Sigla all'accesso","Breve tema musicale quando entri")}${sw("tasti","Suoni dei tasti","Piccoli segnali quando tocchi")}${sw("musica","Musica di sottofondo","Tema in loop: si abbassa quando Stelvio parla")}
+ <form class="card pad" data-form="suoni"><div class="t1">Suoni e voce</div>${sw("sigla","Sigla all'accesso","Sigla rock all’apertura")}${sw("tasti","Suoni dei tasti","Piccoli segnali quando tocchi")}${sw("musica","Musica di sottofondo","Rock strumentale a volume ridotto durante le risposte")}
  <div class="f"><span>Stelvio risponde a voce</span><div class="seg">${[["vocali","Ai vocali"],["sempre","Sempre"],["mai","Mai"]].map(([v,l])=>`<label><input type="radio" name="voce" value="${v}" data-suono${P.voce===v?" checked":""}><span>${l}</span></label>`).join("")}</div><small>«Ai vocali»: quando ${T("mi manda","mi mandi")} un vocale, la risposta si sente anche ad alta voce. Le scelte valgono su tutti i dispositivi.</small></div>
  <button type="button" class="btn sm sec block" data-act="prova-voce">Ascolta la voce di Stelvio</button></form>
- ${U.admin?`<form class="card pad" data-form="cervello"><div class="t1">🧠 Cervello di Stelvio (AI)</div><div class="t2" style="margin:6px 0 2px">${esc(a.testo)}${a.stato==="ok"&&I.ultimoPing?" Ultimo controllo del credito: "+esc(quando(dayOf(I.ultimoPing),hmOf(I.ultimoPing)))+".":""}</div>
+ ${U.admin?`${I.cpu?'<div class="card pad"><div class="t1">IA locale · Qwen</div><p class="t2">Domande brevi sul server Stelvio. Può sbagliare e non consulta internet.</p><button class="btn sec sm" data-act="prova-cpu">Prova IA locale</button><div class="t2" id="cpu-esito" role="status"></div></div>':""}<form class="card pad" data-form="cervello"><div class="t1">🧠 Claude · API facoltativa</div><div class="t2" style="margin:6px 0 2px">${esc(a.testo)}${a.stato==="ok"&&I.ultimoPing?" Ultimo controllo del credito: "+esc(quando(dayOf(I.ultimoPing),hmOf(I.ultimoPing)))+".":""}</div>
  <div class="f"><span>Modello</span><div class="seg"><label><input type="radio" name="modello" value="massimo"${i.modello!=="economico"?" checked":""}><span>Massimo</span></label><label><input type="radio" name="modello" value="economico"${i.modello==="economico"?" checked":""}><span>Economico</span></label></div>
  <small>Massimo = Claude Opus 5.5, il più intelligente: circa 1–2 centesimi a messaggio. Economico = Claude Haiku 5.5: circa 40 volte meno (0,05 centesimi), ottimo per promemoria e domande semplici. Se Opus rifiuta una richiesta, il server passa da solo a un modello di riserva. I vocali li trascrive il server senza costi.</small></div>
  <div class="swr"><div><div class="t1" style="font-size:15px">Risparmio crediti</div><div class="t2">Promemoria, note, spesa e domande sull'agenda senza usare l'AI</div></div><label class="sw"><input type="checkbox" name="risparmio"${i.risparmio!==false?" checked":""}><span></span></label></div>
@@ -637,7 +656,7 @@ function vImpostazioni(){
  <div class="btns"><button class="btn sm">Salva e verifica</button>${I.chiave?'<button type="button" class="btn sm sec" data-act="ai-prova">Controlla credito</button>':""}</div>
  ${I.chiave&&!I.chiaveDaServer?'<button type="button" class="btn sm danger block" style="margin-top:10px" data-act="ai-togli">Rimuovi la chiave</button>':""}
  <small class="t2" style="display:block;margin-top:12px">Come averla: vai su <b>console.anthropic.com</b> (account separato dall'abbonamento Claude), <b>Billing</b> → aggiungi credito (bastano 5 $), poi <b>API Keys</b> → <b>Create Key</b> e copiala qui. Se il credito finisce, Stelvio ti avvisa con una notifica.</small>
- ${I.aiDettaglio&&a.stato!=="ok"?`<small class="t2" style="display:block;margin-top:8px">Dettaglio tecnico: ${esc(I.aiDettaglio)}</small>`:""}</form>`:`<div class="card pad"><div class="t1">🧠 Cervello di Stelvio (AI)</div><div class="t2" style="margin-top:6px">${esc(a.testo)}</div><small class="t2" style="display:block;margin-top:8px">Modello, budget e chiave li gestisce l'amministratore.</small></div>`}
+ ${I.aiDettaglio&&a.stato!=="ok"?`<small class="t2" style="display:block;margin-top:8px">Dettaglio tecnico: ${esc(I.aiDettaglio)}</small>`:""}</form>`:`<div class="card pad"><div class="t1">🧠 Claude · API facoltativa</div><div class="t2" style="margin-top:6px">${esc(a.testo)}</div><small class="t2" style="display:block;margin-top:8px">Modello, budget e chiave li gestisce l'amministratore.</small></div>`}
  <form class="card pad" data-form="memoria"><div class="t1">📖 Cosa sa Stelvio di te</div><div class="t2" style="margin:6px 0 0">Ogni 12 ore Stelvio rilegge le conversazioni e aggiorna questa memoria (con l'AI attiva). Puoi correggerla.</div>
  <label class="f"><textarea name="m" rows="6" placeholder="Ancora vuota">${esc(I.memoria)}</textarea></label><div class="btns"><button class="btn sm">Salva</button><button type="button" class="btn sm sec" data-act="memoria-svuota">Svuota</button></div></form>
  <form class="card pad" data-form="pin"><div class="t1">🔒 Cambia PIN</div><div class="two"><label class="f"><span>PIN attuale</span><input name="v" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label><label class="f"><span>Nuovo PIN</span><input name="n" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label></div><button class="btn sm block" style="margin-top:14px">Cambia PIN</button><small class="t2" style="display:block;margin-top:10px">Cambiando il PIN escono gli altri dispositivi collegati al tuo utente.</small></form>
@@ -672,7 +691,8 @@ let tavolo={};
 function vConfronto(){
  const n=consulenti.filter(([k])=>tavolo[k]?.trim()).length;
  return `<button class="back" data-act="go" data-to="altro">${IC.back}Altro</button>
- <div class="head"><h1 class="h1">Confronta le IA</h1></div>
+ <div class="head"><h1 class="h1">Le tue IA</h1></div>
+ <div class="card pad"><div class="t1">Account personali</div><p class="t2">Apri il servizio e accedi con il tuo profilo. Piano e limiti dipendono da quell’account. Le chat restano separate.</p><div class="links-ia">${consulenti.map(([k,url])=>`<a href="${url}" rel="noopener noreferrer" target="_blank">${k} ↗</a>`).join("")}</div></div>
  <div class="card pad"><label class="f"><span>1 · Scrivi una domanda</span><textarea rows="4" data-ia="domanda" placeholder="Cosa vuoi chiedere alle quattro IA?">${esc(tavolo.domanda)}</textarea></label>
  <button class="btn block" data-act="copia-domanda">Copia domanda</button>
  ${navigator.share?'<button class="btn block sec" style="margin-top:10px" data-act="condividi-ia">Condividi con un’app</button>':""}
@@ -690,7 +710,7 @@ const VIEWS={confronto:vConfronto,utenti:vUtenti,oggi:vOggi,agenda:vAgenda,stelv
 /* ---------- fogli (moduli) ---------- */
 let sheetClose=null;
 function openSheet(html){const s=$("#sheet");$("#shc").innerHTML=`<div class="grab"></div>${html}`;s.classList.add("on");requestAnimationFrame(()=>requestAnimationFrame(()=>s.classList.add("show")));$("#shc").scrollTop=0}
-function closeSheet(now){const s=$("#sheet");if(!s.classList.contains("on"))return;s.classList.remove("show");const done=()=>{s.classList.remove("on");$("#shc").innerHTML="";if(S.dirty||S.reloadDopo)render(true);if(S.reloadDopo)location.reload()};if(now)done();else setTimeout(done,280)}
+function closeSheet(now){const s=$("#sheet");if(!s.classList.contains("on"))return;s.classList.remove("show");const done=()=>{s.classList.remove("on");$("#shc").innerHTML="";if(S.dirty||S.reloadDopo)render(true);if(S.reloadDopo)checkVersion()};if(now)done();else setTimeout(done,280)}
 const opt=(v,l,cur)=>`<option value="${esc(v)}"${String(cur)===String(v)?" selected":""}>${esc(l)}</option>`;
 const shHead=(t)=>`<div class="shh"><h2 class="h2">${t}</h2><button type="button" class="x" data-act="close" aria-label="Chiudi">×</button></div>`;
 function formEvento(it,day){const d=it?it.data:{titolo:"",data:day||today(),ora:"",fine:"",luogo:"",note:"",ripeti:"no",fino:"",avviso:imp().avvisoEventi??30,cat:""};
@@ -774,6 +794,10 @@ document.addEventListener("submit",e=>{const f=e.target.closest("form[data-form]
 /* ---------- azioni ---------- */
 async function azioneSemplice(path,body,msg){try{const j=await api(path,body);applica(j.items);render(true);if(msg){toast(msg);blip("ok")}return j}catch(e){toast(e.message);blip("err")}}
 const ACT={
+ "test-audio":()=>{if(fraseInCorso||oscVoce||fetchVoce)return fermaVoce();parla("Buongiorno"+(imp().nome?", "+imp().nome:"")+". Sono Stelvio. Sono pronto per la giornata.")},
+ "alternativa":()=>{const v=!LS.get("voceServer",false);LS.set("voceServer",v);document.querySelectorAll('[data-act="alternativa"]').forEach(b=>b.textContent=v?"Voce base":"Altra voce");parla("Eccomi. Questa è la voce "+(v?"del server":"del dispositivo")+".")},
+ "prova-cpu":async b=>{const o=$("#cpu-esito");b.disabled=true;o.textContent="Chiedo il nome della capitale italiana…";try{const r=await api("/api/prova-locale",{});o.textContent=r.ok?"Risposta del modello · "+r.risposta:"Modello occupato o non disponibile. Riprova tra poco."}catch(e){o.textContent=e.message}finally{b.disabled=false}},
+
  "test-siri":async el=>{
    const out=$("#esito-siri");el.disabled=true;out.textContent="Verifica in corso…";
    try{
@@ -907,21 +931,21 @@ async function pinTasto(k){
 function accesso(j){TOKEN=j.token;LS.set("token",TOKEN);if(j.utente){S.utente=j.utente;LS.set("utente",j.utente)}
  // dati di un altro utente sul telefono: si riparte da zero
  LS.del("cache");S.items=new Map();S.seq=0;S.chat=[];S.chatOk=false;S.msg=null;S.imp=null;S.utenti=null;S.ultimo=null;
- S.epoch=j.epoch||"";S.pub=undefined;S.modo="";S.np=null;$("#app").innerHTML="";try{history.replaceState(null,"",["#siri","#confronto","#permessi","#impostazioni"].includes(location.hash)?location.hash:"#oggi")}catch(e){}boot(true);suonaSigla();avvio()}
+ S.epoch=j.epoch||"";S.pub=undefined;S.modo="";S.np=null;$("#app").innerHTML="";try{history.replaceState(null,"",["#siri","#confronto","#permessi","#impostazioni"].includes(location.hash)?location.hash:"#oggi")}catch(e){}boot(true);if(pref().musica)musicaOn();else suonaSigla();avvio()}
 async function esci(scaduta){tavolo={};
  if(!scaduta){let endpoint;try{const reg="serviceWorker"in navigator&&await navigator.serviceWorker.getRegistration();const sub=reg&&reg.pushManager&&await reg.pushManager.getSubscription();if(sub)endpoint=sub.endpoint}catch(e){}try{await api("/api/esci",endpoint?{endpoint}:{})}catch(e){}}
- if(S.rec)fermaRec(true);musicaOff();try{speechSynthesis.cancel()}catch(e){}
+ if(S.rec)fermaRec(true);musicaOff();fermaSigla();fermaVoce();ultimoTesto="";
  TOKEN="";LS.del("token");LS.del("cache");LS.del("push");S.items=new Map();S.seq=0;S.stato=null;S.chat=[];S.chatOk=false;S.imp=null;S.msg=null;S.utenti=null;S.ultimo=null;S.pub=undefined;S.modo="";closeSheet(true);$("#app").innerHTML="";renderLogin()}
 
 /* ---------- aggiornamenti dell'app ---------- */
 let checking=false;
-async function checkVersion(){if(checking||document.hidden)return;checking=true;try{const r=await fetch("/version.json?t="+Date.now(),{cache:"no-store"});const v=await r.json();if(v&&v.version&&v.version!==APP_VERSION){const busy=!!S.rec||$("#sheet").classList.contains("on")||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));if(busy)S.reloadDopo=true;else location.reload()}}catch(e){}finally{checking=false}}
+async function checkVersion(){if(checking||document.hidden)return;checking=true;try{const r=await fetch("/version.json?t="+Date.now(),{cache:"no-store"});const v=await r.json();if(v&&v.version&&v.version!==APP_VERSION){const busy=!!S.rec||S.typing||!!S.foto||!!$("#cin")?.value||!!fraseInCorso||!!oscVoce||Object.values(tavolo).some(Boolean)||$("#sheet").classList.contains("on")||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));if(busy)S.reloadDopo=true;else location.reload()}}catch(e){}finally{checking=false}}
 if("serviceWorker"in navigator){navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{})}).catch(()=>{});
  navigator.serviceWorker.addEventListener("message",e=>{const d=e.data||{};if(d.tipo==="push"){sync();S.msg=null}if(d.tipo==="apri"&&d.url){const h=new URL(d.url,location.href).hash;if(h)location.hash=h}})}
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(S.rec)fermaRec(true);if(AC&&AC.state==="running")AC.suspend().catch(()=>{})}else{if(AC&&MUS.on)AC.resume().catch(()=>{});sync();checkVersion();if(S.route==="stelvio"){S.chatOk&&caricaChat()}}});
 window.addEventListener("online",()=>{renderBanner();sync()});window.addEventListener("offline",renderBanner);
 setInterval(()=>{if(!document.hidden&&navigator.onLine)sync()},10000);
-setInterval(checkVersion,60000);
+setInterval(()=>{if(navigator.onLine&&(!TOKEN||S.fail))checkVersion()},10000);
 setInterval(()=>{if(!document.hidden&&TOKEN&&["oggi","medicine"].includes(S.route))render()},60000);
 
 /* ---------- suoni, musica e voce ---------- */
@@ -936,10 +960,10 @@ function ac(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext
 const decodifica=(c,b)=>new Promise((res,rej)=>{try{const p=c.decodeAudioData(b,res,rej);if(p&&p.then)p.then(res,rej)}catch(e){rej(e)}});
 let sbloccato=false;
 // iPhone: l'audio parte solo dopo un tocco; al primo tocco si sblocca tutto
-function sblocca(e){if(AC&&AC.state!=="running")AC.resume().catch(()=>{});if(sbloccato)return;sbloccato=true;ac();
+function sblocca(e){if(AC&&AC.state!=="running")AC.resume().catch(()=>{});if(sbloccato)return;sbloccato=true;preparaAudio();
  try{if("speechSynthesis"in window){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}}catch(er){}
  const sulTasto=e&&e.target&&e.target.closest&&e.target.closest('[data-act="musica"]');
- if(TOKEN&&pref().musica&&!MUS.on&&!sulTasto)musicaOn()}
+ if(TOKEN&&!sulTasto){if(pref().musica&&!MUS.on)musicaOn();else if(!e.target.closest('[data-act="rec"],[data-act="parla"],[data-act="test-audio"],[data-act="alternativa"]'))suonaSigla()}}
 document.addEventListener("pointerdown",sblocca,{capture:true,passive:true});
 function blip(tipo){if(!pref().tasti)return;const c=AC;if(!c||c.state!=="running")return;const t=c.currentTime+.005;
  const nota=(f,dt,d,g,f2,ty)=>{const o=c.createOscillator(),v=c.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t+dt);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dt+d);v.gain.setValueAtTime(.0001,t+dt);v.gain.exponentialRampToValueAtTime(g,t+dt+.01);v.gain.exponentialRampToValueAtTime(.0001,t+dt+d);o.connect(v);v.connect(c.destination);o.start(t+dt);o.stop(t+dt+d+.03)};
@@ -950,14 +974,58 @@ function blip(tipo){if(!pref().tasti)return;const c=AC;if(!c||c.state!=="running
  else if(tipo==="rec"){nota(660,0,.08,.045);nota(990,.08,.12,.045)}
  else if(tipo==="stop"){nota(990,0,.08,.045);nota(660,.08,.12,.045)}
  else if(tipo==="msg"){nota(1046.5,0,.25,.035);nota(1568,.09,.32,.03)}}
-let SIGLA=null;
-function caricaSigla(){if(SIGLA||!pref().sigla)return;const c=ac();if(!c)return;SIGLA=fetch("/public/sigla.m4a").then(r=>r.arrayBuffer()).then(b=>decodifica(c,b)).catch(()=>null)}
-async function suonaSigla(){if(!pref().sigla)return;const c=AC;if(!c)return;if(c.state!=="running"){try{await c.resume()}catch(e){}}if(c.state!=="running")return;caricaSigla();const b=await SIGLA;if(!b)return;const s=c.createBufferSource(),g=c.createGain();g.gain.value=.85;s.buffer=b;s.connect(g);g.connect(c.destination);s.start()}
-const MUS={on:false,buf:null,src:null,g:null},MUSV=.2;
+// Riff originale in Mi minore. Quattro battute, chitarre distorte, basso, cassa e rullante.
+function riffRock(c,sigla){
+ const sr=22050,beat=.48,tempo=beat*(sigla?8:32),buf=c.createBuffer(2,Math.round(sr*tempo),sr);
+ const l=buf.getChannelData(0),r=buf.getChannelData(1),pi=Math.PI*2;
+ let seed=827;
+ const rnd=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/2147483648-1};
+ function suona(t,len,fn,pan=0){
+  let j=Math.floor(t*sr);
+  const N=Math.floor(len*sr);
+  for(let i=0;i<N&&j<l.length;i++,j++){
+   const k=i/sr,v=fn(k,i)*Math.min(1,i/38,(N-i)/250);
+   l[j]+=v*(1-pan);r[j]+=v*(1+pan)
+  }
+ }
+ const accordi=[0,3,7,5,0,3,10,7];
+ for(let bar=0;bar<(sigla?2:8);bar++){
+  const base=bar*4*beat,nota=sigla?[0,7][bar]:accordi[bar];
+  for(let step=0;step<8;step++){
+   const t=base+step*beat/2,accent=step===0||step===3||step===6;
+   if([0,3,4,7].includes(step))suona(t,.25,k=>.52*Math.sin(pi*(54*k+2.6*(1-Math.exp(-45*k))))*Math.exp(-15*k));
+   if(step===2||step===6)suona(t,.22,k=>(.24*rnd()+.21*Math.sin(pi*188*k))*Math.exp(-18*k));
+   let prev=0;suona(t,step===0?.19:.075,k=>{const n=rnd(),h=n-prev;prev=n;return .064*h*Math.exp(-(step===0?19:48)*k)},step%2?.28:-.24);
+   if(!accent&&step!==2&&step!==5)continue;
+   const f=82.407*Math.pow(2,((accent?nota:0)+(step===6&&bar%2?2:0))/12),len=accent?.42:.155;
+   suona(t,len,k=>.22*Math.sin(pi*f*.5*k)*Math.exp(-4*k));
+   for(const side of [-1,1]){
+    let lp=0;suona(t+(side>0?.009:0),len,k=>{
+     const a=pi*f*k*(1+side*.0025),g=Math.sin(a)+.72*Math.sin(a*1.5)+.46*Math.sin(a*2)+.18*Math.sin(a*3.01);
+     lp+=.47*(Math.tanh(2.6*g)-lp);return .129*lp*Math.exp(-(accent?3.7:14)*k)
+    },side*.64)
+   }
+  }
+  if(bar%2===1)for(const [n,p] of [[0,12],[.75,15],[1.5,19],[2.5,17],[3,12]]){
+   suona(base+n*beat,beat*.69,k=>.084*Math.tanh(2*Math.sin(pi*164.814*Math.pow(2,p/12)*k+.09*Math.sin(32*k)))*Math.exp(-5*k),.12)
+  }
+ }
+ for(let i=0;i<l.length;i++){const a=Math.min(1,(l.length-i)/(sr*(sigla?.38:.025)));l[i]=Math.tanh(l[i])*a;r[i]=Math.tanh(r[i])*a}
+ return buf
+}
+let SIGLA=null,inizioRock=null;
+function caricaSigla(){}
+function suonaSigla(){
+ if(!pref().sigla||MUS.on||inizioRock||S.rec)return;
+ const c=ac();if(!c)return;
+ try{SIGLA=SIGLA||riffRock(c,true);const s=inizioRock=c.createBufferSource(),g=c.createGain();g.gain.value=.45;s.buffer=SIGLA;s.connect(g);g.connect(c.destination);s.onended=()=>{if(inizioRock===s)inizioRock=null};s.start()}catch{inizioRock=null}
+}
+function fermaSigla(){if(inizioRock)try{inizioRock.stop()}catch{}inizioRock=null}
+const MUS={on:false,buf:null,src:null,g:null},MUSV=.135;
 async function musicaOn(){const c=ac();if(!c)return;MUS.on=true;aggMus();
- try{if(!MUS.buf)MUS.buf=await fetch("/public/sottofondo.m4a").then(r=>r.arrayBuffer()).then(b=>decodifica(c,b))}catch(e){MUS.on=false;aggMus();return toast("Musica non disponibile")}
+ try{fermaSigla();if(!MUS.buf)MUS.buf=riffRock(c,false)}catch(e){MUS.on=false;aggMus();return toast("Musica non disponibile")}
  if(!MUS.on||MUS.src)return;
- const s=c.createBufferSource(),g=c.createGain();s.buffer=MUS.buf;s.loop=true;s.loopStart=.1;s.loopEnd=Math.min(32.1,MUS.buf.duration);g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(S.rec?0:MUSV,c.currentTime+1.5);s.connect(g);g.connect(c.destination);s.start(0,.1);MUS.src=s;MUS.g=g}
+ const s=c.createBufferSource(),g=c.createGain();s.buffer=MUS.buf;s.loop=true;s.loopStart=0;s.loopEnd=MUS.buf.duration;g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(S.rec?0:MUSV,c.currentTime+1.5);s.connect(g);g.connect(c.destination);s.start();MUS.src=s;MUS.g=g}
 function musicaOff(){MUS.on=false;aggMus();const c=AC,s=MUS.src,g=MUS.g;MUS.src=null;MUS.g=null;if(!c||!s)return;try{g.gain.cancelScheduledValues(c.currentTime);g.gain.setValueAtTime(g.gain.value,c.currentTime);g.gain.linearRampToValueAtTime(0,c.currentTime+.6);s.stop(c.currentTime+.7)}catch(e){}}
 function musicaVol(v,d){const c=AC,g=MUS.g;if(!c||!g)return;try{g.gain.cancelScheduledValues(c.currentTime);g.gain.setValueAtTime(g.gain.value,c.currentTime);g.gain.linearRampToValueAtTime(v,c.currentTime+(d||.4))}catch(e){}}
 function musicaPausa(si){if(MUS.on)musicaVol(si?0:MUSV,si?.25:.8)}
@@ -969,8 +1037,61 @@ function scegliVoce(){if(!("speechSynthesis"in window))return null;const vs=spee
  return vs.find(v=>v.localService)||vs[0]}
 if("speechSynthesis"in window){VOCE=scegliVoce();try{speechSynthesis.addEventListener("voiceschanged",()=>{VOCE=scegliVoce()})}catch(e){}}
 const perVoce=t=>String(t||"").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu,"").replace(/[«»"*_#•]/g,"").replace(/\s+/g," ").trim();
-function parla(t){if(!("speechSynthesis"in window))return;const x=perVoce(t);if(!x)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang="it-IT";if(!VOCE)VOCE=scegliVoce();if(VOCE)u.voice=VOCE;u.rate=1.02;u.pitch=.95;u.onstart=()=>musicaVol(.05,.3);u.onend=u.onerror=()=>musicaPausa(false);speechSynthesis.speak(u)}catch(e){}}
-
+let lettura=0,oscVoce=null,fraseInCorso=null,timerVoce=0,fetchVoce=null,ultimoTesto="";
+function statoVoce(txt,on=false){
+ document.body.classList.toggle("sta-parlando",on);
+ const el=$("#stato-voce");if(el)el.textContent=txt;
+ document.querySelectorAll('[data-act="test-audio"]').forEach(b=>b.textContent=on?"■ Ferma":"▶ Prova voce");
+}
+function fermaVoce(){
+ lettura++;clearTimeout(timerVoce);
+ if(fetchVoce)fetchVoce.abort();fetchVoce=null;
+ if(oscVoce){oscVoce.onended=null;try{oscVoce.stop()}catch{}oscVoce=null}
+ if(fraseInCorso){fraseInCorso.onend=fraseInCorso.onerror=fraseInCorso.onstart=null;fraseInCorso=null}
+ try{speechSynthesis.cancel()}catch{}
+ musicaPausa(false);statoVoce("")
+}
+function preparaAudio(){
+ try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}
+ const c=ac();if(!c)return;
+ try{const a=c.createBufferSource();a.buffer=c.createBuffer(1,1,c.sampleRate);a.connect(c.destination);a.start()}catch{}
+}
+function parla(t,backup=false){
+ const x=perVoce(t);if(!x||S.rec)return;
+ fermaVoce();fermaSigla();ultimoTesto=x;preparaAudio();
+ const id=lettura;let inRiserva=false,partito=false;
+ const fine=()=>{if(id!==lettura)return;clearTimeout(timerVoce);fraseInCorso=null;oscVoce=null;fetchVoce=null;musicaPausa(false);statoVoce("")};
+ const riserva=async()=>{
+  if(inRiserva||id!==lettura)return;inRiserva=true;clearTimeout(timerVoce);
+  if(fraseInCorso){fraseInCorso.onend=fraseInCorso.onerror=fraseInCorso.onstart=null;fraseInCorso=null}
+  try{speechSynthesis.cancel()}catch{}
+  statoVoce("Preparo la voce…",true);
+  try{
+   const c=ac();if(!c)throw Error();
+   const ctrl=fetchVoce=new AbortController();timerVoce=setTimeout(()=>ctrl.abort(),12000);
+   const r=await fetch("/api/leggi",{method:"POST",headers:{Authorization:"Bearer "+TOKEN,"Content-Type":"application/json","X-Stelvio":"1"},body:JSON.stringify({testo:x}),signal:ctrl.signal});
+   if(!r.ok)throw Error();
+   const b=await decodifica(c,await r.arrayBuffer());if(id!==lettura)return;
+   clearTimeout(timerVoce);
+   if(c.state!=="running")await Promise.race([c.resume(),new Promise(ok=>setTimeout(ok,600))]);
+   if(id!==lettura)return;if(c.state!=="running"||!b)throw Error();
+   const source=oscVoce=c.createBufferSource();source.buffer=b;source.connect(c.destination);
+   source.onended=fine;musicaVol(.018,.09);source.start();statoVoce("Voce italiana · server",true)
+  }catch{if(id!==lettura)return;fine();statoVoce("Tocca Ascolta per riprovare");toast("Audio fermo. Apri in Safari e tocca Ascolta.",4300)}
+ };
+ if(backup||LS.get("voceServer",false)||!("speechSynthesis"in window)){riserva();return}
+ try{
+  const u=fraseInCorso=new SpeechSynthesisUtterance(x);
+  u.lang="it-IT";VOCE=scegliVoce();if(VOCE)u.voice=VOCE;
+  u.rate=.94;u.pitch=.83;u.volume=1;
+  u.onstart=()=>{if(id!==lettura||inRiserva)return;partito=true;clearTimeout(timerVoce);musicaVol(.018,.1);statoVoce("Stelvio sta parlando",true);timerVoce=setTimeout(()=>{if(id===lettura)fermaVoce()},Math.max(12000,x.length*175))};
+  u.onerror=()=>{if(id===lettura&&!inRiserva)riserva()};
+  u.onend=()=>{if(id!==lettura||inRiserva)return;if(!partito)riserva();else fine()};
+  if(speechSynthesis.paused)speechSynthesis.resume();
+  timerVoce=setTimeout(()=>{if(!partito)riserva()},1750);
+  speechSynthesis.speak(u)
+ }catch{riserva()}
+}
 /* ---------- vocali: registra, converte in WAV 16 kHz e li manda al server ---------- */
 const MAXREC=120;
 async function avviaRec(){
@@ -978,7 +1099,7 @@ async function avviaRec(){
  if(!(S.stato&&S.stato.vocali))return toast("I vocali non sono attivi: usa il microfono della tastiera",4000);
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)return toast("Questo telefono non registra dall'app: usa il microfono 🎙️ della tastiera",4500);
  const c=ac();
- try{speechSynthesis.cancel()}catch(e){}
+ fermaVoce();fermaSigla();try{if(navigator.audioSession)navigator.audioSession.type="auto"}catch{}
  let stream;
  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
  catch(e){return toast(e&&(e.name==="NotAllowedError"||e.name==="SecurityError")?"Microfono non consentito: Impostazioni iPhone → Safari → Microfono, poi riapri Stelvio e tocca Consenti":"Non riesco ad aprire il microfono",5500)}
@@ -1005,7 +1126,7 @@ async function fineRec(R){
  if(R.fatto)return;R.fatto=true;
  try{R.stream.getTracks().forEach(t=>t.stop())}catch(e){}
  try{if(R.src)R.src.disconnect()}catch(e){}
- if(S.rec===R)S.rec=null;
+ if(S.rec===R)S.rec=null;preparaAudio();
  const dur=(Date.now()-R.t0)/1000,comp=$("#composer");if(comp)comp.innerHTML=composerHTML();
  if(R.annulla){blip("stop");musicaPausa(false);return}
  if(dur<.7||!R.chunks.length){toast("Vocale troppo corto: tocca 🎙️, parla e poi ➤");musicaPausa(false);return}
@@ -1025,7 +1146,7 @@ async function fineRec(R){
   if(pref().voce!=="mai")parla(j.risposta);
   sync()}
  catch(e){togli();toast(navigator.onLine?(e.message||"Vocale non riuscito"):"Sei offline: il vocale non è partito",4500)}
- finally{musicaPausa(false)}}
+ finally{if(!oscVoce&&!fraseInCorso)musicaPausa(false)}}
 async function aWav16k(blob){
  const c=ac();if(!c)throw new Error("Audio non supportato da questo browser");
  const buf=await decodifica(c,await blob.arrayBuffer());
