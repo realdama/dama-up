@@ -124,10 +124,11 @@ foglio.addEventListener("close", () => { if (S.foglio) chiudi(); });
 foglio.addEventListener("click", (e) => { if (e.target === foglio) { const b = foglio.getBoundingClientRect(); if (e.clientY < b.top || e.clientY > b.bottom || e.clientX < b.left || e.clientX > b.right) chiudi(); } });
 
 /* ---------- dati e sincronizzazione ---------- */
-let inCorso = null, daCapo = false;
+let inCorso = null, daCapo = false, periodico = false;
 function carica() { if (inCorso) { daCapo = true; return inCorso; } inCorso = (async () => { do { daCapo = false; await leggi(); } while (daCapo); })().finally(() => (inCorso = null)); return inCorso; }
 async function leggi() {
   let d; try { d = await api("dati"); } catch (e) { S.rete = e.rete ? false : S.rete; if (!S.D) { S.D = daCopia(); S.copia = !!S.D; } if (S.D) disegna(); else if (!S.D) $("#vista").innerHTML = `<div class="avvio"><img src="/img/logo-512.webp" width="220" height="220" alt="Alfanauti Club"><p>${esc(e.message)}</p><button class="b" data-fa="riprova">Riprova</button></div>`; return; }
+  if(periodico && S.rete && !S.copia && S.D && S.D.app === VERSIONE && JSON.stringify(S.D) === JSON.stringify(d)) return;
   const p = S.D; S.rete = true; S.copia = false; S.D = d; inCopia(d); novita(p, d);
   if (d.app !== VERSIONE && memo("ricaricata") !== d.app) { S.nuova = d.app; if (!occupato()) return ricarica(); } disegna();
 }
@@ -151,8 +152,12 @@ function ascolta() {
 const zitto = () => { flusso?.close(); flusso = null; };
 document.addEventListener("visibilitychange", () => { if (document.hidden) zitto(); else { ascolta(); carica(); } });
 addEventListener("online", () => { zitto(); ascolta(); carica(); }); addEventListener("offline", () => { S.rete = false; $("#rete").hidden = false; });
-// ogni minuto: se il canale in diretta non è aperto si rileggono i dati (risposta 304 se non è cambiato nulla), altrimenti si controlla solo la versione
-setInterval(async () => { if (document.hidden) return; if (!flusso || flusso.readyState !== 1) { ascolta(); return carica(); } try { const r = await (await fetch("/version.json", { cache: "no-store" })).json(); if (r.versione !== VERSIONE) carica(); } catch {} }, 60000);
+// Controllo dati ogni 10 secondi in primo piano, oltre al flusso eventi.
+setInterval(() => {
+  if (document.hidden || !navigator.onLine || inCorso) return;
+  if (!flusso || flusso.readyState !== 1) ascolta();
+  periodico = true; carica().finally(()=>{periodico=false;});
+}, 10000);
 
 /* ---------- comandi ---------- */
 const copiaTesto = async (t) => { try { await navigator.clipboard.writeText(t); avviso("Copiato"); } catch { const x = document.createElement("textarea"); x.value = t; (foglio.open ? foglio : document.body).append(x); x.select(); const ok = document.execCommand("copy"); x.remove(); avviso(ok ? "Copiato" : t, !ok); } };
