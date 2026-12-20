@@ -26,17 +26,19 @@ RUN mkdir -p /opt/whisper && cd /opt/whisper \
 FROM python:3.13-trixie AS modello
 RUN curl --retry 2 -fsSL -o /modello.gguf https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf \
  && echo "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db  /modello.gguf" | sha256sum -c -
-FROM ghcr.io/ggml-org/llama.cpp:server AS motore
+FROM ghcr.io/ggml-org/llama.cpp:server@sha256:1643806f19c11bb7fbc84716d09ca3a7ee66b39b944e53d05e84e7e8d04340c6 AS motore
 FROM oven/bun:1-slim AS bunbin
-FROM debian:trixie-slim
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates espeak-ng libgomp1 libcurl4t64 libatomic1 && rm -rf /var/lib/apt/lists/*
+FROM motore AS runtime
+USER root
+ENTRYPOINT []
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates espeak-ng libatomic1 && rm -rf /var/lib/apt/lists/*
 COPY --from=bunbin /usr/local/bin/bun /usr/local/bin/bun
-COPY --from=motore /app/ /opt/llama/
+RUN ln -s /app /opt/llama
 RUN espeak-ng -v it --stdout "Prova" > /dev/null && LD_LIBRARY_PATH=/opt/llama /opt/llama/llama-server --version
 COPY --from=modello /modello.gguf /opt/modello.gguf
 COPY --from=whisper /w/build/bin/whisper-cli /usr/local/bin/whisper-cli
 COPY --from=whisper /opt/whisper /opt/whisper
-WORKDIR /app
+WORKDIR /srv/stelvio
 COPY package.json bun.lock ./
 RUN bun install --production --frozen-lockfile
 COPY . .
