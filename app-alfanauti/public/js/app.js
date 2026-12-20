@@ -66,7 +66,7 @@ function metti(el, html, nuovo) {
 let ora = null, cliccato = false, ritorno = false, fermaStrada = null; const posizioni = new Map(); history.scrollRestoration = "manual";
 function testata(r) {
   const u = io(), radice = !r.a && r.k in TAB && !["tessere", "richiedi", "ordini"].includes(r.k), n = u ? S.D.messaggi.filter((m) => m.staff && !m.letto).length : 0, f = inStaff() ? V.daFare() : 0;
-  metti($("#alto"), `${radice ? '<a class="marca" href="#/"><img src="/img/logo-128.webp" width="42" height="42" alt=""><span>Alfanauti Club</span></a>' : `<a class="torna" href="${PADRE(r)}" data-ritorno>${ic("indietro")}Indietro</a>`}<span class="sp"></span><button type="button" class="dm-music" data-dm-play title="Classica" aria-label="Riproduci Classica"><span class="dm-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="dm-title">Classica</span></button>${inStaff() ? `<a class="tondo" href="#/plancia" aria-label="Plancia del Presidente${f ? ", " + plur(f, "cosa da fare", "cose da fare") : ""}">${ic("ingr")}${f ? `<span class="conta">${f}</span>` : ""}</a>` : ""}<a class="tondo" href="${n ? "#/messaggi" : u ? "#/profilo" : "#/accesso"}" aria-label="${n ? plur(n, "messaggio nuovo", "messaggi nuovi") : u ? "Il tuo profilo" : "Accedi"}">${u?.foto ? `<img src="${esc(u.foto)}" alt="">` : u ? `<span class="sigla">${esc(u.nome.split(/\s+/).slice(0, 2).map((x) => x[0]).join("").toUpperCase())}</span>` : ic("io")}${n ? `<span class="conta">${n}</span>` : ""}</a><button class="tondo" data-fa="menu" aria-label="Tutte le sezioni">${ic("menu")}</button>`);
+  metti($("#alto"), `${radice ? '<a class="marca" href="#/"><img src="/img/logo-128.webp" width="42" height="42" alt=""><span>Alfanauti Club</span></a>' : `<a class="torna" href="${PADRE(r)}" data-ritorno>${ic("indietro")}Indietro</a>`}<span class="sp"></span><button type="button" class="dm-music" data-dm-play title="Tricolore · archi e pianoforte" aria-label="Riproduci Tricolore"><span class="dm-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="dm-title">Classica</span></button>${inStaff() ? `<a class="tondo" href="#/plancia" aria-label="Plancia del Presidente${f ? ", " + plur(f, "cosa da fare", "cose da fare") : ""}">${ic("ingr")}${f ? `<span class="conta">${f}</span>` : ""}</a>` : ""}<a class="tondo" href="${n ? "#/messaggi" : u ? "#/profilo" : "#/accesso"}" aria-label="${n ? plur(n, "messaggio nuovo", "messaggi nuovi") : u ? "Il tuo profilo" : "Accedi"}">${u?.foto ? `<img src="${esc(u.foto)}" alt="">` : u ? `<span class="sigla">${esc(u.nome.split(/\s+/).slice(0, 2).map((x) => x[0]).join("").toUpperCase())}</span>` : ic("io")}${n ? `<span class="conta">${n}</span>` : ""}</a><button class="tondo" data-fa="menu" aria-label="Tutte le sezioni">${ic("menu")}</button>`);
   metti($("#barra"), [["", "home", "Home"], ["tappe", "strada", "Tappe"], ["tessera", "", "Tessera"], ["gadget", "maglia", "Gadget"], ["storia", "storia", "Storia"]].map(([k, i, t]) => `<a href="#/${k}" class="${i ? "" : "start"}" ${TAB[r.k] === k ? 'aria-current="page"' : ""}>${i ? ic(i) : '<img src="/img/medaglione.webp" width="60" height="60" alt="">'}<span>${t}</span></a>`).join(""));
 }
 function foglioDi(r) { // fogli legati a un indirizzo: si chiudono con «indietro»
@@ -183,7 +183,7 @@ const FA = {
   async timbra(b) { await manda("plancia/timbro", { evento: b.dataset.evento, utente: b.dataset.utente }, "Timbro messo"); if (ora.k === "verifica") cercaTessera(ora.a); },
   ...P.FA,
 };
-const menu = () => ({ titolo: "Tutto il club", corpo: `<nav class="righe" aria-label="Tutte le sezioni">${[...(inStaff() ? [["plancia", "ingr", "Plancia del Presidente"]] : []), ["passaporto", "passaporto", "Passaporto dei raduni"], ["tessere", "tessera", "Le sette tessere"], ["vantaggi", "mano", "Vantaggi e partner"], ["garage", "auto", "Garage dei soci"], ["bacheca", "bacheca", "Bacheca"], ["storia/quiz", "coppa", "Quiz dell’alfista"], ["club", "persone", "Il club e le regole"], ["messaggi", "busta", "Scrivi al Presidente"], ["installa", "scarica", "Metti l’app sul telefono"], ["privacy", "documento", "Privacy"]].map(([h, i, t]) => `<a href="#/${h}" data-chiude>${ic(i)}<b class="t">${t}</b>${ic("avanti")}</a>`).join("")}</nav>` });
+const menu = () => ({ titolo: "Tutto il club", corpo: `<nav class="righe" aria-label="Tutte le sezioni">${[...(inStaff() ? [["plancia", "ingr", "Plancia del Presidente"]] : []), ["passaporto", "passaporto", "Passaporto dei raduni"], ["tessere", "tessera", "Le sette tessere"], ["vantaggi", "mano", "Vantaggi e partner"], ["garage", "auto", "Garage dei soci"], ["bacheca", "bacheca", "Bacheca"], ["storia/quiz", "coppa", "Quiz dell’alfista"], ["club", "persone", "Il club e le regole"], ["messaggi", "busta", "Scrivi al Presidente"], ["installa", "scarica", "App e suoneria del club"], ["privacy", "documento", "Privacy"]].map(([h, i, t]) => `<a href="#/${h}" data-chiude>${ic(i)}<b class="t">${t}</b>${ic("avanti")}</a>`).join("")}</nav>` });
 
 document.addEventListener("click", async (ev) => {
   const a = ev.target.closest("a[href]"); if (a) { const h = a.getAttribute("href"); if (h.startsWith("#/")) { cliccato = true; ritorno = a.hasAttribute("data-ritorno"); if (S.foglio && !S.foglio.r) chiudi(true); if (h === location.hash || (h === "#/" && !location.hash && location.pathname === "/")) { ev.preventDefault(); scrollTo({ top: 0, behavior: fermo ? "auto" : "smooth" }); } } return; }
@@ -240,7 +240,7 @@ P.collega({ avviso, apri, chiudi, manda, disegna, vai, chiedi, carica });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 (async () => {
   const c = daCopia(), r = rotta(); if (r.k === "accesso" && r.b) S.invito = r.b;
-  if (c) { S.D = c; S.copia = true; S.rete = navigator.onLine; } // subito la copia salvata, poi i dati veri
+  if(c?.io && !c.messaggi)c.messaggi=[]; if (c) { S.D = c; S.copia = true; S.rete = navigator.onLine; } // subito la copia salvata, poi i dati veri
   if (r.k === "verifica") cercaTessera(r.a); else if (c) disegna();
   await carica(); ascolta(); await aspetta(0); if (S.D && !ora) disegna();
 })();
@@ -252,7 +252,7 @@ let ctx,master,track,source,active=false,wanted=false,muted=false;
 try{wanted=localStorage.getItem(key)==="play"}catch{}
 function view(){
  document.documentElement.classList.toggle("dm-playing",active);
- document.querySelectorAll("[data-dm-play]").forEach(b=>{b.setAttribute("aria-pressed",String(active));b.setAttribute("aria-label",(active?"Ferma ":"Riproduci ")+b.title)})
+ document.querySelectorAll("[data-dm-play]").forEach(b=>{b.setAttribute("aria-pressed",String(active));b.setAttribute("aria-busy",String(inAttesa&&wanted));b.setAttribute("aria-label",(active?"Ferma ":"Riproduci ")+b.title)})
 }
 function init(){
  try{
@@ -304,11 +304,20 @@ function compose(){
  }
  return buf
 }
-function start(){
- if(active||document.hidden||muted||!init())return;
- track=track||compose();
- const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=track;src.loop=true;src.connect(g);g.connect(master);
- g.gain.value=0;g.gain.linearRampToValueAtTime(type==="rock"?.39:.57,ctx.currentTime+.48);
+let caricamento=null,inAttesa=false;
+async function start(){
+ if(active||inAttesa||document.hidden||muted||!init())return;
+ inAttesa=true;view();
+ if(!track){
+  try{
+   if(!caricamento)caricamento=fetch("/tricolore.m4a?v=__VERSIONE__").then(r=>{if(!r.ok)throw Error("Audio");return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b));
+   track=await caricamento;
+  }catch{caricamento=null;track=compose()}
+ }
+ inAttesa=false;
+ if(active||!wanted||document.hidden||muted){view();return}
+ const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=track;src.loop=true;if(Math.abs(track.duration-14.328367)<.12)src.loopEnd=Math.min(track.duration,14.328367);src.connect(g);g.connect(master);
+ g.gain.value=0;g.gain.linearRampToValueAtTime(type==="rock"?.57:.66,ctx.currentTime+.48);
  source={src,g};src.start();active=true;view()
 }
 function pause(){
@@ -318,7 +327,7 @@ function pause(){
 document.addEventListener("click",ev=>{
  const btn=ev.target.closest("[data-dm-play]");
  if(btn){
-  ev.preventDefault();wanted=!active;
+  ev.preventDefault();wanted=!(active||inAttesa&&wanted);
   try{localStorage.setItem(key,wanted?"play":"off")}catch{}
   if(!wanted)pause();else start();return
  }
