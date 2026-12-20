@@ -587,7 +587,7 @@ try{const o=JSON.parse(localStorage.getItem(CK)||'null');if(o){CL.epoch=o.epoch|
 CL.first=!CL.seq;
 let mirT=0;
 function mirror(){clearTimeout(mirT);mirT=setTimeout(mirrorNow,250)}
-function mirrorNow(){clearTimeout(mirT);try{localStorage.setItem(CK,JSON.stringify({epoch:CL.epoch,seq:CL.seq,pending:CL.pending,profili:CL.profili,data:S}));CL.diskError=false}catch(e){CL.diskError=true;setCloud(CL.state)}}
+function mirrorNow(){clearTimeout(mirT);mirT=0;try{localStorage.setItem(CK,JSON.stringify({epoch:CL.epoch,seq:CL.seq,pending:CL.pending,profili:CL.profili,data:S}));CL.diskError=false}catch(e){CL.diskError=true;setCloud(CL.state)}}
 const all=c=>Object.values(S[c]||{});
 const get=(c,id)=>(S[c]||{})[id];
 const me=()=>AUTH.user?AUTH.user.id:'';
@@ -597,8 +597,8 @@ function save(c,o,opt={}){if(c==='config'&&o.id==='cfg')brandCfg(o);const prev=o
  S[c][o.id]=o;queue({c,id:o.id,p,full:!prev});if(c==='ordini'&&me()&&!o.demo){inviaMsg({testo:'[Dama Zampa interno ordini] '+(prev?'Aggiornato':'Nuovo ordine')+': '+String(o.nome||'Prodotto')+' · quantità '+String(o.qta||1)+' · '+String(o.stato||'da ordinare')})}if(!opt.silent)render();return o}
 function del(c,id,opt={}){const prev=get(c,id);if(!prev)return;delete S[c][id];queue({c,id,del:true});if(c==='ordini'&&me()&&!prev.demo)inviaMsg({testo:'[Dama Zampa interno ordini] Ordine eliminato: '+String(prev.nome||'Prodotto')});if(!opt.silent)render()}
 function queue(ch){ch.k=uid();CL.pending.push(ch);if(!navigator.onLine||CL.state==='err'){mirrorNow();setCloud(navigator.onLine?'err':'off')}else mirror();syncSoon(250)}
-window.addEventListener('pagehide',()=>{if(AUTH.token&&CL.pending.length)mirrorNow()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&AUTH.token&&CL.pending.length)mirrorNow()});
+window.addEventListener('pagehide',()=>{if(AUTH.token&&(CL.pending.length||CL.diskError||mirT))mirrorNow()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&AUTH.token&&(CL.pending.length||CL.diskError||mirT))mirrorNow()});
 
 /* ---------- sincronizzazione in tempo reale con controllo di riserva ---------- */
 let syncT=0,mirrorProfiles='';
@@ -735,7 +735,7 @@ function busyUI(){
 }
 async function tryReload(force){
  if(!newVer||reloading)return;
- if(CL.busy||CL.pending.length||document.hidden){$('#upd').hidden=false;if(force)toast('Prima completiamo la sincronizzazione delle modifiche.');return}
+ if(CL.busy||CL.pending.length||CL.diskError||document.hidden){$('#upd').hidden=false;if(force)toast('Prima completiamo la sincronizzazione delle modifiche.');return}
  if(busyUI()&&(!force||!confirm('Hai modifiche in corso. Ricaricando perderai i campi non salvati. Continuare?'))){$('#upd').hidden=false;return}
  reloading=true;
  try{
@@ -1292,7 +1292,7 @@ V.impostazioni=()=>{const c=cfg(),io=prof(me())||AUTH.user||{},t=c.tema||'zampa'
 
  <div class="card"><h3>App e dati</h3><div class="mini" style="margin-top:8px">
  <div class="it"><span class="cdot" data-cloud="${CL.state}"></span><div class="grow"><b>Cloud</b><small><span data-cloudtxt>${esc(cloudShort())}</span>${CL.last?' · ultimo controllo '+ago(CL.last+CL.skew):''} · in tempo reale, con verifica periodica</small></div><button class="sm" data-a="syncOra">Aggiorna ora</button></div>
- <div class="it"><div class="grow"><b>Versione dell’app</b><small>${APP_VERSION} · gli aggiornamenti si applicano quando hai finito di lavorare</small></div><button class="sm" data-a="checkUpd">Controlla</button></div>
+ <div class="it"><div class="grow"><b>Dama Zampa 5.3</b><small>${APP_VERSION} · gli aggiornamenti si applicano quando hai finito di lavorare</small></div><button class="sm" data-a="checkUpd">Controlla</button></div>
  <div class="it"><div class="grow"><b>Notifiche della chat</b><small>${esc(notifTxt())}</small></div>${'Notification'in window&&Notification.permission==='default'?'<button class="sm" data-a="notif">Attiva</button>':''}</div>
  <div class="it"><div class="grow"><b>Condividi app</b><small>Invia il link su WhatsApp, senza dati o PIN.</small></div><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">↗ Condividi su WhatsApp</button></div>
  <div class="it"><div class="grow"><b>App sul telefono</b><small>${esc(installTxt())}</small></div>${UI.bip?'<button class="sm" data-a="install">Installa</button>':''}</div>

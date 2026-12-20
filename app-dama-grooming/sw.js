@@ -32,8 +32,8 @@ self.addEventListener("fetch", (e) => {
   // (locandina o foto aperte a tutto schermo non devono prendere il posto della pagina nella copia offline)
   if (r.mode === "navigate" && (p === "/" || p === "/index.html")) {
     e.respondWith(
-      fetch(r, { cache: "no-store" })
-        .then((res) => { if (res.ok) { const cp = res.clone(); caches.open(C).then((c) => c.put("/", cp)); } return res; })
+      Promise.race([fetch(r, { cache: "no-store" }),new Promise((_,no)=>setTimeout(()=>no(new Error("Rete lenta")),4500))])
+        .then((res) => { if(res.status>=500)return caches.match("/").then(g=>g||res); if (res.ok) { const cp = res.clone(); caches.open(C).then((c) => c.put("/", cp)); } return res; })
         .catch(() => caches.match("/").then((x) => x || new Response("Sei offline: riapri l'app quando torna la rete.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } })))
     );
     return;
