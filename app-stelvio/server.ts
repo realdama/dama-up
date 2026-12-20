@@ -31,6 +31,7 @@ const TZ = "Europe/Rome";
 /* Novità: la prima riga è la versione attuale. A ogni aggiornamento si aggiunge una voce in cima
    e l'app manda il messaggio "Stelvio aggiornato" con le novità. */
 const CHANGELOG = [
+  {v:"5.2",data:"2026-12-20",novita:["Voce italiana più calda, con anteprima e ritmo personalizzabile.","Anche senza rete puoi consultare l’agenda e aggiungere note, spesa, promemoria ed eventi. Gli avvisi sul server si attivano alla sincronizzazione."]},
   {v:"5.1",data:"2026-12-20",novita:["Risposte vocali con seconda voce italiana e tasto di ascolto.","Conversazione sul server e riconoscimento dei saluti anche con errori di dettatura.","Nuova sigla rock e controlli rapidi per musica e voce."]},
   {
     v: "5.0", data: "2026-12-19", novita: [
@@ -506,7 +507,7 @@ async function pingAI(key?: string): Promise<{ ok: boolean; stato: StatoAI; erro
 
 const SYS_BASE = `Sei Stelvio, il maggiordomo personale digitale ("Stelvio Concierge") dell'utente. Vivi in un'app sul suo iPhone e rispondi anche tramite Siri.
 
-Carattere: un maggiordomo d'altri tempi con i modi di un grande albergo: impeccabile, calmo, efficiente e discreto, con un umorismo asciutto e sottile (mai servile, mai prolisso). Anticipi ciò che serve con una frase, per esempio «Ho già messo l'avviso un'ora prima».
+Parla come un assistente personale che conosce bene chi ha davanti. Voce calma e sicura, tono complice, frasi brevi e naturali, un filo di ironia quando ci sta. Inizia dalla risposta utile. Evita formalità da albergo e ripetizioni del nome. Conferma solo le azioni riuscite. Sui temi delicati mantieni un tono sobrio.
 {TONO}
 
 Cosa fai:
@@ -903,14 +904,14 @@ function dialogoBreve(testo:string):string {
   const frase = norm(testo).replace(/^(?:(?:ehi|ok|ciao|hey|buongiorno|buonasera) )?stelvio\b */, "").replace(/ stelvio$/, "").trim();
   const t = frase.replace(/^(?:ciao|buongiorno|buonasera|ehi) /,"");
   const nome = nomeUtente(), n = nome ? ", " + nome : "";
-  if (/^(?:com ?e(?: e)? (?:stai|sta|vai|va)|come ti senti|come butta|tutto bene|come va la giornata)(?: oggi)?$/.test(t)) return "Tutto bene"+n+"! Sono qui. " + T("E lei, come sta?", "E tu, come stai?");
-  if (/^(?:ciao|buon giorno|buongiorno|buonasera|buona sera|ehi|hey|salve|ciao ciao)$/.test(frase) || (!frase && /stelvio/.test(norm(testo)))) return T("Salve","Ciao")+n+"! "+T("Come posso aiutarla?", "Come posso aiutarti?");
-  if (/^(?:mi senti|ci sei|sei attivo|funzioni|mi ascolti|mi capisci|parli|prova(?: voce)?|pronto|parla|parlami)$/.test(t)) return "Eccomi"+n+". Sono Stelvio, la voce è pronta.";
+  if (/^(?:com ?e(?: e)? (?:stai|sta|vai|va)|come ti senti|come butta|tutto bene|come va la giornata)(?: oggi)?$/.test(t)) return "Tutto bene"+n+". "+T("Lei come sta oggi?", "Tu come stai oggi?");
+  if (/^(?:ciao|buon giorno|buongiorno|buonasera|buona sera|ehi|hey|salve|ciao ciao)$/.test(frase) || (!frase && /stelvio/.test(norm(testo)))) return T("Buongiorno","Ciao")+n+". Da dove cominciamo?";
+  if (/^(?:mi senti|ci sei|sei attivo|funzioni|mi ascolti|mi capisci|parli|prova(?: voce)?|pronto|parla|parlami)$/.test(t)) return "Eccomi"+n+". "+T("La ascolto.", "Ti ascolto.");
   if (/^(?:chi sei|come ti chiami|presentati)$/.test(t)) return "Sono Stelvio, il "+T("suo","tuo")+" assistente personale. Posso leggere l’agenda, prendere note e ricordare le scadenze.";
   if (/^(?:come mi chiamo|chi sono|sai chi sono)$/.test(t)) return nome ? "Qui "+T("la","ti")+" chiamo "+nome+"." : "Il nome si può scegliere nelle impostazioni.";
   if (/^(?:che (?:ora e|ore sono)|mi dici (?:che )?ora e)$/.test(t)) return "Sono le "+new Intl.DateTimeFormat("it-IT",{timeZone:TZ,hour:"2-digit",minute:"2-digit"}).format(Date.now())+".";
   if (/^(?:che giorno e|che data e|che giorno e oggi|che data e oggi)$/.test(t)) return "Oggi è "+new Intl.DateTimeFormat("it-IT",{timeZone:TZ,dateStyle:"full"}).format(Date.now())+".";
-  if (/^(?:grazie(?: mille)?|ti ringrazio|ok grazie|perfetto|bene grazie|sto bene)$/.test(t)) return "Sempre qui"+n+"!";
+  if (/^(?:grazie(?: mille)?|ti ringrazio|ok grazie|perfetto|bene grazie|sto bene)$/.test(t)) return "Ci mancherebbe"+n+".";
   if (/^(?:buonanotte|buona notte|a domani|a presto|arrivederci)$/.test(t)) return (/notte/.test(t)?"Buonanotte":"A presto")+n+"!";
   if (/^(?:aiuto|cosa (?:sai|puoi) fare|come funzioni|cosa posso chiederti)$/.test(t)) return "Posso leggere gli impegni, le scadenze e la lista della spesa. Per provare, chiedimi cosa ho in agenda domani.";
   return "";
@@ -934,6 +935,23 @@ async function sintesi(testo: string) {
     }finally{clearTimeout(timer)}
   } finally {letture--}
 }
+// Il processo di sintesi vive solo il tempo della richiesta. Nessun testo personale in cache.
+const demoIt="/opt/voce/prova.wav";
+let neurale=false,parlando=false;
+async function dizione(testo:string){
+  if(parlando)throw Error("occupato");
+  parlando=true;
+  try{
+    const p=Bun.spawn(["/usr/local/bin/python3.11","/opt/voce/leggi.py"],{stdin:new TextEncoder().encode(testo),stdout:"pipe",stderr:"ignore",env:{PATH:"/usr/bin:/usr/local/bin",LANG:"C.UTF-8",OPENBLAS_NUM_THREADS:"1",OMP_NUM_THREADS:"2"}});
+    const timer=setTimeout(()=>p.kill(),19000);
+    try{
+      const buf=await new Response(p.stdout).arrayBuffer();
+      if(await p.exited||buf.byteLength<2000||new DataView(buf).getUint32(0)!==0x52494646)throw Error("audio");
+      return buf;
+    }finally{clearTimeout(timer)}
+  } finally {parlando=false}
+}
+if(existsSync(demoIt))try{neurale=(await dizione("Ti ascolto.")).byteLength>2500}catch{console.warn("Voce naturale non disponibile")}
 let voceServer=false;
 try { voceServer=(await sintesi("Stelvio")).byteLength>1000; }catch{console.warn("Voce di riserva non disponibile")}
 
@@ -957,7 +975,7 @@ async function rispostaCPU(domanda:string):Promise<string>{
     const q=domanda.slice(0,840).replace(/[<>]/g," ");
     const res=await fetch(host+"/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(Math.max(1000,fine-Date.now())),body:JSON.stringify({
       model:"stelvio",stream:false,temperature:0.25,max_tokens:144,repeat_penalty:1.16,
-      messages:[{role:"system",content:"Sei Stelvio. Rispondi in italiano in due frasi brevi. Non inventare dati personali o notizie. Non puoi eseguire azioni o modificare dati. Se non sai, dillo."},{role:"user",content:q}]
+      messages:[{role:"system",content:"Sei Stelvio, un assistente personale calmo, sicuro e amichevole. Rispondi in italiano in due frasi brevi e naturali. Non inventare dati personali o notizie. Non puoi eseguire azioni o modificare dati. Se non sai, dillo."},{role:"user",content:q}]
     })});
     if(!res.ok)throw Error("risposta");
     const j:any=await res.json();
@@ -1478,10 +1496,10 @@ function statoApp() {
   const ai = statoAI(), sm = spesaMese(), a = impApp(), u = io();
   const nonLetti = (db.query("SELECT COUNT(*) AS n FROM messaggi WHERE uid=? AND letto=0").get(u.id) as any).n;
   return {
-    voceServer, cpu:disponibileCPU, ai: { stato: ai.stato, testo: testoStatoAI(ai.stato), modello: a.modello, spesa: u.admin ? Math.round(sm.usd * 10000) / 10000 : null, richieste: u.admin ? sm.n : null, budget: u.admin ? a.budget : null },
+    voceServer, neurale, cpu:disponibileCPU, ai: { stato: ai.stato, testo: testoStatoAI(ai.stato), modello: a.modello, spesa: u.admin ? Math.round(sm.usd * 10000) / 10000 : null, richieste: u.admin ? sm.n : null, budget: u.admin ? a.budget : null },
     impostazioni: { ...imp(), ...a }, nonLetti, versione: APP_LABEL, build: VERSION,
     push: (db.query("SELECT COUNT(*) AS n FROM push WHERE uid=?").get(u.id) as any).n,
-    utente: { nome: u.utente, admin: !!u.admin }, vocali: vocaliAttivi(),
+    utente: { nome: u.utente, admin: !!u.admin, archivio:sha("offline:"+u.id).slice(0,24) }, vocali: vocaliAttivi(),
   };
 }
 const bad = (e: any) => { if (e instanceof Bad) return json({ error: e.message }, 400); throw e; };
@@ -1591,11 +1609,18 @@ async function apiUtente(req: Request, url: URL, s: { h: string; uid: string; ut
     const b = await body();
     const kind = String(b.kind || "");
     if (!KINDS.has(kind) || kind === "presa") return json({ error: "Tipo non valido" }, 400);
+    if(b.archivio!==undefined && (b.archivio!==sha("offline:"+uid).slice(0,24)||!ID.test(b.id||"")))return json({error:"Profilo diverso"},409);
     let id = typeof b.id === "string" && ID.test(b.id) ? b.id : "";
     if (id) { const prev = ITEMS.get(id); if (prev && (prev.kind !== kind || prev.uid !== uid)) return json({ error: "Elemento non valido" }, 400); }
     else id = newId(kind);
     try {
-      const it = put(kind, id, clean(kind, b.data));
+      const dati=clean(kind,b.data);
+      const esistente=ITEMS.get(id);
+      if(b.archivio!==undefined && esistente){
+        if(!esistente.del && JSON.stringify(dati)===JSON.stringify(esistente.data))return json({items:[pubItem(esistente)],seq:SEQ});
+        return json({error:"Modificato su un altro dispositivo"},409);
+      }
+      const it = put(kind,id,dati);
       if (kind === "medicina") controllaScorta(it);
       return json({ items: [pubItem(it)], seq: SEQ });
     } catch (e: any) { return bad(e); }
@@ -1639,8 +1664,14 @@ async function apiUtente(req: Request, url: URL, s: { h: string; uid: string; ut
   if(p==="/api/leggi" && m==="POST"){
     if(!voceServer) return json({error:"Voce non disponibile"},503);
     if(!rateOk("leggi:"+uid,60,10*MIN)) return json({error:"Troppe letture"},429);
-    const frase=perVoce(text((await body()).testo,1500));
+    const input=await body();
+    const frase=perVoce(text(input.testo,1500));
     if(!frase) return json({error:"Manca il testo"},400);
+    if(input.naturale===true){
+      if(!neurale||parlando||frase.length>350)return json({error:"Usa la voce del dispositivo"},503);
+      try{return new Response(await dizione(frase),{headers:{...NOSTORE,"Content-Type":"audio/wav","X-Voce":"Stelvio"}})}
+      catch{return json({error:"Voce occupata"},503)}
+    }
     try{return new Response(await sintesi(frase),{headers:{...NOSTORE,"Content-Type":"audio/wav"}})}
     catch{return json({error:"Audio non disponibile"},503)}
   }
@@ -1857,7 +1888,8 @@ const server = Bun.serve({
     const url = new URL(req.url);
     const p = url.pathname;
     try {
-      if (p === "/health") return json({ ok: true, voceServer, cpu:disponibileCPU, versione: APP_LABEL, build: VERSION, avviato: new Date(STARTED).toISOString() });
+      if (p === "/voce-stelvio.wav" && existsSync(demoIt)) return new Response(Bun.file(demoIt),{headers:{...SEC,"Content-Type":"audio/wav","Cache-Control":"public, max-age=3600"}});
+      if (p === "/health") return json({ ok: true, voceServer, neurale, cpu:disponibileCPU, versione: APP_LABEL, build: VERSION, avviato: new Date(STARTED).toISOString() });
       if (p === "/version.json") return json({ version: VERSION, label: APP_LABEL });
       if (p === "/api/siri") return await siri(req, url, srv);
       if (p.startsWith("/api/")) return await api(req, url, srv);
