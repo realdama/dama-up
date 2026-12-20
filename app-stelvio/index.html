@@ -386,7 +386,13 @@ async function sync(full){
  try{const j=await api(`/api/sync?since=${full?0:S.seq}&epoch=${S.epoch}`);
   if(j.full)S.items=new Map();
   for(const it of j.items){if(it.del)S.items.delete(it.id);else S.items.set(it.id,it)}
-  S.seq=j.seq;S.epoch=j.epoch;S.stato=j.stato;if(j.stato?.build&&j.stato.build!==APP_VERSION)checkVersion();salvaPref();S.lastSync=Date.now();S.fail=0;LS.set("lastSync",S.lastSync);saveCache();render()}
+  S.seq=j.seq;S.epoch=j.epoch;S.stato=j.stato;if(j.stato?.build&&j.stato.build!==APP_VERSION)checkVersion();salvaPref();S.lastSync=Date.now();S.fail=0;LS.set("lastSync",S.lastSync);saveCache();
+  // Preserve controls during speech and keep open forms and test results intact.
+  if(!full&&S.lastRoute===S.route&&(
+   (S.route==="stelvio"&&(S.rec||fraseInCorso||oscVoce||fetchVoce))||
+   (S.route==="impostazioni"&&$('#view [data-form="profilo"]'))||
+   (S.route==="siri"&&$('#siri-out')?.textContent)
+  )){renderTabs();renderBanner()}else render()}
  catch(e){S.fail++;renderBanner()}
  finally{syncing=false}}
 const imp=()=>(S.stato&&S.stato.impostazioni)||{nome:"",tono:"lei"};
@@ -444,8 +450,8 @@ function rigaScad(s){const d=s.data,g=giorniA(d.data);
 
 /* ---------- vista: Oggi ---------- */
 function statoPills(){const st=S.stato,p=[];
- if(st){const a=st.ai;const cls=a.stato==="ok"?"":a.stato==="nessuna_chiave"?"g":["occupato","errore"].includes(a.stato)?"w":"b";
-  p.push(`<button class="pill ${cls}" data-act="go" data-to="impostazioni"><i></i>${a.stato==="ok"?"AI attiva":a.stato==="nessuna_chiave"?"AI da collegare":a.stato==="budget"?"Budget AI finito":a.stato==="occupato"||a.stato==="errore"?"AI occupata":"AI da controllare"}</button>`);
+ if(st){const a=st.ai;const cls=a.stato==="ok"?"":a.stato==="nessuna_chiave"?(st.cpu?"":"g"):["occupato","errore"].includes(a.stato)?"w":"b";
+  p.push(`<button class="pill ${cls}" data-act="go" data-to="impostazioni"><i></i>${a.stato==="ok"?"Claude attivo":a.stato==="nessuna_chiave"?(st.cpu?"IA locale · Qwen":"Comandi di base"):a.stato==="budget"?"Budget AI finito":a.stato==="occupato"||a.stato==="errore"?"AI occupata":"AI da controllare"}</button>`);
   if(!pushAttivo())p.push(`<button class="pill w" data-act="go" data-to="permessi"><i></i>Notifiche spente</button>`);
   if(st.nonLetti)p.push(`<button class="pill" data-act="go" data-to="messaggi"><i style="background:var(--cyan)"></i>${st.nonLetti} ${st.nonLetti===1?"messaggio":"messaggi"}</button>`)}
  return p.join("")}
@@ -481,7 +487,7 @@ function setupCard(){
  if(!pushAttivo())passi.push(["🔔","Attiva le notifiche","Medicine, promemoria e bollettino","permessi"]);
  if(!LS.get("siriOk",false))passi.push(["🎙️","Collega Siri","«Ehi Siri, Stelvio Concierge»","siri"]);
  if(!LS.get("calOk",false))passi.push(["📆","Calendario dell'iPhone","Vedi l'agenda anche in Calendario","permessi"]);
- if(st.ai.stato==="nessuna_chiave"&&st.utente&&st.utente.admin)passi.push(["🧠","Collega l'AI","Per parlare con Stelvio liberamente","impostazioni"]);
+ if(!st.cpu&&st.ai.stato==="nessuna_chiave"&&st.utente&&st.utente.admin)passi.push(["🧠","Claude facoltativo","Collega una chiave API per le domande libere","impostazioni"]);
  if(!passi.length||LS.get("setupNascosto",0)>Date.now())return"";
  return`<div class="card pad steps"><div class="shh"><div class="t1">Prepariamo Stelvio</div><button class="x" data-act="nascondi-setup" aria-label="Nascondi">×</button></div>${passi.map(p=>`<div class="row tap" data-act="go" data-to="${p[3]}"><div class="ico">${p[0]}</div><div class="rt"><div class="t1">${p[1]}</div><div class="t2">${p[2]}</div></div>${IC.chev}</div>`).join("")}</div>`}
 
@@ -644,9 +650,9 @@ function vImpostazioni(){
  <form class="card pad" data-form="suoni"><div class="t1">Suoni e voce</div>${sw("sigla","Sigla all'accesso","Sigla rock all’apertura")}${sw("tasti","Suoni dei tasti","Piccoli segnali quando tocchi")}${sw("musica","Musica di sottofondo","Rock strumentale a volume ridotto durante le risposte")}
  <div class="f"><span>Stelvio risponde a voce</span><div class="seg">${[["vocali","Ai vocali"],["sempre","Sempre"],["mai","Mai"]].map(([v,l])=>`<label><input type="radio" name="voce" value="${v}" data-suono${P.voce===v?" checked":""}><span>${l}</span></label>`).join("")}</div><small>«Ai vocali»: quando ${T("mi manda","mi mandi")} un vocale, la risposta si sente anche ad alta voce. Le scelte valgono su tutti i dispositivi.</small></div>
  <button type="button" class="btn sm sec block" data-act="prova-voce">Ascolta la voce di Stelvio</button></form>
- ${U.admin?`${I.cpu?'<div class="card pad"><div class="t1">IA locale · Qwen</div><p class="t2">Domande brevi sul server Stelvio. Può sbagliare e non consulta internet.</p><button class="btn sec sm" data-act="prova-cpu">Prova IA locale</button><div class="t2" id="cpu-esito" role="status"></div></div>':""}<form class="card pad" data-form="cervello"><div class="t1">🧠 Claude · API facoltativa</div><div class="t2" style="margin:6px 0 2px">${esc(a.testo)}${a.stato==="ok"&&I.ultimoPing?" Ultimo controllo del credito: "+esc(quando(dayOf(I.ultimoPing),hmOf(I.ultimoPing)))+".":""}</div>
+ ${U.admin?`${I.cpu?'<div class="card pad"><div class="t1">IA locale · Qwen</div><p class="t2">Domande brevi sul server Stelvio. Può sbagliare e non consulta internet.</p><button class="btn sec sm" data-act="prova-cpu">Prova IA locale</button><div class="t2" id="cpu-esito" role="status"></div></div>':""}<form class="card pad" data-form="cervello"><div class="t1">🧠 Claude · API facoltativa</div><div class="t2" style="margin:6px 0 2px">${a.stato==="nessuna_chiave"?"Claude è disattivato. Per usarlo serve una chiave API Anthropic.":esc(a.testo)}${a.stato==="ok"&&I.ultimoPing?" Ultimo controllo del credito: "+esc(quando(dayOf(I.ultimoPing),hmOf(I.ultimoPing)))+".":""}</div>
  <div class="f"><span>Modello</span><div class="seg"><label><input type="radio" name="modello" value="massimo"${i.modello!=="economico"?" checked":""}><span>Massimo</span></label><label><input type="radio" name="modello" value="economico"${i.modello==="economico"?" checked":""}><span>Economico</span></label></div>
- <small>Massimo = Claude Opus 5.5, il più intelligente: circa 1–2 centesimi a messaggio. Economico = Claude Haiku 5.5: circa 40 volte meno (0,05 centesimi), ottimo per promemoria e domande semplici. Se Opus rifiuta una richiesta, il server passa da solo a un modello di riserva. I vocali li trascrive il server senza costi.</small></div>
+ <small>La modalità Economico privilegia le richieste semplici. I costi dipendono dal modello e dalla lunghezza dei messaggi. La trascrizione dei vocali usa il server Stelvio.</small></div>
  <div class="swr"><div><div class="t1" style="font-size:15px">Risparmio crediti</div><div class="t2">Promemoria, note, spesa e domande sull'agenda senza usare l'AI</div></div><label class="sw"><input type="checkbox" name="risparmio"${i.risparmio!==false?" checked":""}><span></span></label></div>
  <div class="two"><label class="f"><span>Budget al mese ($)</span><input name="budget" inputmode="decimal" value="${esc(String(i.budget).replace(".",","))}"></label><label class="f"><span>Speso questo mese</span><input readonly value="${esc(usd(a.spesa))} · ${a.richieste} rich."></label></div>
  <small class="t2">Il budget vale per tutti gli utenti. Raggiunto il budget, Stelvio continua con i comandi semplici fino al mese prossimo. All'80% ti avvisa.</small>
@@ -655,8 +661,8 @@ function vImpostazioni(){
  <label class="f"><span>${I.chiave?"Sostituisci la chiave":"Incolla la chiave"}</span><input name="k" type="password" placeholder="sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
  <div class="btns"><button class="btn sm">Salva e verifica</button>${I.chiave?'<button type="button" class="btn sm sec" data-act="ai-prova">Controlla credito</button>':""}</div>
  ${I.chiave&&!I.chiaveDaServer?'<button type="button" class="btn sm danger block" style="margin-top:10px" data-act="ai-togli">Rimuovi la chiave</button>':""}
- <small class="t2" style="display:block;margin-top:12px">Come averla: vai su <b>console.anthropic.com</b> (account separato dall'abbonamento Claude), <b>Billing</b> → aggiungi credito (bastano 5 $), poi <b>API Keys</b> → <b>Create Key</b> e copiala qui. Se il credito finisce, Stelvio ti avvisa con una notifica.</small>
- ${I.aiDettaglio&&a.stato!=="ok"?`<small class="t2" style="display:block;margin-top:8px">Dettaglio tecnico: ${esc(I.aiDettaglio)}</small>`:""}</form>`:`<div class="card pad"><div class="t1">🧠 Claude · API facoltativa</div><div class="t2" style="margin-top:6px">${esc(a.testo)}</div><small class="t2" style="display:block;margin-top:8px">Modello, budget e chiave li gestisce l'amministratore.</small></div>`}
+ <small class="t2" style="display:block;margin-top:12px">Puoi creare la chiave su <b>console.anthropic.com</b> in <b>API Keys</b>. I consumi API vengono fatturati separatamente dal piano chat. Se il credito finisce, Stelvio ti avvisa con una notifica.</small>
+ ${I.aiDettaglio&&a.stato!=="ok"?`<small class="t2" style="display:block;margin-top:8px">Dettaglio tecnico: ${esc(I.aiDettaglio)}</small>`:""}</form>`:`<div class="card pad"><div class="t1">🧠 Claude · API facoltativa</div><div class="t2" style="margin-top:6px">${a.stato==="nessuna_chiave"?"Claude è disattivato. Per usarlo serve una chiave API Anthropic.":esc(a.testo)}</div><small class="t2" style="display:block;margin-top:8px">Modello, budget e chiave li gestisce l'amministratore.</small></div>`}
  <form class="card pad" data-form="memoria"><div class="t1">📖 Cosa sa Stelvio di te</div><div class="t2" style="margin:6px 0 0">Ogni 12 ore Stelvio rilegge le conversazioni e aggiorna questa memoria (con l'AI attiva). Puoi correggerla.</div>
  <label class="f"><textarea name="m" rows="6" placeholder="Ancora vuota">${esc(I.memoria)}</textarea></label><div class="btns"><button class="btn sm">Salva</button><button type="button" class="btn sm sec" data-act="memoria-svuota">Svuota</button></div></form>
  <form class="card pad" data-form="pin"><div class="t1">🔒 Cambia PIN</div><div class="two"><label class="f"><span>PIN attuale</span><input name="v" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label><label class="f"><span>Nuovo PIN</span><input name="n" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label></div><button class="btn sm block" style="margin-top:14px">Cambia PIN</button><small class="t2" style="display:block;margin-top:10px">Cambiando il PIN escono gli altri dispositivi collegati al tuo utente.</small></form>
@@ -931,7 +937,7 @@ async function pinTasto(k){
 function accesso(j){TOKEN=j.token;LS.set("token",TOKEN);if(j.utente){S.utente=j.utente;LS.set("utente",j.utente)}
  // dati di un altro utente sul telefono: si riparte da zero
  LS.del("cache");S.items=new Map();S.seq=0;S.chat=[];S.chatOk=false;S.msg=null;S.imp=null;S.utenti=null;S.ultimo=null;
- S.epoch=j.epoch||"";S.pub=undefined;S.modo="";S.np=null;$("#app").innerHTML="";try{history.replaceState(null,"",["#siri","#confronto","#permessi","#impostazioni"].includes(location.hash)?location.hash:"#oggi")}catch(e){}boot(true);if(pref().musica)musicaOn();else suonaSigla();avvio()}
+ S.epoch=j.epoch||"";S.pub=undefined;S.modo="";S.np=null;$("#app").innerHTML="";try{history.replaceState(null,"",["#stelvio","#siri","#confronto","#permessi","#impostazioni"].includes(location.hash)?location.hash:"#oggi")}catch(e){}boot(true);if(pref().musica)musicaOn();else suonaSigla();avvio()}
 async function esci(scaduta){tavolo={};
  if(!scaduta){let endpoint;try{const reg="serviceWorker"in navigator&&await navigator.serviceWorker.getRegistration();const sub=reg&&reg.pushManager&&await reg.pushManager.getSubscription();if(sub)endpoint=sub.endpoint}catch(e){}try{await api("/api/esci",endpoint?{endpoint}:{})}catch(e){}}
  if(S.rec)fermaRec(true);musicaOff();fermaSigla();fermaVoce();ultimoTesto="";
