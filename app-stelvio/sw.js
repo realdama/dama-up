@@ -4,7 +4,11 @@ const C = "stelvio-" + V;
 const CORE = ["/", "/manifest.json", "/public/owl-512.webp", "/public/avatar-128.webp", "/public/panorama.webp", "/public/orbitron-500.woff2", "/public/orbitron-700.woff2", "/public/rajdhani-600.woff2", "/public/rajdhani-700.woff2", "/public/sigla.m4a", "/public/icon-192.png", "/public/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(C).then((c) => c.addAll(CORE)).catch(() => {}).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(C).then(async c=>{
+    await c.add(new Request("/",{cache:"reload"}));
+    await Promise.allSettled([...CORE.slice(1),"/voce-stelvio.wav"].map(path=>c.add(new Request(path,{cache:"reload"}))));
+    return self.skipWaiting()
+  }));
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("stelvio-") && k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
@@ -16,10 +20,14 @@ self.addEventListener("fetch", (e) => {
   if (u.origin !== location.origin) return;
   const p = u.pathname;
   if (p.startsWith("/api/") || p.startsWith("/cal/") || p === "/version.json" || p === "/sw.js" || p === "/health") return;
-  if (r.mode === "navigate") {
+  if (p === "/voce-stelvio.wav") {
+    e.respondWith(caches.open(C).then(async c=>(await c.match(p))||fetch(r)));
+    return;
+  }
+  if (r.mode === "navigate" && (p === "/" || p === "/index.html")) {
     e.respondWith(
       fetch(r, { cache: "no-store" })
-        .then((res) => { if (res.ok) { const cp = res.clone(); caches.open(C).then((c) => c.put("/", cp)); } return res; })
+        .then(async res=>{if(res.status>=500)return (await caches.match("/"))||res;if(res.ok)try{await (await caches.open(C)).put("/",res.clone())}catch{}return res})
         .catch(() => caches.match("/").then((x) => x || new Response("Sei offline: riapri Stelvio quando torna la rete.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } })))
     );
     return;
