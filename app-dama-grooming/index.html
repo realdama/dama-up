@@ -1531,9 +1531,9 @@ function start(){startEvents();if(started){render();syncNow();return}started=tru
  setInterval(()=>{
   if(document.hidden||!AUTH.token||CL.busy)return;
   // Con il flusso eventi attivo riceviamo subito le modifiche, anche senza interrogare il server.
-  if(CL.pending.length||es?.readyState!==1||Date.now()-CL.last>=55000)syncNow()
+  if(navigator.onLine)syncNow()
  },10000);
- setInterval(()=>{if(!document.hidden&&AUTH.token&&['oggi','impostazioni','chat'].includes(view()))paintPres()},20000);
+ setInterval(()=>{if(!document.hidden&&AUTH.token&&['oggi','impostazioni','chat'].includes(view()))paintPres()},10000);
  setInterval(()=>{if(newVer)tryReload()},15000)}
 let lastWake=-Infinity;
 function wake(){
