@@ -51,6 +51,7 @@ button:disabled{opacity:.5}
 label{display:block;font-size:14px;color:var(--mute);font-weight:700}
 label>input,label>select,label>textarea{margin-top:5px;color:var(--ink);font-weight:500}
 .scroll{overflow-x:auto}
+.lr th:first-child,.lr td:first-child{position:sticky;left:0;z-index:1;background:var(--panel);box-shadow:6px 0 8px -6px #000}
 table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--mute)}
 .app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
 aside{background:var(--nav);border-right:2px solid #000;box-shadow:inset -2px 0 0 var(--p3),8px 0 30px color-mix(in srgb,var(--p3) 20%,transparent);color:#fff;padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
@@ -404,6 +405,7 @@ aside .brand img{width:144px;height:144px;filter:none;object-fit:contain}
 aside .brand .wm,aside .brand .wm2,aside .brand small{display:none}
 aside .brand{padding-bottom:17px}
 .mhead img{width:54px;height:54px;object-fit:contain}
+.mhead .uav img{width:100%;height:100%;object-fit:cover;border-radius:0;filter:none}
 .hero img,.hero.tr img{filter:none;object-fit:contain}
 html:is([data-tema=zampa],:not([data-tema])){--bg:#0e0e10;--bgg:#24170f;--panel:#1a191b;--panel2:#282629;--line:#39363a;--vi:#ff9b45;--vi2:#382515;--glow:0 0 0 1px #ffffff0b;--pop:0 6px 16px #0002}
 html[data-tema=zampa] :is(aside,.card,.hero,.hero.tr,.item,.rateLinks button,.dzUpdates){border:1px solid var(--line);box-shadow:none}
@@ -684,7 +686,7 @@ async function tryReload(force){
 /* ---------- profili del team ---------- */
 const prof=id=>CL.profili.find(p=>p.id===id)||(AUTH.user&&AUTH.user.id===id?AUTH.user:null);
 const profByName=n=>CL.profili.find(p=>p.nome===n);
-function avUrl(p){if(!p)return'';const a=p.avatar||'';if(a==='sinistra'||a==='destra')return'/public/av-'+a+'.webp';if(/^\/media\/[a-f0-9]{32}\.(jpg|png|webp)$/.test(a))return a;return''}
+function avUrl(p){if(!p)return'';const a=p.avatar||'';if(a==='sinistra'||a==='destra')return'/public/av2-'+a+'.webp';if(/^\/media\/[a-f0-9]{32}\.(jpg|png|webp)$/.test(a))return a;return''}
 function uavP(p,cls=''){const u=avUrl(p),col=(p&&p.colore)||'var(--vi)';return`<span class="uav ${cls}" style="--uc:${esc(col)}">${u?`<img src="${esc(u)}" alt="">`:`<b>${esc(((p&&p.nome)||'?').slice(0,1).toUpperCase())}</b>`}</span>`}
 const uav=(id,cls='')=>uavP(prof(id),cls);
 function online(id){const x=CL.presenza[id];return!!x&&(x.live||Date.now()+CL.skew-x.seen<75000)}
@@ -1018,7 +1020,7 @@ V.cassa=()=>{const t=UI.ticket,c=cfg();ricalcPromo(t);const tot=Math.max(0,t.rig
  <div class="card" id="cassaPick"><div class="row" style="justify-content:space-between"><h3>Chi paga?</h3>${all('animali').length>6?'<input id="tQ" placeholder="Cerca animale o proprietario" autocomplete="off" style="max-width:300px">':''}</div><div class="pgrid" style="margin-top:10px">${pcBtn(null,t.animale)}${all('animali').sort((a,b)=>a.nome.localeCompare(b.nome)).map(a=>pcBtn(a,t.animale)).join('')}</div>
  ${an?`<p class="mute" style="margin:10px 0 0">${esc(an.specie==='gatto'?'Gatto':tagliaN(an.taglia)||'Taglia non indicata')} · pelo ${esc(an.pelo||'?')} · speso finora ${eur(spesoAnimale(an.id))}${residuoAnimale(an.id)?` · <b style="color:var(--bad)">da saldare ${eur(residuoAnimale(an.id))}</b>`:''}</p>`:''}</div>
  <div class="card" style="margin-top:14px"><h3>Toelettatura</h3>${quick?`<div class="row" style="margin-top:10px">${quick}</div>`:''}
- <p class="mute" style="margin:10px 0 6px">Listino rapido (cane)</p><div class="scroll"><table><thead><tr><th>Taglia</th>${PELI.map(p=>`<th>${p.n} A</th><th>${p.n} B</th>`).join('')}</tr></thead><tbody>${TAGLIE.map(tg=>`<tr><td>${tg.n.replace('Taglia ','')}</td>${PELI.map(p=>['A','B'].map(k=>{const v=prezzo(tg.k,p.k,k);return`<td><button class="sm" data-a="addRiga" data-k="tol" data-n="Pack ${k} · ${tg.n} pelo ${p.n.toLowerCase()}" data-p="${v}">${v}€</button></td>`}).join('')).join('')}</tr>`).join('')}</tbody></table></div>
+ <p class="mute" style="margin:10px 0 6px">Listino rapido (cane) <small>· scorri di lato →</small></p><div class="scroll"><table class="lr"><thead><tr><th>Taglia</th>${PELI.map(p=>`<th>${p.n} A</th><th>${p.n} B</th>`).join('')}</tr></thead><tbody>${TAGLIE.map(tg=>`<tr><td>${tg.n.replace('Taglia ','')}</td>${PELI.map(p=>['A','B'].map(k=>{const v=prezzo(tg.k,p.k,k);return`<td><button class="sm" data-a="addRiga" data-k="tol" data-n="Pack ${k} · ${tg.n} pelo ${p.n.toLowerCase()}" data-p="${v}">${v}€</button></td>`}).join('')).join('')}</tr>`).join('')}</tbody></table></div>
  <p class="mute" style="margin:12px 0 6px">Extra</p><div class="row">${c.extra.map(e=>`<button class="sm" data-a="addRiga" data-k="extra" data-n="${esc(e.n)}" data-p="${+e.p||0}">${esc(e.n)}${+e.p?' '+eur(e.p):''}</button>`).join('')}<button class="sm" data-a="rigaLibera">+ Voce libera</button><button class="sm" data-a="rigaTempo">+ A tempo (${c.oraMin}–${c.oraMax} €/h)</button></div></div>${cassaExtra(an)}
  <div class="sec"><h2>Incassi di oggi</h2><div class="grid">${Object.keys(per).length?Object.entries(per).map(([m,v])=>`<div class="card kpi"><span>${esc(m)}</span><b>${eur(v)}</b></div>`).join(''):''}<div class="card kpi v"><span>Totale giornata</span><b>${eur(ve.reduce((s,v)=>s+(+v.pagato||0),0))}</b></div></div>
  ${ve.length?`<div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Ora</th><th>Cliente</th><th>Voci</th><th>Metodo</th><th>Incassa</th><th>Totale</th><th>Pagato</th><th></th></tr></thead><tbody>${ve.sort((a,b)=>b.data.localeCompare(a.data)).map(v=>`<tr><td>${new Date(v.data).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</td><td>${esc(animaleNome(v.animale)||'Occasionale')}</td><td>${esc(v.righe.map(r=>r.n).join(', '))}</td><td>${esc(v.metodo)}</td><td>${esc(opVendita(v)||'—')}</td><td class="money">${eur(v.totale)}</td><td class="money">${eur(v.pagato)}</td><td><button class="sm g d" data-a="delVendita" data-id="${v.id}">Annulla</button></td></tr>`).join('')}</tbody></table></div>`:''}</div>
