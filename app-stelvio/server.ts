@@ -1878,9 +1878,15 @@ async function siri(req: Request, url: URL, srv: any) {
   }
   return conUtente(u.id, async () => {
     t = text(t, 1000);
-    if (!t) return plain(T("Mi dica pure, sono qui.", "Dimmi pure, sono qui."));
-    const r = await rispondi(t, undefined, "siri");
-    return plain(perVoce(r.testo));
+    const risposta = !t ? T("Mi dica pure, sono qui.", "Dimmi pure, sono qui.") : perVoce((await rispondi(t, undefined, "siri")).testo);
+    if(url.searchParams.get("audio")==="1" && vocePronta) {
+      const id=voceValida(imp().suoni?.timbro);
+      try {
+        const suono=await wav(pronuncia(text(risposta,1200)),id,volumeVoce(id));
+        if(suono.length>4844) return new Response(suono,{headers:{...NOSTORE,"Content-Type":"audio/wav","Content-Disposition":'inline; filename="Stelvio.wav"'}});
+      }catch{ /* Il comando è già stato eseguito. Restituisci la risposta in testo. */ }
+    }
+    return plain(risposta);
   });
 }
 

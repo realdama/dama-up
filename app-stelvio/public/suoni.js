@@ -1,12 +1,31 @@
 /* Stelvio — sigla, musica, suoni dei tasti e voce. Usa le funzioni della pagina (S, LS, api, toast…) quando servono. */
 "use strict";
 const DEF_SUONI={sigla:true,tasti:true,voce:"vocali",musica:false,timbro:"stelvio"};
-const pref=()=>Object.assign({},DEF_SUONI,LS.get("suoni",{}),(S.stato&&S.stato.impostazioni&&S.stato.impostazioni.suoni)||{});
-function salvaPref(){const s=S.stato&&S.stato.impostazioni&&S.stato.impostazioni.suoni;if(s&&!LS.get("suoniDaInviare",false))LS.set("suoni",s)}
-async function salvaSuoni(p){const nuovo=Object.assign(pref(),p);LS.set("suoni",nuovo);if(S.stato&&S.stato.impostazioni)S.stato.impostazioni.suoni=nuovo;
+const audioKey=()=> "suoni54_"+(S.utente||"io");
+const pendingSuoni=()=>LS.get(audioKey()+"_invio",null);
+const pref=()=>Object.assign({},DEF_SUONI,LS.get(audioKey(),{}),S.stato?.impostazioni?.suoni||{},pendingSuoni()||{});
+function salvaPref(){const s=S.stato?.impostazioni?.suoni;if(s&&!pendingSuoni())LS.set(audioKey(),s)}
+let syncSuoni=false;
+async function inviaSuoni(){
+ if(syncSuoni||!navigator.onLine||!TOKEN)return;
+ syncSuoni=true;const key=audioKey(),session=TOKEN;
+ try{
+  while(session===TOKEN&&key===audioKey()&&pendingSuoni()){
+   const ultimo=pendingSuoni();
+   const j=await api("/api/impostazioni",{suoni:ultimo});
+   if(session!==TOKEN||key!==audioKey())break;
+   if(JSON.stringify(ultimo)===JSON.stringify(pendingSuoni())){
+    LS.del(key+"_invio");if(j.stato?.impostazioni&&S.stato)S.stato.impostazioni=j.stato.impostazioni;salvaPref();break
+   }
+  }
+ }catch(e){if(!e.rete&&e.status!==401)toast(e.message)}finally{syncSuoni=false}
+}
+function salvaSuoni(p){
+ const nuovo=Object.assign(pref(),p);LS.set(audioKey(),nuovo);LS.set(audioKey()+"_invio",nuovo);
+ if(S.stato?.impostazioni)S.stato.impostazioni.suoni=nuovo;
  if("musica"in p){if(p.musica&&!MUS.on)musicaOn();else if(!p.musica&&MUS.on)musicaOff()}
- try{const j=await api("/api/impostazioni",{suoni:nuovo});LS.del("suoniDaInviare");if(j.stato){S.stato=j.stato;salvaPref()}}catch(e){if(e.rete)LS.set("suoniDaInviare",true);else toast(e.message)}}
-
+ return inviaSuoni()
+}
 /* ---------- audio di base ---------- */
 let AC=null;
 function ac(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C({latencyHint:"interactive"})}if(AC.state!=="running"&&AC.state!=="closed")AC.resume().catch(()=>{});return AC}catch(e){return null}}
@@ -88,11 +107,12 @@ function pannelloVoce(dove){
  let h="";
  if(q!==null)h=`<div class="vprog"><div class="vbar"><i style="width:${(q*100).toFixed(1)}%"></i></div><div class="kv" style="border:0;padding:8px 0 0"><span>Scarico le voci · ${Math.round(q*100)}%</span><button class="lnk" style="padding:0" data-act="voce-stop">Ferma</button></div></div>`;
  else if(!st.possibile)h='<div class="t2">Le sei voci sono disponibili online. Qui il download offline non è supportato.</div>';
+ else if(!navigator.onLine&&!tutte)h='<p class="t2">Senza rete puoi usare le voci già sul telefono. Per scaricare le altre, torna online.</p>';
  else if(!st.totale)h='<div class="t2">Per scaricare le voci torna online.</div>';
  else if(!tutte)h=`<div class="t2" style="margin:2px 0 12px">${st.byte?`Scaricati ${mb(st.byte)} di ${mb(st.totale)}: riparte da qui.`:`Si scaricano una volta sola (${mb(st.totale)}, meglio con il Wi-Fi), poi parlano dal telefono anche senza rete.`}</div><button class="btn ${dove==="foglio"?"":"sm "}block" data-act="voce-scarica">${st.byte?"Riprendi":"Scarica le voci"}</button>`;
  else if(dove!=="foglio")h=`<div class="t2 ok">✓ Sul telefono · funzionano senza rete</div>`;
  const s=timbro();
- return h+`<div class="timbri" role="radiogroup" aria-label="Voce di Stelvio">${Object.entries(TIMBRI).map(([id,[n,d]])=>`<div class="timbro${id===s?" on":""}" data-act="timbro" data-t="${id}" role="radio" aria-checked="${id===s}" tabindex="0"><span class="vto">${n[0]}</span><div class="rt"><div class="t1">${n}</div><div class="t2">${d} · ${haVoce(id)?"Sul telefono":"Online"}</div></div><button class="cbtn" data-act="voce-prova" data-t="${id}" aria-label="Ascolta ${n}">▶</button></div>`).join("")}</div>${regolaVoce(s)}`+(dove==="foglio"?`<div class="stato-voce t2" role="status" style="text-align:center;min-height:20px;margin-top:10px"></div><button class="btn ${tutte?"":"sec "}block" style="margin-top:12px" data-act="voce-dopo">${tutte?"Perfetto":"Più tardi"}</button>`:"");
+ return h+`<div class="timbri" role="radiogroup" aria-label="Voce di Stelvio">${Object.entries(TIMBRI).map(([id,[n,d]])=>`<div class="timbro${id===s?" on":""}" data-act="timbro" data-t="${id}" role="radio" aria-checked="${id===s}" tabindex="0"><span class="vto">${n[0]}</span><div class="rt"><div class="t1">${n}</div><div class="t2">${d} · ${haVoce(id)?"Sul telefono":navigator.onLine?"Online":"Da scaricare"}</div></div><button class="cbtn" data-act="voce-prova" data-t="${id}" aria-label="Ascolta ${n}">▶</button></div>`).join("")}</div>${regolaVoce(s)}`+(dove==="foglio"?`<div class="stato-voce t2" role="status" style="text-align:center;min-height:20px;margin-top:10px"></div><button class="btn ${tutte?"":"sec "}block" style="margin-top:12px" data-act="voce-dopo">${tutte?"Perfetto":"Più tardi"}</button>`:"");
 }
 async function scaricaVoce(){
  aggiornaVoce();const t=setInterval(()=>document.querySelectorAll("[data-voce]").forEach(el=>{const b=el.querySelector(".vbar i"),q=Voce.quota();if(b&&q!==null){b.style.width=(q*100).toFixed(1)+"%";const s=el.querySelector(".kv span");if(s)s.textContent=`Scarico le voci · ${Math.round(q*100)}%`}else if(!b&&q!==null)el.innerHTML=pannelloVoce(el.dataset.voce)}),250);

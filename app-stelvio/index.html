@@ -440,13 +440,13 @@ async function sync(full){
   const j=await api(`/api/sync?since=${full?0:S.seq}&epoch=${S.epoch}`);
   if(j.full)S.items=new Map();
   for(const it of j.items){if(it.del)S.items.delete(it.id);else S.items.set(it.id,it)}
-  S.seq=j.seq;S.epoch=j.epoch;S.stato=j.stato;if(LS.get("suoniDaInviare",false))salvaSuoni({});if(j.stato?.build&&j.stato.build!==APP_VERSION)checkVersion();salvaPref();S.lastSync=Date.now();S.fail=0;LS.set("lastSync",S.lastSync);saveCache();
+  S.seq=j.seq;S.epoch=j.epoch;S.stato=j.stato;if(pendingSuoni())inviaSuoni();if(j.stato?.build&&j.stato.build!==APP_VERSION)checkVersion();salvaPref();S.lastSync=Date.now();S.fail=0;LS.set("lastSync",S.lastSync);saveCache();
   // Preserve controls during speech and keep open forms and test results intact.
   if(!full&&S.lastRoute===S.route&&(
    (S.route==="stelvio"&&(S.rec||parlando()))||
    (S.route==="impostazioni"&&Voce.quota()!==null)||
    (S.route==="impostazioni"&&$('#view [data-form="profilo"]'))||
-   (S.route==="siri"&&$('#siri-out')?.textContent)
+   (S.route==="siri"&&($('#siri-out')?.textContent||$('#esito-siri')?.dataset.provato))
   )){renderTabs();renderBanner()}else render()}
  catch(e){S.fail++;renderBanner()}
  finally{syncing=false}}
@@ -480,11 +480,12 @@ function render(force){
  if(r==="stelvio"){scrollChat(!same)}else window.scrollTo(0,same?y:0);
  S.lastRoute=r}
 function go(r){if(location.hash.slice(1)!==r)location.hash=r;else{S.route=r;render(true)}}
+window.addEventListener("online",()=>{if(TOKEN&&["impostazioni","siri","permessi"].includes(S.route))caricaImp()});
 window.addEventListener("hashchange",()=>{if(S.rec)fermaRec(true);S.route=location.hash.slice(1)||"oggi";closeSheet(true);render(true);onRoute()});
 function onRoute(){const r=S.route;
  if(r==="stelvio"){if(!S.chatOk)caricaChat();scaldaVoce()}
  if(r==="messaggi")caricaMessaggi(true);
- if(["impostazioni","permessi","siri"].includes(r))caricaImp();
+ if(["impostazioni","permessi","siri"].includes(r)&&navigator.onLine)caricaImp();
  if(r==="impostazioni"&&navigator.onLine)fileSuoneria().catch(()=>{});
  if(r==="cestino")caricaCestino();
  if(r==="utenti")caricaUtenti()}
@@ -684,6 +685,7 @@ function vPermessi(){
  <p class="note">Un'app web non può leggere Salute, Contatti o il Calendario dell'iPhone: per quelli servirebbe un'app nativa (Mac con Xcode e account sviluppatore Apple).</p>`}
 function vSiri(){
  const I=S.imp;
+ if(!I&&senzaRete())return back()+'<div class="card pad">Per configurare Siri serve internet. Le voci scaricate funzionano nella chat di Stelvio.</div>';
  return`<button class="back" data-act="go" data-to="permessi">${IC.back}Permessi</button><div class="head"><h1 class="h1">Siri</h1></div>
  ${I?`<div class="card pad"><div class="t1">1 · Copia il link per Siri</div><div class="code"><input type="password" aria-label="Link privato per Siri" readonly value="${esc(I.siriUrl)}"><button class="btn sm" data-act="copia" data-v="${esc(I.siriUrl)}">Copia</button></div><small class="t2">Tienilo per te: chi lo ha può parlare con Stelvio. Si può cambiare nelle Impostazioni.</small></div>
  <div class="card pad"><div class="t1">Parla subito con Stelvio</div><p class="t2">Dentro l’app basta il microfono della chat. Configura Siri solo per chiamare Stelvio da fuori.</p><button class="btn block" data-act="go" data-to="stelvio">Apri chat vocale</button></div>
@@ -696,11 +698,11 @@ function vSiri(){
  <li>Aggiungi <b>Ottieni contenuti dell'URL</b> e incolla l'indirizzo copiato sopra. Tocca la freccia per <b>mostrare altro</b>: Metodo <b>POST</b>, Corpo richiesta <b>JSON</b>, aggiungi un campo di tipo <b>Testo</b> con chiave <b>testo</b> e come valore la variabile <b>Testo dettato</b>.</li>
  <li>Aggiungi <b>Pronuncia testo</b> con <b>Contenuti dell'URL</b>.</li>
  <li>Fatto! Di': <b>«Ehi Siri, Stelvio Concierge»</b>, poi per esempio «ricordami di chiamare Marco domani alle 10».</li></ol>
- <small class="t2">Facoltativo · Un secondo comando «Bollettino Stelvio» con solo «Ottieni contenuti dell'URL» (indirizzo + <b>&amp;t=bollettino</b>) e «Pronuncia testo» ti legge il punto della giornata.</small></div>
+ <div style="padding:14px 0;border-top:1px solid var(--line2);margin:14px 0"><div class="t1">Preferisci la voce di Stelvio?</div><p class="t2">Nel comando usa questo link al posto del primo e come ultima azione scegli <b>Riproduci suono</b> al posto di <b>Pronuncia testo</b>. Stelvio ti risponderà con la voce scelta nell’app. Serve internet. Tieni il link privato.</p><button class="btn sm sec block" data-act="copia" data-v="${esc(I.siriUrl+'&audio=1')}">Copia link con voce</button></div><small class="t2">Facoltativo · Un secondo comando «Bollettino Stelvio» con solo «Ottieni contenuti dell'URL» (indirizzo + <b>&amp;t=bollettino</b>) e «Pronuncia testo» ti legge il punto della giornata.</small></div>
  <form class="card pad" data-form="prova-siri"><div class="t1">Prova un comando reale</div><p class="t2">Il testo viene inviato a Stelvio e può modificare la tua agenda.</p><div class="code"><input name="t" placeholder="Es. cosa ho domani?" autocomplete="off"><button class="btn sm">Prova</button></div><div class="mtx" id="siri-out"></div></form>
  <div style="margin:10px 14px"><button class="btn block sec" data-act="siri-ok">✓ Ho collegato Siri</button></div>`:spinner}`}
 function vImpostazioni(){
- const I=S.imp,i=imp();if(!I)return`${back()}<div class="head"><h1 class="h1">Impostazioni</h1></div>${spinner}`;
+ const I=S.imp,i=imp();if(!I)return`${back()}<div class="head"><h1 class="h1">Impostazioni</h1></div><div class="card pad"><div class="t1">Voci di Stelvio</div><div data-voce="imp">${pannelloVoce("imp")}</div></div>${senzaRete()?'<p class="note">Le impostazioni dell’account saranno disponibili al ritorno della rete.</p>':spinner}`;
  const a=I.ai,b=i.bollettino||["08:00","20:00"],U=(S.stato&&S.stato.utente)||I.utente||{},P=pref();
  const sw=(n,t,sub)=>`<div class="swr"><div><div class="t1" style="font-size:15px">${t}</div><div class="t2">${sub}</div></div><label class="sw"><input type="checkbox" name="${n}" data-suono${P[n]?" checked":""}><span></span></label></div>`;
  return`${back()}<div class="head"><h1 class="h1">Impostazioni</h1></div>
@@ -880,12 +882,15 @@ const ACT={
  "prova-cpu":async b=>{const o=$("#cpu-esito");b.disabled=true;o.textContent="Chiedo il nome della capitale italiana…";try{const r=await api("/api/prova-locale",{});o.textContent=r.ok?"Risposta del modello · "+r.risposta:"Modello occupato o non disponibile. Riprova tra poco."}catch(e){o.textContent=e.message}finally{b.disabled=false}},
 
  "test-siri":async el=>{
-   const out=$("#esito-siri");el.disabled=true;out.textContent="Verifica in corso…";
+   const out=$("#esito-siri");out.dataset.provato="1";el.disabled=true;out.textContent="Verifica in corso…";
    try{
      const token=new URL(S.imp.siriUrl).searchParams.get("k");
      const res=await fetch("/api/siri",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:'{"testo":""}',cache:"no-store"});
      if(!res.ok)throw Error("Verifica non riuscita. Riapri la pagina Siri e riprova.");
-     out.textContent="Server collegato ✓ "+(await res.text())+" Per verificare anche l’iPhone, esegui il comando a voce.";
+     out.textContent="Server collegato ✓ "+(await res.text())+" Verifico la voce…";
+     const audio=await fetch("/api/siri?audio=1",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:'{"testo":""}',cache:"no-store"});
+     if(!audio.ok||!audio.headers.get("content-type")?.includes("audio/wav")||(await audio.arrayBuffer()).byteLength<4800)throw Error("Server collegato. Audio non disponibile, usa Pronuncia testo.");
+     out.textContent="Server e risposta vocale verificati ✓ Esegui il comando su iPhone per completare la prova.";
    }catch(e){out.textContent=e.message}finally{el.disabled=false}
  },
  "condividi-ia":async()=>{const text=tavolo.domanda?.trim();if(!text)return toast("Scrivi prima la domanda");try{await navigator.share({text})}catch(e){if(e.name!=="AbortError")toast("Usa Copia domanda")}},
