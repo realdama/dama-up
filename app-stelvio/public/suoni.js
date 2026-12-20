@@ -111,6 +111,10 @@ function pannelloVoce(dove){
  else if(!st.totale)h='<div class="t2">Per scaricare le voci torna online.</div>';
  else if(!tutte)h=`<div class="t2" style="margin:2px 0 12px">${st.byte?`Scaricati ${mb(st.byte)} di ${mb(st.totale)}: riparte da qui.`:`Si scaricano una volta sola (${mb(st.totale)}, meglio con il Wi-Fi), poi parlano dal telefono anche senza rete.`}</div><button class="btn ${dove==="foglio"?"":"sm "}block" data-act="voce-scarica">${st.byte?"Riprendi":"Scarica le voci"}</button>`;
  else if(dove!=="foglio")h=`<div class="t2 ok">✓ Sul telefono · funzionano senza rete</div>`;
+ if(q===null&&!tutte&&st.possibile){
+   if(st.memoria)h+='<p role="status" class="t2" style="color:#ffdc99">Memoria del browser insufficiente. Libera spazio sul dispositivo o apri Stelvio in Safari. Puoi usare le sei voci online e la voce di sistema senza rete.</p>';
+   if(st.byte&&!st.installate.length)h+='<button type="button" class="lnk" data-act="voce-incompleta">Libera lo spazio del download incompleto</button>';
+ }
  const s=timbro();
  return h+`<div class="timbri" role="radiogroup" aria-label="Voce di Stelvio">${Object.entries(TIMBRI).map(([id,[n,d]])=>`<div class="timbro${id===s?" on":""}" data-act="timbro" data-t="${id}" role="radio" aria-checked="${id===s}" tabindex="0"><span class="vto">${n[0]}</span><div class="rt"><div class="t1">${n}</div><div class="t2">${d} · ${haVoce(id)?"Sul telefono":navigator.onLine?"Online":"Da scaricare"}</div></div><button class="cbtn" data-act="voce-prova" data-t="${id}" aria-label="Ascolta ${n}">▶</button></div>`).join("")}</div>${regolaVoce(s)}`+(dove==="foglio"?`<div class="stato-voce t2" role="status" style="text-align:center;min-height:20px;margin-top:10px"></div><button class="btn ${tutte?"":"sec "}block" style="margin-top:12px" data-act="voce-dopo">${tutte?"Perfetto":"Più tardi"}</button>`:"");
 }
@@ -160,8 +164,10 @@ async function parla(t,o={}){
  const c=ac();if(c&&c.state!=="running")await Promise.race([c.resume().catch(()=>{}),new Promise(ok=>setTimeout(ok,700))]);
  if(!vivo())return;
  if(!VS)await aggiornaVoce();if(!vivo())return;
+ if(c&&o.prova&&!navigator.onLine&&!haVoce(tm)){try{await Voce.anteprima({...assettoVoce(tm),voce:tm,ctx:c,suInizio:via});return fine()}catch(e){if(!vivo())return}}
  if(c&&haVoce(tm)){try{await Voce.parla(x,{...assettoVoce(tm),voce:tm,ctx:c,suInizio:via});return fine()}catch(e){if(!vivo())return;console.warn("voce sul telefono",e)}}
  if(c&&navigator.onLine&&TOKEN){try{await Voce.daServer(x,{...assettoVoce(tm),voce:tm,ctx:c,suInizio:via});return fine()}catch(e){if(!vivo())return}}
+ if(c&&o.prova&&navigator.onLine){try{await Voce.anteprima({...assettoVoce(tm),voce:tm,ctx:c,suInizio:via});return fine()}catch(e){if(!vivo())return}}
  voceSistema(x,fine,vivo)
 }
 function voceSistema(x,fine,vivo){

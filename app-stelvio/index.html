@@ -868,13 +868,14 @@ document.addEventListener("submit",e=>{const f=e.target.closest("form[data-form]
 /* ---------- azioni ---------- */
 async function azioneSemplice(path,body,msg){try{const j=await(path==="/api/ripristina"?api:dati)(path,body);applica(j.items);render(true);if(msg){toast(msg);blip("ok")}return j}catch(e){toast(e.message);blip("err")}}
 const ACT={
- "test-audio":()=>{if(parlando())return fermaVoce();parla(FRASI[timbro()]())},
+ "test-audio":()=>{if(parlando())return fermaVoce();parla(FRASI[timbro()](),{prova:true})},
  "altra-voce":()=>{fermaVoce();openSheet(`${shHead("Voci di Stelvio")}<div data-voce="foglio">${pannelloVoce("foglio")}</div>`);aggiornaVoce()},
  "voce-reset":()=>{fermaVoce();LS.del(assetKey(timbro()));aggiornaVoce()},
  timbro:el=>{const n=el.dataset.t;if(n===timbro())return;fermaVoce();salvaSuoni({timbro:n});statoVoce("");blip("nav");aggiornaVoce()},
- "voce-prova":el=>{if(parlando())return fermaVoce();const t=el.dataset.t;parla(FRASI[t](),{timbro:t})},
+ "voce-prova":el=>{if(parlando())return fermaVoce();const t=el.dataset.t;parla(FRASI[t](),{timbro:t,prova:true})},
  "voce-scarica":()=>scaricaVoce(),
  "voce-stop":()=>Voce.interrompi(),
+ "voce-incompleta":async()=>{if(Voce.quota()!==null||VS?.installate?.length)return;if(!confirm("Liberare lo spazio del download incompleto? Potrai riscaricare le voci."))return;await Voce.rimuovi();await aggiornaVoce();toast("Spazio liberato")},
  "voce-togli":async()=>{if(!confirm("Togliere le voci dal telefono? Si possono riscaricare quando vuoi."))return;fermaVoce();await Voce.rimuovi();await aggiornaVoce();render(true);toast("Voci tolte dal telefono")},
  suoneria:()=>condividiSuoneria(),
  "suoneria-ascolta":el=>ascoltaSuoneria(el),

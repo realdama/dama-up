@@ -31,7 +31,7 @@ async function presenti() {
 }
 /** Voci scaricate per intero, e quanto manca alle altre. */
 async function stato(voci) {
-  const p = await pacchetto(), o = { possibile: puo(), voci: p ? p.voci : [], installate: [], byte: 0, totale: 0, inCorso: !!scarico, pronto: !!motore, errore: ls.get("voce_err", "") };
+  const p = await pacchetto(), o = { possibile: puo(), voci: p ? p.voci : [], installate: [], byte: 0, totale: 0, inCorso: !!scarico, pronto: !!motore, errore: ls.get("voce_err", ""), memoria:ls.get("voce_spazio",false) };
   if (!p || !o.possibile) return o;
   const c = await presenti(), ha = n => indirizzi(p, n).every(u => c.has(u));
   const base = p.base.every(ha) && FILE_MOTORE.every(f => c.has(BASE + "motore/" + f));
@@ -62,7 +62,7 @@ function scarica(voci, avanzamento) {
       if (gia.has(u)) fatti += b; else lista.push({ u, b, h: p.file[n].pezzi[i] });
     });
     const libero = await spazio();
-    if (libero !== null && libero < (tot - fatti) * 1.1) throw new Error(`Spazio insufficiente: servono ${Math.ceil((tot - fatti) / 1e6)} MB liberi`);
+    if (libero !== null && libero < (tot - fatti) * 1.1 + 8e6){ls.set("voce_spazio",true);throw new Error(`Spazio insufficiente. Servono circa ${Math.ceil(((tot-fatti)*1.1+8e6)/1e6)} MB liberi.`)}
     const segna = () => { sc.quota = tot ? fatti / tot : 1; avanzamento?.({ quota: sc.quota, fatti, tot }); avvisa() };
     segna();
     const lavora = async () => {
@@ -86,7 +86,20 @@ function scarica(voci, avanzamento) {
         }
       }
     };
-    await Promise.all([lavora(), lavora(), lavora(), lavora()]);
+    const lavori = [lavora(), lavora(), lavora()];
+    try { await Promise.all(lavori) }
+    catch (err) {
+      ctrl.abort(); await Promise.allSettled(lavori);
+      if (err?.name==="QuotaExceededError" || /quota exceeded/i.test(String(err?.message))) {
+        // Mantieni tutte le voci già installate. Non saturare la memoria riservata all'agenda e alla cache dell'app.
+        const residue = (await c.keys()).filter(r=>!gia.has(new URL(r.url).pathname));
+        await Promise.allSettled(residue.map(r=>c.delete(r)));
+        ls.set("voce_spazio",true);
+        throw new Error("Spazio del browser esaurito. Le voci online restano disponibili.");
+      }
+      throw err;
+    }
+    ls.del("voce_spazio");
     // toglie i pezzi di versioni vecchie
     const servono = new Set([...FILE_MOTORE, ...FILE_FILI].map(f => BASE + "motore/" + f));
     for (const n of Object.keys(p.file)) for (const u of indirizzi(p, n)) servono.add(u);
@@ -96,7 +109,7 @@ function scarica(voci, avanzamento) {
   return sc.fine;
 }
 async function spazio() { try { const e = await navigator.storage.estimate(); return e.quota ? e.quota - (e.usage || 0) : null } catch { return null } }
-async function rimuovi() { spegni(); ls.del("voce_fili"); ls.del("voce_rit"); await caches.delete(DISPENSA); avvisa() }
+async function rimuovi() { if(scarico) return; ls.del("voce_spazio"); spegni(); ls.del("voce_fili"); ls.del("voce_rit"); await caches.delete(DISPENSA); avvisa() }
 
 /* ---------- motore ---------- */
 async function unisci(nome) {
@@ -295,5 +308,18 @@ async function daServer(testo, o) {
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden) { if (!inCorso && motore) riposa(45000) } else clearTimeout(riposo) });
 
-window.Voce = { puo, pacchetto, stato, scarica, rimuovi, prepara, parla, daServer, ferma, spegni, pronuncia: t => Pronuncia(t), altoparlante, catena, stiratore, ricampiona, parlando: () => !!inCorso, segue: f => (ascolto.add(f), () => ascolto.delete(f)), interrompi: () => scarico?.ctrl.abort(), quota: () => scarico ? scarico.quota : null, ritmo: () => ls.get("voce_rit", 0) };
+// Anteprime synth offline. Frammenti a 24 kHz prodotti e verificati durante la costruzione.
+async function anteprima(o) {
+ ferma(); const id=++lettura;
+ const r=await fetch("/public/prova-"+o.voce+".wav?v="+APP_VERSION);
+ if(!r.ok)throw Error("Anteprima non presente");
+ const b=await r.arrayBuffer();
+ if(b.byteLength<4844 || new DataView(b).getUint32(0)!==0x52494646)throw Error("Campione incompleto");
+ if(id!==lettura)return false;
+ const a=altoparlante(o.ctx,o);inCorso={alto:a};a.inizia();
+ const pcm=new Int16Array(b,44);
+ for(let i=0;i<pcm.length;i+=1920)a.dai(Float32Array.from(pcm.subarray(i,i+1920),v=>v/32768));
+ a.chiudi();await a.attesa;if(id===lettura)inCorso=null;return true;
+}
+window.Voce = { anteprima, puo, pacchetto, stato, scarica, rimuovi, prepara, parla, daServer, ferma, spegni, pronuncia: t => Pronuncia(t), altoparlante, catena, stiratore, ricampiona, parlando: () => !!inCorso, segue: f => (ascolto.add(f), () => ascolto.delete(f)), interrompi: () => scarico?.ctrl.abort(), quota: () => scarico ? scarico.quota : null, ritmo: () => ls.get("voce_rit", 0) };
 })();
