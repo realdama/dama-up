@@ -31,6 +31,7 @@ const TZ = "Europe/Rome";
 /* Novità: la prima riga è la versione attuale. A ogni aggiornamento si aggiunge una voce in cima
    e l'app manda il messaggio "Stelvio aggiornato" con le novità. */
 const CHANGELOG = [
+  {v:"5.1",data:"2026-12-20",novita:["Risposte vocali con seconda voce italiana e tasto di ascolto.","Conversazione sul server e riconoscimento dei saluti anche con errori di dettatura.","Nuova sigla rock e controlli rapidi per musica e voce."]},
   {
     v: "5.0", data: "2026-12-19", novita: [
       "Prima versione di Stelvio Concierge: agenda, cose da ricordare, medicine con scorte, note, scadenze e abbonamenti, lista della spesa.",
@@ -897,8 +898,78 @@ function salvaPromemoria(q: Quando, testo: string) {
   const it = put("promemoria", newId("promemoria"), clean("promemoria", { testo: maiusc(testo), data: q.data || "", ora: q.ora || "", ripeti: q.ripeti || "no" }));
   return it;
 }
+/* Frasi brevi e tolleranza agli errori di dettatura, senza creare promemoria. */
+function dialogoBreve(testo:string):string {
+  const frase = norm(testo).replace(/^(?:(?:ehi|ok|ciao|hey|buongiorno|buonasera) )?stelvio\b */, "").replace(/ stelvio$/, "").trim();
+  const t = frase.replace(/^(?:ciao|buongiorno|buonasera|ehi) /,"");
+  const nome = nomeUtente(), n = nome ? ", " + nome : "";
+  if (/^(?:com ?e(?: e)? (?:stai|sta|vai|va)|come ti senti|come butta|tutto bene|come va la giornata)(?: oggi)?$/.test(t)) return "Tutto bene"+n+"! Sono qui. " + T("E lei, come sta?", "E tu, come stai?");
+  if (/^(?:ciao|buon giorno|buongiorno|buonasera|buona sera|ehi|hey|salve|ciao ciao)$/.test(frase) || (!frase && /stelvio/.test(norm(testo)))) return T("Salve","Ciao")+n+"! "+T("Come posso aiutarla?", "Come posso aiutarti?");
+  if (/^(?:mi senti|ci sei|sei attivo|funzioni|mi ascolti|mi capisci|parli|prova(?: voce)?|pronto|parla|parlami)$/.test(t)) return "Eccomi"+n+". Sono Stelvio, la voce è pronta.";
+  if (/^(?:chi sei|come ti chiami|presentati)$/.test(t)) return "Sono Stelvio, il "+T("suo","tuo")+" assistente personale. Posso leggere l’agenda, prendere note e ricordare le scadenze.";
+  if (/^(?:come mi chiamo|chi sono|sai chi sono)$/.test(t)) return nome ? "Qui "+T("la","ti")+" chiamo "+nome+"." : "Il nome si può scegliere nelle impostazioni.";
+  if (/^(?:che (?:ora e|ore sono)|mi dici (?:che )?ora e)$/.test(t)) return "Sono le "+new Intl.DateTimeFormat("it-IT",{timeZone:TZ,hour:"2-digit",minute:"2-digit"}).format(Date.now())+".";
+  if (/^(?:che giorno e|che data e|che giorno e oggi|che data e oggi)$/.test(t)) return "Oggi è "+new Intl.DateTimeFormat("it-IT",{timeZone:TZ,dateStyle:"full"}).format(Date.now())+".";
+  if (/^(?:grazie(?: mille)?|ti ringrazio|ok grazie|perfetto|bene grazie|sto bene)$/.test(t)) return "Sempre qui"+n+"!";
+  if (/^(?:buonanotte|buona notte|a domani|a presto|arrivederci)$/.test(t)) return (/notte/.test(t)?"Buonanotte":"A presto")+n+"!";
+  if (/^(?:aiuto|cosa (?:sai|puoi) fare|come funzioni|cosa posso chiederti)$/.test(t)) return "Posso leggere gli impegni, le scadenze e la lista della spesa. Per provare, chiedimi cosa ho in agenda domani.";
+  return "";
+}
+
+// Sintesi in italiano. Testo passato su stdin, nessun file personale sul disco.
+let letture = 0;
+async function sintesi(testo: string) {
+  if (letture >= 3) throw Error("occupato");
+  letture++;
+  try {
+    const p=Bun.spawn(["/usr/bin/espeak-ng","--stdin","--stdout","-v","it","-s","161","-p","39"],{stdin:new TextEncoder().encode(testo),stdout:"pipe",stderr:"ignore"});
+    const timer=setTimeout(()=>p.kill(),8000);
+    try {
+      const buf=await new Response(p.stdout).arrayBuffer();
+      if(await p.exited || buf.byteLength<46)throw Error("voce");
+      const wav=new DataView(buf);
+      if(wav.getUint32(0)!==0x52494646||wav.getUint32(36)!==0x64617461)throw Error("wav");
+      wav.setUint32(4,buf.byteLength-8,true);wav.setUint32(40,buf.byteLength-44,true);
+      return buf;
+    }finally{clearTimeout(timer)}
+  } finally {letture--}
+}
+let voceServer=false;
+try { voceServer=(await sintesi("Stelvio")).byteLength>1000; }catch{console.warn("Voce di riserva non disponibile")}
+
+// Un solo processo alla volta, confinato su loopback. Non accede a dati, strumenti o cronologia.
+const disponibileCPU=existsSync("/opt/modello.gguf")&&existsSync("/opt/llama/llama-server")&&Bun.env.STELVIO_CPU!=="off";
+let impegnatoCPU=false;
+async function rispostaCPU(domanda:string):Promise<string>{
+  if(!disponibileCPU||impegnatoCPU||!rateOk("cpu:"+UID(),10,10*MIN))return "";
+  impegnatoCPU=true;
+  const fine=Date.now()+32000;
+  let p:any;
+  try{
+    const host="http://127.0.0.1:18837";
+    p=Bun.spawn(["/opt/llama/llama-server","-m","/opt/modello.gguf","--host","127.0.0.1","--port","18837","-t","2","-c","1536","-np","1","--no-warmup"],{env:{LD_LIBRARY_PATH:"/opt/llama",PATH:"/usr/bin:/bin",HOME:"/tmp"},stdout:"ignore",stderr:"ignore"});
+    for(let i=0;i<60;i++){
+      if(p.exitCode!==null)throw Error("avvio");
+      await Bun.sleep(140);
+      try{const h=await fetch(host+"/health",{signal:AbortSignal.timeout(600)});await h.text();if(h.ok)break}catch{}
+      if(Date.now()>fine-4000)throw Error("timeout");
+    }
+    const q=domanda.slice(0,840).replace(/[<>]/g," ");
+    const res=await fetch(host+"/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(Math.max(1000,fine-Date.now())),body:JSON.stringify({
+      model:"stelvio",stream:false,temperature:0.25,max_tokens:144,repeat_penalty:1.16,
+      messages:[{role:"system",content:"Sei Stelvio. Rispondi in italiano in due frasi brevi. Non inventare dati personali o notizie. Non puoi eseguire azioni o modificare dati. Se non sai, dillo."},{role:"user",content:q}]
+    })});
+    if(!res.ok)throw Error("risposta");
+    const j:any=await res.json();
+    return text(j.choices?.[0]?.message?.content,1100);
+  }catch{console.warn("Risposta CPU non disponibile");return ""}
+  finally{if(p){try{p.kill();await Promise.race([p.exited,Bun.sleep(500)])}catch{}}impegnatoCPU=false}
+}
+
 // Prova a capire la richiesta senza AI. Ritorna null se è meglio chiedere all'AI.
 function comandoLocale(testo: string, aiDisponibile: boolean): { testo: string; azioni: string[] } | null {
+  const breve=dialogoBreve(testo);
+  if(breve) return {testo:breve,azioni:[]};
   let t = testo.trim().replace(/^(?:ehi |ciao |ok )?stelvio[,:!]?\s*/i, "").replace(/^(?:per favore|per piacere|scusa|senti),?\s*/i, "");
   const low = fold(t);
   const nt = norm(t);
@@ -992,14 +1063,17 @@ async function rispondi(testo: string, immagine: { media: string; data: string }
     if (immagine) r = { testo: "Per leggere le foto mi serve l'AI attiva. " + testoStatoAI(statoAI().stato), azioni: [] };
     else {
       const motivo = via.startsWith("ripiego:") ? testoStatoAI(via.slice(8)) : "";
-      const domanda = /\?\s*$/.test(testo) || /^(?:che|cosa|come|quando|dove|perche|chi|quant[oiae]|qual[ei]?|mi sai|sai |puoi dirmi|mi dici|dimmi)\b/.test(fold(testo).replace(/^(?:ehi |ciao |ok )?stelvio[,:!]?\s*/, ""));
-      if (domanda) {
-        r = { testo: (motivo ? motivo + " " : chiaveAI() ? "" : T("Per rispondere a domande libere mi serve l'AI (si collega nelle Impostazioni). ", "Per rispondere a domande libere mi serve l'AI (si collega nelle Impostazioni). ")) + T("Intanto posso dirle cosa ha in agenda, le medicine, le scadenze e la spesa, o ricordarle qualcosa: per esempio «ricordami di chiamare Marco domani alle 10».", "Intanto posso dirti cosa hai in agenda, le medicine, le scadenze e la spesa, o ricordarti qualcosa: per esempio «ricordami di chiamare Marco domani alle 10»."), azioni: [] };
-      } else {
-        const q = estraiQuando(testo);
-        const it = salvaPromemoria(q, q.resto || testo);
-        r = { testo: `L'ho annotato tra le cose da ricordare${it.data.data ? ", " + quandoIt(it.data.data, it.data.ora) : ""}.` + (motivo ? " " + motivo : ""), azioni: ["🔔 " + riassunto(it)] };
+      const azione = /^(?:aggiungi|metti|segna|cancella|elimina|sposta|ricordami|ricorda|crea|imposta|ordina|prenota|invia|salva|fissa|chiama|manda|pianifica|modifica|aggiorna|sveglia)\b/.test(norm(testo));
+      const delicato = /\b(?:medicina|pillol[ae]|farmac[oi]|dosi|dose|salute|terapia|diagnosi|dolor[ei]|sintom[oi]|investimento|suicid\w*|prescrizione)\b/.test(norm(testo));
+      let frase = "";
+      if (azione) frase="Non ho eseguito questa operazione. Prova a indicare cosa devo fare, per esempio «Ricordami di telefonare domani alle 10».";
+      else if(delicato) frase="Posso leggere le medicine già registrate. Per domande sulla salute chiedi al medico o al farmacista.";
+      else if(disponibileCPU){
+        frase=await rispostaCPU(testo);
+        if(frase)via="cpu";
+        else frase="Il modello sul server è occupato o non ha risposto. Riprova tra poco.";
       }
+      r={testo:frase||motivo||"Per le domande libere apri Confronta le IA. Puoi usare gli account che hai già.",azioni:[]};
     }
   }
   db.query("INSERT INTO chat(uid,ts,ruolo,testo,info) VALUES(?,?,?,?,?)").run(UID(), Date.now(), "stelvio", r.testo, JSON.stringify({ fonte, via, azioni: r.azioni }));
@@ -1404,7 +1478,7 @@ function statoApp() {
   const ai = statoAI(), sm = spesaMese(), a = impApp(), u = io();
   const nonLetti = (db.query("SELECT COUNT(*) AS n FROM messaggi WHERE uid=? AND letto=0").get(u.id) as any).n;
   return {
-    ai: { stato: ai.stato, testo: testoStatoAI(ai.stato), modello: a.modello, spesa: u.admin ? Math.round(sm.usd * 10000) / 10000 : null, richieste: u.admin ? sm.n : null, budget: u.admin ? a.budget : null },
+    voceServer, cpu:disponibileCPU, ai: { stato: ai.stato, testo: testoStatoAI(ai.stato), modello: a.modello, spesa: u.admin ? Math.round(sm.usd * 10000) / 10000 : null, richieste: u.admin ? sm.n : null, budget: u.admin ? a.budget : null },
     impostazioni: { ...imp(), ...a }, nonLetti, versione: APP_LABEL, build: VERSION,
     push: (db.query("SELECT COUNT(*) AS n FROM push WHERE uid=?").get(u.id) as any).n,
     utente: { nome: u.utente, admin: !!u.admin }, vocali: vocaliAttivi(),
@@ -1557,6 +1631,19 @@ async function apiUtente(req: Request, url: URL, s: { h: string; uid: string; ut
     return json({ items: out.map(pubItem), seq: SEQ });
   }
 
+  if(p==="/api/prova-locale" && m==="POST"){
+    if(!admin)return soloAdmin();
+    const prova=await rispostaCPU("Scrivi solo il nome della capitale italiana.");
+    return json({ok:!!prova,risposta:prova});
+  }
+  if(p==="/api/leggi" && m==="POST"){
+    if(!voceServer) return json({error:"Voce non disponibile"},503);
+    if(!rateOk("leggi:"+uid,60,10*MIN)) return json({error:"Troppe letture"},429);
+    const frase=perVoce(text((await body()).testo,1500));
+    if(!frase) return json({error:"Manca il testo"},400);
+    try{return new Response(await sintesi(frase),{headers:{...NOSTORE,"Content-Type":"audio/wav"}})}
+    catch{return json({error:"Audio non disponibile"},503)}
+  }
   if (p === "/api/chat" && m === "GET") {
     const prima = Number(url.searchParams.get("prima") || 0);
     const rows = (prima ? db.query("SELECT * FROM chat WHERE uid=? AND id<? ORDER BY id DESC LIMIT 50").all(uid, prima) : db.query("SELECT * FROM chat WHERE uid=? ORDER BY id DESC LIMIT 50").all(uid)) as any[];
@@ -1759,6 +1846,10 @@ async function siri(req: Request, url: URL, srv: any) {
 }
 
 /* ---------------- server ---------------- */
+// Applica la scelta di lettura solo al profilo principale e una sola volta.
+for (const u of utenti()) if(u.admin && u.utente==="dama" && !metaGet(ukey("preferenze51",u.id))) conUtente(u.id,()=>{
+ const i=imp(); i.suoni={...DEF_SUONI,...i.suoni,voce:"sempre",sigla:true}; salvaImp(i);metaSet(ukey("preferenze51"),"1")
+});
 const server = Bun.serve({
   port: PORT,
   idleTimeout: 180,
@@ -1766,7 +1857,7 @@ const server = Bun.serve({
     const url = new URL(req.url);
     const p = url.pathname;
     try {
-      if (p === "/health") return json({ ok: true, versione: APP_LABEL, build: VERSION, avviato: new Date(STARTED).toISOString() });
+      if (p === "/health") return json({ ok: true, voceServer, cpu:disponibileCPU, versione: APP_LABEL, build: VERSION, avviato: new Date(STARTED).toISOString() });
       if (p === "/version.json") return json({ version: VERSION, label: APP_LABEL });
       if (p === "/api/siri") return await siri(req, url, srv);
       if (p.startsWith("/api/")) return await api(req, url, srv);
