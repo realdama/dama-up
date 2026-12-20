@@ -1,7 +1,7 @@
 // Tiene in telefono l'app, così la tessera si apre anche senza rete. I dati passano sempre dal server.
 const V = "__VERSIONE__", APP = "alfanauti-" + V, FOTO = "alfanauti-foto";
 const js = ["app", "base", "viste", "plancia", "grafica", "club", "storia", "qr", "strada"].map((x) => `/js/${x}.js?v=${V}`);
-const BASE = ["/", `/css/app.css?v=${V}`, ...js, "/fonts/saira.woff2", "/fonts/saira-i.woff2", "/fonts/playfair-i.woff2", "/img/logo-128.webp", "/img/logo-256.webp", "/img/logo-512.webp", "/img/medaglione.webp", "/img/dama-1080.webp", "/img/presidente.webp", "/img/favicon.png"];
+const BASE = ["/", `/css/app.css?v=${V}`, ...js, "/fonts/saira.woff2", "/fonts/saira-i.woff2", "/fonts/playfair-i.woff2", "/img/logo-128.webp", "/img/logo-256.webp", "/img/logo-512.webp", "/img/medaglione.webp", "/img/direttivo-1280.webp", "/img/presidente-2.webp", "/img/favicon.png"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(APP).then((c) => c.addAll(BASE.map((u) => new Request(u, { cache: "no-cache" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== APP && x !== FOTO).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 const conTempo = (r, ms) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error("lenta")), ms); fetch(r).then((x) => { clearTimeout(t); ok(x); }, (x) => { clearTimeout(t); no(x); }); });

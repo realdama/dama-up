@@ -2,7 +2,7 @@
 // I permessi veri li controlla il server: qui si decide solo cosa mostrare.
 import { S, $, api, io, inStaff, eur, ts, tsg, giorno, plur, maiu, tappe, passata, quandoBreve, nomeTessera, eti, testi } from "./base.js?v=__VERSIONE__";
 import { TESSERE, tessera, CONVENZIONI, MESI } from "./club.js?v=__VERSIONE__";
-import { esc, ic, icTappa, numero } from "./grafica.js?v=__VERSIONE__";
+import { esc, ic, icTappa, numero, cartaFronte } from "./grafica.js?v=__VERSIONE__";
 import { campoFoto, accesso } from "./viste.js?v=__VERSIONE__";
 
 let A = {}; export const collega = (x) => (A = x);
@@ -34,12 +34,34 @@ const AZIONI = { prenotato: [["dapagare", "Chiedi il pagamento"], ["annullato", 
 const voceOrdine = (o, conNome = true) => `<article class="voce"><div class="su"><div><b>${esc(o.chi)}</b><p>${conNome ? esc(o.nome) + (dettagli(o) ? ", " : "") : ""}${dettagli(o)}${o.totale != null ? `. <b>${eur(o.totale)}</b>, codice ${esc(o.causale)}` : ""}</p></div>${eti(o.stato)}</div>${AZIONI[o.stato] ? `<div class="fila">${AZIONI[o.stato].map(([s, t], i) => b("statoOrdine", t, { id: o.id, stato: s, ...(s === "annullato" ? { chiedi: `Annullo l’ordine di ${o.chi}?` } : {}) }, i ? "stretto due" : "stretto")).join("")}</div>` : ""}</article>`;
 const voceRecupero = (r) => `<article class="voce"><div class="su"><i class="punto"></i><div><b>${esc(r.chi)}</b><p>${r.scade > Date.now() ? "Ha un codice per la password nuova, valido 2 giorni." : "Ha dimenticato la password. Sentilo per essere sicuro che sia lui, poi dagli il codice."}</p>${contatti(r)}</div></div><div class="fila">${b("codiceRecupero", r.scade > Date.now() ? "Crea un altro codice" : "Crea il codice", { id: r.id })}${b("togliRecupero", "Togli", { id: r.id }, "stretto due")}</div></article>`;
 const nonLetti = () => { const m = new Map(); for (const x of P().messaggi) if (!x.staff && !x.letto) m.set(x.utente, x); return [...m.values()]; };
+/* ---------- tessere fatte dal Presidente ---------- */
+const linkCollega = (c) => `${location.origin}/#/collega/${c}`;
+const msgCollega = (t) => `Ciao ${t.nome.split(" ")[0]}, la tua tessera ${nomeTessera(t.tipo)} N° ${numero(t.tipo, t.numero)} dell’Alfanauti Club è pronta. Apri questo link, accedi o iscriviti, e si collega da sola: ${linkCollega(t.codice)}\nIl tuo codice: ${t.codice}`;
+const rigaPronta = (t) => `<button class="riga" data-fa="vediPronta" data-id="${t.id}"><span style="width:64px">${cartaFronte(t.tipo, { nome: t.nome, numero: t.numero, anno: t.anno })}</span><span class="t"><b>${esc(t.nome)}</b><br><span class="tenue picc">${nomeTessera(t.tipo)} N° ${numero(t.tipo, t.numero)}${t.importo ? `, ${eur(t.importo)} incassati` : ""}${t.scaduta ? ", <span style=\"color:var(--ambra)\">anno passato</span>" : ""}</span></span>${ic("avanti")}</button>`;
+function foglioPronta(id) {
+  return () => {
+    const t = P()?.pronte?.find((x) => x.id === id); if (!t) return null;
+    return { titolo: "Tessera di " + esc(t.nome), corpo: `<div style="max-width:360px;margin:0 auto">${cartaFronte(t.tipo, { nome: t.nome, numero: t.numero, anno: t.anno })}</div>
+    <div class="causale" style="margin-top:18px"><span><small>Codice da dare al socio</small>${esc(t.codice)}</span><button class="tondo" data-fa="copia" data-t="${esc(t.codice)}" aria-label="Copia il codice">${ic("copia")}</button></div>
+    <p class="picc tenue">Il socio apre il link, accede o si iscrive, e la tessera passa sul suo profilo. Oppure scrive il codice in Tessera.</p>
+    <div class="fila" style="margin-top:12px">${t.tel ? `<a class="b" href="${wa(t.tel, msgCollega(t))}" target="_blank" rel="noopener">Mandala su WhatsApp</a>` : ""}<button class="b ${t.tel ? "due" : ""}" data-fa="condividiPronta" data-id="${t.id}">${ic("fuori")}Manda il link</button><button class="b due" data-fa="copia" data-t="${esc(msgCollega(t))}">${ic("copia")}Copia il messaggio</button></div>
+    <details style="margin-top:16px"><summary><span class="t">Altro</span></summary><div class="fila">${b("nuovoCodice", "Nuovo codice", { id: t.id, chiedi: "Il vecchio codice smette di funzionare. Confermi?" }, "stretto due")}${b("togliPronta", "Elimina la tessera", { id: t.id, chiedi: `Elimino la tessera fatta per ${t.nome}?` }, "stretto male")}</div></details>` };
+  };
+}
+const foglioCrea = () => ({ titolo: "Fai una tessera", corpo: `<form class="modulo" data-modulo="creaTessera"><p class="picc tenue">Per chi paga in contanti, per un omaggio o per chi non è ancora iscritto. Ricevi un codice: il socio lo scrive nell’app e la tessera passa sul suo profilo.</p>
+  <label class="campo"><span>Nome e cognome</span><input name="nome" required minlength="3" maxlength="60" autocomplete="off"><small>Come va scritto sulla tessera.</small></label>
+  <label class="campo"><span>Tessera</span><select name="tipo">${TESSERE.filter((k) => !["president", "friend"].includes(k.id)).map((k) => `<option value="${k.id}">${k.nome}</option>`).join("")}</select></label>
+  <label class="campo"><span>Numero</span><input name="numero" inputmode="numeric" placeholder="Il primo libero"><small>Lascia vuoto per il primo numero libero.</small></label>
+  <label class="campo"><span>Quanto ha pagato, in euro</span><input name="importo" inputmode="decimal" value="0"><small>Scrivi 0 se è un omaggio.</small></label>
+  <label class="campo"><span>Telefono</span><input name="tel" type="tel" maxlength="25" autocomplete="off"><small>Facoltativo: serve per mandargli la tessera su WhatsApp.</small></label>
+  <p class="errore" role="alert"></p><button class="b largo">Fai la tessera</button></form>` });
 function principale() {
   const p = P(), soc = p.soci.filter((x) => x.tessera && x.tessera.tipo !== "friend").length, attesa = p.richieste.filter((r) => r.stato === "dapagare");
   const fare = [...p.richieste.filter((r) => r.stato !== "dapagare").map(voceTessera), ...p.ordini.filter((o) => o.stato === "verifica").map((o) => voceOrdine(o)), ...p.recuperi.map(voceRecupero), ...nonLetti().map((m) => `<article class="voce"><div class="su"><i class="punto"></i><div><b>${esc(m.chi)}</b><p>«${esc(m.testo.length > 140 ? m.testo.slice(0, 140) + "…" : m.testo)}»</p></div></div><div class="fila"><a class="b stretto" href="#/plancia/messaggi/${m.utente}">Rispondi</a></div></article>`)];
   const c = p.cassa, L = [["soci", "persone", "Soci e iscritti", plur(p.soci.length, "iscritto", "iscritti")], ["tappe", "strada", "Tappe e presenze", "Date, luoghi, timbri"], ["ordini", "maglia", "Ordini dei gadget", plur(p.ordini.filter((o) => !["consegnato", "annullato"].includes(o.stato)).length, "ordine aperto", "ordini aperti")], ["messaggi", "busta", "Messaggi", "Le conversazioni con i soci"], ["partner", "mano", "Partner e sponsor", plur(S.D.partner.length, "partner", "partner")], ...(pres() ? [["impostazioni", "ingr", "Impostazioni", "Quote, sconti, PayPal, testi"], ["registro", "documento", "Registro", "Chi ha fatto cosa"]] : [])];
   const manca = pres() ? [!S.D.conf.titolare && "chi tratta i dati personali", !S.D.conf.contatto && "un contatto per la privacy", !tappe().some((e) => e.data && !passata(e)) && "la data della prima tappa"].filter(Boolean) : [];
-  return pagina("Plancia", `<section class="sez" style="margin-top:22px"><button class="b largo" data-fa="scansiona">${ic("qr")}Inquadra una tessera</button></section>
+  return pagina("Plancia", `<section class="sez" style="margin-top:22px"><div class="fila"><button class="b largo" data-fa="creaTessera">${ic("tessera")}Fai una tessera</button><button class="b due largo" data-fa="scansiona">${ic("qr")}Inquadra una tessera</button></div></section>
+  ${p.pronte?.length ? `<section class="sez"><h2>Tessere da collegare</h2><p class="tenue picc">Le hai fatte tu. Si collegano quando il socio scrive il codice nell’app.</p><div class="righe" style="margin-top:12px">${p.pronte.map(rigaPronta).join("")}</div></section>` : ""}
   ${manca.length ? `<section class="sez" style="margin-top:22px"><div class="nota"><b>Prima di far girare il link manca:</b> ${manca.join(", ")}. <a href="#/plancia/${manca[0].startsWith("la data") ? "tappe" : "impostazioni"}">Completa</a></div></section>` : ""}
   <section class="sez"><h2>Da fare</h2>${fare.join("") || '<p class="tenue">Tutto a posto. Qui arrivano domande di tessera, pagamenti da controllare e messaggi.</p>'}</section>
   ${attesa.length ? `<section class="sez"><details><summary><span class="t">Devono ancora pagare la quota</span><span class="eti ambra">${attesa.length}</span></summary><div>${attesa.map(voceTessera).join("")}</div></details></section>` : ""}
@@ -133,6 +155,10 @@ async function scansiona(btn) {
 /* ---------- comandi e moduli ---------- */
 const m = (...a) => A.manda(...a);
 export const FA = {
+  creaTessera: () => A.apri(foglioCrea), vediPronta: (x) => A.apri(foglioPronta(x.dataset.id)),
+  async condividiPronta(x) { const t = P().pronte.find((y) => y.id === x.dataset.id); if (navigator.share) { try { await navigator.share({ title: "Alfanauti Club", text: msgCollega(t) }); } catch {} } else { await navigator.clipboard.writeText(msgCollega(t)); A.avviso("Messaggio copiato"); } },
+  nuovoCodice: (x) => m("plancia/tessera/pronta", { id: x.dataset.id, azione: "codice" }, "Nuovo codice pronto"),
+  async togliPronta(x) { A.chiudi(); await m("plancia/tessera/pronta", { id: x.dataset.id, azione: "elimina" }, "Tessera eliminata"); },
   scansiona, filtroSoci: (x) => { S.fSoci = x.dataset.id; A.disegna(); },
   approva: (x) => m("plancia/tessera", { id: x.dataset.id, azione: "approva" }, "Approvata. Ora può pagare la quota."), arrivato: (x) => m("plancia/tessera", { id: x.dataset.id, azione: "conferma" }, "Tessera attivata"),
   nonArrivato: (x) => m("plancia/tessera", { id: x.dataset.id, azione: "nonarrivato" }, "Torna da pagare, e il socio riceve un messaggio."),
@@ -149,6 +175,7 @@ export const FA = {
 };
 const salva = (p, ok) => async (d, f) => { await m(p, { ...d, id: f.dataset.id }, ok); A.chiudi(); };
 export const MODULI = {
+  async creaTessera(d) { const j = await api("plancia/tessera/crea", d); await A.carica(); A.apri(foglioPronta(j.id)); A.avviso("Tessera fatta. Ora manda il codice al socio."); },
   tappa: salva("plancia/evento", "Tappa salvata"), gadgetMod: salva("plancia/gadget", "Gadget salvato"), partner: salva("plancia/partner", "Partner salvato"), avviso: salva("plancia/avviso", "Pubblicata in bacheca"),
   async rifiuto(d, f) { await m("plancia/tessera", { id: f.dataset.id, azione: "rifiuta", nota: d.nota }, "Fatto"); A.chiudi(); },
   assegna: (d, f) => m("plancia/tessera", { azione: "assegna", utente: f.dataset.id, tipo: d.tipo, importo: d.importo }, `Tessera ${nomeTessera(d.tipo)} attivata`),

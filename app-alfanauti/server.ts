@@ -45,7 +45,9 @@ CREATE TABLE IF NOT EXISTS garage(id TEXT PRIMARY KEY, utente TEXT NOT NULL, mod
 CREATE TABLE IF NOT EXISTS messaggi(id TEXT PRIMARY KEY, utente TEXT NOT NULL, staff INTEGER NOT NULL DEFAULT 0, testo TEXT NOT NULL, letto INTEGER NOT NULL DEFAULT 0, creato INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS quiz(utente TEXT PRIMARY KEY, punti INTEGER NOT NULL, creato INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS recuperi(id TEXT PRIMARY KEY, utente TEXT NOT NULL, codice TEXT NOT NULL DEFAULT '', scade INTEGER NOT NULL DEFAULT 0, creato INTEGER NOT NULL);
-CREATE TABLE IF NOT EXISTS registro(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, chi TEXT NOT NULL, cosa TEXT NOT NULL);`);
+CREATE TABLE IF NOT EXISTS registro(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, chi TEXT NOT NULL, cosa TEXT NOT NULL);
+-- tessere fatte dal Presidente e non ancora collegate a un iscritto: il socio le collega con il codice
+CREATE TABLE IF NOT EXISTS pronte(id TEXT PRIMARY KEY, nome TEXT NOT NULL, tipo TEXT NOT NULL, anno INTEGER NOT NULL, numero INTEGER NOT NULL, importo REAL NOT NULL DEFAULT 0, codice TEXT NOT NULL UNIQUE, tel TEXT NOT NULL DEFAULT '', causale TEXT NOT NULL, creato INTEGER NOT NULL, da TEXT NOT NULL);`);
 
 const q = (sql: string) => db.query(sql);
 const uno = (sql: string, ...a: any[]) => q(sql).get(...a) as any;
@@ -152,9 +154,11 @@ const tipoOk = (t: any) => { if (!TESSERE.some((x: any) => x.id === t)) no("Tess
 function nuovoNumero(tipo: string) {
   if (tipo === "president") return 1;
   const r = tipo === "friend" ? uno("SELECT MAX(numero) AS m FROM tessere WHERE tipo='friend'") : uno("SELECT MAX(numero) AS m FROM tessere WHERE tipo<>'friend'");
-  return Math.max(tipo === "friend" ? 0 : 1, r?.m || 0) + 1;
+  const q = tipo === "friend" ? null : uno("SELECT MAX(numero) AS m FROM pronte");
+  return Math.max(tipo === "friend" ? 0 : 1, r?.m || 0, q?.m || 0) + 1;
 }
 const CAMPI = "INSERT INTO tessere(id,utente,tipo,anno,stato,numero,importo,causale,codice,genitore,albo,nota,creato,dichiarato,confermato,da) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+const bello = (c: string) => c.slice(0, 4) + "-" + c.slice(4);
 const causale = (p: string) => `${p}${String(annoSociale()).slice(2)}-${codice(4)}`;
 function assicuraTessera(u: any) {
   // Il President ha sempre la N° 001; tutti gli altri partono dalla Friend, gratis.
@@ -228,8 +232,9 @@ function plancia(u: any) {
     presenze: tutti("SELECT evento, utente, persone FROM adesioni"), timbri: tutti("SELECT evento, utente FROM timbri"),
     messaggi: tutti("SELECT * FROM messaggi ORDER BY creato").slice(-1000).map((m) => ({ ...m, chi: nomi.get(m.utente)?.nome || "" })),
     recuperi: tutti("SELECT id, utente, creato, scade FROM recuperi ORDER BY creato DESC").map(con),
+    pronte: tutti("SELECT * FROM pronte ORDER BY creato DESC").map((t) => ({ id: t.id, nome: t.nome, tipo: t.tipo, anno: t.anno, numero: t.numero, importo: t.importo, tel: t.tel, creato: t.creato, codice: bello(t.codice), scaduta: t.anno < A })),
     cassa: {
-      quote: uno("SELECT COALESCE(SUM(importo),0) AS s FROM tessere WHERE confermato IS NOT NULL AND importo>0 AND stato IN ('attiva','sostituita') AND anno=?", annoSociale()).s,
+      quote: uno("SELECT COALESCE(SUM(importo),0) AS s FROM tessere WHERE confermato IS NOT NULL AND importo>0 AND stato IN ('attiva','sostituita') AND anno=?", annoSociale()).s + uno("SELECT COALESCE(SUM(importo),0) AS s FROM pronte WHERE anno=?", annoSociale()).s,
       ordini: uno("SELECT COALESCE(SUM(totale),0) AS s FROM ordini WHERE stato IN ('pagato','consegnato')").s,
       attesa: ric.filter((t: any) => t.stato !== "attesa").reduce((s: number, t: any) => s + t.importo, 0) + uno("SELECT COALESCE(SUM(totale),0) AS s FROM ordini WHERE stato IN ('dapagare','verifica')").s,
     },
@@ -350,6 +355,24 @@ const DASOCIO: Record<string, Az> = {
     fai("DELETE FROM tessere WHERE utente=? AND stato='rifiutata'", u.id);
     fai(CAMPI, nid(), u.id, tipo, annoSociale(), t.approva ? "attesa" : "dapagare", null, IMP.quote[tipo], causale("AC"), codice(16), genitore, tipo === "fondatore" && b.albo === true ? 1 : 0, testo(b.nota, 300), Date.now(), null, null, "");
   },
+  "tessera/collega"(b, u) {
+    limite("col:" + u.id, 8, 30, "Troppi codici sbagliati. Riprova tra mezz’ora.");
+    if (u.ruolo === "presidente") no("Il Presidente ha già la sua tessera N° 001");
+    const c = String(b.codice || "").toUpperCase().replace(/[^A-Z0-9]/g, ""), p = c.length === 8 ? uno("SELECT * FROM pronte WHERE codice=?", c) : null;
+    if (!p) no("Codice non valido. Controlla le lettere o chiedilo al Presidente.");
+    if (p.anno < annoVero()) no("Questa tessera è dell’anno scorso. Chiedi al Presidente quella nuova.");
+    const id = nid();
+    db.transaction(() => {
+      fai("DELETE FROM tessere WHERE utente=? AND stato IN ('attesa','dapagare','rifiutata')", u.id);
+      fai("UPDATE tessere SET stato='sostituita' WHERE utente=? AND stato='verifica'", u.id);
+      fai(CAMPI, id, u.id, p.tipo, p.anno, "verifica", p.numero, p.importo, p.causale, codice(16), "", 0, "Fatta dal Presidente per " + p.nome, p.creato, null, null, "");
+      attiva(leggi("tessere", id), p.da);
+      fai("UPDATE tessere SET confermato=? WHERE id=?", p.creato, id); // la quota era già stata incassata quando è stata fatta
+      fai("DELETE FROM pronte WHERE id=?", p.id);
+    })();
+    logga(u.id, `Ha collegato la tessera ${p.tipo} N° ${String(p.numero).padStart(3, "0")} fatta per ${p.nome}`);
+    return { tipo: p.tipo };
+  },
   "tessera/pagato"(b, u) { const t = suo("tessere", b.id, u); if (t.stato !== "dapagare") no("Questa richiesta non è da pagare"); fai("UPDATE tessere SET stato='verifica', dichiarato=? WHERE id=?", Date.now(), t.id); },
   "tessera/annulla"(b, u) { const t = suo("tessere", b.id, u); if (!["attesa", "dapagare", "rifiutata"].includes(t.stato)) no("Hai già segnalato il pagamento. Per annullare scrivi al Presidente."); fai("DELETE FROM tessere WHERE id=?", t.id); },
   "evento/adesione"(b, u) {
@@ -405,6 +428,23 @@ const salva = (tab: string, b: any, d: any) => {
   return id;
 };
 const DASTAFF: Record<string, Az> = {
+  "tessera/crea"(b, u) { // il Presidente fa la tessera e dà il codice: il socio la collega al suo profilo
+    const nome = testo(b.nome, 60, "Nome e cognome", 3), tipo = tipoOk(b.tipo), anno = annoSociale();
+    if (tipo === "president" || tipo === "friend") no("Scegli una tessera da socio");
+    let numero = intero(b.numero, 2, 9999);
+    if (numero != null && (uno("SELECT 1 FROM tessere WHERE numero=? AND tipo<>'friend' AND stato='attiva' AND anno>=?", numero, annoVero()) || uno("SELECT 1 FROM pronte WHERE numero=?", numero))) no(`Il numero ${String(numero).padStart(3, "0")} è già di un’altra tessera`);
+    numero ??= nuovoNumero(tipo);
+    let c = codice(8); while (uno("SELECT 1 FROM pronte WHERE codice=?", c)) c = codice(8);
+    const id = nid(); fai("INSERT INTO pronte VALUES(?,?,?,?,?,?,?,?,?,?,?)", id, nome, tipo, anno, numero, soldi(b.importo) ?? 0, c, testo(b.tel, 25), causale("AC"), Date.now(), u.id);
+    logga(u.id, `Ha fatto la tessera ${tipo} N° ${String(numero).padStart(3, "0")} per ${nome}`);
+    return { id, codice: bello(c), numero };
+  },
+  "tessera/pronta"(b, u) {
+    const p = leggi("pronte", b.id);
+    if (b.azione === "elimina") { fai("DELETE FROM pronte WHERE id=?", p.id); logga(u.id, `Ha tolto la tessera fatta per ${p.nome}`); return; }
+    if (b.azione === "codice") { let c = codice(8); while (uno("SELECT 1 FROM pronte WHERE codice=?", c)) c = codice(8); fai("UPDATE pronte SET codice=? WHERE id=?", c, p.id); logga(u.id, `Nuovo codice per la tessera di ${p.nome}`); return { codice: bello(c) }; }
+    no("Azione sconosciuta");
+  },
   tessera(b, u) {
     if (b.azione === "assegna") { // tessera data a mano: contanti, omaggio o cambio di tipo
       const p = leggi("utenti", b.utente), tipo = tipoOk(b.tipo); if (tipo === "president" || p.ruolo === "presidente") no("La tessera President non si assegna da qui");
@@ -507,6 +547,7 @@ function libroCassa() {
   const r: any[][] = [["Data", "Voce", "Causale", "Da chi", "Importo"]], v: any[] = [];
   for (const t of tutti("SELECT t.*, u.nome FROM tessere t LEFT JOIN utenti u ON u.id=t.utente WHERE t.confermato IS NOT NULL AND t.importo>0")) v.push([t.confermato, "Quota " + t.tipo + " " + t.anno, t.causale, t.nome || "Socio cancellato", t.importo]);
   for (const o of tutti("SELECT o.*, u.nome AS un FROM ordini o LEFT JOIN utenti u ON u.id=o.utente WHERE o.stato IN ('pagato','consegnato')")) v.push([o.agg, `${o.nome} x${o.qta}`, o.causale, o.un || "Socio cancellato", o.totale]);
+  for (const t of tutti("SELECT * FROM pronte WHERE importo>0")) v.push([t.creato, "Quota " + t.tipo + " " + t.anno + " (da collegare)", t.causale, t.nome, t.importo]);
   v.sort((a, b) => a[0] - b[0]); for (const x of v) r.push([gg(x[0]), x[1], x[2], x[3], String(x[4] ?? 0).replace(".", ",")]);
   return foglio("entrate-" + oggi(), r);
 }
@@ -578,6 +619,18 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
         cancel() { clearInterval(t); ascolto.delete(c); },
       }), { headers: { ...NOSTORE, "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no" } });
     }
+    if (p === "stato") { // per il resoconto ogni 3 ore: solo numeri, nessun dato personale
+      const k = Bun.env.STATUS_KEY || ""; if (!k || sha(url.searchParams.get("k") || "") !== sha(k)) return json({ errore: "Non trovato" }, 404);
+      const n = Date.now(), A = annoVero(), copie = readdirSync(BACKUP).filter((x) => x.startsWith("alfanauti-")).sort();
+      return json({ ok: true, app: "alfanauti", versione: VERSIONE, avviato: new Date(STARTED).toISOString(), ora: new Date(n).toISOString(),
+        iscritti: uno("SELECT COUNT(*) AS n FROM utenti").n, nuovi24h: uno("SELECT COUNT(*) AS n FROM utenti WHERE creato>?", n - DAY).n, attivi24h: uno("SELECT COUNT(*) AS n FROM utenti WHERE visto>?", n - DAY).n,
+        soci: uno("SELECT COUNT(DISTINCT utente) AS n FROM tessere WHERE stato='attiva' AND tipo<>'friend' AND anno>=?", A).n,
+        richiesteAperte: uno("SELECT COUNT(*) AS n FROM tessere WHERE stato IN ('attesa','verifica')").n, daPagare: uno("SELECT COUNT(*) AS n FROM tessere WHERE stato='dapagare'").n,
+        tessereDaCollegare: uno("SELECT COUNT(*) AS n FROM pronte").n, ordiniDaVerificare: uno("SELECT COUNT(*) AS n FROM ordini WHERE stato='verifica'").n,
+        messaggiNonLetti: uno("SELECT COUNT(*) AS n FROM messaggi WHERE staff=0 AND letto=0").n, recuperiPassword: uno("SELECT COUNT(*) AS n FROM recuperi").n,
+        collegatiOra: ascolto.size, errori24h: ERRORI.filter((e) => e.t > n - DAY).length, ultimiErrori: ERRORI.slice(-5).map((e) => ({ quando: new Date(e.t).toISOString(), dove: e.p, cosa: e.m })),
+        ultimaCopia: copie.at(-1) || null, copie: copie.length, integrita: uno("PRAGMA quick_check").quick_check });
+    }
     if (p.startsWith("verifica/")) {
       if (bloccato("ver:" + IP, 400)) no("Troppe verifiche. Riprova tra un po’.", 429); conta("ver:" + IP, 10);
       const c = p.slice(9).toUpperCase(), t = /^[A-Z0-9]{16}$/.test(c) ? uno("SELECT t.*, u.nome, u.sopra, u.nascita FROM tessere t JOIN utenti u ON u.id=t.utente WHERE t.codice=?", c) : null;
@@ -609,6 +662,7 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
   return json({ ok: true, ...(r || {}), v: V });
 }
 
+const ERRORI: { t: number; p: string; m: string }[] = [];
 const server = Bun.serve({
   port: PORT, idleTimeout: 120,
   async fetch(req, srv) {
@@ -627,7 +681,8 @@ const server = Bun.serve({
       return new Response("Pagina non trovata", { status: 404, headers: { ...SEC, "Content-Type": "text/plain; charset=utf-8" } });
     } catch (e: any) {
       if (e instanceof Stop) return json({ errore: e.message }, e.stato);
-      console.error("Errore", p, e); return json({ errore: "Qualcosa non ha funzionato. Riprova." }, 500);
+      console.error("Errore", p, e); ERRORI.push({ t: Date.now(), p: p.slice(0, 60), m: String(e?.message || e).slice(0, 160) }); if (ERRORI.length > 200) ERRORI.shift();
+      return json({ errore: "Qualcosa non ha funzionato. Riprova." }, 500);
     }
   },
 });

@@ -26,12 +26,12 @@ function chiedi(t, si = "Sì, conferma") {
 /* ---------- rotte ---------- */
 const CAPITOLI = ["salita", "modelli", "corse", "motori", "marchio", "persone", "luoghi", "parole", "officina", "quiz"];
 const ROTTE = {
-  "": [() => V.home(), ""], tappe: [() => V.leTappe(), "Le tappe"], tessera: [() => V.laMia(), "Tessera"], tessere: [(a) => (a ? V.unaTessera(a) : V.tessere()), "Le tessere"], richiedi: [(a) => V.richiedi(a), "Richiedi la tessera"],
+  "": [() => V.home(), ""], tappe: [() => V.leTappe(), "Le tappe"], tessera: [() => V.laMia(), "Tessera"], tessere: [(a) => (a ? V.unaTessera(a) : V.tessere()), "Le tessere"], richiedi: [(a) => V.richiedi(a), "Richiedi la tessera"], collega: [(a) => V.collega(a), "Collega la tessera"],
   gadget: [() => V.gadget(), "Gadget e divise"], ordini: [() => V.ordini(), "Prenotazioni"], storia: [(a) => (CAPITOLI.includes(a) ? V[a]() : V.storia()), "Storia Alfa Romeo"], passaporto: [() => V.passaporto(), "Passaporto"], vantaggi: [() => V.vantaggi(), "Vantaggi"],
   garage: [() => V.garage(), "Garage"], bacheca: [() => V.bacheca(), "Bacheca"], club: [() => V.club(), "Il club"], messaggi: [() => V.messaggi(), "Messaggi"], profilo: [() => V.profilo(), "Profilo"], accesso: [(a, b) => V.accesso(a, b), "Accesso"],
   installa: [() => V.installa(), "L’app sul telefono"], privacy: [() => V.privacy(), "Privacy"], plancia: [(a, b) => P.plancia(a, b), "Plancia"], verifica: [() => V.verifica(S.verifica), "Verifica tessera"],
 };
-const TAB = { "": "", tappe: "tappe", tessera: "tessera", tessere: "tessera", richiedi: "tessera", gadget: "gadget", ordini: "gadget", storia: "storia" };
+const TAB = { "": "", tappe: "tappe", tessera: "tessera", collega: "tessera", tessere: "tessera", richiedi: "tessera", gadget: "gadget", ordini: "gadget", storia: "storia" };
 const PADRE = (r) => (r.k === "verifica" ? (inStaff() ? "#/plancia" : "#/") : r.k === "richiedi" ? "#/tessere/" + (r.a || "") : r.k === "ordini" ? "#/gadget" : r.k === "tessere" ? (r.a ? "#/tessere" : io() ? "#/tessera" : "#/") : r.k === "storia" || r.k === "plancia" ? (r.b ? `#/${r.k}/${r.a === "presenze" ? "tappe" : r.a}` : r.a ? `#/${r.k}` : r.k === "plancia" ? "#/profilo" : "#/") : "#/");
 function rotta() {
   let t = location.hash.replace(/^#\/?/, ""); try { t = decodeURIComponent(t); } catch {} const h = t.split("/").map((x) => x.slice(0, 60));
@@ -151,7 +151,8 @@ function ascolta() {
 const zitto = () => { flusso?.close(); flusso = null; };
 document.addEventListener("visibilitychange", () => { if (document.hidden) zitto(); else { ascolta(); carica(); } });
 addEventListener("online", () => { zitto(); ascolta(); carica(); }); addEventListener("offline", () => { S.rete = false; $("#rete").hidden = false; });
-setInterval(async () => { if (document.hidden) return; try { const r = await (await fetch("/version.json", { cache: "no-store" })).json(); if (r.versione !== VERSIONE) carica(); } catch {} }, 60000);
+// ogni minuto: se il canale in diretta non è aperto si rileggono i dati (risposta 304 se non è cambiato nulla), altrimenti si controlla solo la versione
+setInterval(async () => { if (document.hidden) return; if (!flusso || flusso.readyState !== 1) { ascolta(); return carica(); } try { const r = await (await fetch("/version.json", { cache: "no-store" })).json(); if (r.versione !== VERSIONE) carica(); } catch {} }, 60000);
 
 /* ---------- comandi ---------- */
 const copiaTesto = async (t) => { try { await navigator.clipboard.writeText(t); avviso("Copiato"); } catch { const x = document.createElement("textarea"); x.value = t; (foglio.open ? foglio : document.body).append(x); x.select(); const ok = document.execCommand("copy"); x.remove(); avviso(ok ? "Copiato" : t, !ok); } };
@@ -193,6 +194,7 @@ const MODULI = {
   async iscrizione(d) { await api("iscrizione", d); S.invito = ""; S.D = null; await carica(); tornaDopo("#/tessera"); avviso("Iscrizione fatta. Sei a bordo."); },
   async accesso(d) { await api("accesso", d); S.D = null; await carica(); tornaDopo("#/"); avviso(`Ciao ${io().nome.split(" ")[0]}`); },
   async recupero(d, f) { await api("recupero", d); f.reset(); avviso("Richiesta inviata. Il Presidente ti manda il codice."); }, async nuovaPassword(d) { await api("recupero/nuova", d); S.D = null; await carica(); vai("#/", true); avviso("Password cambiata"); },
+  async collega(d) { await manda("tessera/collega", d); vai("#/tessera", true); avviso("Tessera collegata. Benvenuto a bordo."); },
   async richiedi(d, f) { await manda("tessera/richiedi", { ...d, tipo: f.dataset.tipo }); vai("#/tessera", true); }, async presidente(d) { await manda("presidente", d, "Benvenuto a bordo, Presidente"); vai("#/plancia"); },
   profilo: (d) => manda("profilo", d, "Profilo salvato"), async password(d, f) { await api("password", d); f.reset(); avviso("Password cambiata. Gli altri telefoni sono stati scollegati."); },
   async elimina(d) { if (!(await chiedi("Elimino la tua iscrizione e tutti i tuoi dati?", "Sì, elimina"))) return; await api("elimina-account", d); inCopia(null); S.D = null; await carica(); vai("#/", true); avviso("Iscrizione eliminata"); },

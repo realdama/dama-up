@@ -6,6 +6,8 @@ App del club di appassionati Alfa Romeo di Dama (Manuel). Nata il 19/12/2026 dal
 - **Codice**: deposito `realdama/dama-up`, ramo `claude/alfanauti-club`, cartella `app-alfanauti/`. Il ramo contiene solo quest'app.
 - **Server**: Railway, progetto `alfanauti-club` (ea1b9204-49ef-477b-aee6-4f580627d866), servizio `app` (fc8277cd-f963-431c-9fce-344d526bf846), Amsterdam, volume `alfanauti-dati` su `/data`. Ogni push sul ramo pubblica da solo: dopo ogni push controllare che il deploy parta e che `/version.json` cambi.
 - **I telefoni si aggiornano da soli** in pochi secondi, senza reinstallare. Chi sta scrivendo si aggiorna quando cambia pagina.
+- **Sincronizzazione**: dal vivo (canale `/api/flusso`); se il canale cade, ogni minuto l'app rilegge i dati (risposta 304 se non è cambiato nulla) e controlla la versione.
+- **Resoconto ogni 3 ore**: `GET /api/stato?k=<STATUS_KEY>` (variabile Railway `STATUS_KEY`; senza variabile risponde 404). Solo numeri: iscritti, soci, richieste aperte, tessere da collegare, ordini da verificare, messaggi non letti, errori delle ultime 24 ore, ultima copia di sicurezza, integrità del database.
 
 Il deposito è pubblico: mai password, codici, dati dei soci o variabili in questi file.
 
@@ -43,6 +45,14 @@ PayPal.Me `@manueldesio` (si cambia in Plancia, Impostazioni). L'app apre PayPal
 ## Presidente
 
 Si iscrive come tutti, poi in Profilo scrive il codice di attivazione (una volta sola). Il server conosce solo l'impronta del codice, nella variabile `CODICE_PRESIDENTE_HASH` (sha256 del codice, maiuscolo, solo lettere e numeri). Per dare la carica a un'altra persona, o se il Presidente perde l'accesso: nuovo codice, nuova impronta nella variabile, e chi lo scrive diventa Presidente.
+
+## Tessere fatte dal Presidente
+
+In Plancia, «Fai una tessera»: nome, tipo, numero (vuoto = primo libero), quanto ha pagato, telefono facoltativo. Il server dà un codice di 8 caratteri (tabella `pronte`). Il socio apre il link `/#/collega/CODICE` (o scrive il codice in Tessera, «Hai un codice tessera dal Presidente?»), accede o si iscrive, e la tessera passa sul suo profilo, attiva, con il numero scelto. La quota conta in cassa dal giorno in cui è stata fatta. Dalla tessera pronta: WhatsApp, condividi, copia, nuovo codice, elimina.
+
+## Foto della prima pagina
+
+`public/img/direttivo-*.webp` (1280, 1920, 2800): la locandina del direttivo (Ciminiera, Dama, Cecco) ingrandita x2 con Real-ESRGAN, volti resi più realistici con GFPGAN v1.4 (stessa persona, solo resa fotografica), logo vero del club al posto di quello disegnato, scritta «LUNA ROSSA» corretta sull'Alfa a destra. Sul telefono la foto scorre da sinistra a destra e si ferma su Dama. Le foto in `/img/` restano in cache un anno: per cambiarle usare un nome nuovo.
 
 ## Prove
 
