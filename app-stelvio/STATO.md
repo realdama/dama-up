@@ -1,0 +1,30 @@
+# Stelvio Concierge — stato del progetto
+
+Maggiordomo personale: agenda, promemoria, medicine, note, scadenze, spesa, chat, vocali, Siri, calendario iPhone, notifiche.
+
+- Indirizzo: https://stelvio-production.up.railway.app — Railway, progetto `stelvio-5`, servizio `stelvio`, volume `/data`.
+- Codice: cartella `app-stelvio/`, ramo `claude/beautiful-fermat-ytqx43`. Un push ricostruisce l'app; i telefoni si aggiornano da soli entro circa 10 secondi.
+- Versione attuale: la prima voce di `CHANGELOG` in `server.ts` (comanda anche la pagina Novità e il messaggio «Stelvio aggiornato»).
+- Repository pubblico: **mai** PIN, codici, chiavi, link personali o dati degli utenti in questi file. Le variabili stanno solo su Railway.
+
+## Come è fatta
+- `server.ts` — Bun + SQLite. `index.html` — l'app. `sw.js` — copia sul telefono e notifiche. `cervello-guscio.js` — guscio della logica senza rete.
+- I pezzi di `server.ts` tra `TELEFONO` e `FINE` (commenti speciali) diventano `/cervello.js`: la stessa logica gira sul telefono senza rete. Non usare lì dentro `db`, `fetch` o altro che esista solo sul server.
+- `public/suoni.js` sigla, musica, suoni dei tasti, voce; `public/voce.js` motore vocale sul telefono; `public/pronuncia.js` orari, date e importi letti bene (usato anche dal server).
+- `voce/` — `voci.json` (quali voci), `prepara.py` (scarica i pesi ufficiali, li controlla e li comprime durante la costruzione), `motore.ts` (stessa voce sul server), `prova.ts` (prova di costruzione: se una voce non parla, la versione non esce).
+
+## Voce
+- Modello: Kyutai Pocket TTS italiano (CC-BY-4.0), motore `phonon-tts` (Gradium, MIT/Apache-2.0). Circa 136 MB, scaricati a pezzi da 4 MB con ripresa; restano nella dispensa `voce-stelvio-1` del telefono.
+- Ordine: voce sul telefono → voce del server (a flusso) → voce di iOS solo se manca tutto.
+- Alla prima accensione l'app misura il telefono (uno o due processori) e scrive nei log la velocità: cercare `voce telefono ·` nei log di Railway.
+
+## Musica
+- Brani originali generati con ACE-Step 1.5 (licenza MIT) e montati sui battiti; suoni dei tasti sintetizzati (corde pizzicate).
+
+## Senza rete
+- Le modifiche fatte senza rete restano in `localStorage` (`st_coda`) e partono da sole. Ogni elemento nuovo nasce già con il suo id: rimandarlo due volte non crea doppioni.
+
+## Prove
+- Avvio locale: `DATA_DIR=/tmp/st VOCE_DIR=<cartella preparata> PORT=4100 STELVIO_CODICE=PROVA bun server.ts`.
+- Cartella voce: `python voce/prepara.py <cartella>`.
+- Da rifare a ogni versione con il motore WebKit di Playwright: apertura con server spento, aggiunte in coda, ritorno della rete, voce con server spento, tutte le pagine senza scritte fuori dallo schermo.
