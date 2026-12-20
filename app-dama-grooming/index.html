@@ -492,13 +492,16 @@ aside a .bdg{flex:none}
 .mhead .dm-title{display:none}.mhead button.dm-music{padding:0 9px;width:40px}
 aside .dm-music{margin:0 auto 12px}.hero:not(.tr){box-shadow:inset 0 0 0 1px #ffae5d26,0 12px 30px #0002}
 @media(max-width:839px){.lg-home{border-radius:26px;padding:20px 10px}.mhead .mscritta{min-width:0;max-width:37vw}.lg-home .lg-logo{max-height:23dvh;object-fit:contain}}
+.hero .nx-info{min-width:0}.hero .nx time{white-space:nowrap;line-height:1.1}.hero .nx .av{margin:0;flex-shrink:0;overflow:hidden}.hero .nx .av img{position:static;max-width:100%;margin:0;transform:none}.hero .dz-actions button:focus-visible,.dm-music:focus-visible{outline:2px solid #ffc981;outline-offset:3px}
+@media(max-width:350px){.hero .nx{grid-template-columns:37px minmax(0,1fr);gap:8px}.hero .nx .av{grid-row:1/3;width:37px;height:37px}.hero .nx time{grid-column:2;font-size:19px}.hero .nx-info b{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.dm-bars i,.hero .nx,.mhead *{animation:none!important;transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <div id="login" class="login" hidden></div>
 <div class="app">
-<aside id="side"><div class="brand"><img id="brandlogo" src="/public/zampa-logo.webp?v=dz20" alt="Logo Dama Zampa"><div class="wm">Dama</div><div class="wm2">Zampa</div><small>ADDESTRAMENTO · TOELETTATURA</small></div><button type="button" class="dm-music" data-dm-play title="Rock" aria-label="Riproduci Rock"><span class="dm-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="dm-title">Rock</span></button><nav id="nav"></nav><div class="mecard" id="mecard"></div></aside>
+<aside id="side"><div class="brand"><img id="brandlogo" src="/public/zampa-logo.webp?v=dz20" alt="Logo Dama Zampa"><div class="wm">Dama</div><div class="wm2">Zampa</div><small>ADDESTRAMENTO · TOELETTATURA</small></div><button type="button" class="dm-music" data-dm-play title="Passo deciso · rock" aria-label="Riproduci Passo deciso"><span class="dm-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="dm-title">Rock</span></button><nav id="nav"></nav><div class="mecard" id="mecard"></div></aside>
 <main id="main"><p>Caricamento…</p></main>
 </div>
 <nav class="mob" id="mob"></nav>
@@ -762,7 +765,7 @@ async function showLogin(){const L=$('#login');L.hidden=false;document.body.clas
  try{const j=await rpc('/api/pubblico');LOGIN.profili=j.profili||[];LOGIN.marchio=j.marchio||{}}catch(e){LOGIN.profili=CL.profili;LOGIN.err=navigator.onLine?'Server non raggiungibile: riprova tra poco':'Sei offline: per entrare serve la rete'}
  paintLogin()}
 function paintLogin(){const L=$('#login'),m=LOGIN.marchio||{},logo='/public/zampa-logo.webp?v=dz20';
- if(LOGIN.step==='who'){L.innerHTML=`<div class="lg-home"><div class="lg-identity"><img class="lg-logo" fetchpriority="high" decoding="async" src="${esc(logo)}" alt="Dama Zampa"></div><div class="lg-access"><h1 class="lg-t"><img src="${logoS()}" width="900" height="324" alt="Dama Zampa"></h1><p class="lg-s">Addestramento · Toelettatura · Pet therapy</p><h2 class="lg-q">Scegli il tuo profilo</h2><div class="lg-who">${LOGIN.profili.map(p=>`<button class="pcard" data-lu="${esc(p.id)}" style="--uc:${esc(p.colore||'var(--vi)')}">${uavP(p,'xl')}<b>${esc(p.nome)}</b><small>Amministratore</small></button>`).join('')||'<p class="mute">Nessun profilo disponibile.</p>'}</div>${LOGIN.err?`<p class="lg-err">${esc(LOGIN.err)}</p><button class="sm" data-lretry>Riprova</button>`:''}<button type="button" class="dm-music" data-dm-play title="Rock" aria-label="Riproduci Rock"><span class="dm-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="dm-title">Rock</span></button><div class="lg-links"><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">Condividi app</button>${dgContact("WhatsApp ufficiale")}</div><p class="lg-v">Area riservata al team · Accesso con PIN</p></div></div>`;return}
+ if(LOGIN.step==='who'){L.innerHTML=`<div class="lg-home"><div class="lg-identity"><img class="lg-logo" fetchpriority="high" decoding="async" src="${esc(logo)}" alt="Dama Zampa"></div><div class="lg-access"><h1 class="lg-t"><img src="${logoS()}" width="900" height="324" alt="Dama Zampa"></h1><p class="lg-s">Addestramento · Toelettatura · Pet therapy</p><h2 class="lg-q">Scegli il tuo profilo</h2><div class="lg-who">${LOGIN.profili.map(p=>`<button class="pcard" data-lu="${esc(p.id)}" style="--uc:${esc(p.colore||'var(--vi)')}">${uavP(p,'xl')}<b>${esc(p.nome)}</b><small>Amministratore</small></button>`).join('')||'<p class="mute">Nessun profilo disponibile.</p>'}</div>${LOGIN.err?`<p class="lg-err">${esc(LOGIN.err)}</p><button class="sm" data-lretry>Riprova</button>`:''}<button type="button" class="dm-music" data-dm-play title="Passo deciso · rock" aria-label="Riproduci Passo deciso"><span class="dm-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="dm-title">Rock</span></button><div class="lg-links"><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">Condividi app</button>${dgContact("WhatsApp ufficiale")}</div><p class="lg-v">Area riservata al team · Accesso con PIN</p></div></div>`;return}
  const p=LOGIN.user;
  L.innerHTML=`<div class="lg-in"><button class="g sm lg-back" data-lback>‹ Cambia profilo</button>${uavP(p,'xl')}<h2 class="lg-q">Ciao ${esc(p.nome)}!</h2><p class="lg-s">Inserisci il tuo PIN di 6 cifre</p><div class="pindots ${LOGIN.err?'shake':''}" aria-label="${LOGIN.pin.length} cifre su 6">${[0,1,2,3,4,5].map(i=>`<i class="${i<LOGIN.pin.length?'on':''}"></i>`).join('')}</div><p class="lg-err" role="alert">${LOGIN.err?esc(LOGIN.err):'&nbsp;'}</p><div class="pinpad">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k===''?'<span></span>':`<button data-pk="${k}" ${LOGIN.busy?'disabled':''} aria-label="${k==='⌫'?'Cancella':k}">${k}</button>`).join('')}</div></div>`}
 function pinKey(v){if(LOGIN.busy)return;if(v==='⌫')LOGIN.pin=LOGIN.pin.slice(0,-1);else if(LOGIN.pin.length<6)LOGIN.pin+=v;LOGIN.err='';paintLogin();if(LOGIN.pin.length===6)doLogin()}
@@ -988,7 +991,7 @@ function navHtml(){const v=view(),n=nonLetti(),bd=k=>k==='chat'?`<span class="bd
  $('#more').innerHTML=VIEWS.filter(x=>!main.includes(x[0])).map(([k,nn])=>`<a href="#${k}" class="${k===v?'on':''}">${ic(k)}${nn}</a>`).join('')+`<a href="#" data-a="esci">${ic('esci')}Esci</a>`;
  const io=prof(me()),mc=$('#mecard');if(mc)mc.innerHTML=io?`${uav(me(),'m')}<div class="grow"><b>${esc(io.nome)}</b><small><span class="cdot" data-cloud="${CL.state}" title="${esc(cloudTxt())}"></span> <span data-cloudtxt>${esc(cloudShort())}</span></small></div><button class="g sm" data-a="esci" title="Esci" aria-label="Esci">${ic('esci')}</button>`:'';
  const bl=$('#brandlogo');if(bl&&bl.getAttribute('src')!==logoG())bl.setAttribute('src',logoG())}
-function mhead(){return`<div class="mhead"><img src="/public/zampa-icon-192.png?v=pet19" alt=""><img class="mscritta" src="${logoS()}" width="900" height="324" alt="Dama Zampa"><span class="sp"></span><button type="button" class="dm-music" data-dm-play title="Rock" aria-label="Riproduci Rock"><span class="dm-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="dm-title">Rock</span></button><button class="uchip" data-a="go" data-v="impostazioni" aria-label="Il tuo profilo e le impostazioni"><span class="cdot" data-cloud="${CL.state}"></span>${uav(me(),'s')}</button></div>`}
+function mhead(){return`<div class="mhead"><img src="/public/zampa-icon-192.png?v=pet19" alt=""><img class="mscritta" src="${logoS()}" width="900" height="324" alt="Dama Zampa"><span class="sp"></span><button type="button" class="dm-music" data-dm-play title="Passo deciso · rock" aria-label="Riproduci Passo deciso"><span class="dm-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="dm-title">Rock</span></button><button class="uchip" data-a="go" data-v="impostazioni" aria-label="Il tuo profilo e le impostazioni"><span class="cdot" data-cloud="${CL.state}"></span>${uav(me(),'s')}</button></div>`}
 const head=(t,sub,btns='')=>mhead()+`<div class="top"><div><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div><div class="row">${btns}</div></div>`;
 const animaleNome=id=>{const a=get('animali',id);return a?a.nome:''};
 const appOf=d=>all('appuntamenti').filter(a=>a.data===d).sort((a,b)=>mins(a.ora)-mins(b.ora));
@@ -1292,7 +1295,7 @@ V.impostazioni=()=>{const c=cfg(),io=prof(me())||AUTH.user||{},t=c.tema||'zampa'
 
  <div class="card"><h3>App e dati</h3><div class="mini" style="margin-top:8px">
  <div class="it"><span class="cdot" data-cloud="${CL.state}"></span><div class="grow"><b>Cloud</b><small><span data-cloudtxt>${esc(cloudShort())}</span>${CL.last?' · ultimo controllo '+ago(CL.last+CL.skew):''} · in tempo reale, con verifica periodica</small></div><button class="sm" data-a="syncOra">Aggiorna ora</button></div>
- <div class="it"><div class="grow"><b>Dama Zampa 5.3</b><small>${APP_VERSION} · gli aggiornamenti si applicano quando hai finito di lavorare</small></div><button class="sm" data-a="checkUpd">Controlla</button></div>
+ <div class="it"><div class="grow"><b>Dama Zampa 5.4</b><small>${APP_VERSION} · gli aggiornamenti si applicano quando hai finito di lavorare</small></div><button class="sm" data-a="checkUpd">Controlla</button></div>
  <div class="it"><div class="grow"><b>Notifiche della chat</b><small>${esc(notifTxt())}</small></div>${'Notification'in window&&Notification.permission==='default'?'<button class="sm" data-a="notif">Attiva</button>':''}</div>
  <div class="it"><div class="grow"><b>Condividi app</b><small>Invia il link su WhatsApp, senza dati o PIN.</small></div><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">↗ Condividi su WhatsApp</button></div>
  <div class="it"><div class="grow"><b>App sul telefono</b><small>${esc(installTxt())}</small></div>${UI.bip?'<button class="sm" data-a="install">Installa</button>':''}</div>
@@ -1623,7 +1626,7 @@ let ctx,master,track,source,active=false,wanted=false,muted=false;
 try{wanted=localStorage.getItem(key)==="play"}catch{}
 function view(){
  document.documentElement.classList.toggle("dm-playing",active);
- document.querySelectorAll("[data-dm-play]").forEach(b=>{b.setAttribute("aria-pressed",String(active));b.setAttribute("aria-label",(active?"Ferma ":"Riproduci ")+b.title)})
+ document.querySelectorAll("[data-dm-play]").forEach(b=>{b.setAttribute("aria-pressed",String(active));b.setAttribute("aria-busy",String(inAttesa&&wanted));b.setAttribute("aria-label",(active?"Ferma ":"Riproduci ")+b.title)})
 }
 function init(){
  try{
@@ -1676,11 +1679,20 @@ function riffRock(c,sigla){
  for(let i=0;i<l.length;i++){const a=Math.min(1,(l.length-i)/(sr*(sigla?.38:.025)));l[i]=Math.tanh(l[i])*a;r[i]=Math.tanh(r[i])*a}
  return buf
 }
-function start(){
- if(active||document.hidden||muted||!init())return;
- track=track||riffRock(ctx,false);
- const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=track;src.loop=true;src.connect(g);g.connect(master);
- g.gain.value=0;g.gain.linearRampToValueAtTime(type==="rock"?.39:.57,ctx.currentTime+.48);
+let caricamento=null,inAttesa=false;
+async function start(){
+ if(active||inAttesa||document.hidden||muted||!init())return;
+ inAttesa=true;view();
+ if(!track){
+  try{
+   if(!caricamento)caricamento=fetch("/public/zampa-rock.m4a?v=__VERSION__").then(r=>{if(!r.ok)throw Error("Audio");return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b));
+   track=await caricamento;
+  }catch{caricamento=null;track=riffRock(ctx,false)}
+ }
+ inAttesa=false;
+ if(active||!wanted||document.hidden||muted){view();return}
+ const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=track;src.loop=true;if(Math.abs(track.duration-16.842109)<.12)src.loopEnd=Math.min(track.duration,16.842109);src.connect(g);g.connect(master);
+ g.gain.value=0;g.gain.linearRampToValueAtTime(type==="rock"?.57:.66,ctx.currentTime+.48);
  source={src,g};src.start();active=true;view()
 }
 function pause(){
@@ -1690,7 +1702,7 @@ function pause(){
 document.addEventListener("click",ev=>{
  const btn=ev.target.closest("[data-dm-play]");
  if(btn){
-  ev.preventDefault();wanted=!active;
+  ev.preventDefault();wanted=!(active||inAttesa&&wanted);
   try{localStorage.setItem(key,wanted?"play":"off")}catch{}
   if(!wanted)pause();else start();return
  }

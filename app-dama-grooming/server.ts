@@ -480,7 +480,7 @@ const server = Bun.serve({
     const url = new URL(req.url);
     const p = url.pathname;
     try {
-      if (p === "/health") return json({ ok: true, release:"5.3", versione: VERSION, seq: SEQ, avviato: new Date(STARTED).toISOString() });
+      if (p === "/health") return json({ ok: true, release:"5.4", versione: VERSION, seq: SEQ, avviato: new Date(STARTED).toISOString() });
       if (p === "/version.json") return json({ version: VERSION });
       if (p === "/api/stato") {
         const key = Bun.env.STATUS_KEY || "";
