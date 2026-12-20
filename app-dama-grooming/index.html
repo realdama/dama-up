@@ -439,13 +439,31 @@ aside a .bdg{flex:none}
 @media(max-height:700px){.lg-home .lg-logo{width:min(56vw,30dvh)}}
 @media(max-width:600px){.hero{position:relative}.hero img{display:block;position:absolute;top:12px;right:10px;width:94px;margin:0}.hero h1{font-size:31px;padding-right:88px;min-height:84px}}
 @media(max-width:350px){.mhead img.mscritta{width:118px}.hero img{width:80px}.hero h1{font-size:27px;padding-right:72px}}
+:root{--dm:#ffae5d}button.dm-music{appearance:none;display:inline-flex!important;position:relative;align-items:center;justify-content:center;gap:10px;flex-shrink:0;width:auto;min-width:40px;height:40px;min-height:40px;padding:0 15px;border-radius:22px;border:1px solid color-mix(in srgb,var(--dm) 44%,transparent);background:linear-gradient(115deg,color-mix(in srgb,var(--dm) 12%,#111218),#100f17);color:var(--dm);font:650 13px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.025em;white-space:nowrap;box-shadow:none;cursor:pointer;margin:0;text-transform:none}
+.dm-bars{display:inline-flex;align-items:center;justify-content:center;gap:2px;height:18px}
+.dm-bars i{display:block;width:2px;height:6px;border-radius:3px;background:currentColor;transform-origin:50%}
+.dm-bars i:nth-child(2){height:13px;animation-delay:-.47s}.dm-bars i:nth-child(3){height:17px;animation-delay:-.23s}.dm-bars i:nth-child(4){height:9px;animation-delay:-.71s}
+.dm-playing button.dm-music{background:var(--dm);color:#110f15}
+.dm-playing .dm-bars i{animation-name:dmbeat;animation-duration:.73s;animation-iteration-count:infinite;animation-direction:alternate}
+@keyframes dmbeat{0%,100%{transform:scaleY(.5)}40%{transform:scaleY(1.13)}75%{transform:scaleY(.32)}}
+@media(prefers-reduced-motion:reduce){.dm-playing .dm-bars i{animation:none}}
+@media print{button.dm-music{display:none!important}}
+
+.login{background:radial-gradient(ellipse at 12% 20%,#3b1a0f 0,transparent 52%),radial-gradient(ellipse at 96% 95%,#2d1220,transparent 46%),#090a0d}
+.lg-home{background:linear-gradient(115deg,#171311de,#0c0d10ee);border:1px solid #ffbc782c;box-shadow:0 18px 70px #0006}
+.lg-home .pcard{background:linear-gradient(155deg,#292321,#16151a);border:1px solid #fdb57738;box-shadow:0 8px 26px #0003}
+.lg-home .pcard:active{border-color:#ffae5d;transform:scale(.98)}.lg-home .lg-q{letter-spacing:-.03em}
+.lg-access>.dm-music{margin-inline:auto}
+.mhead .dm-title{display:none}.mhead button.dm-music{padding:0 9px;width:40px}
+aside .dm-music{margin:0 auto 12px}.hero:not(.tr){box-shadow:inset 0 0 0 1px #ffae5d26,0 12px 30px #0002}
+@media(max-width:839px){.lg-home{border-radius:26px;padding:20px 10px}.mhead .mscritta{min-width:0;max-width:37vw}.lg-home .lg-logo{max-height:23dvh;object-fit:contain}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <div id="login" class="login" hidden></div>
 <div class="app">
-<aside id="side"><div class="brand"><img id="brandlogo" src="/public/zampa-logo.webp?v=dz20" alt="Logo Dama Zampa"><div class="wm">Dama</div><div class="wm2">Zampa</div><small>ADDESTRAMENTO · TOELETTATURA</small></div><nav id="nav"></nav><div class="mecard" id="mecard"></div></aside>
+<aside id="side"><div class="brand"><img id="brandlogo" src="/public/zampa-logo.webp?v=dz20" alt="Logo Dama Zampa"><div class="wm">Dama</div><div class="wm2">Zampa</div><small>ADDESTRAMENTO · TOELETTATURA</small></div><button type="button" class="dm-music" data-dm-play title="Rock" aria-label="Riproduci Rock"><span class="dm-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="dm-title">Rock</span></button><nav id="nav"></nav><div class="mecard" id="mecard"></div></aside>
 <main id="main"><p>Caricamento…</p></main>
 </div>
 <nav class="mob" id="mob"></nav>
@@ -700,7 +718,7 @@ async function showLogin(){const L=$('#login');L.hidden=false;document.body.clas
  try{const j=await rpc('/api/pubblico');LOGIN.profili=j.profili||[];LOGIN.marchio=j.marchio||{}}catch(e){LOGIN.profili=CL.profili;LOGIN.err=navigator.onLine?'Server non raggiungibile: riprova tra poco':'Sei offline: per entrare serve la rete'}
  paintLogin()}
 function paintLogin(){const L=$('#login'),m=LOGIN.marchio||{},logo='/public/zampa-logo.webp?v=dz20';
- if(LOGIN.step==='who'){L.innerHTML=`<div class="lg-home"><div class="lg-identity"><img class="lg-logo" fetchpriority="high" decoding="async" src="${esc(logo)}" alt="Dama Zampa"></div><div class="lg-access"><h1 class="lg-t"><img src="${logoS()}" width="900" height="324" alt="Dama Zampa"></h1><p class="lg-s">Addestramento · Toelettatura · Pet therapy</p><h2 class="lg-q">Scegli il tuo profilo</h2><div class="lg-who">${LOGIN.profili.map(p=>`<button class="pcard" data-lu="${esc(p.id)}" style="--uc:${esc(p.colore||'var(--vi)')}">${uavP(p,'xl')}<b>${esc(p.nome)}</b><small>Amministratore</small></button>`).join('')||'<p class="mute">Nessun profilo disponibile.</p>'}</div>${LOGIN.err?`<p class="lg-err">${esc(LOGIN.err)}</p><button class="sm" data-lretry>Riprova</button>`:''}<div class="lg-links"><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">Condividi app</button>${dgContact("WhatsApp ufficiale")}</div><p class="lg-v">Area riservata al team · Accesso con PIN</p></div></div>`;return}
+ if(LOGIN.step==='who'){L.innerHTML=`<div class="lg-home"><div class="lg-identity"><img class="lg-logo" fetchpriority="high" decoding="async" src="${esc(logo)}" alt="Dama Zampa"></div><div class="lg-access"><h1 class="lg-t"><img src="${logoS()}" width="900" height="324" alt="Dama Zampa"></h1><p class="lg-s">Addestramento · Toelettatura · Pet therapy</p><h2 class="lg-q">Scegli il tuo profilo</h2><div class="lg-who">${LOGIN.profili.map(p=>`<button class="pcard" data-lu="${esc(p.id)}" style="--uc:${esc(p.colore||'var(--vi)')}">${uavP(p,'xl')}<b>${esc(p.nome)}</b><small>Amministratore</small></button>`).join('')||'<p class="mute">Nessun profilo disponibile.</p>'}</div>${LOGIN.err?`<p class="lg-err">${esc(LOGIN.err)}</p><button class="sm" data-lretry>Riprova</button>`:''}<button type="button" class="dm-music" data-dm-play title="Rock" aria-label="Riproduci Rock"><span class="dm-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="dm-title">Rock</span></button><div class="lg-links"><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">Condividi app</button>${dgContact("WhatsApp ufficiale")}</div><p class="lg-v">Area riservata al team · Accesso con PIN</p></div></div>`;return}
  const p=LOGIN.user;
  L.innerHTML=`<div class="lg-in"><button class="g sm lg-back" data-lback>‹ Cambia profilo</button>${uavP(p,'xl')}<h2 class="lg-q">Ciao ${esc(p.nome)}!</h2><p class="lg-s">Inserisci il tuo PIN di 6 cifre</p><div class="pindots ${LOGIN.err?'shake':''}" aria-label="${LOGIN.pin.length} cifre su 6">${[0,1,2,3,4,5].map(i=>`<i class="${i<LOGIN.pin.length?'on':''}"></i>`).join('')}</div><p class="lg-err" role="alert">${LOGIN.err?esc(LOGIN.err):'&nbsp;'}</p><div class="pinpad">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k===''?'<span></span>':`<button data-pk="${k}" ${LOGIN.busy?'disabled':''} aria-label="${k==='⌫'?'Cancella':k}">${k}</button>`).join('')}</div></div>`}
 function pinKey(v){if(LOGIN.busy)return;if(v==='⌫')LOGIN.pin=LOGIN.pin.slice(0,-1);else if(LOGIN.pin.length<6)LOGIN.pin+=v;LOGIN.err='';paintLogin();if(LOGIN.pin.length===6)doLogin()}
@@ -926,7 +944,7 @@ function navHtml(){const v=view(),n=nonLetti(),bd=k=>k==='chat'?`<span class="bd
  $('#more').innerHTML=VIEWS.filter(x=>!main.includes(x[0])).map(([k,nn])=>`<a href="#${k}" class="${k===v?'on':''}">${ic(k)}${nn}</a>`).join('')+`<a href="#" data-a="esci">${ic('esci')}Esci</a>`;
  const io=prof(me()),mc=$('#mecard');if(mc)mc.innerHTML=io?`${uav(me(),'m')}<div class="grow"><b>${esc(io.nome)}</b><small><span class="cdot" data-cloud="${CL.state}" title="${esc(cloudTxt())}"></span> <span data-cloudtxt>${esc(cloudShort())}</span></small></div><button class="g sm" data-a="esci" title="Esci" aria-label="Esci">${ic('esci')}</button>`:'';
  const bl=$('#brandlogo');if(bl&&bl.getAttribute('src')!==logoG())bl.setAttribute('src',logoG())}
-function mhead(){return`<div class="mhead"><img src="/public/zampa-icon-192.png?v=pet19" alt=""><img class="mscritta" src="${logoS()}" width="900" height="324" alt="Dama Zampa"><span class="sp"></span><button class="uchip" data-a="go" data-v="impostazioni" aria-label="Il tuo profilo e le impostazioni"><span class="cdot" data-cloud="${CL.state}"></span>${uav(me(),'s')}</button></div>`}
+function mhead(){return`<div class="mhead"><img src="/public/zampa-icon-192.png?v=pet19" alt=""><img class="mscritta" src="${logoS()}" width="900" height="324" alt="Dama Zampa"><span class="sp"></span><button type="button" class="dm-music" data-dm-play title="Rock" aria-label="Riproduci Rock"><span class="dm-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="dm-title">Rock</span></button><button class="uchip" data-a="go" data-v="impostazioni" aria-label="Il tuo profilo e le impostazioni"><span class="cdot" data-cloud="${CL.state}"></span>${uav(me(),'s')}</button></div>`}
 const head=(t,sub,btns='')=>mhead()+`<div class="top"><div><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div><div class="row">${btns}</div></div>`;
 const animaleNome=id=>{const a=get('animali',id);return a?a.nome:''};
 const appOf=d=>all('appuntamenti').filter(a=>a.data===d).sort((a,b)=>mins(a.ora)-mins(b.ora));
@@ -1555,5 +1573,94 @@ function boot(){try{const u=JSON.parse(sessionStorage.getItem('dg.ui')||'null');
 boot();
 }
 </script>
-</body>
+<script>;(()=>{
+const type="rock",key="dama-music-2-"+type;
+let ctx,master,track,source,active=false,wanted=false,muted=false;
+try{wanted=localStorage.getItem(key)==="play"}catch{}
+function view(){
+ document.documentElement.classList.toggle("dm-playing",active);
+ document.querySelectorAll("[data-dm-play]").forEach(b=>{b.setAttribute("aria-pressed",String(active));b.setAttribute("aria-label",(active?"Ferma ":"Riproduci ")+b.title)})
+}
+function init(){
+ try{
+ if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.45;master.connect(ctx.destination)}
+ if(navigator.audioSession)try{navigator.audioSession.type="playback"}catch{}
+ if(ctx.state!=="running")ctx.resume().catch(()=>{});
+ return true
+ }catch{return false}
+}
+function tone(hz,len,kind,vol){
+ const a=ctx.createOscillator(),v=ctx.createGain(),now=ctx.currentTime;
+ a.type=kind;a.frequency.value=hz;v.gain.setValueAtTime(.0001,now);v.gain.exponentialRampToValueAtTime(vol,now+.009);v.gain.exponentialRampToValueAtTime(.0001,now+len);a.connect(v);v.connect(master);a.start();a.stop(now+len+.01)
+}
+// Riff originale in Mi minore. Quattro battute, chitarre distorte, basso, cassa e rullante.
+function riffRock(c,sigla){
+ const sr=22050,beat=.48,tempo=beat*(sigla?8:32),buf=c.createBuffer(2,Math.round(sr*tempo),sr);
+ const l=buf.getChannelData(0),r=buf.getChannelData(1),pi=Math.PI*2;
+ let seed=827;
+ const rnd=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/2147483648-1};
+ function suona(t,len,fn,pan=0){
+  let j=Math.floor(t*sr);
+  const N=Math.floor(len*sr);
+  for(let i=0;i<N&&j<l.length;i++,j++){
+   const k=i/sr,v=fn(k,i)*Math.min(1,i/38,(N-i)/250);
+   l[j]+=v*(1-pan);r[j]+=v*(1+pan)
+  }
+ }
+ const accordi=[0,3,7,5,0,3,10,7];
+ for(let bar=0;bar<(sigla?2:8);bar++){
+  const base=bar*4*beat,nota=sigla?[0,7][bar]:accordi[bar];
+  for(let step=0;step<8;step++){
+   const t=base+step*beat/2,accent=step===0||step===3||step===6;
+   if([0,3,4,7].includes(step))suona(t,.25,k=>.52*Math.sin(pi*(54*k+2.6*(1-Math.exp(-45*k))))*Math.exp(-15*k));
+   if(step===2||step===6)suona(t,.22,k=>(.24*rnd()+.21*Math.sin(pi*188*k))*Math.exp(-18*k));
+   let prev=0;suona(t,step===0?.19:.075,k=>{const n=rnd(),h=n-prev;prev=n;return .064*h*Math.exp(-(step===0?19:48)*k)},step%2?.28:-.24);
+   if(!accent&&step!==2&&step!==5)continue;
+   const f=82.407*Math.pow(2,((accent?nota:0)+(step===6&&bar%2?2:0))/12),len=accent?.42:.155;
+   suona(t,len,k=>.22*Math.sin(pi*f*.5*k)*Math.exp(-4*k));
+   for(const side of [-1,1]){
+    let lp=0;suona(t+(side>0?.009:0),len,k=>{
+     const a=pi*f*k*(1+side*.0025),g=Math.sin(a)+.72*Math.sin(a*1.5)+.46*Math.sin(a*2)+.18*Math.sin(a*3.01);
+     lp+=.47*(Math.tanh(2.6*g)-lp);return .129*lp*Math.exp(-(accent?3.7:14)*k)
+    },side*.64)
+   }
+  }
+  if(bar%2===1)for(const [n,p] of [[0,12],[.75,15],[1.5,19],[2.5,17],[3,12]]){
+   suona(base+n*beat,beat*.69,k=>.084*Math.tanh(2*Math.sin(pi*164.814*Math.pow(2,p/12)*k+.09*Math.sin(32*k)))*Math.exp(-5*k),.12)
+  }
+ }
+ for(let i=0;i<l.length;i++){const a=Math.min(1,(l.length-i)/(sr*(sigla?.38:.025)));l[i]=Math.tanh(l[i])*a;r[i]=Math.tanh(r[i])*a}
+ return buf
+}
+function start(){
+ if(active||document.hidden||muted||!init())return;
+ track=track||riffRock(ctx,false);
+ const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=track;src.loop=true;src.connect(g);g.connect(master);
+ g.gain.value=0;g.gain.linearRampToValueAtTime(type==="rock"?.39:.57,ctx.currentTime+.48);
+ source={src,g};src.start();active=true;view()
+}
+function pause(){
+ if(source){const {src,g}=source;g.gain.cancelScheduledValues(ctx.currentTime);g.gain.setTargetAtTime(0,ctx.currentTime,.03);src.stop(ctx.currentTime+.13);source=null}
+ active=false;view()
+}
+document.addEventListener("click",ev=>{
+ const btn=ev.target.closest("[data-dm-play]");
+ if(btn){
+  ev.preventDefault();wanted=!active;
+  try{localStorage.setItem(key,wanted?"play":"off")}catch{}
+  if(!wanted)pause();else start();return
+ }
+ if(wanted&&!active)start();
+ if(!active)return;
+ if(ev.target.closest("button,a")&&!ev.target.closest('form,[data-pk],input'))tone(type==="clock"?1174:type==="classic"?659:784,.095,"sine",.087)
+},true);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause();else if(wanted)start()});
+window.addEventListener("pagehide",pause);
+if(type==="clock"){
+ const d=document.getElementById("voiceModal");
+ if(d)new MutationObserver(()=>{muted=d.open;if(muted)pause();else if(wanted)start()}).observe(d,{attributes:true,attributeFilter:["open"]})
+}
+view();
+})();
+</script></body>
 </html>
