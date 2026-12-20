@@ -168,3 +168,13 @@ details{border-top:1px solid #ffffff1c}summary{display:flex;align-items:center;g
 .scelte.icone span{padding:0;min-width:52px;min-height:52px}.tab td input{width:104px!important;min-height:44px!important;text-align:right}
 dialog h2:focus,dialog h2:focus-visible{outline:none}
 @media(max-width:759px){.vetro{height:auto;min-height:0;padding-top:calc(58px + env(safe-area-inset-top));background:#1b0b12;isolation:isolate}.vetro::before{content:"";position:absolute;z-index:-1;inset:-30px;background:url(/img/direttivo-1280.webp) 50% 20%/cover;filter:blur(22px) brightness(.42) saturate(1.2)}.vetro img,.vetro.giro img{position:relative;display:block;width:118%;max-width:none;height:auto;aspect-ratio:1920/1081;margin-left:-9%;object-fit:cover;object-position:50% 50%;animation:none;-webkit-mask:linear-gradient(#000 82%,#0000);mask:linear-gradient(#000 82%,#0000)}.vetro.giro img{animation:entra 1.6s ease-out both}@keyframes entra{from{opacity:0;transform:scale(1.06)}}.vetro::after{inset:auto 0 0;height:40px}.vetro .didasc{position:relative;bottom:auto;margin:-10px 0 18px;padding:0 14px;font-size:clamp(11.5px,3.9vw,20px)}#alto .marca{white-space:nowrap}.ventaglio .carta{width:min(54vw,300px);margin-left:calc(min(54vw,300px)/-2);transform:rotate(calc(var(--r)*.72))}.ventaglio{height:236px}}
+
+/* Su tablet e desktop la foto resta sotto la navigazione e le firme sono leggibili. */
+@media(min-width:760px){
+ .in-home #alto{position:sticky;top:0;background:#100e16;border-bottom:1px solid #ffffff1a}
+ .vetro{height:auto;min-height:0;isolation:isolate;background:#15161d}
+ .vetro::before{content:"";position:absolute;z-index:-1;inset:-36px;background:url(/img/direttivo-1280.webp) center/cover;filter:blur(28px) brightness(.34)}
+ .vetro img,.vetro.giro img{display:block;width:100%;height:auto;max-height:clamp(390px,63svh,740px);object-fit:contain;object-position:center;animation:none;max-width:clamp(694px,111.89svh,1314px);margin:0 auto;mask-image:linear-gradient(90deg,transparent,#000 10% 90%,transparent)}
+ .vetro::after{inset:auto 0 0;height:100px;pointer-events:none}
+ .vetro .didasc{position:relative;bottom:auto;margin:0;padding:10px 0 24px}
+}
