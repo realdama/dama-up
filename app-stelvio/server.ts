@@ -1759,6 +1759,15 @@ async function siri(req: Request, url: URL, srv: any) {
 }
 
 /* ---------------- server ---------------- */
+// Inizializzazione una tantum, solo su un volume senza profili, prima di aprire il server.
+if (!utenti().length && Bun.env.STELVIO_INITIAL_HASH && !metaGet("inizializzato")) {
+  const digest = Buffer.from(Bun.env.STELVIO_INITIAL_HASH, "base64").toString("utf8");
+  if (!/^\$argon2id\$v=19\$m=65536,t=3,p=1\$[A-Za-z0-9+/]{22}\$[A-Za-z0-9+/]{43}$/.test(digest)) throw Error("Formato digest non valido");
+  const uid = await creaUtente("dama", tok(32), true, "Boss", "tu");
+  db.query("UPDATE users SET pin=? WHERE id=?").run(digest,uid);
+  codiceInvito(); vapid(); metaSet("inizializzato", "1");
+}
+
 const server = Bun.serve({
   port: PORT,
   idleTimeout: 180,
