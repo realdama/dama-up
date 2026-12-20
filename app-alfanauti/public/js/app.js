@@ -66,7 +66,7 @@ function metti(el, html, nuovo) {
 let ora = null, cliccato = false, ritorno = false, fermaStrada = null; const posizioni = new Map(); history.scrollRestoration = "manual";
 function testata(r) {
   const u = io(), radice = !r.a && r.k in TAB && !["tessere", "richiedi", "ordini"].includes(r.k), n = u ? S.D.messaggi.filter((m) => m.staff && !m.letto).length : 0, f = inStaff() ? V.daFare() : 0;
-  metti($("#alto"), `${radice ? '<a class="marca" href="#/"><img src="/img/logo-128.webp" width="42" height="42" alt=""><span>Alfanauti Club</span></a>' : `<a class="torna" href="${PADRE(r)}" data-ritorno>${ic("indietro")}Indietro</a>`}<span class="sp"></span>${inStaff() ? `<a class="tondo" href="#/plancia" aria-label="Plancia del Presidente${f ? ", " + plur(f, "cosa da fare", "cose da fare") : ""}">${ic("ingr")}${f ? `<span class="conta">${f}</span>` : ""}</a>` : ""}<a class="tondo" href="${n ? "#/messaggi" : u ? "#/profilo" : "#/accesso"}" aria-label="${n ? plur(n, "messaggio nuovo", "messaggi nuovi") : u ? "Il tuo profilo" : "Accedi"}">${u?.foto ? `<img src="${esc(u.foto)}" alt="">` : u ? `<span class="sigla">${esc(u.nome.split(/\s+/).slice(0, 2).map((x) => x[0]).join("").toUpperCase())}</span>` : ic("io")}${n ? `<span class="conta">${n}</span>` : ""}</a><button class="tondo" data-fa="menu" aria-label="Tutte le sezioni">${ic("menu")}</button>`);
+  metti($("#alto"), `${radice ? '<a class="marca" href="#/"><img src="/img/logo-128.webp" width="42" height="42" alt=""><span>Alfanauti Club</span></a>' : `<a class="torna" href="${PADRE(r)}" data-ritorno>${ic("indietro")}Indietro</a>`}<span class="sp"></span><button type="button" class="dm-music" data-dm-play title="Classica" aria-label="Riproduci Classica"><span class="dm-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="dm-title">Classica</span></button>${inStaff() ? `<a class="tondo" href="#/plancia" aria-label="Plancia del Presidente${f ? ", " + plur(f, "cosa da fare", "cose da fare") : ""}">${ic("ingr")}${f ? `<span class="conta">${f}</span>` : ""}</a>` : ""}<a class="tondo" href="${n ? "#/messaggi" : u ? "#/profilo" : "#/accesso"}" aria-label="${n ? plur(n, "messaggio nuovo", "messaggi nuovi") : u ? "Il tuo profilo" : "Accedi"}">${u?.foto ? `<img src="${esc(u.foto)}" alt="">` : u ? `<span class="sigla">${esc(u.nome.split(/\s+/).slice(0, 2).map((x) => x[0]).join("").toUpperCase())}</span>` : ic("io")}${n ? `<span class="conta">${n}</span>` : ""}</a><button class="tondo" data-fa="menu" aria-label="Tutte le sezioni">${ic("menu")}</button>`);
   metti($("#barra"), [["", "home", "Home"], ["tappe", "strada", "Tappe"], ["tessera", "", "Tessera"], ["gadget", "maglia", "Gadget"], ["storia", "storia", "Storia"]].map(([k, i, t]) => `<a href="#/${k}" class="${i ? "" : "start"}" ${TAB[r.k] === k ? 'aria-current="page"' : ""}>${i ? ic(i) : '<img src="/img/medaglione.webp" width="60" height="60" alt="">'}<span>${t}</span></a>`).join(""));
 }
 function foglioDi(r) { // fogli legati a un indirizzo: si chiudono con «indietro»
@@ -243,4 +243,94 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").cat
   if (c) { S.D = c; S.copia = true; S.rete = true; } // subito la copia salvata, poi i dati veri
   if (r.k === "verifica") cercaTessera(r.a); else if (c) disegna();
   await carica(); ascolta(); await aspetta(0); if (S.D && !ora) disegna();
+})();
+
+;{const stileAudio=document.createElement("style");stileAudio.textContent=":root{--dm:#ffce83}button.dm-music{appearance:none;display:inline-flex!important;position:relative;align-items:center;justify-content:center;gap:10px;flex-shrink:0;width:auto;min-width:40px;height:40px;min-height:40px;padding:0 15px;border-radius:22px;border:1px solid color-mix(in srgb,var(--dm) 44%,transparent);background:linear-gradient(115deg,color-mix(in srgb,var(--dm) 12%,#111218),#100f17);color:var(--dm);font:650 13px/1.1 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;letter-spacing:.025em;white-space:nowrap;box-shadow:none;cursor:pointer;margin:0;text-transform:none}\n.dm-bars{display:inline-flex;align-items:center;justify-content:center;gap:2px;height:18px}\n.dm-bars i{display:block;width:2px;height:6px;border-radius:3px;background:currentColor;transform-origin:50%}\n.dm-bars i:nth-child(2){height:13px;animation-delay:-.47s}.dm-bars i:nth-child(3){height:17px;animation-delay:-.23s}.dm-bars i:nth-child(4){height:9px;animation-delay:-.71s}\n.dm-playing button.dm-music{background:var(--dm);color:#110f15}\n.dm-playing .dm-bars i{animation-name:dmbeat;animation-duration:.73s;animation-iteration-count:infinite;animation-direction:alternate}\n@keyframes dmbeat{0%,100%{transform:scaleY(.5)}40%{transform:scaleY(1.13)}75%{transform:scaleY(.32)}}\n@media(prefers-reduced-motion:reduce){.dm-playing .dm-bars i{animation:none}}\n@media print{button.dm-music{display:none!important}}\n\n#alto button.dm-music{width:39px;height:39px;min-width:39px;min-height:39px;padding:0}\n#alto button.dm-music .dm-title{display:none}\n#alto .marca{min-width:0}#alto .marca span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n@media(max-width:540px){#alto{gap:5px;padding-inline:10px}#alto .marca span{font-size:15px}}\n@media(max-width:380px){#alto .marca span{display:none}}\n.in-home #alto{border-bottom:1px solid #ffe6c225}.in-home .vetro .didasc{letter-spacing:.005em}\n.in-home .oggi{background:linear-gradient(130deg,#271521,#13141d);border-color:#d6aa682b}\n";document.head.append(stileAudio)}
+;(()=>{
+const type="classic",key="dama-music-2-"+type;
+let ctx,master,track,source,active=false,wanted=false,muted=false;
+try{wanted=localStorage.getItem(key)==="play"}catch{}
+function view(){
+ document.documentElement.classList.toggle("dm-playing",active);
+ document.querySelectorAll("[data-dm-play]").forEach(b=>{b.setAttribute("aria-pressed",String(active));b.setAttribute("aria-label",(active?"Ferma ":"Riproduci ")+b.title)})
+}
+function init(){
+ try{
+ if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.45;master.connect(ctx.destination)}
+ if(navigator.audioSession)try{navigator.audioSession.type="playback"}catch{}
+ if(ctx.state!=="running")ctx.resume().catch(()=>{});
+ return true
+ }catch{return false}
+}
+function tone(hz,len,kind,vol){
+ const a=ctx.createOscillator(),v=ctx.createGain(),now=ctx.currentTime;
+ a.type=kind;a.frequency.value=hz;v.gain.setValueAtTime(.0001,now);v.gain.exponentialRampToValueAtTime(vol,now+.009);v.gain.exponentialRampToValueAtTime(.0001,now+len);a.connect(v);v.connect(master);a.start();a.stop(now+len+.01)
+}
+function compose(){
+ const sr=22050,pi=2*Math.PI,clock=type==="clock",classic=type==="classic",beat=clock?.5:classic?.625:.54;
+ const length=32*beat,buf=ctx.createBuffer(2,Math.round(sr*length),sr);
+ const l=buf.getChannelData(0),r=buf.getChannelData(1);
+ const hz=n=>440*Math.pow(2,(n-69)/12);
+ function note(at,n,span,vol,mode,pan){
+  const pos=Math.floor(at*beat*sr),f=hz(n),size=Math.floor(sr*span*beat);
+  for(let i=0;i<size;i++){
+   const k=i/sr,p=i/size,x=pi*k*f,idx=(i+pos)%l.length;
+   let a;
+   if(mode===0)a=(Math.sin(x)+.34*Math.sin(2.003*x)+.095*Math.sin(3.008*x))*Math.exp(-3.9*p);
+   if(mode===1)a=(Math.sin(x+.125*Math.sin(31*k))+.24*Math.sin(x*2.002)+.11*Math.sin(x*3.001))*Math.min(1,k*6)*Math.sin(Math.PI*p);
+   if(mode===2)a=(Math.sin(x)+.24*Math.sin(2.753*x)+.085*Math.sin(5.41*x))*Math.exp(-6*p);
+   if(mode===3)a=(Math.sin(x)+.3*Math.sin(1.46*x))*Math.exp(-7*p);
+   if(mode===4)a=Math.sin(x)*(.67+.33*Math.cos(k*11))*Math.sin(Math.PI*p);
+   a*=vol*Math.min(1,i/(mode===3?4:80),(size-i)/180);
+   l[idx]+=a*(1-pan);r[idx]+=a*(1+pan)
+  }
+ }
+ if(clock){
+  const seq=[76,79,83,81,79,74,78,76,72,76,79,83,81,78,74,71];
+  for(let i=0;i<32;i++){
+   note(i,i%2?82:87,.095,.135,3,i%2?.28:-.28);
+   if(i%2===0)note(i+.10,seq[i/2],3.75,.115,2,.08);
+   if(i%4===0)note(i,[52,48,50,47,48,45,50,47][i/4],4,.082,4,-.14)
+  }
+ }else{
+  const chords=classic?[[50,57,62,65],[46,53,58,62],[41,48,53,57],[48,55,60,64],[43,50,55,58],[46,53,58,62],[45,52,57,61],[50,57,62,65]]:[[45,52,60,64],[41,48,57,60],[48,55,64,67],[43,50,59,62]];
+  const melody=[69,72,74,77,76,74,72,69,67,70,74,77,76,73,74,69];
+  for(let b=0;b<8;b++){
+   const chord=chords[b%chords.length];
+   for(let j=0;j<8;j++)note(b*4+j*.5,chord[[0,1,2,3,2,1,3,1][j]],2.25,classic?.116:.086,classic?0:2,j%2?.22:-.2);
+   for(let j of [0,1,2])note(b*4,chord[j]-(j===0?12:0),4.3,.063,classic?1:4,-.14);
+   if(classic){note(b*4,melody[b*2],2.65,.122,1,.13);note(b*4+2.25,melody[b*2+1],1.85,.13,1,.2)}
+  }
+ }
+ return buf
+}
+function start(){
+ if(active||document.hidden||muted||!init())return;
+ track=track||compose();
+ const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=track;src.loop=true;src.connect(g);g.connect(master);
+ g.gain.value=0;g.gain.linearRampToValueAtTime(type==="rock"?.39:.57,ctx.currentTime+.48);
+ source={src,g};src.start();active=true;view()
+}
+function pause(){
+ if(source){const {src,g}=source;g.gain.cancelScheduledValues(ctx.currentTime);g.gain.setTargetAtTime(0,ctx.currentTime,.03);src.stop(ctx.currentTime+.13);source=null}
+ active=false;view()
+}
+document.addEventListener("click",ev=>{
+ const btn=ev.target.closest("[data-dm-play]");
+ if(btn){
+  ev.preventDefault();wanted=!active;
+  try{localStorage.setItem(key,wanted?"play":"off")}catch{}
+  if(!wanted)pause();else start();return
+ }
+ if(wanted&&!active)start();
+ if(!active)return;
+ if(ev.target.closest("button,a")&&!ev.target.closest('form,[data-pk],input'))tone(type==="clock"?1174:type==="classic"?659:784,.095,"sine",.087)
+},true);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause();else if(wanted)start()});
+window.addEventListener("pagehide",pause);
+if(type==="clock"){
+ const d=document.getElementById("voiceModal");
+ if(d)new MutationObserver(()=>{muted=d.open;if(muted)pause();else if(wanted)start()}).observe(d,{attributes:true,attributeFilter:["open"]})
+}
+view();
 })();
