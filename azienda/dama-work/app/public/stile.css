@@ -12,13 +12,15 @@
   color-scheme:light;--fondo:#e8ecf4;--piano:#fff;--piano2:#f0f3f9;--piano3:#dde3ef;--riga:#d2d9e7;--testo:#111a33;--testo2:#53607c;--arancio-t:#b84300;--rosso:#c0291f;--giallo:#8a5d00;--verde:#0f7a4c;--ord:#2f66d0;--ext:#e85f08;--ombra:0 16px 34px -20px #2233557a}}
 :root[data-tema=chiaro]{color-scheme:light;--fondo:#e8ecf4;--piano:#fff;--piano2:#f0f3f9;--piano3:#dde3ef;--riga:#d2d9e7;--testo:#111a33;--testo2:#53607c;--arancio-t:#b84300;--rosso:#c0291f;--giallo:#8a5d00;--verde:#0f7a4c;--ord:#2f66d0;--ext:#e85f08;--ombra:0 16px 34px -20px #2233557a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:var(--fondo);-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+html{background:var(--fondo);-webkit-text-size-adjust:100%;scrollbar-gutter:stable;touch-action:pan-x pan-y}
+/* sotto l'orologio dell'iPhone (scritte bianche): sempre blu scuro, anche con il tema chiaro */
+body::before{content:"";position:fixed;inset:0 0 auto;height:var(--sopra);background:#0e1528;z-index:25;pointer-events:none}
 body{margin:0;color:var(--testo);background:var(--fondo);font-size:16px;line-height:1.42;overflow-wrap:break-word;overscroll-behavior-y:none}
 h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}ul,ol{list-style:none}
 h1,h2,h3{font-stretch:114%;font-weight:800;letter-spacing:-.022em;line-height:1.08;text-wrap:balance}
 h1{font-size:29px}h2{font-size:20px}h3{font-size:16.5px;letter-spacing:-.01em}
 button,input,select,textarea{font:inherit;color:inherit;margin:0}
-button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;text-align:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:pan-x pan-y;text-align:inherit}
 button:disabled{opacity:.45;cursor:default}
 a{color:var(--arancio-t)}
 svg{display:block;flex:none}
@@ -287,3 +289,10 @@ dialog::backdrop{background:#040817b8;animation:vela .2s}@keyframes vela{from{op
 }
 @media (max-width:359px){:root{--lato:12px}.cart .grande{font-size:48px}h1{font-size:25px}}
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* gruppo WhatsApp */
+.mess{white-space:pre-wrap;background:var(--piano2);border-radius:4px 16px 16px 16px;padding:11px 14px;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.mess small{display:block;color:var(--arancio-t);font-weight:700;font-size:13.5px;margin-bottom:2px}
+.guida{display:grid;gap:9px;counter-reset:g}.guida li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;color:var(--testo2)}
+.guida li::before{counter-increment:g;content:counter(g);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--piano3);color:var(--testo);font-weight:760;font-size:14px}
+.guida b{color:var(--testo);font-weight:680}

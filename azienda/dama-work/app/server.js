@@ -28,7 +28,7 @@ const log = (...a) => console.log(new Date().toISOString().slice(0, 19), ...a);
 /* ---------- regole di validità ---------- */
 let C; // calcoli condivisi con l'app
 const ID = /^[A-Za-z0-9_-]{1,64}$/, testo = (v, n) => typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').slice(0, n) : '', int = (v, a, b, d) => Number.isInteger(v) && v >= a && v <= b ? v : d;
-const TIPI = ['scheda', 'turno', 'timbro', 'kg', 'chat'];
+const TIPI = ['scheda', 'turno', 'timbro', 'kg', 'chat', 'gruppo'];
 const perc = v => typeof v === 'number' && v >= 0 && v <= 500 ? Math.round(v * 100) / 100 : 0;
 const pulisci = {
   scheda(v) {
@@ -50,7 +50,9 @@ const pulisci = {
   },
   timbro(v) { return ID.test(v.scheda) && int(v.inizio, 1e12, 1e13, 0) ? { scheda: v.scheda, inizio: v.inizio, pause: (Array.isArray(v.pause) ? v.pause : []).slice(0, 40).filter(p => p && int(p.da, 1e12, 1e13, 0)).map(p => ({ da: p.da, a: int(p.a, 1e12, 1e13, null) })) } : null; },
   kg(v) { const o = { scheda: v.scheda, giorno: v.giorno, g: v.g, tariffa: v.tariffa }; return ID.test(v.scheda) && C.okKg(o) ? o : null; },
-  chat(v) { const t = testo(v.testo, 1000).trim(); return t && ID.test(v.scheda || '') ? { scheda: v.scheda, testo: t, ts: int(v.ts, 1e12, 1e13, Date.now()) } : null; }
+  chat(v) { const t = testo(v.testo, 1000).trim(); return t && ID.test(v.scheda || '') ? { scheda: v.scheda, testo: t, ts: int(v.ts, 1e12, 1e13, Date.now()) } : null; },
+  // gruppo WhatsApp: "link" lo vedono tutti, "nomi" (chi è chi nel gruppo) solo il responsabile
+  gruppo(v) { if (v.mappa && typeof v.mappa === 'object') return { mappa: Object.fromEntries(Object.entries(v.mappa).filter(([k, x]) => k && k.length <= 60 && ID.test(x)).slice(-200).map(([k, x]) => [testo(k, 60), x])) }; return { nome: testo(v.nome, 40).trim(), link: /^https:\/\/chat\.whatsapp\.com\/(?:invite\/)?[A-Za-z0-9_-]{8,60}$/.test(v.link || '') ? v.link : '' }; }
 };
 const schede = () => q("SELECT id,val FROM voci WHERE tipo='scheda' AND val IS NOT NULL").all().map(r => ({ id: r.id, ...JSON.parse(r.val) }));
 
@@ -61,7 +63,7 @@ function scrivi(tipo, id, val, quando, chi, forza) {
   if (p && !forza && p.quando > quando) return false; // vale la modifica più recente
   const scheda = tipo === 'scheda' ? id : val?.scheda || p?.scheda || '';
   q('INSERT OR REPLACE INTO voci(tipo,id,scheda,val,quando,seq) VALUES(?,?,?,?,?,?)').run(tipo, id, scheda, t, quando, nuovaSeq());
-  if (tipo !== 'timbro' && tipo !== 'chat') q('INSERT INTO storia(tipo,id,scheda,prima,dopo,chi,ts) VALUES(?,?,?,?,?,?,?)').run(tipo, id, scheda, p?.val ?? null, t, chi, Date.now());
+  if (tipo !== 'timbro' && tipo !== 'chat' && tipo !== 'gruppo') q('INSERT INTO storia(tipo,id,scheda,prima,dopo,chi,ts) VALUES(?,?,?,?,?,?,?)').run(tipo, id, scheda, p?.val ?? null, t, chi, Date.now());
   return true;
 }
 /* schede iniziali: una sola volta, da variabile privata */
@@ -126,7 +128,7 @@ function sincronizza(s, b) {
   if (mosso) setImmediate(avvisa);
   for (const m of chat) setImmediate(avvisaChat, m, s.tok);
   const epoca = meta('epoca'), dopo = b.epoca === epoca ? int(b.dopo, 0, 1e15, 0) : 0;
-  const righe = s.ruolo === 'capo' ? q('SELECT * FROM voci WHERE seq>? AND (? OR val IS NOT NULL) ORDER BY seq LIMIT 5000').all(dopo, dopo ? 1 : 0) : q("SELECT * FROM voci WHERE seq>? AND (? OR val IS NOT NULL) AND (scheda=? OR tipo='chat') ORDER BY seq LIMIT 5000").all(dopo, dopo ? 1 : 0, s.scheda);
+  const righe = s.ruolo === 'capo' ? q('SELECT * FROM voci WHERE seq>? AND (? OR val IS NOT NULL) ORDER BY seq LIMIT 5000').all(dopo, dopo ? 1 : 0) : q("SELECT * FROM voci WHERE seq>? AND (? OR val IS NOT NULL) AND (scheda=? OR tipo='chat' OR (tipo='gruppo' AND id='link')) ORDER BY seq LIMIT 5000").all(dopo, dopo ? 1 : 0, s.scheda);
   const pieno = righe.length === 5000;
   return { adesso: Date.now(), epoca, seq: pieno ? righe.at(-1).seq : +meta('seq'), altro: pieno, da: dopo, righe: righe.map(r => [r.tipo, r.id, r.val === null ? null : JSON.parse(r.val), r.quando]), fatti, rifiutati, v: VERSIONE, ruolo: s.ruolo, scheda: s.scheda, conPin: s.ruolo === 'capo' ? q("SELECT scheda FROM pin WHERE scheda<>''").all().map(r => r.scheda) : [], nomi: nomiChat() };
 }

@@ -19,6 +19,13 @@ try {
   // PIN personale: vede e scrive solo la sua scheda
   assert.equal((await f('POST', '/api/pin', { scheda: 'due', pin: '123456' }, A)).s, 409); assert.equal((await f('POST', '/api/pin', { scheda: 'due', pin: '12' }, A)).s, 400); assert.equal((await f('POST', '/api/pin', { scheda: 'due', pin: '222222' }, A)).s, 200);
   const Z = await f('POST', '/api/entra', { pin: '222222' }); assert.equal(Z.ruolo, 'scheda'); assert.equal(Z.scheda, 'due');
+  // gruppo WhatsApp: il link lo vedono tutti, "chi è chi" solo il responsabile; scrive solo il responsabile
+  const gr = (op, id, val) => c(op, id, val, Date.now(), 'gruppo'), sinc = (b, k) => f('POST', '/api/sinc', b, k), LG = 'https://chat.whatsapp.com/AbCdEf1234567890';
+  let w = await sinc({ cambi: [gr('g1', 'link', { nome: 'Banco', link: LG }), gr('g2', 'nomi', { mappa: { '+39 333': 'due', male: '../x' } }), gr('g3', 'altro', { nome: '', link: 'javascript:alert(1)' })] }, A); assert.deepEqual(w.fatti, ['g1', 'g2', 'g3']);
+  w = await sinc({ dopo: 0 }, B); const gg = Object.fromEntries(w.righe.filter(x => x[0] === 'gruppo').map(x => [x[1], x[2]])); assert.deepEqual(gg.link, { nome: 'Banco', link: LG }); assert.deepEqual(gg.nomi, { mappa: { '+39 333': 'due' } }); assert.equal(gg.altro.link, '');
+  w = await sinc({ dopo: 0 }, Z.token); assert.deepEqual(w.righe.filter(x => x[0] === 'gruppo').map(x => x[1]), ['link']);
+  w = await sinc({ cambi: [gr('g4', 'link', { nome: 'Mio', link: LG }), gr('g5', 'link', null)] }, Z.token); assert.equal(w.rifiutati.length, 2);
+  await sinc({ cambi: [gr('g6', 'link', null), gr('g7', 'nomi', null), gr('g8', 'altro', null)] }, A);
   r = await f('POST', '/api/sinc', { cambi: [c('6', 't1', null), c('7', 't9', { ...t }), c('8', 't8', { ...t, scheda: 'due' }), c('9', 'due', { nome: 'X' }, ora, 'scheda'), c('10', 'uno', { scheda: 'due', inizio: ora }, ora, 'timbro')] }, Z.token);
   assert.deepEqual(r.fatti, ['8']); assert.equal(r.rifiutati.length, 4); assert.ok(r.righe.every(x => x[0] === 'scheda' ? x[1] === 'due' : x[2].scheda === 'due')); assert.equal(r.conPin.length, 0);
   for (const [m, u] of [['GET', '/api/copia'], ['GET', '/api/storia'], ['POST', '/api/svuota'], ['POST', '/api/pin'], ['GET', '/api/accessi']]) assert.equal((await f(m, u, m === 'POST' ? {} : null, Z.token)).s, 403);

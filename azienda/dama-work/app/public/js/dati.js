@@ -2,7 +2,7 @@
 const K = 'dw.dati', KC = 'dw.coda', KA = 'dw.accesso';
 const leggi = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 export const uid = () => { const b = crypto.getRandomValues(new Uint8Array(12)); return [...b].map(x => 'abcdefghijkmnpqrstuvwxyz23456789'[x & 31]).join(''); };
-const vuoto = () => ({ scheda: {}, turno: {}, timbro: {}, kg: {}, chat: {} });
+const vuoto = () => ({ scheda: {}, turno: {}, timbro: {}, kg: {}, chat: {}, gruppo: {} });
 export const D = { ...vuoto(), seq: 0, epoca: '', ruolo: '', io: null, conPin: [], nomi: {}, stato: 'attesa', ultimo: 0, pieno: false, coda: [], token: '' };
 const ascoltatori = new Set(); export const quando = f => ascoltatori.add(f);
 const avvisa = m => { for (const f of ascoltatori) f(m); };
@@ -15,7 +15,7 @@ export function carica() {
 let tSalva = 0;
 function salva(subito) {
   clearTimeout(tSalva);
-  const f = () => { try { const { scheda, turno, timbro, kg, chat, seq, epoca, ruolo, io, conPin, nomi, ultimo } = D; localStorage.setItem(K, JSON.stringify({ scheda, turno, timbro, kg, chat, seq, epoca, ruolo, io, conPin, nomi, ultimo })); localStorage.setItem(KC, JSON.stringify(D.coda)); D.pieno = false; } catch { D.pieno = true; } };
+  const f = () => { try { const { scheda, turno, timbro, kg, chat, gruppo, seq, epoca, ruolo, io, conPin, nomi, ultimo } = D; localStorage.setItem(K, JSON.stringify({ scheda, turno, timbro, kg, chat, gruppo, seq, epoca, ruolo, io, conPin, nomi, ultimo })); localStorage.setItem(KC, JSON.stringify(D.coda)); D.pieno = false; } catch { D.pieno = true; } };
   if (subito) f(); else tSalva = setTimeout(f, 60);
 }
 addEventListener('pagehide', () => D.token && salva(true));
