@@ -66,7 +66,7 @@ function metti(el, html, nuovo) {
 let ora = null, cliccato = false, ritorno = false, fermaStrada = null; const posizioni = new Map(); history.scrollRestoration = "manual";
 function testata(r) {
   const u = io(), radice = !r.a && r.k in TAB && !["tessere", "richiedi", "ordini"].includes(r.k), n = u ? S.D.messaggi.filter((m) => m.staff && !m.letto).length : 0, f = inStaff() ? V.daFare() : 0;
-  metti($("#alto"), `${radice ? '<a class="marca" href="#/"><img src="/img/logo-128.webp" width="42" height="42" alt=""><span>Alfanauti Club</span></a>' : `<a class="torna" href="${PADRE(r)}" data-ritorno>${ic("indietro")}Indietro</a>`}<span class="sp"></span><button type="button" class="dm-music" data-dm-play title="Tricolore · archi e pianoforte" aria-label="Riproduci Tricolore"><span class="dm-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="dm-title">Classica</span></button>${inStaff() ? `<a class="tondo" href="#/plancia" aria-label="Plancia del Presidente${f ? ", " + plur(f, "cosa da fare", "cose da fare") : ""}">${ic("ingr")}${f ? `<span class="conta">${f}</span>` : ""}</a>` : ""}<a class="tondo" href="${n ? "#/messaggi" : u ? "#/profilo" : "#/accesso"}" aria-label="${n ? plur(n, "messaggio nuovo", "messaggi nuovi") : u ? "Il tuo profilo" : "Accedi"}">${u?.foto ? `<img src="${esc(u.foto)}" alt="">` : u ? `<span class="sigla">${esc(u.nome.split(/\s+/).slice(0, 2).map((x) => x[0]).join("").toUpperCase())}</span>` : ic("io")}${n ? `<span class="conta">${n}</span>` : ""}</a><button class="tondo" data-fa="menu" aria-label="Tutte le sezioni">${ic("menu")}</button>`);
+  metti($("#alto"), `${radice ? '<a class="marca" href="#/"><img src="/img/logo-128.webp" width="42" height="42" alt=""><span>Alfanauti Club</span></a>' : `<a class="torna" href="${PADRE(r)}" data-ritorno>${ic("indietro")}Indietro</a>`}<span class="sp"></span><button type="button" class="dm-music" data-dm-play title="Sports Highlights · rock" aria-label="Riproduci Sports Highlights"><span class="dm-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="dm-title">Rock</span></button>${inStaff() ? `<a class="tondo" href="#/plancia" aria-label="Plancia del Presidente${f ? ", " + plur(f, "cosa da fare", "cose da fare") : ""}">${ic("ingr")}${f ? `<span class="conta">${f}</span>` : ""}</a>` : ""}<a class="tondo" href="${n ? "#/messaggi" : u ? "#/profilo" : "#/accesso"}" aria-label="${n ? plur(n, "messaggio nuovo", "messaggi nuovi") : u ? "Il tuo profilo" : "Accedi"}">${u?.foto ? `<img src="${esc(u.foto)}" alt="">` : u ? `<span class="sigla">${esc(u.nome.split(/\s+/).slice(0, 2).map((x) => x[0]).join("").toUpperCase())}</span>` : ic("io")}${n ? `<span class="conta">${n}</span>` : ""}</a><button class="tondo" data-fa="menu" aria-label="Tutte le sezioni">${ic("menu")}</button>`);
   metti($("#barra"), [["", "home", "Home"], ["tappe", "strada", "Tappe"], ["tessera", "", "Tessera"], ["gadget", "maglia", "Gadget"], ["storia", "storia", "Storia"]].map(([k, i, t]) => `<a href="#/${k}" class="${i ? "" : "start"}" ${TAB[r.k] === k ? 'aria-current="page"' : ""}>${i ? ic(i) : '<img src="/img/medaglione.webp" width="60" height="60" alt="">'}<span>${t}</span></a>`).join(""));
 }
 function foglioDi(r) { // fogli legati a un indirizzo: si chiudono con «indietro»
@@ -310,15 +310,15 @@ async function start(){
  inAttesa=true;view();
  if(!track){
   try{
-   if(!caricamento)caricamento=fetch("/tricolore.m4a?v=__VERSIONE__").then(r=>{if(!r.ok)throw Error("Audio");return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b));
+   if(!caricamento)caricamento=fetch("/sportivo.m4a?v=__VERSIONE__").then(r=>{if(!r.ok)throw Error("Audio");return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b));
    track=await caricamento;
   }catch{caricamento=null;track=compose()}
  }
  inAttesa=false;
  if(active||!wanted||document.hidden||muted){view();return}
- const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=track;src.loop=true;if(Math.abs(track.duration-14.328367)<.12)src.loopEnd=Math.min(track.duration,14.328367);src.connect(g);g.connect(master);
+ const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=track;src.loop=true;const giro=Math.abs(track.duration-31.718)<.2;if(giro){src.loopStart=.5;src.loopEnd=31.21848}else if(Math.abs(track.duration-14.328367)<.12)src.loopEnd=Math.min(track.duration,14.328367);src.connect(g);g.connect(master);
  g.gain.value=0;g.gain.linearRampToValueAtTime(type==="rock"?.57:.66,ctx.currentTime+.48);
- source={src,g};src.start();active=true;view()
+ source={src,g};src.start(0,giro?.5:0);active=true;view()
 }
 function pause(){
  if(source){const {src,g}=source;g.gain.cancelScheduledValues(ctx.currentTime);g.gain.setTargetAtTime(0,ctx.currentTime,.03);src.stop(ctx.currentTime+.13);source=null}

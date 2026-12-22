@@ -223,7 +223,7 @@ export const IMPOSTAZIONI_INIZIALI = {
   quote: { fondatore: 100, racing: 70, pro: 50, expert: 20, junior: 5 },
   sconti: { president: 15, fondatore: 15, racing: 12, pro: 10, expert: 5, junior: 0, friend: 0 },
   benvenuto: "Benvenuti nell’Alfanauti Club. Qui trovate la vostra tessera, le tappe dell’anno, i gadget e la storia dell’Alfa, dalla 24 HP del 1910 a oggi. Il resto lo facciamo in strada: la prima tappa è il raduno di fondazione.",
-  cariche: [["Presidente", "Dama"], ["Vicepresidente", ""], ["Tesoriere", ""], ["Segretario", ""]],
+  cariche: [["Presidente", "Dama"], ["Presidente onorario", "Cecco"], ["Vicepresidente", "Ciminiera"], ["Tesoriere", ""], ["Segretario", ""]],
   titolare: "",
   contatto: "",
 };

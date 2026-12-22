@@ -56,7 +56,12 @@ In Plancia, «Fai una tessera»: nome, tipo, numero (vuoto = primo libero), quan
 
 ## Foto della prima pagina
 
-`public/img/direttivo-*.webp` (1280, 1920, 2800): la locandina del direttivo (Ciminiera, Dama, Cecco) ingrandita x2 con Real-ESRGAN, volti resi più realistici con GFPGAN v1.4 (stessa persona, solo resa fotografica), logo vero del club al posto di quello disegnato, scritta «LUNA ROSSA» corretta sull'Alfa a destra. Sul telefono la foto scorre da sinistra a destra e si ferma su Dama. Le foto in `/img/` restano in cache un anno: per cambiarle usare un nome nuovo.
+`public/img/direttivo2-*.webp` (1280, 1920, 2800; dal 23/12/2026, prima `direttivo-*`): la locandina del direttivo (Ciminiera vicepresidente, Dama presidente, Cecco presidente onorario) ingrandita x2 con Real-ESRGAN, volti resi più realistici con GFPGAN v1.4 (stessa persona, solo resa fotografica), logo vero del club intero sopra la targa DAMA (prima la targa copriva «CLUB»), scritta «LUNA ROSSA» corretta sull'Alfa a destra, targa di Cecco «PRESIDENTE ONORARIO» (Montserrat Italic). Sul telefono la foto si vede intera, nomi compresi. Volti ritagliati per «Chi lo guida»: `presidente-2.webp`, `cecco.webp`, `ciminiera.webp`. Le foto in `/img/` restano in cache un anno: per cambiarle usare un nome nuovo.
+
+## Musica e cariche
+
+Pulsante musica nella testata: `public/sportivo.m4a`, giro di 64 battute (30,7 s) da «Sports Highlights» di Ahjay Stelino (Mixkit, Mixkit Stock Music Free License, niente crediti obbligatori), -13 LUFS. Il file ha 0,5 s prima e dopo il giro: il player suona da `loopStart` 0,5 a `loopEnd` 31,21848, così non si sente lo stacco. La suoneria scaricabile resta `tricolore-suoneria.m4a`.
+Cariche (Plancia, Impostazioni): Presidente, Presidente onorario, Vicepresidente, Tesoriere, Segretario. Il 23/12/2026 una migrazione una tantum (`cariche-onorario-v1`) ha aggiunto Cecco presidente onorario e Ciminiera vicepresidente se il posto era vuoto, senza toccare gli altri nomi.
 
 ## Prove
 

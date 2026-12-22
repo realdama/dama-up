@@ -68,6 +68,16 @@ function leggiImp() {
   IMP = { ...IMPOSTAZIONI_INIZIALI, ...s, quote: { ...IMPOSTAZIONI_INIZIALI.quote, ...(s.quote || {}) }, sconti: { ...IMPOSTAZIONI_INIZIALI.sconti, ...(s.sconti || {}) } };
 }
 leggiImp();
+// Cecco presidente onorario (richiesta del Presidente, 23/12/2026): si aggiunge la carica una volta sola, senza toccare i nomi già scritti.
+if (!metaGet("cariche-onorario-v1")) {
+  let s: any = {}; try { s = JSON.parse(metaGet("impostazioni") || "{}"); } catch {}
+  if (Array.isArray(s.cariche)) {
+    if (!s.cariche.some((c: any) => c[0] === "Presidente onorario")) s.cariche.splice(s.cariche.findIndex((c: any) => c[0] === "Presidente") + 1, 0, ["Presidente onorario", "Cecco"]);
+    const v = s.cariche.find((c: any) => c[0] === "Vicepresidente"); if (v && !v[1]) v[1] = "Ciminiera";
+    metaSet("impostazioni", JSON.stringify(s)); leggiImp();
+  }
+  metaSet("cariche-onorario-v1", "1");
+}
 
 if (!metaGet("seminato")) {
   db.transaction(() => {
