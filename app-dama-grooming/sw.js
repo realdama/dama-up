@@ -2,7 +2,7 @@
 const V = "__VERSION__";
 const C = "dg-" + V;
 const MEDIA = "dg-media";
-const CORE = ["/","/public/turno10.js?v="+V, "/public/cassetta.js?v="+V, "/public/attrezzi.js?v="+V, "/manifest.json", "/public/zampa-logo.webp?v=dz21", "/public/zampa-addestramento.webp?v=dz20", "/public/zampa-toelettatura.webp?v=dz20", "/public/zampa-scritta.webp?v=dz21", "/public/zampa-icon-192.png?v=pet19", "/public/zampa-apple-touch-icon.png?v=pet19", "/public/zampa-badge.png?v=dz2", "/public/zampa-favicon.png?v=pet19", "/public/av2-sinistra.webp", "/public/av2-destra.webp","/public/zampa-rock.m4a?v="+V];
+const CORE = ["/","/public/pop.css?v="+V,"/public/pop-finestre.css?v="+V,"/public/turno10.js?v="+V, "/public/cassetta.js?v="+V, "/public/rubrica.js?v="+V, "/public/attrezzi.js?v="+V, "/manifest.json", "/public/zampa-logo.webp?v=dz21", "/public/zampa-addestramento.webp?v=dz20", "/public/zampa-toelettatura.webp?v=dz20", "/public/zampa-scritta.webp?v=dz21", "/public/zampa-icon-192.png?v=pet19", "/public/zampa-apple-touch-icon.png?v=pet19", "/public/zampa-badge.png?v=dz2", "/public/zampa-favicon.png?v=pet19", "/public/av2-sinistra.webp", "/public/av2-destra.webp","/public/zampa-rock.m4a?v="+V];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(C).then(async c=>{

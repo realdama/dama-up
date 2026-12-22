@@ -105,6 +105,15 @@ in tempo reale su tutti i dispositivi. È l'unica versione vera dell'app.
   `main`, `aside`, `dialog`, le finestre di `turno10.js`, il menu «Altro» e una fascia fissa dietro l'orologio (`body::before`).
 - Prova: Chromium con `Emulation.setSafeAreaInsetsOverride` (62 sopra, 34 sotto = iPhone Pro Max).
 
+## Stile pop cartoon e rubrica WhatsApp (23/12/2026)
+- Stile chiesto dall'utente («pop cartoon») per tutte le sue app tranne quella degli alfisti. Sta in due file a parte: `public/pop.css` (pagina) e
+  `public/pop-finestre.css` (finestre isolate di `turno10.js` e `cassetta.js`, agganciato da una riga in fondo a `index.html`). Usa i colori del tema
+  scelto. Per toglierlo basta levare i due agganci. Titoli in Bangers (Google Fonts).
+- Rubrica WhatsApp: `public/rubrica.js`, attrezzo `whatsapp` della cassetta (in comune, nel cloud). Numeri, «Il mio numero» e gruppi (link d'invito
+  `chat.whatsapp.com`, accettato anche dentro il messaggio incollato). I pulsanti compaiono nei riquadri WhatsApp e, se si vuole, in ordini e avvisi.
+  WhatsApp non permette di preparare un testo per un gruppo: si copia da solo e si incolla.
+- Il controllo «nome o grafiche» si ripete subito dopo un aggiornamento se l'ultimo era negativo.
+
 ## Controlli interni ogni 12 ore
 
 Il server esegue un controllo iniziale e riparte dall’orario registrato dopo ogni riavvio.

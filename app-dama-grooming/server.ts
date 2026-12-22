@@ -347,7 +347,7 @@ setInterval(() => { try { db.query("DELETE FROM attempts WHERE reset < ?").run(D
 
 /* ---------------- attrezzi del salone, inviti e Centrale delle app ---------------- */
 const MAX_PROFILI = 20;
-const CAS = cassetta(db, Object.fromEntries(["attesa", "uscite", "buoni", "pacchetti", "attrezzi", "vaccini", "domicilio", "fornitori", "recensioni", "contatti"].map((k) => [k, "c" as const])));
+const CAS = cassetta(db, Object.fromEntries(["attesa", "uscite", "buoni", "pacchetti", "attrezzi", "vaccini", "domicilio", "fornitori", "recensioni", "contatti", "whatsapp"].map((k) => [k, "c" as const])));
 let errori: number[] = [];
 const codiceInvito = () => { const a = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", b = randomBytes(8); return [...b].map((x) => a[x % a.length]).join(""); };
 const pulito = (c: any) => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20);

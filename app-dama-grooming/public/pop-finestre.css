@@ -1,0 +1,25 @@
+/* Stile pop cartoon per le finestre isolate (Turno in salone, Attrezzi del salone) */
+:host{--accent:#ffd21f;--fum:"Bangers","Barlow Semi Condensed",Impact,sans-serif;--r:radial-gradient(circle,#0000001f 0 2.6px,transparent 3px) 0 0/13px 13px}
+dialog{font-family:Barlow,system-ui,sans-serif!important;background:#1a110b!important;color:#fff!important;border:4px solid #000!important;box-shadow:0 0 0 3px #ffd21f!important}
+:host([id^=cassetta]) dialog{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px)!important}
+header{background:var(--r),repeating-conic-gradient(from 4deg at 78% 60%,#ffc93a 0 9deg,transparent 9deg 18deg),linear-gradient(160deg,#ff8a1f,#e05a00);border-bottom:4px solid #000}
+header :is(b,h2){font:400 27px/1.1 var(--fum)!important;letter-spacing:.04em;color:#fff;text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 3px 0 #000,4px 4px 0 #000}
+header strong{color:#ffd21f}
+nav{padding-top:10px;border-bottom:3px solid #000;background:#251a14}
+main h2,main h3{font:400 22px/1.15 var(--fum);letter-spacing:.035em;color:#ffd21f}
+button:not(.m,.c,.a,.t,.y),.b{border:2.5px solid #000!important;box-shadow:2px 3px 0 #000;font-weight:800!important;background:#3a2a20;color:#fff}
+button:active{transform:translate(2px,2px)}
+button.on,button.hi,.b.p{background:linear-gradient(180deg,#ffe969,#ffd21f 45%,#ffb300)!important;color:#1a0a00!important}
+header button,.t{background:#fff6e2!important;color:#1a0a00!important;border:2.5px solid #000!important;box-shadow:2px 3px 0 #000;font-weight:800}
+.b.x{background:#ff5470!important;color:#1a0005!important}
+input,select,textarea{background:#120b07!important;color:#fff!important;border:2.5px solid #000!important;box-shadow:0 0 0 1.5px #5a4232}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px #ffd21f!important}
+label,small,p{color:#f0dcc6!important}
+.row{border-bottom:2px solid #000}
+.a,.r,.k div{background:#251a14!important;border:3px solid #000;box-shadow:0 0 0 2px var(--o,#ff7a12),4px 5px 0 2px #000}
+.g .a:nth-child(3n+2){--o:#ffd21f}.g .a:nth-child(3n){--o:#39c6ff}
+.g{gap:16px!important}.a b{color:#fff}
+.a i{font-size:32px!important;filter:drop-shadow(2px 2px 0 #000)}
+.k b,.big{font-family:var(--fum);font-weight:400!important;color:#ffd21f;letter-spacing:.03em}
+.s{color:#f0dcc6!important;padding-top:9px!important}.o{border-color:#ffd21f!important;color:#f0dcc6!important}
+.n,.msg:not(:empty){background:#ffd21f!important;color:#1a0a00!important;border:3px solid #000;font-weight:800}

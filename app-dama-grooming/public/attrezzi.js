@@ -9,7 +9,9 @@ window.ZampaAttrezzi = DamaCassetta.crea({
   app: "zampa", titolo: "Attrezzi del salone", tema: { fondo: "#101C1B", carta: "#19302D", carta2: "#264842", testo: "#F7F4EA", tenue: "#AFC7C0", accento: "#F2B84B", su: "#1C1303", riga: "#33594F" },
   chi: () => (AUTH.token && AUTH.user ? { id: AUTH.user.id, nome: AUTH.user.nome, capo: true } : null),
   api: async (corpo, da) => { const r = await fetch("/api/cassetta" + (corpo ? "" : "?da=" + (da || 0)), { method: corpo ? "POST" : "GET", cache: "no-store", headers: { Authorization: "Bearer " + AUTH.token, ...(corpo ? { "Content-Type": "application/json" } : {}) }, body: corpo ? JSON.stringify(corpo) : undefined }), j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Non riesco a salvare."); return j; },
+  conto: () => DamaRubrica.aggiorna(), chiuso: () => DamaRubrica.aggiorna(),
   attrezzi: [
+    DamaRubrica.attrezzo(),
     { id: "attesa", nome: "Lista d'attesa", icona: "⏳", desc: "Chi chiamare se si libera un posto", nuovo: "Metti in lista", fatto: "sistemato", campi: [{ k: "cliente", n: "Cliente", obb: 1 }, { k: "animale", n: "Animale" }, { k: "serv", n: "Cosa vuole", t: "scelta", opz: ["Toelettatura", "Bagno", "Addestramento", "Altro"] }, { k: "quando", n: "Giorni e orari che vanno bene" }, { k: "tel", n: "Telefono", t: "tel" }],
       titolo: (d) => [d.cliente, d.animale].filter(Boolean).join(" · "), sotto: (d) => [d.serv, d.quando, d.sistemato && "Sistemato"], ordina: (a, b) => (a.sistemato ? 1 : 0) - (b.sistemato ? 1 : 0), azioni: [{ n: "WhatsApp", se: (d) => haTel(d) && !d.sistemato, href: (d) => wa(d.tel, `Ciao ${d.cliente}, da Dama Zampa si è liberato un posto${d.animale ? " per " + d.animale : ""}. Ti va bene?`) }] },
     { id: "uscite", nome: "Spese del salone", icona: "🧾", desc: "Quanto esce e chi ha pagato", nuovo: "Segna una spesa", campi: [{ k: "cosa", n: "Cosa", obb: 1, es: "Shampoo" }, { k: "euro", n: "Quanto", t: "euro", obb: 1 }, { k: "cat", n: "Categoria", t: "scelta", opz: ["Prodotti", "Affitto", "Bollette", "Attrezzi", "Pubblicità", "Tasse", "Altro"] }, { k: "chi", n: "Chi ha pagato", t: "scelta", opz: team, def: () => AUTH.user?.nome }, { k: "data", n: "Giorno", t: "data", def: oggi }],
@@ -34,6 +36,7 @@ window.ZampaAttrezzi = DamaCassetta.crea({
       riepilogo: (l) => { const c = {}; for (const x of l.filter((x) => x.cliente)) c[x.da] = (c[x.da] || 0) + 1; const t = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return [["Diventati clienti", `${l.filter((x) => x.cliente).length} su ${l.length}`], t && ["Funziona di più", t[0]]]; }, azioni: [{ n: "WhatsApp", se: (d) => haTel(d) && !d.cliente, href: (d) => wa(d.tel, `Ciao ${d.nome}, sono di Dama Zampa. Ci avevi chiesto informazioni${d.vuole ? " su: " + d.vuole : ""}. Vuoi fissare un appuntamento?`) }, { n: "Richiamo fra 3 giorni", se: (d) => !d.cliente, fa: () => ({ richiama: piuGiorni(oggi(), 3) }), detto: "Spostato" }] },
   ],
 });
+DamaRubrica.collega(() => window.ZampaAttrezzi.di("whatsapp"));
 function resto(d) { return Math.max(0, Math.round((num(d.euro) - num(d.usato)) * 100) / 100); }
 function prossima(d) { return piuGiorni(d.ultima || oggi(), num(d.ogni) || 30); }
 })();

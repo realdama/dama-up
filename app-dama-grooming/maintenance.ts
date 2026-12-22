@@ -40,7 +40,8 @@ export function maintenance(s: System) {
   } catch { /* Nessun report leggibile. Si riparte dal controllo corrente. */ }
   function tick(now=Date.now()) {
     const last=reports[0];
-    if(last && now>=last.at && now-last.at<INTERVAL) return last.at+INTERVAL-now;
+    // dopo un aggiornamento si ricontrolla subito un avviso sul nome o sulle grafiche
+    if(last && now>=last.at && now-last.at<INTERVAL && (last.brand || last.version===s.version)) return last.at+INTERVAL-now;
     const r:Report={at:now,version:s.version,brand:checkArtwork(s),storage:false,backup:false,optimized:false,messages:null};
     try {
       // Il testo dei messaggi non viene caricato né archiviato nel report.
