@@ -31,7 +31,12 @@ in tempo reale su tutti i dispositivi. È l'unica versione vera dell'app.
 - `DG_SEED_USERS`: profili iniziali (hash argon2 dei PIN). Usata solo se il database non ha ancora profili.
 - `STATUS_KEY`: chiave per `/api/stato` (la legge l'attività pianificata del report).
 
+- `CENTRALE_KEY`: chiave comune a tutte le app, per la Centrale delle app dentro Stelvio (`/api/centrale`: solo numeri, copia, riavvio).
+
 ## Cosa c'è
+- Dalla 10.1 (23/12/2026): «Attrezzi del salone», dieci funzioni in comune (`cassetta.ts`, `public/cassetta.js`, `public/attrezzi.js`, tabella `cassetta`);
+  massimo 20 profili, inviti con codice (7 giorni, una volta sola, tabella `inviti`), ruoli `admin` e `operatore`: l'operatore lavora in tutta l'app ma non
+  invita, non cambia il PIN degli altri, non elimina profili e non scarica il backup. I profili che c'erano già restano amministratori.
 - Accesso: scegli il profilo (Manuel o Christian, entrambi amministratori) e il PIN. Dopo resta collegato.
 - Cloud: ogni modifica parte subito; gli altri dispositivi la ricevono in tempo reale con controllo ogni minuto se gli eventi sono collegati e ogni 10 secondi se manca il collegamento in tempo reale.
   Offline le modifiche restano sul telefono e partono appena torna la rete.

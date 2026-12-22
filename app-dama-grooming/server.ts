@@ -2,6 +2,8 @@
 // Login con profili e PIN, sincronizzazione dei dati tra tutti i dispositivi,
 // eventi in tempo reale, foto, backup automatici e riepilogo per il report delle 12 ore.
 import { Database } from "bun:sqlite";
+import { cassetta } from "./cassetta.ts";
+import { cartellino } from "./cartellino.ts";
 import { maintenance } from "./maintenance.ts";
 import { mkdirSync, existsSync, readdirSync, statSync, unlinkSync } from "node:fs";
 import { join, extname } from "node:path";
@@ -31,6 +33,7 @@ CREATE INDEX IF NOT EXISTS docs_seq ON docs(seq);
 CREATE INDEX IF NOT EXISTS dz_chat_ts ON docs(ts) WHERE c='chat' AND del=0;
 CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, nome TEXT NOT NULL, pin TEXT NOT NULL, avatar TEXT, colore TEXT, ruolo TEXT NOT NULL DEFAULT 'admin', ord INTEGER NOT NULL DEFAULT 0, creato INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions(h TEXT PRIMARY KEY, user TEXT NOT NULL, exp INTEGER NOT NULL, device TEXT, creato INTEGER NOT NULL, seen INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS inviti(h TEXT PRIMARY KEY, ruolo TEXT NOT NULL, scade INTEGER NOT NULL, da TEXT);
 CREATE TABLE IF NOT EXISTS attempts(k TEXT PRIMARY KEY, n INTEGER NOT NULL, reset INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT NOT NULL);`);
 
@@ -94,6 +97,12 @@ function rotateRequestedPins() {
 rotateRequestedPins();
 
 const pubUser = (u: any) => ({ id: u.id, nome: u.nome, avatar: u.avatar || "", colore: u.colore || "", ruolo: u.ruolo });
+function nuovoUtente(nome: string, hash: string, ruolo: string) {
+  let id = nome.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "").slice(0, 24) || "utente";
+  while (db.query("SELECT 1 FROM users WHERE id=?").get(id)) id += Math.floor(Math.random() * 10);
+  db.query("INSERT INTO users(id,nome,pin,avatar,colore,ruolo,ord,creato) VALUES(?,?,?,?,?,?,?,?)").run(id, nome, hash, "iniziali", null, ruolo === "admin" ? "admin" : "operatore", users().length, Date.now());
+  return id;
+}
 const users = () => (db.query("SELECT * FROM users ORDER BY ord, creato").all() as any[]);
 
 /* ---------------- sessioni e limiti ---------------- */
@@ -321,18 +330,34 @@ function stato() {
 }
 
 /* ---------------- backup automatici ---------------- */
-function backup() {
+function backup(adesso = false) {
   try {
     const name = `grooming-${romeDay(Date.now())}.sqlite`;
     const path = join(BACKUP, name);
+    if (adesso && existsSync(path)) unlinkSync(path);
     if (!existsSync(path)) db.exec(`VACUUM INTO '${path.replaceAll("'", "''")}'`);
     const files = readdirSync(BACKUP).filter((f) => f.startsWith("grooming-") && f.endsWith(".sqlite")).sort();
     while (files.length > 14) unlinkSync(join(BACKUP, files.shift()!));
-  } catch (e) { console.error("Backup non riuscito", e); }
+    return name;
+  } catch (e) { console.error("Backup non riuscito", e); if (adesso) throw e; }
 }
 backup();
-setInterval(backup, 3 * 3600000);
+setInterval(() => backup(), 3 * 3600000);
 setInterval(() => { try { db.query("DELETE FROM attempts WHERE reset < ?").run(Date.now()); db.query("DELETE FROM sessions WHERE exp < ?").run(Date.now()); } catch {} }, 3600000);
+
+/* ---------------- attrezzi del salone, inviti e Centrale delle app ---------------- */
+const MAX_PROFILI = 20;
+const CAS = cassetta(db, Object.fromEntries(["attesa", "uscite", "buoni", "pacchetti", "attrezzi", "vaccini", "domicilio", "fornitori", "recensioni", "contatti"].map((k) => [k, "c" as const])));
+let errori: number[] = [];
+const codiceInvito = () => { const a = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", b = randomBytes(8); return [...b].map((x) => a[x % a.length]).join(""); };
+const pulito = (c: any) => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20);
+function mioCartellino() { // solo numeri
+  const n = (q: string, ...p: any[]) => Number((db.query(q).get(...p) as any)?.n || 0), g = Date.now() - 86400000, copie = readdirSync(BACKUP).filter((f) => f.startsWith("grooming-") && f.endsWith(".sqlite")).sort();
+  errori = errori.filter((x) => x > g);
+  const c = (k: string) => n("SELECT COUNT(*) AS n FROM docs WHERE c=? AND del=0", k);
+  return { app: "zampa", versione: "10.1", avviato: STARTED, archivio: n("SELECT 1 AS n") === 1, sincronia: 10, profili: users().length, maxProfili: MAX_PROFILI, attivi24h: n("SELECT COUNT(DISTINCT user) AS n FROM sessions WHERE seen>?", g), ultimaAttivita: n("SELECT MAX(ts) AS n FROM docs"),
+    fa: [["Animali in archivio", c("animali")], ["Appuntamenti", c("appuntamenti")], ["Vendite registrate", c("vendite")], ["Modifiche nelle ultime 24 ore", n("SELECT COUNT(*) AS n FROM docs WHERE ts>?", g)], ["Voci negli attrezzi", CAS.conta()]], errori24h: errori.length, ultimaCopia: copie.at(-1) || null, copie: copie.length };
+}
 
 /* ---------------- file dell'app e versione ---------------- */
 const PUB = join(ROOT, "public");
@@ -388,8 +413,41 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
     return json({ token, user: pubUser(u), epoch: EPOCH });
   }
 
+  if (p === "/api/registra" && m === "POST") { // persona nuova, con il codice d'invito
+    const ip = clientIp(req, srv), b: any = await req.json().catch(() => ({}));
+    if (blocked("inv:" + ip, 8) || blocked("inv:*", 40)) return json({ error: "Troppi tentativi: riprova tra 15 minuti" }, 429);
+    const h = sha(pulito(b.codice)), i = db.query("SELECT * FROM inviti WHERE h=? AND scade>?").get(h, Date.now()) as any;
+    if (!i) { failed("inv:" + ip); failed("inv:*"); return json({ error: "Codice d'invito non valido o scaduto" }, 401); }
+    const nome = typeof b.nome === "string" ? b.nome.trim().slice(0, 40) : "";
+    if (!nome) return json({ error: "Scrivi il nome" }, 400);
+    if (users().some((u) => u.nome.toLowerCase() === nome.toLowerCase())) return json({ error: "C'è già un profilo con questo nome" }, 409);
+    if (!validPin(b.pin)) return json({ error: "Il PIN deve avere 6 cifre" }, 400);
+    if (users().length >= MAX_PROFILI) return json({ error: `Ci sono già ${MAX_PROFILI} profili` }, 409);
+    const hash = await Bun.password.hash(b.pin);
+    if (!db.query("DELETE FROM inviti WHERE h=? RETURNING h").get(h)) return json({ error: "Codice già usato" }, 409);
+    const id = nuovoUtente(nome, hash, i.ruolo), token = randomBytes(32).toString("hex"), now = Date.now();
+    db.query("INSERT INTO sessions(h,user,exp,device,creato,seen) VALUES(?,?,?,?,?,?)").run(sha(token), id, now + SESSION_DAYS * DAY, String(b.device || "").slice(0, 80), now, now);
+    notify();
+    return json({ token, user: pubUser(db.query("SELECT * FROM users WHERE id=?").get(id)), epoch: EPOCH });
+  }
+
   const s = session(req, url);
   if (!s) return json({ error: "Sessione scaduta: accedi di nuovo" }, 401);
+  const capo = s.ruolo === "admin";
+  if (p === "/api/cassetta") {
+    const u = { id: s.user, nome: s.nome, capo };
+    if (m === "GET") return json(CAS.leggi(u, Number(url.searchParams.get("da") || 0)));
+    if (Number(req.headers.get("content-length") || 0) > 900000) return json({ error: "Troppi dati insieme" }, 413);
+    try { return json(CAS.scrivi(u, await req.json().catch(() => ({})))); } catch (e: any) { return json({ error: e.message }, 400); }
+  }
+  if (p === "/api/invito" && m === "POST") {
+    if (!capo) return json({ error: "Solo un amministratore può invitare" }, 403);
+    if (users().length >= MAX_PROFILI) return json({ error: `Ci sono già ${MAX_PROFILI} profili` }, 409);
+    const b: any = await req.json().catch(() => ({})), c = codiceInvito();
+    db.query("DELETE FROM inviti WHERE scade<?").run(Date.now());
+    db.query("INSERT INTO inviti(h,ruolo,scade,da) VALUES(?,?,?,?)").run(sha(c), b.ruolo === "admin" ? "admin" : "operatore", Date.now() + 7 * DAY, s.user);
+    return json({ codice: c.slice(0, 4) + "-" + c.slice(4), giorni: 7, posti: MAX_PROFILI - users().length });
+  }
 
   if (p === "/api/events" && m === "GET") return events(s.user);
   if (p === "/api/sync" && m === "POST") return sync(req, s);
@@ -411,6 +469,7 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
     const id = typeof b.id === "string" && ID.test(b.id) ? b.id : s.user;
     const u = db.query("SELECT * FROM users WHERE id=?").get(id) as any;
     if (!u) return json({ error: "Profilo non trovato" }, 404);
+    if (id !== s.user && !capo) return json({ error: "Puoi cambiare solo il tuo profilo" }, 403);
     const nome = typeof b.nome === "string" && b.nome.trim() ? b.nome.trim().slice(0, 40) : u.nome;
     const avatar = typeof b.avatar === "string" && (/^(sinistra|destra|iniziali)$/.test(b.avatar) || /^\/media\/[a-f0-9]{32}\.(jpg|png|webp)$/.test(b.avatar)) ? b.avatar : u.avatar;
     const colore = typeof b.colore === "string" && /^#[0-9a-fA-F]{6}$/.test(b.colore) ? b.colore : u.colore;
@@ -424,6 +483,7 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
     const id = typeof b.id === "string" && ID.test(b.id) ? b.id : s.user;
     const u = db.query("SELECT * FROM users WHERE id=?").get(id) as any;
     if (!u) return json({ error: "Profilo non trovato" }, 404);
+    if (id !== s.user && !capo) return json({ error: "Puoi cambiare solo il tuo PIN" }, 403);
     if (!validPin(b.nuovo)) return json({ error: "Il PIN deve avere 6 cifre" }, 400);
     if (id === s.user) {
       const ip = clientIp(req, srv);
@@ -442,10 +502,8 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
       const nome = typeof b.nome === "string" ? b.nome.trim().slice(0, 40) : "";
       if (!nome) return json({ error: "Scrivi il nome" }, 400);
       if (!validPin(b.pin)) return json({ error: "Il PIN deve avere 6 cifre" }, 400);
-      if (users().length >= 12) return json({ error: "Massimo 12 profili" }, 409);
-      let id = nome.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "").slice(0, 24) || "utente";
-      while (db.query("SELECT 1 FROM users WHERE id=?").get(id)) id += Math.floor(Math.random() * 10);
-      db.query("INSERT INTO users(id,nome,pin,avatar,colore,ruolo,ord,creato) VALUES(?,?,?,?,?,?,?,?)").run(id, nome, await Bun.password.hash(b.pin), "iniziali", null, "admin", users().length, Date.now());
+      if (users().length >= MAX_PROFILI) return json({ error: `Massimo ${MAX_PROFILI} profili` }, 409);
+      nuovoUtente(nome, await Bun.password.hash(b.pin), b.ruolo === "admin" ? "admin" : "operatore");
       notify();
       return json({ profili: users().map(pubUser) });
     }
@@ -462,6 +520,7 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
   }
 
   if (p === "/api/backup" && m === "GET") {
+    if (!capo) return json({ error: "Il backup lo scarica solo un amministratore" }, 403);
     const out: Record<string, Record<string, any>> = {};
     for (const r of db.query("SELECT c, id, v FROM docs WHERE del=0").all() as any[]) (out[r.c] ||= {})[r.id] = JSON.parse(r.v);
     return new Response(JSON.stringify({ app: "Dama Zampa", creato: new Date().toISOString(), versione: VERSION, dati: out }), {
@@ -480,7 +539,7 @@ const server = Bun.serve({
     const url = new URL(req.url);
     const p = url.pathname;
     try {
-      if (p === "/health") return json({ ok: true, release:"10.0", versione: VERSION, seq: SEQ, avviato: new Date(STARTED).toISOString() });
+      if (p === "/health") return json({ ok: true, release:"10.1", versione: VERSION, seq: SEQ, avviato: new Date(STARTED).toISOString() });
       if (p === "/version.json") return json({ version: VERSION });
       if (p === "/api/stato") {
         const key = Bun.env.STATUS_KEY || "";
@@ -488,6 +547,7 @@ const server = Bun.serve({
         if (!key || k.length !== key.length || !timingSafeEqual(Buffer.from(k), Buffer.from(key))) return json({ error: "Chiave non valida" }, 401);
         return json(stato());
       }
+      if (p === "/api/centrale") return await cartellino(req, Bun.env.CENTRALE_KEY, mioCartellino, () => backup(true));
       if (p.startsWith("/api/")) return await api(req, url, srv);
       if (p === "/" || p === "/index.html") return new Response(HTML, { headers: { ...NOSTORE, "Content-Type": "text/html; charset=utf-8" } });
       if (p === "/sw.js") return new Response(SW, { headers: { ...NOSTORE, "Content-Type": "text/javascript; charset=utf-8", "Service-Worker-Allowed": "/" } });
