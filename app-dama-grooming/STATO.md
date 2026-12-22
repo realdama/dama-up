@@ -97,6 +97,14 @@ in tempo reale su tutti i dispositivi. È l'unica versione vera dell'app.
 - Sostituiti `public/zampa-logo.webp` (1100 px), `logo.webp` (400 px) e `public/zampa-scritta.webp` (900x324), con le stesse misure di prima:
   numero `?v=dz21` in `index.html` e `sw.js`. Stemmi (`?v=dz20`) e icone dell'app (cane e gatto) invariati: nessuno deve reinstallare.
 
+## iPhone: zoom e area dell'orologio (23/12/2026)
+- Segnalati dall'utente: pagina che si ingrandisce toccando in fretta il PIN o i testi, e intestazione coperta dall'orologio all'apertura.
+- Zoom spento in tutta l'app: `maximum-scale=1, user-scalable=no`, `touch-action:pan-x pan-y` su `html` (vale anche per le finestre isolate)
+  e `gesturestart` annullato. I campi restano a 16 px o più.
+- Con `viewport-fit=cover` e barra `black-translucent` ogni cosa in alto o in basso deve usare `env(safe-area-inset-top/bottom)`: ora lo fanno
+  `main`, `aside`, `dialog`, le finestre di `turno10.js`, il menu «Altro» e una fascia fissa dietro l'orologio (`body::before`).
+- Prova: Chromium con `Emulation.setSafeAreaInsetsOverride` (62 sopra, 34 sotto = iPhone Pro Max).
+
 ## Controlli interni ogni 12 ore
 
 Il server esegue un controllo iniziale e riparte dall’orario registrato dopo ogni riavvio.

@@ -8,7 +8,7 @@ function install10(title,theme,launch){
  const shadow=heart.attachShadow({mode:'open'})
  shadow.innerHTML=`<style>
  :host{--accent:${theme};font:15px/1.45 system-ui,sans-serif;color-scheme:dark;font-variant-numeric:tabular-nums}
- *{box-sizing:border-box;min-width:0} dialog{border:0;color:#f5f6ff;background:#141724;width:min(670px,96vw);max-width:96vw;padding:0;border-radius:20px;max-height:91dvh;overscroll-behavior:contain;box-shadow:0 24px 75px #05051277}
+ *{box-sizing:border-box;min-width:0} dialog{border:0;color:#f5f6ff;background:#141724;width:min(670px,96vw);max-width:96vw;padding:0;border-radius:20px;max-height:min(91dvh,calc(100dvh - 2*env(safe-area-inset-top,0px) - 16px));overscroll-behavior:contain;box-shadow:0 24px 75px #05051277}
  dialog::backdrop{background:#030410c9}dialog[open]{display:flex;flex-direction:column}main{overflow:auto;padding:16px 21px calc(22px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
  header,nav,footer,.row{display:flex;align-items:center;gap:8px}header{justify-content:space-between;font-size:20px;padding:14px 20px 10px;letter-spacing:-.03em}
  nav{padding:0 20px 9px;overflow:auto;flex-shrink:0;border-bottom:1px solid #39394a;scrollbar-width:thin}nav button{white-space:nowrap;flex-shrink:0;background:transparent;color:#cacde0}
