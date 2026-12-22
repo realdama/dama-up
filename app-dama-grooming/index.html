@@ -11,7 +11,7 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/public/zampa-apple-touch-icon.png?v=pet19">
 <link rel="icon" type="image/png" href="/public/zampa-favicon.png?v=pet19">
-<title>Dama Zampa</title>
+<title>10.0 · Dama Zampa</title>
 <meta name="description" content="Dama Zampa · addestramento e toelettatura, pet therapy · gestionale del team">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dama Zampa">
@@ -1019,7 +1019,7 @@ V.oggi=()=>{const d=today(),ap=appOf(d).filter(a=>a.stato!=='noshow'),apT=ap.fil
  const pr=promoAttive(),ri=daRichiamare(),co=compleanni(),nl=nonLetti(),io=prof(me()),c=cfg(),att=attivita(6);
  return mhead()+`<div class="hero"><div><h1>${saluto}${io?', '+esc(io.nome):''}!</h1><p class="dz-summary"><span>${fmtD(d).replace(/^./,x=>x.toUpperCase())} · aperti ${c.apre}–${c.chiude}</span><span>${apT.length} ${apT.length===1?'toelettatura':'toelettature'} · ${apL.length} ${apL.length===1?'lezione':'lezioni'}${prev?' · previsti '+eur(prev):''}</span></p>
  ${nx?`<div class="nx">${avatar(nxa,'s')}<div class="nx-info"><span class="nx-label">${mins(nx.ora)<=nm?'In corso':'Prossimo'}</span><b>${esc((nxa?nxa.nome:nx.nomeLibero)||'Appuntamento')}</b><small>${nx.tipo==='addestramento'?'Lezione':'Toelettatura'}${nx.operatore?' · '+esc(nx.operatore):''}</small></div><time>${esc(nx.ora)}</time></div>`:''}
- <div class="row dz-actions"><button class="gd" data-a="newApp" data-d="${d}">+ Toelettatura</button><button class="or" data-a="newApp" data-tipo="addestramento" data-d="${d}">+ Lezione</button><button data-a="go" data-v="cassa">Cassa</button><button data-a="goLt" data-v="prev">Listini</button><button data-a="go" data-v="chat">Chat <span class="bdg" data-bdg="chat" ${nl?'':'hidden'}>${nl}</span></button><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">Condividi su WhatsApp</button></div></div><img src="${esc(logoG())}" alt=""></div>`+
+ <div class="row dz-actions"><button type="button" class="gd" data-ten>Turno in salone · 10.0</button><button class="gd" data-a="newApp" data-d="${d}">+ Toelettatura</button><button class="or" data-a="newApp" data-tipo="addestramento" data-d="${d}">+ Lezione</button><button data-a="go" data-v="cassa">Cassa</button><button data-a="goLt" data-v="prev">Listini</button><button data-a="go" data-v="chat">Chat <span class="bdg" data-bdg="chat" ${nl?'':'hidden'}>${nl}</span></button><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">Condividi su WhatsApp</button></div></div><img src="${esc(logoG())}" alt=""></div>`+
  healthPanel()+dgOfficialCard()+
  (isEmpty?`<div class="empty" style="margin-bottom:18px">L'archivio è vuoto. Inizia aggiungendo un animale, oppure <button class="sm" data-a="demo">carica dati di esempio</button> per provare l'app (si eliminano da Personalizza).</div>`:'')+
  (pr.length?`<div class="promobar"><span class="lbl">⭐ Promo attive</span>${pr.map(p=>`<div class="promo-chip"><b>${esc(p.titolo)}</b><span>${esc(promoLabel(p))}${p.al?' · fino al '+fmtD(p.al):''}</span></div>`).join('')}<button class="sm" data-a="sharePromo">Condividi</button></div>`:'')+
@@ -1295,7 +1295,7 @@ V.impostazioni=()=>{const c=cfg(),io=prof(me())||AUTH.user||{},t=c.tema||'zampa'
 
  <div class="card"><h3>App e dati</h3><div class="mini" style="margin-top:8px">
  <div class="it"><span class="cdot" data-cloud="${CL.state}"></span><div class="grow"><b>Cloud</b><small><span data-cloudtxt>${esc(cloudShort())}</span>${CL.last?' · ultimo controllo '+ago(CL.last+CL.skew):''} · in tempo reale, con verifica periodica</small></div><button class="sm" data-a="syncOra">Aggiorna ora</button></div>
- <div class="it"><div class="grow"><b>Dama Zampa 5.4</b><small>${APP_VERSION} · gli aggiornamenti si applicano quando hai finito di lavorare</small></div><button class="sm" data-a="checkUpd">Controlla</button></div>
+ <div class="it"><div class="grow"><b>Dama Zampa 10.0</b><small>${APP_VERSION} · gli aggiornamenti si applicano quando hai finito di lavorare</small></div><button class="sm" data-a="checkUpd">Controlla</button></div>
  <div class="it"><div class="grow"><b>Notifiche della chat</b><small>${esc(notifTxt())}</small></div>${'Notification'in window&&Notification.permission==='default'?'<button class="sm" data-a="notif">Attiva</button>':''}</div>
  <div class="it"><div class="grow"><b>Condividi app</b><small>Invia il link su WhatsApp, senza dati o PIN.</small></div><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">↗ Condividi su WhatsApp</button></div>
  <div class="it"><div class="grow"><b>App sul telefono</b><small>${esc(installTxt())}</small></div>${UI.bip?'<button class="sm" data-a="install">Installa</button>':''}</div>
@@ -1343,7 +1343,7 @@ async function editAn(id){const a=id?{...get('animali',id)}:{specie:'cane',pelo:
 function openProfilo(id){UI.profilo=id;location.hash='animali';render()}
 
 async function editApp(id,pre={}){const c=cfg(),tipo0=pre.tipo||'toelettatura';
- const a=id?{...get('appuntamenti',id)}:{data:pre.d||(tipo0==='addestramento'?UI.giornoTr:UI.giorno),ora:pre.t||c.apre,durata:60,tipo:tipo0,animale:pre.an||'',corso:pre.corso||'',stato:'prenotato',operatore:(prof(me())||{}).nome||''};
+ const a=id?{...get('appuntamenti',id)}:{data:pre.d||(tipo0==='addestramento'?UI.giornoTr:UI.giorno),ora:pre.t||c.apre,durata:pre.dur||60,tipo:tipo0,animale:pre.an||'',corso:pre.corso||'',stato:'prenotato',operatore:pre.op||(prof(me())||{}).nome||''};
  const an=get('animali',a.animale);a.pack=a.pack||(an&&an.pack)||'A';
  const calc=(an,pack,tipo,dur)=>{if(!an)return null;
   if(tipo==='addestramento'){if(an.specie==='gatto')return{s:'Lezione di addestramento · '+durTxt(dur),p:''};const t=an.taglia||razzaTaglia(an.razza)||'media';return{s:`Lezione addestramento ${durTxt(dur)} · ${tagliaN(t).replace('Taglia ','')} (${tarTr(t)} €/h)`,p:prezzoTr(t,dur)}}
@@ -1617,9 +1617,10 @@ function boot(){try{const u=JSON.parse(sessionStorage.getItem('dg.ui')||'null');
  document.addEventListener('focusout',()=>{if(newVer)setTimeout(()=>{if(!busyUI())tryReload()},600)});
  lastWake=Date.now();checkVersion();
  if(AUTH.token)start();else showLogin()}
+window.turnoDama10={me,cfg,appOf,operatori,animaleNome,editApp};
 boot();
 }
-</script>
+</script><script src="/public/turno10.js?v=__VERSION__"></script>
 <script>;(()=>{
 const type="rock",key="dama-music-2-"+type;
 let ctx,master,track,source,active=false,wanted=false,muted=false;
