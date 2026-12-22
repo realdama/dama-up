@@ -399,8 +399,8 @@ function regolePer(d: D, k: string, v: any, prima?: any) {
   }
 }
 /** Alba e tramonto di oggi per la posizione della casa (formula NOAA). */
-export function sole(t = Date.now()) {
-  const c = casa(); if (c.lat == null) return null;
+export function sole(t = Date.now(), c: { lat: number | null; lon: number | null } = casa()) {
+  if (c.lat == null) return null;
   const R = Math.PI / 180, g = giornoRoma(t), base = Date.parse(g + "T12:00:00Z"), n = Math.floor((base - Date.UTC(+g.slice(0, 4), 0, 0)) / GIORNO), a = (2 * Math.PI / 365) * (n - 1);
   const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(a) - 0.032077 * Math.sin(a) - 0.014615 * Math.cos(2 * a) - 0.040849 * Math.sin(2 * a));
   const de = 0.006918 - 0.399912 * Math.cos(a) + 0.070257 * Math.sin(a) - 0.006758 * Math.cos(2 * a) + 0.000907 * Math.sin(2 * a) - 0.002697 * Math.cos(3 * a) + 0.00148 * Math.sin(3 * a);

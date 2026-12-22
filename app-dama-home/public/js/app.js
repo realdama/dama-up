@@ -1,0 +1,177 @@
+// Dama Home · avvio, navigazione e comandi
+import { S, $, e, n, ic, api, avviso, mem, disp, visibili, manda, sincronizza, apriCanale, chiudiCanale, PASSO, vibra, BUILD } from "./base.js?v=__BUILD__";
+import { vistaCasa, polso } from "./casa.js?v=__BUILD__";
+import * as W from "./viste.js?v=__BUILD__";
+import { vistaAccount, passiSkill } from "./guide.js?v=__BUILD__";
+import * as G from "./foglio.js?v=__BUILD__";
+
+/* ---- aspetto ---- */
+function aspetto() { const h = document.documentElement, t = mem.leggi("tema", "auto"); t === "auto" ? delete h.dataset.tema : (h.dataset.tema = t); h.dataset.lettere = mem.leggi("lettere", "normali"); const sc = t === "notte" || (t === "auto" && matchMedia("(prefers-color-scheme:dark)").matches); $('meta[name="theme-color"]').content = sc ? "#0E1F27" : "#E9EEEC"; }
+aspetto(); matchMedia("(prefers-color-scheme:dark)").addEventListener("change", aspetto);
+
+/* ---- pagine ---- */
+const via = () => { const [a, ...b] = decodeURIComponent(location.hash.slice(1)).split("/"); return [a || "casa", b.join("/")]; };
+const PAG = { casa: vistaCasa, dispositivi: W.vistaDispositivi, stanza: W.vistaStanza, telecamere: W.vistaTelecamere, chat: W.vistaChat, gestione: W.vistaGestione, altro: W.vistaAltro, account: vistaAccount, scene: W.vistaScene, automazioni: W.vistaAutomazioni, memoria: W.vistaMemoria, famiglia: W.vistaFamiglia, energia: W.vistaEnergia, eventi: W.vistaEventi, siri: W.vistaSiri, impostazioni: W.vistaImpostazioni };
+const BARRA = [["casa", "house", "Casa"], ["dispositivi", "lightbulb", "Dispositivi"], ["chat", "mic", "Parla"], ["telecamere", "telecamera", "Telecamere"], ["gestione", "clipboard-list", "Gestione"]];
+let pagina = "", ini = null, iniziali = null;
+function telaio() {
+  const [p] = via(), att = BARRA.some((b) => b[0] === p) ? p : p === "stanza" ? "casa" : "";
+  $("#app").innerHTML = `<main id="vista"></main><div id="sopra"></div><nav id="barra" aria-label="Pagine">${BARRA.map(([k, i, t]) => `<a href="#${k}" ${k === att ? 'aria-current="page"' : ""} class="${k === "chat" ? "voce" : ""}">${k === "chat" ? `<i>${ic(i)}</i>` : ic(i)}<span>${t}</span></a>`).join("")}</nav>`;
+}
+export function disegna(forza) {
+  const [p, q] = via();
+  if (!S.io || !S.stato) return;
+  if (!$("#vista")) { telaio(); forza = true; }
+  const v = $("#vista"), f = PAG[p] || PAG.casa, attivo = document.activeElement;
+  // mentre si scrive o si trascina la pagina resta ferma; i dati nuovi arrivano appena si finisce
+  if (!forza && (S.trascina || (v.contains(attivo) && /INPUT|SELECT|TEXTAREA/.test(attivo.tagName)))) return;
+  let h; try { h = f(q); } catch (x) { console.error(x); h = `<div class="vuoto">${ic("triangle-alert")}<b>Questa pagina ha un problema</b><p>Riprova tra poco.</p></div>`; }
+  if (v._h !== h) { const ap = [...v.querySelectorAll("details")].map((d) => d.open), sk = $("#skill")?.innerHTML, sc = [...v.querySelectorAll(".scorri")].map((x) => x.scrollLeft); v._h = h; v.innerHTML = h; if (!forza) { v.querySelectorAll("details").forEach((d, i) => { if (ap[i] != null) d.open = ap[i]; }); if (sk && $("#skill")) $("#skill").innerHTML = sk; v.querySelectorAll(".scorri").forEach((x, i) => { x.scrollLeft = sc[i] || 0; }); } }
+  v.className = p === "casa" ? "piena" : "";
+  const so = $("#sopra"); if (p === "chat") { if (!so.firstChild) so.innerHTML = W.scrivi(); } else if (so.firstChild) so.innerHTML = "";
+  muoviPolso(); if (G.foglio.tipo === "dispositivo") G.aggiornaDispositivo();
+}
+function vaiPagina() {
+  const [p, q] = via(); if (!S.io) return mostraEntra();
+  if (p === "dispositivo") { history.replaceState(null, "", "#casa"); vaiPagina(); setTimeout(() => G.apriDispositivo(q), 60); return; }
+  if (p === "invito") { history.replaceState(null, "", "#casa"); }
+  const chiave = p + "/" + q, nuova = chiave !== pagina; pagina = chiave; if (nuova) G.chiudi(); telaio(); disegna(true); if (nuova) scrollTo(0, 0);
+  if (p === "chat") caricaChat(); if (p === "energia") caricaEnergia(); if (p === "siri") api("siri-dati").then((d) => { W.SI.d = d; disegna(true); }).catch((x) => avviso(x.message, "no"));
+}
+addEventListener("hashchange", vaiPagina); addEventListener("stato", () => disegna());
+addEventListener("fuori", () => { chiudiCanale(); G.chiudi(); mostraEntra(); });
+addEventListener("polso", muoviPolso);
+let animaP;
+function muoviPolso() { const p = $("#polso"); if (!p) return; if (p.dataset.r !== String(S.rete) + S.ultimo) { p.dataset.r = String(S.rete) + S.ultimo; p.innerHTML = polso(); } const r = p.querySelector(".r"); if (r && r.dataset.t !== String(S.ultimo)) { r.dataset.t = S.ultimo; animaP = r.animate([{ strokeDashoffset: 44 }, { strokeDashoffset: 0 }], { duration: PASSO, fill: "forwards" }); animaP.currentTime = Math.min(PASSO, Date.now() - S.ultimo); } }
+async function mostraEntra() { try { ini ||= await api("inizio"); } catch { ini = null; $("#app").innerHTML = `<div class="avvio"><img src="/img/logo.svg" width="96" height="96" alt=""><p>Manca la rete</p><button class="bot" data-a="ricarica">Riprova</button></div>`; return; } const [p, q] = via(); $("#app").innerHTML = W.vistaEntra(ini, p === "invito" ? q : null); }
+async function entrato(r) { S.io = r.io; ini = null; if (/^#invito/.test(location.hash)) history.replaceState(null, "", "#casa"); await sincronizza(true); apriCanale(); vaiPagina(); }
+
+/* ---- chat ---- */
+let chatPronta = false;
+const fondo = () => requestAnimationFrame(() => scrollTo({ top: document.body.scrollHeight }));
+async function caricaChat() { if (chatPronta) return fondo(); try { S.chat = (await api("chat")).chat; chatPronta = true; mem.scrivi("chat", S.chat.slice(-30)); } catch { S.chat = mem.leggi("chat", []); } disegna(true); fondo(); }
+async function parla(testo, conferma) {
+  testo = testo.trim(); if (!testo || S.pensa) return; if (!conferma) S.chat.push({ chi: "io", testo, ts: Date.now() }); S.pensa = true; disegna(true); fondo();
+  let r; try { r = (await api("chat", { testo, conferma }, { tempo: 90000 })).risposta; S.chat.push(r); } catch (x) { S.chat.push({ chi: "casa", testo: x.message, ts: Date.now() }); }
+  S.pensa = false; disegna(true); fondo(); sincronizza(); mem.scrivi("chat", S.chat.slice(-30));
+  if (r && mem.leggi("parla", false)) diAlta(r.testo); const a = r?.extra?.find((x) => x.subito); if (a) setTimeout(() => extra(a), 500);
+}
+function diAlta(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/•/g, "").replace(/°/g, " gradi")); u.lang = "it-IT"; const v = speechSynthesis.getVoices().filter((x) => x.lang.startsWith("it")); u.voice = v.find((x) => /premium|enhanced|siri|google/i.test(x.name)) || v[0] || null; speechSynthesis.speak(u); } catch {} }
+function extra(a, frase) { if (a.t === "vai") location.hash = a.a; else if (a.t === "dispositivo") G.apriDispositivo(a.id); else if (a.t === "conferma") parla(a.frase, true); else if (a.t === "comando") manda(a.id, a.k, a.v, true).then((ok) => ok && avviso("Fatto")); }
+let orecchio = null;
+function ascolta(b) {
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (orecchio) return orecchio.stop();
+  if (!R) { $(".scrivi input")?.focus(); return avviso("Usa il microfono della tastiera: tocca e parla."); }
+  orecchio = new R(); orecchio.lang = "it-IT"; orecchio.interimResults = true; let t = ""; const i = $(".scrivi input");
+  orecchio.onresult = (ev) => { t = [...ev.results].map((x) => x[0].transcript).join(" "); if (i) i.value = t; }; orecchio.onerror = (ev) => { if (ev.error === "not-allowed" || ev.error === "service-not-allowed") avviso("Permetti il microfono, oppure usa quello della tastiera.", "no"); };
+  orecchio.onend = () => { orecchio = null; b.classList.remove("sente"); if (t.trim()) { if (i) i.value = ""; parla(t); } }; b.classList.add("sente"); vibra(12); try { orecchio.start(); } catch { orecchio = null; b.classList.remove("sente"); }
+}
+async function caricaEnergia() { try { W.EN.d = await api("energia?g=" + W.EN.g); disegna(true); } catch (x) { avviso(x.message, "no"); } }
+
+/* ---- azioni ---- */
+const fai = async (via, corpo, ok, b) => { if (b) { b.disabled = true; } try { const r = await api(via, corpo, { tempo: 95000 }); if (ok) avviso(ok); await sincronizza(); return r; } catch (x) { avviso(x.message, "no"); return null; } finally { if (b) b.disabled = false; } };
+const vero = (b) => b.dataset.v === "1";
+const A = {
+  chiudi: () => G.chiudi(), ricarica: () => location.reload(),
+  modo: (b) => { const m = b.dataset.m; if (m === S.stato.modo) return; S.stato.modo = m; vibra(); disegna(true); fai("modo", { modo: m }, { casa: "Casa in modalità normale", notte: "Buonanotte", fuori: "Casa protetta: ti avviso io", vacanza: "Buon viaggio: casa protetta" }[m]); },
+  accendi: (b) => { const d = disp(b.dataset.id); manda(d.id, "acceso", !d.stato.acceso); },
+  dispositivo: (b) => G.apriDispositivo(b.dataset.id),
+  stanza: (b) => { location.hash = "stanza/" + encodeURIComponent(b.dataset.nome); },
+  cmd: async (b) => { const d = disp(G.foglio.id), c = d.comandi.find((x) => x.k === b.dataset.k), v = b.dataset.b ? vero(b) : c.opz ? c.opz.find((o) => String(o.v) === b.dataset.v).v : b.dataset.v; const ok = await manda(d.id, c.k, v); if (ok && c.k === "privacy") G.avviaVideo(disp(d.id)); },
+  grado: (b) => { const d = disp(G.foglio.id), c = d.comandi.find((x) => x.k === "tempImpostata"), v = Math.max(c.min, Math.min(c.max, Math.round(((d.stato.tempImpostata ?? c.min) + +b.dataset.d * (c.step || 1)) * 10) / 10)); d.stato.tempImpostata = v; vibra(); G.aggiornaDispositivo(); clearTimeout(A.tg); A.tg = setTimeout(() => manda(d.id, "tempImpostata", v), 650); },
+  segna: (b) => { const d = disp(G.foglio.id); d[b.dataset.k] = vero(b); G.aggiornaDispositivo(); fai("dispositivo", { id: d.id, [b.dataset.k]: vero(b) }); },
+  foto: async (b) => { b.classList.add("gira"); await fai("foto", { id: G.foglio.id }, "Foto salvata", b); b.classList.remove("gira"); },
+  schermo: () => { const v = $("#video video"), q = $("#video"); if (v?.webkitEnterFullscreen) v.webkitEnterFullscreen(); else (v || q)?.requestFullscreen?.(); },
+  "riprova-video": () => G.avviaVideo(disp(G.foglio.id)),
+  scena: async (b) => { b.classList.add("va"); vibra(12); const r = await fai("scena", { id: b.dataset.id }); if (r) avviso(r.errori?.length ? r.errori[0] : "Scena avviata", r.errori?.length ? "no" : ""); b.classList.remove("va"); },
+  "scena-pref": (b) => fai("scena-salva", { id: b.dataset.id, preferita: vero(b) }),
+  "nuova-scena": () => G.apriEditor("scena", { nome: "", icona: "scena", azioni: [] }), "modifica-scena": (b) => G.apriEditor("scena", S.stato.scene.find((s) => s.id === b.dataset.id)),
+  "nuova-regola": () => G.apriEditor("regola", { nome: "", quando: { t: "orario", ora: "20:00", giorni: [] }, se: {}, azioni: [G.ED.nuovaAzione()] }), "modifica-regola": (b) => G.apriEditor("regola", S.stato.regole.find((r) => r.id === b.dataset.id)), idea: (b) => G.apriEditor("regola", G.idea(b.dataset.k)),
+  "regola-attiva": (b) => fai("regola", { id: b.dataset.id, attiva: vero(b) }), "elimina-regola": (b) => fai("regola", { id: b.dataset.id, elimina: true }, "Annullata"),
+  "piu-azione": () => { G.ED.b.o.azioni.push(G.ED.nuovaAzione()); G.disegnaEditor(); }, "via-azione": (b) => { G.ED.b.o.azioni.splice(+b.dataset.i, 1); G.disegnaEditor(); }, "icona-scena": (b) => { G.ED.b.o.icona = b.dataset.k; G.disegnaEditor(); },
+  giorno: (b) => { const q = G.ED.b.o.quando, g = +b.dataset.g; let l = q.giorni?.length ? [...q.giorni] : [0, 1, 2, 3, 4, 5, 6]; l = l.includes(g) ? l.filter((x) => x !== g) : [...l, g]; q.giorni = l.length === 7 || !l.length ? [] : l.sort(); G.disegnaEditor(); }, "se-buio": () => { const o = G.ED.b.o; o.se ||= {}; o.se.buio = !o.se.buio; G.disegnaEditor(); },
+  "elimina-bozza": async () => { const { tipo, o } = G.ED.b; if (!confirm(`Elimino «${o.nome}»?`)) return; if (await fai(tipo === "scena" ? "scena-salva" : "regola", { id: o.id, elimina: true }, "Eliminata")) G.chiudi(); },
+  filtro: (b) => { W.F.tipo = b.dataset.v; disegna(true); }, "filtro-eventi": (b) => { W.FE.v = b.dataset.v; disegna(true); },
+  "spegni-luci": async (b) => { b.disabled = true; const l = visibili().filter((d) => d.tipo === "luce" && d.stato.acceso && d.online); await Promise.all(l.map((d) => manda(d.id, "acceso", false))); },
+  "luci-stanza": (b) => { const v = vero(b); visibili().filter((d) => d.stanza === b.dataset.nome && d.tipo === "luce" && d.online && !!d.stato.acceso !== v).forEach((d) => manda(d.id, "acceso", v)); },
+  prova: (b) => fai("prova", { attiva: vero(b) }, vero(b) ? "Ecco la casa di prova" : "Casa di prova tolta").then(() => { if (vero(b)) location.hash = "casa"; }),
+  aggiorna: async (b) => { b.classList.add("gira"); await fai("aggiorna", { servizio: b.dataset.s }, "Aggiornato", b); b.classList.remove("gira"); },
+  scollega: (b) => { if (confirm("Scollego questo account? I suoi dispositivi spariscono dall'app, ma restano nella loro app originale.")) fai("scollega", { servizio: b.dataset.s }, "Scollegato", b); },
+  skill: async (b) => { const k = await fai("alexa-skill", {}); if (k) { $("#skill").innerHTML = passiSkill(k); b.hidden = true; } },
+  copia: async (b) => { try { await navigator.clipboard.writeText(b.dataset.t); avviso("Copiato"); } catch { avviso("Tieni premuto sul testo per copiarlo.", "no"); } },
+  fatto: (b) => { const v = S.stato.voci.find((x) => x.id === b.dataset.id), f = !v.fatto; vibra(12); if (!v.ogni) v.fatto = f; b.setAttribute("aria-checked", f); fai("voce", { id: v.id, fatto: f }).then((r) => r?.prossima && avviso("Fatto. La prossima è già segnata.")); },
+  voce: (b) => G.apriVoce(S.stato.voci.find((x) => x.id === b.dataset.id)), "nuova-voce": (b) => G.apriVoce({ tipo: b.dataset.tipo, nome: b.dataset.nome || "", ogni: b.dataset.ogni || "" }), "elimina-voce": async (b) => { if (await fai("voce", { id: b.dataset.id, elimina: true }, "Tolto")) G.chiudi(); },
+  "spesa-pulisci": () => fai("spesa-pulisci", {}, "Lista pulita"), "spesa-manda": async () => { const t = "Spesa:\n" + S.stato.voci.filter((v) => v.tipo === "spesa" && !v.fatto).map((v) => "• " + v.nome + (v.quantita ? ` (${v.quantita})` : "")).join("\n"); try { navigator.share ? await navigator.share({ text: t }) : (await navigator.clipboard.writeText(t), avviso("Lista copiata")); } catch {} },
+  "modifica-ricordo": (b) => { const m = S.stato.memoria.find((x) => x.id === b.dataset.id); G.apri("Ricordo", `<form data-f="ricordo"><label class="campo" style="margin-top:4px"><span class="nasc">Testo</span><textarea name="testo" maxlength="500">${e(m.testo)}</textarea></label><button class="bot pieno largo" style="margin-top:16px">Salva</button></form>`, { tipo: "ricordo", id: m.id }); },
+  "ricordo-pin": (b) => fai("memoria", { id: b.dataset.id, fissata: vero(b) }), "elimina-ricordo": (b) => fai("memoria", { id: b.dataset.id, elimina: true }, "Dimenticato"),
+  invita: async (b) => { const r = await fai("invito", { ruolo: b.dataset.r }); if (r) G.apri(r.ruolo === "ospite" ? "Invito per un ospite" : "Invito per la famiglia", `<p>Manda questo codice. Vale 7 giorni e si usa una volta sola.</p><div class="passaparola">${e(r.codice)}</div><button class="bot pieno largo" data-a="manda-invito" data-l="${e(r.link)}" data-c="${e(r.codice)}">${ic("share")}Manda l'invito</button>`); },
+  "manda-invito": async (b) => { const t = `Entra in Dama Home: ${b.dataset.l}\nCodice: ${b.dataset.c}`; try { navigator.share ? await navigator.share({ text: t }) : (await navigator.clipboard.writeText(t), avviso("Invito copiato")); } catch {} },
+  persona: (b) => { const p = S.stato.famiglia.find((x) => x.id === b.dataset.id); G.apri(e(p.nome), `<h3 style="margin:4px 0 10px">Che cosa può fare</h3><div class="scelte">${[["capo", "Capofamiglia"], ["famiglia", "Famiglia"], ["ospite", "Ospite"]].map(([k, t]) => `<button data-a="ruolo" data-id="${e(p.id)}" data-r="${k}" aria-pressed="${p.ruolo === k}">${t}</button>`).join("")}</div><button class="bot largo ${p.attivo ? "rosso" : "pieno"}" style="margin-top:22px" data-a="persona-attiva" data-id="${e(p.id)}" data-v="${p.attivo ? 0 : 1}">${p.attivo ? "Togli l'accesso" : "Ridai l'accesso"}</button>`); },
+  ruolo: async (b) => { if (await fai("persona", { id: b.dataset.id, ruolo: b.dataset.r }, "Salvato")) G.chiudi(); }, "persona-attiva": async (b) => { if (await fai("persona", { id: b.dataset.id, attivo: vero(b) }, "Salvato")) G.chiudi(); },
+  energia: (b) => { W.EN.g = +b.dataset.g; W.EN.d = null; disegna(true); caricaEnergia(); },
+  "siri-nuova": async () => { if (!confirm("La chiave di prima smette di funzionare. Continuo?")) return; const r = await fai("siri-nuova", {}, "Chiave nuova pronta"); if (r) { W.SI.d = r; disegna(true); } },
+  tema: (b) => { mem.scrivi("tema", b.dataset.v); aspetto(); disegna(true); }, lettere: (b) => { mem.scrivi("lettere", b.dataset.v); aspetto(); disegna(true); },
+  opzione: (b) => fai("opzioni", { [b.dataset.k]: vero(b) }), "ai-modello": (b) => fai("ai", { modello: b.dataset.v }, "Salvato"), "ai-togli": () => confirm("Scollego l'AI? La chat continua a comandare la casa.") && fai("ai", { togli: true }, "AI scollegata"),
+  notifiche: (b) => notifiche(vero(b)), "push-prova": async () => { const r = await fai("push-prova", {}); if (r) avviso(r.inviate ? "Inviata: arriva tra un attimo" : "Non è partita: spegni e riaccendi gli avvisi", r.inviate ? "" : "no"); },
+  posizione: (b) => { b.disabled = true; navigator.geolocation?.getCurrentPosition(async (p) => { await fai("casa", { lat: Math.round(p.coords.latitude * 1000) / 1000, lon: Math.round(p.coords.longitude * 1000) / 1000, citta: "La mia posizione" }, "Posizione salvata"); b.disabled = false; }, () => { b.disabled = false; avviso("Non ho il permesso di leggere la posizione. Scrivi la città.", "no"); }, { timeout: 12000 }); },
+  citta: async (b) => { await fai("casa", { lat: +b.dataset.lat, lon: +b.dataset.lon, citta: b.dataset.n }, `Città: ${b.dataset.n}`); document.activeElement?.blur(); disegna(true); },
+  "cambia-password": () => G.apri("Cambia password", `<form data-f="password"><label class="campo" style="margin-top:4px">Password attuale<input name="vecchia" type="password" autocomplete="current-password" required></label><label class="campo">Nuova password<small>Almeno 8 caratteri. Gli altri telefoni dovranno rientrare.</small><input name="nuova" type="password" autocomplete="new-password" minlength="8" required></label><button class="bot pieno largo" style="margin-top:18px">Cambia</button></form>`),
+  esci: async () => { if (!confirm("Esco da Dama Home su questo telefono?")) return; await api("esci", {}).catch(() => {}); S.io = null; S.stato = null; S.chat = []; chatPronta = false; for (const k of ["stato", "chat"]) mem.scrivi(k, null); chiudiCanale(); location.hash = ""; mostraEntra(); },
+  "voce-alta": (b) => { const v = !mem.leggi("parla", false); mem.scrivi("parla", v); disegna(true); if (v) diAlta("Va bene, leggo le risposte."); else speechSynthesis?.cancel(); }, suggerisci: (b) => parla(b.dataset.t), extra: (b) => extra(S.chat[+b.dataset.i].extra[+b.dataset.j]), ascolta,
+};
+async function notifiche(on) {
+  try {
+    const r = await navigator.serviceWorker.ready;
+    if (!on) { const s = await r.pushManager.getSubscription(); if (s) { await api("push", { togli: true, endpoint: s.endpoint }); await s.unsubscribe(); } return sincronizza(true).then(() => disegna(true)); }
+    if ((await Notification.requestPermission()) !== "granted") return avviso("Le notifiche sono bloccate: permettile nelle impostazioni del telefono.", "no");
+    const { chiave } = await api("push"), k = Uint8Array.from(atob(chiave.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+    const s = (await r.pushManager.getSubscription()) || (await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k })); await api("push", { sub: s.toJSON() }); await sincronizza(true); disegna(true); avviso("Avvisi attivi su questo telefono");
+  } catch (x) { avviso(x.codice ? x.message : "Non riesco ad attivare le notifiche su questo telefono.", "no"); }
+}
+
+/* ---- moduli ---- */
+const M = {
+  async entra(d, f) { await accesso("entra", d, f); }, async iscriviti(d, f) { await accesso("iscriviti", d, f); },
+  chat(d, f) { f.reset(); f.querySelector("input").blur(); parla(d.t || ""); },
+  async collega(d, f) { const b = f.querySelector("button.pieno"), t = b.innerHTML; b.innerHTML = `${ic("refresh-cw")}Provo il collegamento`; b.classList.add("gira"); const r = await fai("collega", { servizio: f.dataset.s, ...d }, "", b); b.innerHTML = t; b.classList.remove("gira"); if (!r) return; if (r.vai) return (location.href = r.vai); f.reset(); document.activeElement?.blur(); if (r.nota) return avviso(r.nota, "no"); avviso("Collegato"); disegna(true); scrollTo(0, 0); },
+  async dispositivo(d) { const x = disp(G.foglio.id); document.activeElement?.blur(); if (await fai("dispositivo", { id: x.id, nome: d.nome, stanza: d.stanza, ...(d.tipo !== x.tipo ? { tipo: d.tipo } : {}) }, "Salvato")) { $("#foglio h2").textContent = d.nome; } },
+  async editor() { const { tipo, o } = G.ED.b; if (await fai(tipo === "scena" ? "scena-salva" : "regola", o, "Salvata")) G.chiudi(); },
+  async voce(d) { const v = G.foglio.dati, x = { ...d }; if (v.tipo === "faccenda") { x.turni = d.chi === "*" ? v.fam : []; if (d.chi === "*") x.chi = v.turni?.length ? v.chi : v.fam[0]; } if (await fai("voce", v.id ? { id: v.id, dati: x } : { tipo: v.tipo, dati: x }, "Salvato")) G.chiudi(); },
+  async spesa(d, f) { const l = (d.nome || "").split(",").map((x) => x.trim()).filter(Boolean); if (!l.length) return; f.reset(); for (const nome of l) await api("voce", { tipo: "spesa", dati: { nome: nome[0].toUpperCase() + nome.slice(1) } }).catch((x) => avviso(x.message, "no")); await sincronizza(); f.querySelector("input").blur(); disegna(true); },
+  async memoria(d, f) { if (!(d.testo || "").trim()) return; if (await fai("memoria", { testo: d.testo }, "Me lo ricordo")) { f.reset(); f.querySelector("input").blur(); disegna(true); } }, async ricordo(d) { if (await fai("memoria", { id: G.foglio.id, testo: d.testo }, "Salvato")) G.chiudi(); },
+  async ai(d, f) { if (await fai("ai", { chiave: d.chiave }, "Claude è collegato", f.querySelector("button"))) { document.activeElement?.blur(); disegna(true); } }, async casa(d) { document.activeElement?.blur(); await fai("casa", d, "Salvato"); disegna(true); }, async password(d) { if (await fai("io", d, "Password cambiata")) G.chiudi(); },
+};
+async function accesso(v, d, f) { const p = f.querySelector(".errore"), b = f.querySelector("button"); b.disabled = true; p.hidden = true; try { await entrato(await api(v, d)); } catch (x) { p.textContent = x.message; p.hidden = false; b.disabled = false; } }
+
+/* ---- ascolto ---- */
+document.addEventListener("click", (ev) => { if (ev.target === $("#foglio")) return G.chiudi(); const b = ev.target.closest("[data-a]"); if (b && !b.disabled) { const f = A[b.dataset.a]; if (f) { if (b.tagName !== "A") ev.preventDefault(); f(b, ev); } } });
+document.addEventListener("keydown", (ev) => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches?.('[role="button"][data-a]:not(button)')) { ev.preventDefault(); ev.target.click ? ev.target.dispatchEvent(new MouseEvent("click", { bubbles: true })) : 0; } });
+document.addEventListener("submit", (ev) => { const f = ev.target.closest("form[data-f]"); if (!f) return; ev.preventDefault(); M[f.dataset.f]?.(Object.fromEntries(new FormData(f)), f); });
+document.addEventListener("input", (ev) => {
+  const t = ev.target; if (t.dataset.r) { S.trascina = true; const u = t.dataset.u, m = document.querySelector(`[data-mostra="${CSS.escape(t.dataset.r)}"]`); t.style.setProperty("--p", ((t.value - t.min) / (t.max - t.min)) * 100); if (m) m.textContent = u === "s" ? G.tempo(+t.value) : n(+t.value) + (u || ""); const k = document.querySelector("[data-tinta]"); if (t.dataset.r === "colore" && k) k.style.background = `hsl(${t.value} 90% 58%)`; }
+  if (t.id === "citta") { clearTimeout(A.tc); A.tc = setTimeout(async () => { const q = t.value.trim(), r = $("#citta-ris"); if (q.length < 2) return (r.hidden = true); try { const { citta } = await api("citta?q=" + encodeURIComponent(q)); r.innerHTML = citta.map((c) => `<button data-a="citta" data-lat="${c.lat}" data-lon="${c.lon}" data-n="${e(c.nome)}"><span class="sp"><b>${e(c.nome)}</b><small>${e(c.zona)}</small></span></button>`).join("") || '<div>Nessuna città trovata</div>'; r.hidden = false; } catch (x) { avviso(x.message, "no"); } }, 450); }
+  if (t.closest("#ed") && t.tagName !== "SELECT") G.ED.leggi(t);
+});
+document.addEventListener("change", (ev) => {
+  const t = ev.target; if (t.dataset.r) { S.trascina = false; const k = t.dataset.r; manda(G.foglio.id, k, k === "colore" ? { h: +t.value, s: 95, v: disp(G.foglio.id).stato.luminosita || 100 } : +t.value); return; }
+  if (t.dataset.c === "scena-modo") { t.blur(); return fai("opzioni", { sceneModo: { [t.dataset.k]: t.value } }, "Salvato"); }
+  if (t.closest("#ed") && t.tagName === "SELECT" && G.ED.leggi(t)) G.disegnaEditor();
+});
+document.addEventListener("focusout", () => setTimeout(() => disegna(), 250));
+$("#foglio").addEventListener("close", () => G.fermaVideo()); $("#foglio").addEventListener("cancel", () => G.chiudi());
+addEventListener("campanello", (ev) => { vibra([200, 100, 200]); const d = avviso(`Suonano: ${ev.detail.nome}`, "suona", 20000); d.onclick = () => { d.remove(); G.apriDispositivo(ev.detail.campanello); }; });
+addEventListener("allarme", (ev) => { vibra([300, 100, 300]); const d = avviso(`${ev.detail.testo}: ${ev.detail.nome}`, "no"); d.onclick = () => { d.remove(); G.apriDispositivo(ev.detail.allarme); }; });
+
+/* ---- aggiornamenti: l'app si rinnova da sola, senza reinstallare ---- */
+let daRinnovare = false;
+async function rinnova() { if (document.activeElement?.matches?.("input,textarea,select") || $("#foglio").open || S.pensa) { daRinnovare = true; return; } if (mem.leggi("rinnovo", 0) > Date.now() - 60000) return; mem.scrivi("rinnovo", Date.now()); try { const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); await new Promise((x) => setTimeout(x, 1500)); } catch {} location.reload(); }
+addEventListener("nuova", rinnova); setInterval(() => { if (daRinnovare) { daRinnovare = false; rinnova(); } }, 8000); setInterval(() => { if (via()[0] === "casa") disegna(); }, 60000);
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(() => {}); navigator.serviceWorker.addEventListener("message", (m) => { if (m.data?.vai) location.hash = m.data.vai.split("#")[1] || "casa"; }); }
+
+(async () => {
+  if (S.stato?.io) { S.io = S.stato.io; vaiPagina(); } // si apre subito con l'ultima situazione salvata
+  await sincronizza(true);
+  if (!S.io) return mostraEntra();
+  apriCanale(); if (!$("#vista")) vaiPagina();
+})();

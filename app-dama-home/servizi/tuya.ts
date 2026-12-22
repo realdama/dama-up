@@ -18,6 +18,7 @@ export function firmaTuya(id: string, segreto: string, token: string, t: string,
 const ERRORI: Record<string, string> = {
   1004: "L'Access Secret non è giusto. Ricopialo dalla pagina Overview del progetto Tuya.",
   1005: "L'Access ID non è giusto. Ricopialo dalla pagina Overview del progetto Tuya.",
+  2009: "L'Access ID non è giusto. Ricopialo dalla pagina Overview del progetto Tuya.",
   1106: "Il progetto Tuya non ha il permesso: controlla di aver collegato l'app Smart Life con il codice QR.",
   1114: "Il progetto Tuya accetta solo certi indirizzi: spegni la «IP Whitelist» nel progetto.",
   2007: "Il centro dati scelto non è quello del tuo account Smart Life. Scegli «Central Europe».",

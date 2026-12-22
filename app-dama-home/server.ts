@@ -57,7 +57,7 @@ const primo = () => !una("SELECT 1 FROM utenti LIMIT 1");
 
 /* ---- fotografia completa dello stato: quello che l'app riceve ogni 10 secondi ---- */
 function tuttoLoStato(u: U) {
-  const osp = u.ruolo === "ospite", capo = u.ruolo === "capo", s = sole();
+  const osp = u.ruolo === "ospite", capo = u.ruolo === "capo", s = sole() || sole(Date.now(), { lat: 41.9, lon: 12.5 });
   return {
     v: versioneDati(), ora: Date.now(), build: BUILD, versione: VERSIONE, io: u, casa: casa(), modo: modo(), modi: MODI, prova: meta("prova") === "1",
     dispositivi: dispositivi(capo).map((d) => ({ ...d, foto: /telecamera|citofono/.test(d.tipo) ? M.etaFoto(d.id) : undefined, rif: undefined })),
