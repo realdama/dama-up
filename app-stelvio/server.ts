@@ -35,6 +35,7 @@ const TZ = "Europe/Rome";
 /* Novità: la prima riga è la versione attuale. A ogni aggiornamento si aggiunge una voce in cima
    e l'app manda il messaggio "Stelvio aggiornato" con le novità. */
 const CHANGELOG = [
+  {v:"10.0",data:"2026-12-22",novita:["Pianifica la giornata da Oggi o Altro con il tempo libero e i conflitti d’agenda.","Riserva uno spazio, confronta sette giorni, scegli tre priorità e controlla le scadenze.","Timer con pausa e registro sul dispositivo, fusi orari, piano da ascoltare, copiare o esportare in calendario."]},
   {v:"5.4",data:"2026-12-20",novita:["Versione definitiva · Sei voci italiane online e offline. Regola velocità, tono e suono per ognuna.","Nuova sigla, suoneria rock e sottofondo. La musica si abbassa quando parlo.","Sincronizzazione ogni 10 secondi ad app aperta e recupero delle modifiche dopo la riconnessione."]},
   {
     v: "5.3", data: "2026-12-20", novita: [
@@ -1916,7 +1917,7 @@ const server = Bun.serve({
     const url = new URL(req.url);
     const p = url.pathname;
     try {
-      if (p === "/health") return json({ ok: true, voce: vocePronta, voci: pacVoce?.voci?.length || 0, cpu: disponibileCPU, versione: APP_LABEL, build: VERSION, avviato: new Date(STARTED).toISOString() });
+      if (p === "/health") return json({ ok: true, release:APP_LABEL, voce: vocePronta, voci: pacVoce?.voci?.length || 0, cpu: disponibileCPU, versione: APP_LABEL, build: VERSION, avviato: new Date(STARTED).toISOString() });
       if (p === "/version.json") return json({ version: VERSION, label: APP_LABEL });
       if (p === "/api/siri") return await siri(req, url, srv);
       if (p.startsWith("/api/")) return await api(req, url, srv);
@@ -1948,7 +1949,7 @@ const server = Bun.serve({
 
 // annuncio della nuova versione a ogni utente (dopo ogni aggiornamento con una voce nuova nelle novità)
 for (const u of utenti()) conUtente(u.id, () => {
-  if (metaGet(ukey("versione_annunciata")) === APP_LABEL) return;
+  if (APP_LABEL === "10.0" || metaGet(ukey("versione_annunciata")) === APP_LABEL) return;
   metaSet(ukey("versione_annunciata"), APP_LABEL);
   const c = CHANGELOG[0];
   messaggio("aggiornamento", `Stelvio aggiornato alla ${c.v}`, `Stelvio è stato aggiornato alla versione ${c.v}.\n\nNovità:\n${c.novita.map((n) => "• " + n).join("\n")}`);

@@ -13,7 +13,7 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="/favicon.png">
-<title>Stelvio Concierge</title>
+<title>10.0 · Stelvio Concierge</title>
 <style>
 @font-face{font-family:O;font-weight:500;src:url(/public/orbitron-500.woff2) format('woff2');font-display:swap}
 @font-face{font-family:O;font-weight:700;src:url(/public/orbitron-700.woff2) format('woff2');font-display:swap}
@@ -528,6 +528,7 @@ function vOggi(){
  return`<section class="hero"><div class="hud-top"><span class="hud-on"><i></i>${navigator.onLine?"Sistemi online":"Dal telefono"}</span><span>${S.utente?`<b>@${esc(S.utente)}</b>`:""}${musBtn()}</span></div>
  <div class="hrow">${reactor("md")}<div><div class="clk" id="clk">${clockHTML()}</div><div class="hdate">${lungo(t)}</div><div class="hello">${saluto()}${nome?", "+esc(nome):""}</div></div></div>
  ${heroStats(items.length)}<div class="pills">${statoPills()}</div></section>
+ <button class="row tap" type="button" data-ten style="width:100%;margin:12px 0;text-align:left;background:var(--card,#13243a);border-radius:16px;color:inherit"><span class="rt"><b class="t1">Pianifica la giornata</b><span class="t2" style="display:block">Tempo libero, priorità e focus · 10.0</span></span>${IC.chev}</button>
  ${setupCard()}
  ${bol?`<div class="card pad gold tap" data-act="go" data-to="messaggi"><div class="bull"><div class="ico" style="background:rgba(200,16,46,.22)">🦉</div><div class="rt"><div class="t1">${esc(bol.titolo)}</div><div class="t2">${esc(bol.testo.split("\n").slice(2).join("\n").trim()||bol.testo)}</div></div>${IC.chev}</div></div>`:""}
  ${sec("Oggi",items.length?items.length+(items.length===1?" cosa":" cose"):"")}
@@ -635,7 +636,7 @@ function vMedicine(){
 function vAltro(){
  const st=S.stato||{},nl=st.nonLetti||0,ap=aperti().length,nt=list("nota").length,sc=scadenze(30).length,sp=list("spesa").filter(x=>!x.data.fatto).length,adm=!!(st.utente&&st.utente.admin);
  const r=(to,ic,cl,t,sub,b)=>`<div class="row tap" data-act="go" data-to="${to}"><div class="ico ${cl}">${ic}</div><div class="rt"><div class="t1">${t}</div>${sub?`<div class="t2">${sub}</div>`:""}</div>${b||""}${IC.chev}</div>`;
- return`<div class="head"><h1 class="h1">Altro</h1></div>
+ return`<div class="head"><h1 class="h1">Altro</h1></div><button class="row tap" type="button" data-ten style="width:100%;margin:12px 0;text-align:left;background:var(--card,#13243a);border-radius:16px;color:inherit"><span class="rt"><b class="t1">Pianifica la giornata</b><span class="t2" style="display:block">Tempo libero, priorità e focus · 10.0</span></span>${IC.chev}</button>
  <div class="card">${r("ricordare","🔔","i-rem","Da ricordare",ap?ap+" aperti":"Nessuno in sospeso")}${r("note","📝","i-nt","Note",nt?nt+" note":"")}${r("scadenze","⏳","i-sc","Scadenze e abbonamenti",sc?sc+" nei prossimi 30 giorni":"")}${r("spesa","🛒","i-sp","Lista della spesa",sp?sp+" da comprare":"")}</div>
  <div class="card">${r("confronto","✦","","Confronta le IA","ChatGPT, Claude, Gemini e Copilot")}${r("messaggi","🦉","","Messaggi di Stelvio","Bollettini, novità e avvisi",nl?`<span class="bdgs red">${nl}</span>`:"")}${r("permessi","🔗","","Permessi e collegamenti","Notifiche, Siri, Calendario, microfono")}${r("impostazioni","⚙️","","Impostazioni","Account, suoni e voce, AI, PIN, backup")}${adm?r("utenti","👑","","Utenti e inviti","Fino a 10 persone, ognuna con i suoi dati"):""}</div>
  <div class="card">${r("cestino","🗑️","","Cestino","Recupera ciò che hai eliminato")}${r("novita","✨","","Novità",`Versione ${APP_LABEL}`)}<div class="row tap" data-act="esci"><div class="ico">🚪</div><div class="rt"><div class="t1">Esci</div><div class="t2">Per rientrare: nome utente e PIN</div></div></div></div>
@@ -1144,6 +1145,7 @@ async function avvio(){
  api("/api/messaggi").then(j=>{S.msg=j.messaggi;S.ultimo=j.messaggi.find(x=>x.tipo==="bollettino")||j.messaggi[0];if(S.route==="oggi")render()}).catch(()=>{})}
 avvio();
 </script>
+<script src="/public/piano10.js?v=__VERSION__"></script>
 <script src="/cervello.js?v=__VERSION__"></script>
 </body>
 </html>
