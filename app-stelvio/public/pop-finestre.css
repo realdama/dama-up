@@ -1,0 +1,28 @@
+/* Pop cartoon futuristico per le finestre isolate (Pianifica la giornata, I miei attrezzi) */
+:host{--accent:#FFE11F;--k:#05020F;--p:radial-gradient(circle,#0000002e 0 2.4px,transparent 2.9px) 0 0/12px 12px;--fumo:-2px -2px 0 var(--k),2px -2px 0 var(--k),-2px 2px 0 var(--k),2px 2px 0 var(--k),0 3px 0 var(--k)}
+dialog{background:#160C49!important;color:#fff!important;border:4px solid var(--k)!important;box-shadow:0 0 0 3px #2BE8FF!important}
+:host([id^=cassetta]) dialog{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px)!important}
+:host(:not([id^=cassetta])) dialog{max-height:calc(100dvh - 2*env(safe-area-inset-top,0px) - 16px)!important}
+header{background:var(--p),repeating-conic-gradient(from 4deg at 78% 60%,#2BE8FF66 0 8deg,transparent 8deg 16deg),linear-gradient(120deg,#6A22E8,#D026B8);border-bottom:4px solid var(--k)}
+header :is(b,h2){font:700 20px/1.2 O,system-ui,sans-serif!important;letter-spacing:.02em;color:#fff;text-shadow:var(--fumo)}
+header strong{color:#FFE11F}
+nav{padding-top:10px;border-bottom:3px solid var(--k);background:#1A1052}
+main h2,main h3{font:700 17px/1.25 O,system-ui,sans-serif;color:#FFE11F}
+button:not(.m,.c,.a,.t,.y),.b{border:2.5px solid var(--k)!important;box-shadow:2px 3px 0 var(--k);font-weight:750!important;background:#fff;color:var(--k)}
+button:active{transform:translate(2px,2px)}
+button.on,button.hi,.b.p{background:linear-gradient(180deg,#FFF27A,#FFE11F 42%,#FFB800)!important;color:var(--k)!important}
+header button,.t{background:#fff!important;color:var(--k)!important;border:2.5px solid var(--k)!important;box-shadow:2px 3px 0 var(--k);font-weight:800}
+.b.x{background:#FF7F9F!important;color:var(--k)!important}
+input:not([type=checkbox]),select,textarea{background:#fff!important;color:#140a2e!important;border:3px solid var(--k)!important;box-shadow:0 0 0 2px #7C3BFF;color-scheme:light}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px #FFE11F!important}
+::placeholder{color:#6d6296}
+label,small,p{color:#D9D2FF!important}
+.row{border-bottom:2px solid #0a0428}
+.a,.r,.k div{background:var(--p),linear-gradient(165deg,#2C1C8C,#1A1052)!important;border:3px solid var(--k);box-shadow:0 0 0 2.5px var(--o,#2BE8FF),4px 5px 0 2.5px var(--k)}
+.g .a:nth-child(3n+2){--o:#FF3DB4}.g .a:nth-child(3n){--o:#FFE11F}
+.g{gap:17px!important}.a b{color:#fff}
+.a i{font-size:32px!important;filter:drop-shadow(2px 2px 0 var(--k))}
+.k b,.big{font-family:O,system-ui,sans-serif;color:#FFE11F}
+.s{color:#D9D2FF!important;padding-top:9px!important}.o{border-color:#2BE8FF!important;color:#D9D2FF!important}
+.r .z{color:#FFE11F!important}
+.n,.msg:not(:empty){background:#FFE11F!important;color:var(--k)!important;border:3px solid var(--k);font-weight:750}

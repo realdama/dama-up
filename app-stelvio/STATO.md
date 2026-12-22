@@ -17,6 +17,11 @@ Maggiordomo personale: agenda, promemoria, medicine, note, scadenze, spesa, chat
 - `cassetta.ts` + `public/cassetta.js` — cassetta degli attrezzi comune a tutte le app Dama: righe piccole nella tabella `cassetta`, numero di sequenza, coda sul telefono quando manca la rete, giro ogni 10 secondi. `public/attrezzi.js` contiene le dieci funzioni di Stelvio. Anche i dati `d10.*` di «Pianifica la giornata» passano di qui.
 - `centrale.ts` — Centrale delle app (pagina `#centrale`, solo amministratore): ogni minuto chiama `/api/centrale` delle altre app con la chiave `CENTRALE_KEY` (stessa variabile Railway in tutte le app). Solo numeri. Tre controlli falliti di fila = notifica. Da lì si fa una copia o si riavvia un'app (serve la politica di riavvio «sempre» su Railway).
 - Profili: massimo 20 (`MAX_UTENTI`), con il codice d'invito in Altro, Utenti e inviti.
+## Stile pop cartoon futuristico e rubrica WhatsApp (10.2)
+- Lo stile sta in `public/pop.css` (pagina) e `public/pop-finestre.css` (finestre isolate di `piano10.js` e `cassetta.js`), sopra lo stile di base di `index.html`. Per toglierlo basta levare i due collegamenti.
+- `public/rubrica.js` è lo stesso file di Dama Zampa: attrezzo `whatsapp` della cassetta, personale per ogni utente. Numeri, «Il mio numero» e gruppi (link d'invito). Per un gruppo WhatsApp non permette di preparare il testo.
+- Niente ingrandimenti per errore: `user-scalable=no`, `touch-action` e blocco di `gesturestart`.
+
 ## Voce
 - Modello: Kyutai Pocket TTS italiano (CC-BY-4.0), motore `phonon-tts` (Gradium, MIT/Apache-2.0). Circa 136 MB, scaricati a pezzi da 4 MB con ripresa; restano nella dispensa `voce-stelvio-1` del telefono.
 - Ordine: voce sul telefono → voce del server (a flusso) → voce di iOS solo se manca tutto.

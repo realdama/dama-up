@@ -8,7 +8,9 @@ window.StelvioAttrezzi = DamaCassetta.crea({
   app: "stelvio", titolo: "I miei attrezzi", tema: { fondo: "#0B1626", carta: "#14243A", carta2: "#1F3450", testo: "#F5F2EA", tenue: "#A9B8CC", accento: "#E9BE6A", su: "#1B1405", riga: "#2C4463" },
   chi: () => (TOKEN && S.utente ? { id: S.stato?.utente?.archivio || S.utente, nome: S.utente, capo: false } : null),
   api: (corpo, da) => (corpo ? api("/api/cassetta", corpo) : api("/api/cassetta?da=" + (da || 0))),
+  conto: () => DamaRubrica.aggiorna(), chiuso: () => DamaRubrica.aggiorna(),
   attrezzi: [
+    DamaRubrica.attrezzo(),
     { id: "abitudini", nome: "Abitudini", icona: "🔥", desc: "Giorni di fila e costanza", nuovo: "Nuova abitudine", campi: [{ k: "nome", n: "Che cosa", obb: 1, es: "Camminare mezz'ora" }, { k: "volte", n: "Volte a settimana", t: "num", def: 7 }],
       titolo: (d) => d.nome, sotto: (d) => { const s = serie(d.giorni); return [`${s} ${s === 1 ? "giorno" : "giorni"} di fila`, `Ultimi 7 giorni: ${setti(d.giorni)} su ${num(d.volte) || 7}`]; }, barra: (d) => (setti(d.giorni) / (num(d.volte) || 7)) * 100,
       azioni: [{ n: (d) => ((d.giorni || []).includes(oggi()) ? "Fatto oggi ✓" : "Segna oggi"), fa: (d) => { const s = new Set(d.giorni || []); s.has(oggi()) ? s.delete(oggi()) : s.add(oggi()); return { giorni: [...s].sort().slice(-200) }; }, detto: "Segnato" }],
@@ -35,5 +37,6 @@ window.StelvioAttrezzi = DamaCassetta.crea({
       titolo: (d) => d.nome, sotto: (d) => [[d.tipo, d.dove].filter(Boolean).join(", "), { 5: "Da tornarci", 4: "Buono", 3: "Normale", 2: "Non ci torno" }[d.voto], d.note], azioni: [{ n: "Apri in Mappe", href: (d) => mappa([d.nome, d.dove].filter(Boolean).join(" ")) }], filtri: { "Da provare": (d) => !d.visto, "Già visti": (d) => d.visto } },
   ],
 });
+DamaRubrica.collega(() => window.StelvioAttrezzi.di("whatsapp"), { link: "btn", tasto: "btn" });
 function fine(d) { if (!d.data) return ""; const x = new Date(d.data + "T12:00Z"), g = x.getUTCDate(); x.setUTCDate(1); x.setUTCMonth(x.getUTCMonth() + (num(d.mesi) || 24)); x.setUTCDate(Math.min(g, new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, 0)).getUTCDate())); return x.toISOString().slice(0, 10); }
 })();

@@ -37,6 +37,7 @@ const TZ = "Europe/Rome";
 /* Novità: la prima riga è la versione attuale. A ogni aggiornamento si aggiunge una voce in cima
    e l'app manda il messaggio "Stelvio aggiornato" con le novità. */
 const CHANGELOG = [
+  {v:"10.2",data:"2026-12-23",novita:["Nuovo stile pop cartoon futuristico: colori accesi, contorni da fumetto e luci al neon in tutte le pagine.","Rubrica WhatsApp in Oggi e negli attrezzi: il tuo numero, altri numeri e i gruppi, a un tocco. È nel cloud e la vedi solo tu.","Su iPhone niente più ingrandimenti per errore. Il primo messaggio della chat non finisce più sotto l’intestazione."]},
   {v:"10.1",data:"2026-12-23",novita:["Dieci attrezzi nuovi in Altro: abitudini, spese, risparmi, auto e moto, prestiti, dove l’ho messo, regali, garanzie, valigia e posti da provare. Sono nel cloud e funzionano anche senza rete.","Centrale delle app, solo per chi gestisce Stelvio: controlla ogni minuto se tutte le app sono online, che cosa fanno, e avvisa se una si ferma.","Fino a 20 persone, ognuna con il suo profilo e il suo PIN. Priorità, focus e minuti di «Pianifica la giornata» ora si ritrovano su tutti i dispositivi."]},
   {v:"10.0",data:"2026-12-22",novita:["Pianifica la giornata da Oggi o Altro con il tempo libero e i conflitti d’agenda.","Riserva uno spazio, confronta sette giorni, scegli tre priorità e controlla le scadenze.","Timer con pausa e registro sul dispositivo, fusi orari, piano da ascoltare, copiare o esportare in calendario."]},
   {v:"5.4",data:"2026-12-20",novita:["Versione definitiva · Sei voci italiane online e offline. Regola velocità, tono e suono per ognuna.","Nuova sigla, suoneria rock e sottofondo. La musica si abbassa quando parlo.","Sincronizzazione ogni 10 secondi ad app aperta e recupero delle modifiche dopo la riconnessione."]},
@@ -1512,7 +1513,7 @@ function statoApp() {
 const bad = (e: any) => { if (e instanceof Bad) return json({ error: e.message }, 400); throw e; };
 
 /* ---------------- attrezzi personali e Centrale delle app ---------------- */
-const CAS = cassetta(db, Object.fromEntries(["abitudini", "spese", "risparmi", "veicoli", "prestiti", "dove", "regali", "garanzie", "valigia", "luoghi"].map((k) => [k, "p" as const])));
+const CAS = cassetta(db, Object.fromEntries(["abitudini", "spese", "risparmi", "veicoli", "prestiti", "dove", "regali", "garanzie", "valigia", "luoghi", "whatsapp"].map((k) => [k, "p" as const])));
 let errori: number[] = [];
 function mioCartellino() { // solo numeri: niente contenuti
   const n = (q: string, ...p: any[]) => (db.query(q).get(...p) as any).n as number, g = Date.now() - DAY, copie = readdirSync(BACKUP).filter((f) => f.startsWith("stelvio-") && f.endsWith(".json")).sort();

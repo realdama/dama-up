@@ -2,13 +2,13 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Stelvio Concierge">
 <meta name="application-name" content="Stelvio Concierge">
-<meta name="theme-color" content="#07080C">
+<meta name="theme-color" content="#1B0B57">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -330,7 +330,10 @@ textarea[data-ia]{display:block;width:100%;min-height:96px;font-size:16px;resize
 .st-mix .kv{padding:0 0 6px;color:var(--cyan)}.st-mix label{display:grid;grid-template-columns:1fr auto;align-items:center;margin:10px 0;font-size:15px;font-weight:600}
 .st-mix input[type=range]{grid-column:1/-1;width:100%;height:34px;padding:0;accent-color:var(--gold);touch-action:pan-y}.st-mix select{font-size:16px;padding:7px;min-width:120px;color:#e5f7ff;border:1px solid #477186;border-radius:10px;background:#111b26}.st-mix output{font-variant-numeric:tabular-nums;color:var(--cyan)}.st-mix .t2{font-size:12px;margin:9px 0 0}.timbro .rt{flex:1;min-width:0}.timbro .cbtn{min-width:44px;min-height:44px}.timbro:focus-visible{outline:2px solid var(--cyan)}
 @media(max-width:385px){.timbro{gap:7px;padding:8px}.timbro .vto{width:34px;height:34px}.voice-deck button{padding-inline:7px;font-size:13px}}
+html{touch-action:pan-x pan-y}.keypad,.dots{-webkit-user-select:none;user-select:none}
 </style>
+<link rel="stylesheet" href="/public/pop.css?v=__VERSION__">
+<script src="/public/rubrica.js?v=__VERSION__"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -530,12 +533,14 @@ function vOggi(){
  return`<section class="hero"><div class="hud-top"><span class="hud-on"><i></i>${navigator.onLine?"Sistemi online":"Dal telefono"}</span><span>${S.utente?`<b>@${esc(S.utente)}</b>`:""}${musBtn()}</span></div>
  <div class="hrow">${reactor("md")}<div><div class="clk" id="clk">${clockHTML()}</div><div class="hdate">${lungo(t)}</div><div class="hello">${saluto()}${nome?", "+esc(nome):""}</div></div></div>
  ${heroStats(items.length)}<div class="pills">${statoPills()}</div></section>
- <button class="row tap" type="button" data-ten style="width:100%;margin:12px 0;text-align:left;background:var(--card,#13243a);border-radius:16px;color:inherit"><span class="rt"><b class="t1">Pianifica la giornata</b><span class="t2" style="display:block">Tempo libero, priorità e focus · 10.0</span></span>${IC.chev}</button>
+ <div class="card"><div class="row tap" data-ten role="button" tabindex="0"><div class="ico i-ev">🗓️</div><div class="rt"><div class="t1">Pianifica la giornata</div><div class="t2">Tempo libero, priorità e focus</div></div>${IC.chev}</div></div>
  ${setupCard()}
  ${bol?`<div class="card pad gold tap" data-act="go" data-to="messaggi"><div class="bull"><div class="ico" style="background:rgba(200,16,46,.22)">🦉</div><div class="rt"><div class="t1">${esc(bol.titolo)}</div><div class="t2">${esc(bol.testo.split("\n").slice(2).join("\n").trim()||bol.testo)}</div></div>${IC.chev}</div></div>`:""}
  ${sec("Oggi",items.length?items.length+(items.length===1?" cosa":" cose"):"")}
  <div class="card">${items.length?items.map(x=>x.h).join(""):`<div class="empty"><div class="e1">🌄</div>${T("Giornata libera. Mi dica pure se devo segnare qualcosa.","Giornata libera. Dimmi pure se devo segnare qualcosa.")}</div>`}</div>
  <div class="quick"><button class="qb" data-act="nuovo" data-k="evento"><span>📅</span>Appunt.</button><button class="qb" data-act="nuovo" data-k="promemoria"><span>🔔</span>Ricorda</button><button class="qb" data-act="nuovo" data-k="medicina"><span>💊</span>Medicina</button><button class="qb" data-act="nuovo" data-k="nota"><span>📝</span>Nota</button></div>
+  ${sec("WhatsApp","numeri e gruppi")}
+  <div class="card"><div class="wa-b">${DamaRubrica.riquadro()}</div></div>
  ${ev2.length||pr2.length?sec("Domani",lungo(dom))+`<div class="card">${ev2.map(e=>rigaEvento(e,dom)).join("")}${pr2.map(r=>rigaProm(r,false)).join("")}</div>`:""}
  ${sc.length?sec("Scadenze in arrivo","30 giorni")+`<div class="card">${sc.slice(0,5).map(rigaScad).join("")}</div>`:""}
  ${da.length?sec("Da ricordare",`<a data-act="go" data-to="ricordare">tutti</a>`)+`<div class="card">${da.map(r=>rigaProm(r)).join("")}</div>`:""}`}
@@ -1172,6 +1177,7 @@ avvio();
 <script src="/public/piano10.js?v=__VERSION__"></script>
 <script src="/public/cassetta.js?v=__VERSION__"></script>
 <script src="/public/attrezzi.js?v=__VERSION__"></script>
+<script>document.addEventListener("gesturestart",e=>e.preventDefault());for(const x of document.body.children)if(x.shadowRoot)x.shadowRoot.append(Object.assign(document.createElement("link"),{rel:"stylesheet",href:"/public/pop-finestre.css?v=__VERSION__"}))</script>
 <script src="/cervello.js?v=__VERSION__"></script>
 </body>
 </html>
