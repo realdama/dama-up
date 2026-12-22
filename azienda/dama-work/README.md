@@ -11,4 +11,5 @@ App delle ore di lavoro (prima "Dama Ore"). Ogni persona ha una scheda con regol
 `SCHEDE_INIZIALI` (JSON, letto solo se l'archivio è vuoto). Nessun dato personale nel repository.
 
 ## Pubblicazione
+Il vecchio indirizzo di Dama Ore usa `vecchio-indirizzo.tsx` (Railway Function) e rimanda alla nuova app.
 Railway, servizio `dama-work`, cartella `azienda/dama-work/app`, volume su `/data`, controllo `/health`.
