@@ -1,5 +1,7 @@
 // Alfanauti Club: server Bun + SQLite. I dati stanno nel volume /data.
 // Ogni richiesta che cambia qualcosa passa da qui: prezzi, sconti e permessi si calcolano sul server, mai sul telefono.
+import { cassetta } from "./cassetta.ts";
+import { cartellino } from "./cartellino.ts";
 import { Database } from "bun:sqlite";
 import { mkdirSync, existsSync, readdirSync, statSync, unlinkSync, readFileSync } from "node:fs";
 import { join, extname } from "node:path";
@@ -252,6 +254,9 @@ function tipoFoto(b: Uint8Array) {
 }
 const viaFoto = (f: string) => { if (fotoOk(f)) { try { unlinkSync(join(MEDIA, f.slice(7))); } catch {} } };
 
+/* ---------------- officina e club: attrezzi personali e in comune ---------------- */
+const CAS = cassetta(db, { tagliandi: "p", pieni: "p", scadenze: "p", gomme: "p", collezione: "p", strade: "a", officine: "a", mercatino: "a", passaggi: "a", sondaggi: "a" });
+
 /* ---------------- azioni ---------------- */
 type Az = (b: any, u: any, x: { req: Request; url: URL; ip: string }) => any;
 const leggi = (tab: string, id: any, m = "Non trovato") => { const r = uno(`SELECT * FROM ${tab} WHERE id=?`, String(id || "")); if (!r) no(m, 404); return r; };
@@ -264,6 +269,7 @@ const LIBERE: Record<string, Az> = {
     if (b.privacy !== true) no("Per iscriverti serve leggere e accettare l’informativa privacy");
     if (b.eta14 !== true) no("Per iscriversi da soli servono almeno 14 anni. Sotto i 14 anni si iscrive un genitore.");
     limite("isc:" + x.ip, 60, 60, "Troppe iscrizioni da questa rete. Riprova tra un’ora.");
+    if (uno("SELECT COUNT(*) AS n FROM utenti").n >= (Number(IMP.massimo) || 20)) no("Il club è al completo. Chiedi al Presidente di aprire altri posti.", 409);
     if (uno("SELECT 1 FROM utenti WHERE email=?", mail)) no("Con questa e-mail c’è già un’iscrizione. Accedi, oppure usa «Password dimenticata».", 409);
     const portato = uno("SELECT id FROM utenti WHERE invito=?", String(b.invito || "").toUpperCase().trim())?.id || "";
     const id = nid(), now = Date.now();
@@ -513,7 +519,7 @@ const DASTAFF: Record<string, Az> = {
   "socio/elimina"(b, u) { soloPres(u); const p = leggi("utenti", b.utente); if (p.ruolo === "presidente") no("Non puoi eliminare il Presidente"); cancellaUtente(p.id); logga(u.id, `Ha eliminato l’iscrizione di ${p.nome}`); },
   impostazioni(b, u) {
     soloPres(u);
-    const s: any = { paypal: testo(b.paypal, 40, "Nome PayPal", 3).replace(/^@/, ""), anno: intero(b.anno, 2026, 2100, IMP.anno), iscrizioni: !!b.iscrizioni, benvenuto: testo(b.benvenuto, 1200), titolare: testo(b.titolare, 120), contatto: testo(b.contatto, 120), quote: {}, sconti: {}, cariche: [] };
+    const s: any = { paypal: testo(b.paypal, 40, "Nome PayPal", 3).replace(/^@/, ""), anno: intero(b.anno, 2026, 2100, IMP.anno), iscrizioni: !!b.iscrizioni, massimo: intero(b.massimo, 1, 2000, Number(IMP.massimo) || 20), benvenuto: testo(b.benvenuto, 1200), titolare: testo(b.titolare, 120), contatto: testo(b.contatto, 120), quote: {}, sconti: {}, cariche: [] };
     if (!/^[A-Za-z0-9]{3,40}$/.test(s.paypal)) no("Il nome PayPal ha solo lettere e numeri, senza @");
     for (const k of Object.keys(IMPOSTAZIONI_INIZIALI.quote)) s.quote[k] = soldi(b.quote?.[k]) ?? (IMP.quote as any)[k];
     for (const k of Object.keys(IMPOSTAZIONI_INIZIALI.sconti)) s.sconti[k] = intero(b.sconti?.[k], 0, 90, (IMP.sconti as any)[k]);
@@ -523,7 +529,7 @@ const DASTAFF: Record<string, Az> = {
 };
 function cancellaUtente(id: string) {
   const u = uno("SELECT * FROM utenti WHERE id=?", id); if (!u) return;
-  viaFoto(u.foto); for (const g of tutti("SELECT foto FROM garage WHERE utente=?", id)) viaFoto(g.foto);
+  CAS.cancella(id, true); viaFoto(u.foto); for (const g of tutti("SELECT foto FROM garage WHERE utente=?", id)) viaFoto(g.foto);
   db.transaction(() => {
     for (const t of ["sessioni", "adesioni", "timbri", "garage", "messaggi", "quiz", "recuperi", "cuori"]) fai(`DELETE FROM ${t} WHERE utente=?`, id);
     // quote e ordini pagati restano in cassa senza nome: servono al rendiconto del club
@@ -553,14 +559,16 @@ function libroCassa() {
 }
 
 /* ---------------- copie di sicurezza ---------------- */
-function copia() {
+function copia(adesso = false) {
   try {
     const f = join(BACKUP, `alfanauti-${oggi()}.sqlite`);
+    if (adesso && existsSync(f)) unlinkSync(f);
     if (!existsSync(f)) db.exec(`VACUUM INTO '${f.replaceAll("'", "''")}'`);
     const tutte = readdirSync(BACKUP).filter((x) => x.startsWith("alfanauti-")).sort(); while (tutte.length > 14) unlinkSync(join(BACKUP, tutte.shift()!));
-  } catch (e) { console.error("Copia di sicurezza non riuscita", e); }
+    return tutte.at(-1);
+  } catch (e) { console.error("Copia di sicurezza non riuscita", e); if (adesso) throw e; }
 }
-copia(); setInterval(copia, 3 * 3600000);
+copia(); setInterval(() => copia(), 3 * 3600000);
 // via le foto caricate e mai usate
 function pulisciFoto() {
   const usate = new Set([...tutti("SELECT foto FROM utenti"), ...tutti("SELECT foto FROM garage"), ...tutti("SELECT foto FROM avvisi"), ...tutti("SELECT dati FROM gadget").map((g) => JSON.parse(g.dati))].map((x) => x.foto).filter(Boolean));
@@ -618,6 +626,11 @@ function calendario(id: string) {
 }
 
 /* ---------------- instradamento ---------------- */
+function mioCartellino() { // per la Centrale delle app dentro Stelvio: solo numeri
+  const g = Date.now() - DAY, n = (q: string, ...p: any[]) => Number(uno(q, ...p)?.n || 0), copie = readdirSync(BACKUP).filter((x) => x.startsWith("alfanauti-")).sort();
+  return { app: "alfanauti", versione: "10.1", avviato: STARTED, archivio: n("SELECT 1 AS n") === 1, sincronia: 10, profili: n("SELECT COUNT(*) AS n FROM utenti"), maxProfili: Number(IMP.massimo) || 20, attivi24h: n("SELECT COUNT(*) AS n FROM utenti WHERE visto>?", g), ultimaAttivita: n("SELECT MAX(visto) AS n FROM utenti"),
+    fa: [["Soci con tessera attiva", n("SELECT COUNT(DISTINCT utente) AS n FROM tessere WHERE stato='attiva' AND tipo<>'friend' AND anno>=?", annoVero())], ["Richieste da vedere", n("SELECT COUNT(*) AS n FROM tessere WHERE stato IN ('attesa','verifica')")], ["Messaggi da leggere", n("SELECT COUNT(*) AS n FROM messaggi WHERE staff=0 AND letto=0")], ["Voci in Officina e club", CAS.conta()], ["Collegati adesso", ascolto.size]], errori24h: ERRORI.filter((e) => e.t > g).length, ultimaCopia: copie.at(-1) || null, copie: copie.length };
+}
 async function api(req: Request, url: URL, srv: any): Promise<Response> {
   const p = url.pathname.slice(5), u = chi(req), IP = ip(req, srv);
   if (req.method === "GET") {
@@ -635,6 +648,7 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
         cancel() { clearInterval(t); ascolto.delete(c); },
       }), { headers: { ...NOSTORE, "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no" } });
     }
+    if (p === "cassetta") { if (!u) no("Per continuare devi accedere", 401); return json(CAS.leggi({ id: u.id, nome: pubblico(u), capo: staff(u) }, Number(url.searchParams.get("da") || 0))); }
     if (p === "stato") { // per il resoconto ogni 3 ore: solo numeri, nessun dato personale
       const k = Bun.env.STATUS_KEY || ""; if (!k || sha(url.searchParams.get("k") || "") !== sha(k)) return json({ errore: "Non trovato" }, 404);
       const n = Date.now(), A = annoVero(), copie = readdirSync(BACKUP).filter((x) => x.startsWith("alfanauti-")).sort();
@@ -667,6 +681,12 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
     const est = tipoFoto(b); if (!est) no("Formato non supportato: usa una foto JPG, PNG o WebP", 415);
     const n = randomBytes(16).toString("hex") + "." + est; await Bun.write(join(MEDIA, n), b); return json({ url: "/media/" + n });
   }
+  if (p === "cassetta") {
+    if (!u) no("Per continuare devi accedere", 401); limite("cas:" + u.id, 1500, 15, "Troppe modifiche insieme. Riprova tra poco.");
+    const t = await req.text(); if (t.length > 900000) no("Troppi dati", 413);
+    let b: any; try { b = JSON.parse(t); } catch { no("Dati non validi"); }
+    try { return json(CAS.scrivi({ id: u.id, nome: pubblico(u), capo: staff(u) }, b)); } catch (e: any) { no(e.message, 400); }
+  }
   const grezzo = await req.text(); if (grezzo.length > 60000) no("Troppi dati", 413);
   let b: any = {}; try { b = JSON.parse(grezzo || "{}"); } catch { no("Dati non validi"); } if (!b || typeof b !== "object" || Array.isArray(b)) b = {};
   const st = p.startsWith("plancia/"), nome = st ? p.slice(8) : p, gruppo = st ? DASTAFF : Object.hasOwn(LIBERE, nome) ? LIBERE : DASOCIO;
@@ -684,8 +704,9 @@ const server = Bun.serve({
   async fetch(req, srv) {
     const url = new URL(req.url), p = url.pathname;
     try {
-      if (p === "/health") return json({ ok: true, release:"10.0", versione: VERSIONE, avviato: new Date(STARTED).toISOString() });
+      if (p === "/health") return json({ ok: true, release:"10.1", versione: VERSIONE, avviato: new Date(STARTED).toISOString() });
       if (p === "/version.json") return json({ versione: VERSIONE });
+      if (p === "/api/centrale") return await cartellino(req, Bun.env.CENTRALE_KEY, mioCartellino, () => copia(true));
       if (p.startsWith("/api/")) return await api(req, url, srv);
       if (p.startsWith("/media/")) {
         const n = p.slice(7), f = Bun.file(join(MEDIA, n)); if (!/^[a-f0-9]{32}\.(webp|jpg|png)$/.test(n) || !(await f.exists())) return new Response("Foto non trovata", { status: 404, headers: SEC });

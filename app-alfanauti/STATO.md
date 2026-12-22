@@ -9,6 +9,10 @@ App del club di appassionati Alfa Romeo di Dama (Manuel). Nata il 19/12/2026 dal
 - **Sincronizzazione**: dal vivo (canale `/api/flusso`); se il canale cade, ogni minuto l'app rilegge i dati (risposta 304 se non è cambiato nulla) e controlla la versione.
 - **Resoconto ogni 3 ore**: `GET /api/stato?k=<STATUS_KEY>` (variabile Railway `STATUS_KEY`; senza variabile risponde 404). Solo numeri: iscritti, soci, richieste aperte, tessere da collegare, ordini da verificare, messaggi non letti, errori delle ultime 24 ore, ultima copia di sicurezza, integrità del database.
 
+- **Centrale delle app** (dentro Stelvio): `/api/centrale` con la variabile `CENTRALE_KEY`, uguale in tutte le app. Solo numeri, copia e riavvio.
+- **Officina e club** (dalla 10.1): dieci funzioni in `public/js/attrezzi.js` sulla cassetta comune (`cassetta.ts`, `public/js/cassetta.js`, tabella `cassetta`). Libretto, pieni, scadenze, gomme e collezione sono personali; strade, officine, mercatino, passaggi e sondaggi li vedono tutti gli iscritti e li cambia solo chi li ha scritti (o lo staff). Chi elimina l'iscrizione porta via tutto.
+- **Numero massimo di iscritti**: 20 per scelta di Dama (23/12/2026). Lo cambia il Presidente in Plancia, Impostazioni.
+
 Il deposito è pubblico: mai password, codici, dati dei soci o variabili in questi file.
 
 ## Com'è fatta
