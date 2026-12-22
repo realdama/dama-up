@@ -32,6 +32,13 @@ const TZ = "Europe/Rome";
    e l'app manda il messaggio "Stelvio aggiornato" con le novità. */
 const CHANGELOG = [
   {
+    v: "5.1", data: "2026-12-20", novita: [
+      "Tre cervelli in catena: Claude, ChatGPT e Gemini (gratis). Se uno finisce il credito o si ferma, risponde subito il successivo.",
+      "I tuoi abbonamenti: ChatGPT e Claude rispondono dentro Stelvio tramite le Scorciatoie dell'iPhone; Gemini e Copilot si aprono con la domanda già copiata. Se uno è finito, Stelvio propone il successivo.",
+      "Nuova voce HUD da maggiordomo (con la chiave di ChatGPT) e musica rock originale di sottofondo.",
+    ],
+  },
+  {
     v: "5.0", data: "2026-12-19", novita: [
       "Prima versione di Stelvio Concierge: agenda, cose da ricordare, medicine con scorte, note, scadenze e abbonamenti, lista della spesa.",
       "Chat con Stelvio anche con foto e vocali: capisce cosa chiede e salva da solo appuntamenti, promemoria, medicine e note. Funziona anche con Siri.",
@@ -105,13 +112,27 @@ if (!EPOCH) { EPOCH = randomBytes(8).toString("hex"); metaSet("epoch", EPOCH); }
 /* ---------------- impostazioni ---------------- */
 // impostazioni di ogni utente
 // suoni: sigla all'accesso, suoni dei tasti, risposte lette ad alta voce (solo ai vocali, sempre, mai), musica di sottofondo
-const DEF_SUONI = { sigla: true, tasti: true, voce: "vocali", musica: false };
-const DEF_IMP = { nome: "", tono: "lei", bollettino: ["08:00", "20:00"], avvisoEventi: 30, suoni: DEF_SUONI };
+const DEF_SUONI = { sigla: true, tasti: true, voce: "vocali", musica: true, timbro: "hud", tts: "onyx" };
+// abbonamenti personali: ordine di preferenza, Scorciatoie preparate, quelli finiti (fino a quando)
+const DA_ABB = ["chatgpt", "claude", "gemini", "copilot"];
+const NOME_ABB: Record<string, string> = { chatgpt: "ChatGPT", claude: "Claude", gemini: "Gemini", copilot: "Copilot" };
+const DEF_ABB = { ordine: ["chatgpt", "claude", "gemini", "copilot"], scorciatoie: { chatgpt: false, claude: false }, finiti: {} as Record<string, number> };
+function pulisciAbb(x: any, v: any = DEF_ABB) {
+  v = v || DEF_ABB;
+  const ordine: string[] = Array.isArray(x.ordine) ? [...new Set<string>(x.ordine.filter((s: any) => DA_ABB.includes(s)))] : [...(v.ordine || DEF_ABB.ordine)];
+  for (const d of DA_ABB) if (!ordine.includes(d)) ordine.push(d);
+  const sc = { chatgpt: typeof x.scorciatoie?.chatgpt === "boolean" ? x.scorciatoie.chatgpt : !!v.scorciatoie?.chatgpt, claude: typeof x.scorciatoie?.claude === "boolean" ? x.scorciatoie.claude : !!v.scorciatoie?.claude };
+  const src = x.finiti && typeof x.finiti === "object" ? x.finiti : v.finiti || {};
+  const finiti: Record<string, number> = {};
+  for (const d of DA_ABB) { const n = Number(src[d] || 0); if (n > Date.now()) finiti[d] = Math.min(n, Date.now() + 7 * DAY); }
+  return { ordine, scorciatoie: sc, finiti };
+}
+const DEF_IMP = { nome: "", tono: "lei", bollettino: ["08:00", "20:00"], avvisoEventi: 30, suoni: DEF_SUONI, abbonamenti: DEF_ABB };
 type Imp = typeof DEF_IMP;
 function imp(): Imp { return { ...DEF_IMP, ...jget(ukey("impostazioni"), {}) }; }
 const salvaImp = (i: Imp) => jset(ukey("impostazioni"), i);
 // impostazioni dell'AI, comuni (le decide l'amministratore: la chiave è una sola)
-const DEF_APP = { modello: "massimo", budget: 5, risparmio: true };
+const DEF_APP = { modello: "massimo", budget: 5, risparmio: true, primo: "claude" };
 function impApp(): typeof DEF_APP { return { ...DEF_APP, ...jget("impostazioni_app", {}) }; }
 const lei = () => imp().tono !== "tu";
 const T = (l: string, t: string) => (lei() ? l : t);
@@ -405,47 +426,101 @@ function spesaMese(m = mese()) {
   const r = db.query("SELECT COALESCE(SUM(usd),0) AS usd, COALESCE(SUM(richieste),0) AS n FROM spesa_ai WHERE giorno LIKE ?").get(m + "%") as any;
   return { usd: r.usd as number, n: r.n as number };
 }
-function registraCosto(model: string, u: any) {
-  if (!u) return 0;
-  const p = PREZZI[model] || PREZZI[String(model).replace(/-\d{8}$/, "")] || PREZZI["claude-opus-4-8"];
-  const i = u.input_tokens || 0, o = u.output_tokens || 0, cr = u.cache_read_input_tokens || 0, cw = u.cache_creation_input_tokens || 0;
-  const usd = (i * p[0] + o * p[1] + cr * p[2] + cw * p[3]) / 1e6;
+function salvaCosto(model: string, i: number, o: number, cr: number, cw: number, usd: number) {
   db.query(`INSERT INTO spesa_ai(giorno,modello,richieste,input,output,cache_r,cache_w,usd) VALUES(?,?,1,?,?,?,?,?)
     ON CONFLICT(giorno,modello) DO UPDATE SET richieste=richieste+1, input=input+excluded.input, output=output+excluded.output, cache_r=cache_r+excluded.cache_r, cache_w=cache_w+excluded.cache_w, usd=usd+excluded.usd`)
     .run(romeDay(), String(model), i, o, cr, cw, usd);
   const s = spesaMese(), b = impApp().budget;
-  if (b > 0 && s.usd >= b * 0.8 && once("budget80:" + mese())) avvisoAdmin("🦉 Budget AI all'80%", `Questo mese ho speso ${fmtUsd(s.usd)} su ${fmtUsd(b)}. Al raggiungimento del budget lavoro senza AI fino al mese prossimo (può alzarlo nelle Impostazioni).`, "/#impostazioni");
+  if (usd > 0 && b > 0 && s.usd >= b * 0.8 && once("budget80:" + mese())) avvisoAdmin("🦉 Budget AI all'80%", `Questo mese ho speso ${fmtUsd(s.usd)} su ${fmtUsd(b)}. Al raggiungimento del budget uso solo Gemini (gratis), se è collegato, fino al mese prossimo (il budget si alza nelle Impostazioni).`, "/#impostazioni");
   return usd;
+}
+function registraCosto(model: string, u: any) {
+  if (!u) return 0;
+  const p = PREZZI[model] || PREZZI[String(model).replace(/-\d{8}$/, "")] || PREZZI["claude-opus-4-8"];
+  const i = u.input_tokens || 0, o = u.output_tokens || 0, cr = u.cache_read_input_tokens || 0, cw = u.cache_creation_input_tokens || 0;
+  return salvaCosto(model, i, o, cr, cw, (i * p[0] + o * p[1] + cr * p[2] + cw * p[3]) / 1e6);
 }
 const fmtUsd = (n: number) => n.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: n < 0.1 ? 3 : 2 }) + " $";
 
+/* Tre "cervelli" in catena: se il primo si ferma (credito finito, chiave revocata, servizio occupato) risponde il successivo. */
+type Prov = "claude" | "openai" | "gemini";
+const PROVIDER: Prov[] = ["claude", "openai", "gemini"];
+const NOME_PROV: Record<Prov, string> = { claude: "Claude", openai: "ChatGPT", gemini: "Gemini" };
+const SITO_PROV: Record<Prov, string> = { claude: "console.anthropic.com", openai: "platform.openai.com", gemini: "aistudio.google.com" };
+const META_CHIAVE: Record<Prov, string> = { claude: "ai_key", openai: "ai_key_openai", gemini: "ai_key_gemini" };
+const OPENAI_BASE = (Bun.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, "");
+const GEMINI_BASE = (Bun.env.GEMINI_BASE_URL || "https://generativelanguage.googleapis.com/v1beta").replace(/\/+$/, "");
+const chiaveProv = (p: Prov) => metaGet(META_CHIAVE[p]) || (p === "claude" ? Bun.env.ANTHROPIC_API_KEY : p === "openai" ? Bun.env.OPENAI_API_KEY : Bun.env.GEMINI_API_KEY || Bun.env.GOOGLE_API_KEY) || "";
+const chiaveDaServer = (p: Prov) => !metaGet(META_CHIAVE[p]) && !!chiaveProv(p);
+function catena(): Prov[] {
+  const primo = impApp().primo as Prov;
+  const p0: Prov = PROVIDER.includes(primo) ? primo : "claude";
+  return [p0, ...PROVIDER.filter((p) => p !== p0)];
+}
+
 type StatoAI = "nessuna_chiave" | "ok" | "chiave_non_valida" | "credito_esaurito" | "limite_spesa" | "budget" | "occupato" | "errore";
 const STATI_AI: Record<string, string> = {
-  nessuna_chiave: "AI non collegata: aggiunga la chiave nelle Impostazioni.",
+  nessuna_chiave: "AI non collegata: aggiunga almeno una chiave (Claude, ChatGPT o Gemini gratis) nelle Impostazioni.",
   ok: "AI attiva.",
   chiave_non_valida: "La chiave AI non è valida o è stata revocata: ne crei una nuova su console.anthropic.com.",
   credito_esaurito: "Il credito AI è finito: lo ricarichi su console.anthropic.com (Billing).",
   limite_spesa: "È stato raggiunto il limite di spesa mensile impostato sulla Console Anthropic.",
-  budget: "Raggiunto il budget AI del mese impostato nell'app: lavoro senza AI fino al mese prossimo.",
+  budget: "Raggiunto il budget AI del mese impostato nell'app: le AI a pagamento si fermano fino al mese prossimo.",
   occupato: "Il servizio AI è momentaneamente occupato: riprovo tra poco.",
   errore: "Errore temporaneo dell'AI.",
 };
-function statoAI(): { stato: StatoAI; dal: number; dettaglio: string } {
-  if (!chiaveAI()) return { stato: "nessuna_chiave", dal: 0, dettaglio: "" };
-  const s = jget<any>("ai_stato", { stato: "ok", dal: 0, dettaglio: "" });
-  const b = impApp().budget;
-  if (b > 0 && spesaMese().usd >= b) return { stato: "budget", dal: s.dal, dettaglio: "" };
-  if (s.stato === "budget") return { stato: "ok", dal: s.dal, dettaglio: "" };
-  return s;
+function testoProv(p: Prov, st: StatoAI): string {
+  const n = NOME_PROV[p], sito = SITO_PROV[p];
+  switch (st) {
+    case "ok": return `${n} attivo.`;
+    case "nessuna_chiave": return `${n} non collegato.`;
+    case "chiave_non_valida": return `${n}: la chiave non è valida o è stata revocata (${sito}).`;
+    case "credito_esaurito": return `${n}: credito finito, si ricarica su ${sito}.`;
+    case "limite_spesa": return p === "gemini" ? `${n}: finito il limite gratuito di oggi.` : `${n}: raggiunto il limite di spesa impostato su ${sito}.`;
+    case "budget": return `${n}: raggiunto il budget del mese impostato nell'app.`;
+    case "occupato": return `${n}: momentaneamente occupato.`;
+    default: return `${n}: errore temporaneo.`;
+  }
 }
-function impostaStatoAI(stato: StatoAI, dettaglio = "") {
-  const prima = jget<any>("ai_stato", { stato: "ok" }).stato;
-  jset("ai_stato", { stato, dal: Date.now(), dettaglio: dettaglio.slice(0, 300) });
+const statoKey = (p: Prov) => (p === "claude" ? "ai_stato" : "ai_stato_" + p);
+// gli stati "gravi" si riprovano da soli dopo qualche ora (credito ricaricato, limite del giorno passato)
+const USABILE = (s: StatoAI, dal: number) => s === "ok" || s === "occupato" || s === "errore" || ((s === "credito_esaurito" || s === "limite_spesa") && Date.now() - dal > 3 * ORA);
+function statoProv(p: Prov): { stato: StatoAI; dal: number; dettaglio: string } {
+  if (!chiaveProv(p)) return { stato: "nessuna_chiave", dal: 0, dettaglio: "" };
+  if (p !== "gemini") { const b = impApp().budget; if (b > 0 && spesaMese().usd >= b) return { stato: "budget", dal: 0, dettaglio: "" }; }
+  const s = jget<any>(statoKey(p), { stato: "ok", dal: 0, dettaglio: "" });
+  return s.stato === "budget" ? { ...s, stato: "ok" } : s;
+}
+const provUsabile = (p: Prov) => { const s = statoProv(p); return !!chiaveProv(p) && USABILE(s.stato, s.dal); };
+// stato complessivo: "ok" se almeno un cervello può rispondere; "via" dice quale risponderà
+function statoAI(): { stato: StatoAI; dal: number; dettaglio: string; via: Prov | "" } {
+  const conChiave = catena().filter((p) => chiaveProv(p));
+  if (!conChiave.length) return { stato: "nessuna_chiave", dal: 0, dettaglio: "", via: "" };
+  for (const p of conChiave) if (provUsabile(p)) { const s = statoProv(p); return { stato: "ok", dal: s.dal, dettaglio: s.dettaglio, via: p }; }
+  return { ...statoProv(conChiave[0]), via: conChiave[0] };
+}
+function testoAI(admin: boolean): string {
+  const a = statoAI();
+  if (a.stato === "ok") return `AI attiva (${NOME_PROV[a.via as Prov] || "Claude"}).`;
+  if (a.stato === "nessuna_chiave") return admin ? STATI_AI.nessuna_chiave : STATI_AI_UTENTE.nessuna_chiave;
+  if (!admin) return STATI_AI_UTENTE[a.stato] || "L'AI non è disponibile al momento.";
+  return PROVIDER.filter((p) => chiaveProv(p)).map((p) => testoProv(p, statoProv(p).stato)).join(" ");
+}
+function impostaStatoProv(p: Prov, stato: StatoAI, dettaglio = "") {
+  const k = statoKey(p), prima = jget<any>(k, { stato: "ok" }).stato;
+  jset(k, { stato, dal: Date.now(), dettaglio: dettaglio.slice(0, 300) });
   const gravi = ["chiave_non_valida", "credito_esaurito", "limite_spesa"];
-  if (gravi.includes(stato) && once(`ai:${stato}:${romeDay()}`)) avvisoAdmin("⚠️ Abbonamento AI da controllare", STATI_AI[stato], "/#impostazioni");
-  if (stato === "ok" && gravi.includes(prima)) for (const a of utenti().filter((u) => u.admin)) messaggio("avviso", "✅ AI di nuovo attiva", "La chiave AI funziona di nuovo. Grazie!", a.id);
+  if (gravi.includes(stato) && once(`ai:${p}:${stato}:${romeDay()}`)) {
+    const altri = catena().filter((q) => q !== p && provUsabile(q)).map((q) => NOME_PROV[q]);
+    avvisoAdmin(`⚠️ ${NOME_PROV[p]} da controllare`, testoProv(p, stato) + (altri.length ? ` Intanto risponde ${altri.join(", poi ")}.` : " Nessun'altra AI è disponibile: lavoro con i comandi semplici."), "/#impostazioni");
+  }
+  if (stato === "ok" && gravi.includes(prima)) for (const a of utenti().filter((u) => u.admin)) messaggio("avviso", `✅ ${NOME_PROV[p]} di nuovo attivo`, `${NOME_PROV[p]} funziona di nuovo. Grazie!`, a.id);
 }
+const impostaStatoAI = (stato: StatoAI, dettaglio = "") => impostaStatoProv("claude", stato, dettaglio);
+class ErrProv extends Error { constructor(public stato: StatoAI, msg: string, public http = 0, public codice = "") { super(msg); } }
 function classifica(e: any): StatoAI {
+  if (e instanceof ErrProv) return e.stato;
+  if (e?.name === "TimeoutError" || e?.name === "AbortError") return "occupato";
   if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) return "chiave_non_valida";
   if (e instanceof Anthropic.PaymentRequiredError || e?.type === "billing_error") return "credito_esaurito";
   if (e instanceof Anthropic.RateLimitError) return e.errorCode === "enforced_spend_limit_reached" ? "limite_spesa" : "occupato";
@@ -460,8 +535,7 @@ function aiClient(key = chiaveAI()) {
 async function chiama(req: any, opts: { key?: string; modello?: string; ping?: boolean } = {}) {
   const key = opts.key || chiaveAI();
   if (!key) throw new NoAI("nessuna_chiave");
-  const st = statoAI().stato;
-  if (!opts.ping && !opts.key && st === "budget") throw new NoAI("budget");
+  if (!opts.ping && !opts.key && statoProv("claude").stato === "budget") throw new ErrProv("budget", "budget del mese raggiunto");
   const model = opts.modello || modelloAI();
   const client = aiClient(key);
   const body: any = { model, ...req };
@@ -502,6 +576,136 @@ async function pingAI(key?: string): Promise<{ ok: boolean; stato: StatoAI; erro
     return { ok: st === "occupato" || st === "errore", stato: st, errore: String(e?.message || "").slice(0, 200) };
   }
 }
+
+/* ---- ChatGPT (OpenAI) ---- */
+// dollari per milione di token: ingresso, uscita, ingresso in cache (modelli sconosciuti: stima prudente)
+const PREZZI_OAI: Record<string, number[]> = {
+  "gpt-5-mini": [0.25, 2, 0.025], "gpt-5-nano": [0.05, 0.4, 0.005], "gpt-5": [1.25, 10, 0.125],
+  "gpt-4.1-mini": [0.4, 1.6, 0.1], "gpt-4.1-nano": [0.1, 0.4, 0.025], "gpt-4o-mini": [0.15, 0.6, 0.075],
+};
+const prezzoOAI = (m: string) => PREZZI_OAI[m] || PREZZI_OAI[m.replace(/-\d{4}-\d{2}-\d{2}$/, "")] || (/nano/.test(m) ? [0.1, 0.8, 0.01] : /mini/.test(m) ? [0.5, 4, 0.05] : [2.5, 15, 0.25]);
+function erroreOAI(status: number, t: string) {
+  let j: any = {}; try { j = JSON.parse(t).error || {}; } catch {}
+  const code = String(j.code || j.type || "");
+  const st: StatoAI = status === 401 || status === 403 ? "chiave_non_valida" : status === 429 ? (code === "insufficient_quota" ? "credito_esaurito" : "occupato") : status >= 500 ? "occupato" : "errore";
+  return new ErrProv(st, `OpenAI ${status}: ${j.message || t}`.slice(0, 300), status, code);
+}
+async function oaiFetch(path: string, body?: any, key = chiaveProv("openai")) {
+  const r = await fetch(OPENAI_BASE + path, { method: body ? "POST" : "GET", headers: { Authorization: "Bearer " + key, ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(90_000) });
+  if (!r.ok) throw erroreOAI(r.status, await r.text());
+  return r;
+}
+function costoOAI(model: string, u: any) {
+  if (!u) return;
+  const p = prezzoOAI(model), cr = u.prompt_tokens_details?.cached_tokens || 0, i = Math.max(0, (u.prompt_tokens || 0) - cr), o = u.completion_tokens || 0;
+  salvaCosto(model, i, o, cr, 0, (i * p[0] + o * p[1] + cr * p[2]) / 1e6);
+}
+
+/* ---- Gemini (Google AI Studio: c'è un piano gratuito) ---- */
+function erroreGem(status: number, t: string, model = "") {
+  let j: any = {}; try { j = JSON.parse(t).error || {}; } catch {}
+  const msg = String(j.message || t);
+  let st: StatoAI = (status === 400 && /api.?key/i.test(msg)) || status === 401 || status === 403 ? "chiave_non_valida" : status === 429 ? (/per.?day|perday|daily/i.test(msg) ? "limite_spesa" : "occupato") : status >= 500 ? "occupato" : "errore";
+  // modello sparito o non incluso nel piano gratuito: si passa al prossimo modello
+  if (model && (status === 404 || /limit: ?0\b/.test(msg))) { escludiModello(model, 30 * DAY); st = "errore"; }
+  else if (model && st === "limite_spesa" && candidatiGemini().filter((m) => m !== model && !escluso(m)).length) { escludiModello(model, 12 * ORA); st = "errore"; }
+  return new ErrProv(st, `Gemini ${status}: ${msg}`.slice(0, 300), status, String(j.status || ""));
+}
+async function gemFetch(path: string, body?: any, key = chiaveProv("gemini"), model = "") {
+  const r = await fetch(GEMINI_BASE + path, { method: body ? "POST" : "GET", headers: { "x-goog-api-key": key, ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(90_000) });
+  if (!r.ok) throw erroreGem(r.status, await r.text(), model);
+  return r.json() as Promise<any>;
+}
+const escluso = (m: string) => (jget<Record<string, number>>("modelli_esclusi", {})[m] || 0) > Date.now();
+function escludiModello(m: string, per: number) { const e = jget<Record<string, number>>("modelli_esclusi", {}); e[m] = Date.now() + per; for (const k of Object.keys(e)) if (e[k] < Date.now()) delete e[k]; jset("modelli_esclusi", e); }
+const verNum = (s: string) => { const m = s.match(/(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; };
+function scegliOpenAI(ids: string[]): string {
+  const ok = ids.filter((i) => !escluso(i));
+  const mini = ok.filter((i) => /^gpt-\d+(?:\.\d+)?-mini$/.test(i)).sort((a, b) => verNum(b) - verNum(a));
+  if (mini.length) return mini[0];
+  if (ok.includes("gpt-4o-mini")) return "gpt-4o-mini";
+  return ok.find((i) => /^gpt-/.test(i) && !/(audio|realtime|search|transcribe|tts|image|instruct|codex)/.test(i)) || "gpt-5-mini";
+}
+// elenco dei modelli Gemini da provare in ordine: il Flash stabile più recente, poi il Flash-Lite (limiti gratuiti più larghi)
+function calcolaCandidatiGemini(models: any[]): string[] {
+  const nomi = models.filter((m) => (m.supportedGenerationMethods || []).includes("generateContent")).map((m) => String(m.name));
+  const ord = (re: RegExp) => nomi.filter((n) => re.test(n)).sort((a, b) => verNum(b) - verNum(a));
+  const out = [...ord(/^models\/gemini-\d+(?:\.\d+)?-flash$/).slice(0, 1), ...ord(/^models\/gemini-\d+(?:\.\d+)?-flash-lite$/).slice(0, 1), ...nomi.filter((n) => n === "models/gemini-flash-latest" || n === "models/gemini-flash-lite-latest")];
+  if (!out.length) out.push(...ord(/flash/).filter((n) => !/(image|tts|live|audio|thinking|exp|embedding)/.test(n)).slice(0, 2));
+  return [...new Set(out)];
+}
+const candidatiGemini = () => jget<string[]>("candidati_gemini", []);
+function modelloProv(p: Prov): string {
+  if (p === "claude") return modelloAI();
+  if (p === "openai") return Bun.env.OPENAI_MODEL || jget<any>("modello_openai", null)?.id || "gpt-5-mini";
+  const env = Bun.env.GEMINI_MODEL;
+  if (env) return env.startsWith("models/") ? env : "models/" + env;
+  return candidatiGemini().find((m) => !escluso(m)) || candidatiGemini()[0] || "models/gemini-flash-latest";
+}
+const nomeModello = (p: Prov) => modelloProv(p).replace(/^models\//, "");
+
+// Controllo di una chiave: elenca i modelli (gratis), sceglie il più adatto e fa una richiesta minuscola
+async function pingProv(p: Prov, key?: string): Promise<{ ok: boolean; stato: StatoAI; errore?: string }> {
+  if (p === "claude") return pingAI(key);
+  const k = key || chiaveProv(p);
+  if (!k) return { ok: false, stato: "nessuna_chiave" };
+  try {
+    if (p === "openai") {
+      const j: any = await (await oaiFetch("/models", undefined, k)).json();
+      const id = Bun.env.OPENAI_MODEL || scegliOpenAI((j.data || []).map((m: any) => String(m.id)));
+      try { await oaiFetch("/chat/completions", { model: id, messages: [{ role: "user", content: "ok" }], max_completion_tokens: 16 }, k); }
+      catch (e: any) { if (!(e instanceof ErrProv && e.http === 400)) throw e; }
+      jset("modello_openai", { id, ts: Date.now() });
+    } else {
+      const j: any = await gemFetch("/models?pageSize=200", undefined, k);
+      const cand = calcolaCandidatiGemini(j.models || []);
+      if (cand.length) jset("candidati_gemini", cand);
+      const m = modelloProv("gemini");
+      await gemFetch(`/${m}:generateContent`, { contents: [{ role: "user", parts: [{ text: "ok" }] }], generationConfig: { maxOutputTokens: 8 } }, k, m);
+    }
+    metaSet("ai_ping_" + p, String(Date.now()));
+    return { ok: true, stato: "ok" };
+  } catch (e: any) {
+    const st = classifica(e);
+    if (key) return { ok: false, stato: st, errore: String(e?.message || "").slice(0, 200) };
+    return { ok: st === "occupato" || st === "errore", stato: st, errore: String(e?.message || "").slice(0, 200) };
+  }
+}
+// Testo semplice senza strumenti (memoria, riassunti): prova i cervelli in catena
+async function chiediTesto(system: string, user: string, maxTok = 2000): Promise<string> {
+  let ultimo: any = null;
+  for (const p of catena()) {
+    if (!provUsabile(p)) continue;
+    try {
+      let t = "";
+      if (p === "claude") {
+        const res: any = await chiama({ max_tokens: maxTok, output_config: { effort: "low" }, system, messages: [{ role: "user", content: user }] });
+        if (res.stop_reason === "refusal") return "";
+        t = (res.content || []).filter((b: any) => b.type === "text").map((b: any) => b.text).join("\n");
+      } else if (p === "openai") {
+        const model = modelloProv("openai");
+        const j: any = await (await oaiFetch("/chat/completions", { model, messages: [{ role: "system", content: system }, { role: "user", content: user }], max_completion_tokens: maxTok * 2 })).json();
+        costoOAI(j.model || model, j.usage);
+        t = j.choices?.[0]?.message?.content || "";
+      } else {
+        const model = modelloProv("gemini");
+        const j = await gemFetch(`/${model}:generateContent`, { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { maxOutputTokens: maxTok * 2 } }, undefined, model);
+        salvaCosto(model.replace(/^models\//, ""), j.usageMetadata?.promptTokenCount || 0, j.usageMetadata?.candidatesTokenCount || 0, 0, 0, 0);
+        t = (j.candidates?.[0]?.content?.parts || []).filter((x: any) => x.text && !x.thought).map((x: any) => x.text).join("");
+      }
+      if (p !== "claude" && statoProv(p).stato !== "ok") impostaStatoProv(p, "ok");
+      return t.trim();
+    } catch (e: any) { ultimo = e; if (p !== "claude") impostaStatoProv(p, classifica(e), String(e?.message || "")); }
+  }
+  if (ultimo) throw ultimo;
+  return "";
+}
+
+/* ---- voce HUD di Stelvio (sintesi vocale OpenAI) ---- */
+const VOCI_TTS = ["onyx", "ash", "echo"];
+const ISTR_VOCE = "Voce maschile italiana di un maggiordomo digitale d'alta classe: calma, profonda, sicura e cordiale, con un'ironia appena accennata. Ritmo misurato e scorrevole, pronuncia nitida, nessuna enfasi teatrale. Suona come l'assistente di bordo di un'auto sportiva high-tech.";
+const cacheTTS = new Map<string, Uint8Array>();
+const voceHud = () => !!chiaveProv("openai") && provUsabile("openai");
 
 const SYS_BASE = `Sei Stelvio, il maggiordomo personale digitale ("Stelvio Concierge") dell'utente. Vivi in un'app sul suo iPhone e rispondi anche tramite Siri.
 
@@ -704,51 +908,148 @@ function storicoAI() {
   while (msgs.length && msgs[0].role !== "user") msgs.shift();
   return msgs;
 }
-async function conversaAI(testo: string, immagine?: { media: string; data: string }) {
-  const hist = storicoAI();
-  if (hist.length && hist[hist.length - 1].role === "user") hist.pop(); // il messaggio attuale è già stato salvato: lo rimetto sotto
-  const userContent: any = immagine
-    ? [{ type: "image", source: { type: "base64", media_type: immagine.media, data: immagine.data } }, { type: "text", text: testo || "Guarda questa foto e salva quello che serve." }]
+// Gemini non accetta oggetti senza proprietà: quei campi diventano testo JSON e qui tornano oggetti
+function riparaArgs(nome: string, a: any) {
+  const t = TOOLS.find((x) => x.name === nome);
+  const props = t?.input_schema?.properties || {};
+  const out = { ...(a || {}) };
+  for (const [k, s] of Object.entries<any>(props)) if (s?.type === "object" && !s.properties && typeof out[k] === "string") { try { out[k] = JSON.parse(out[k]); } catch { out[k] = {}; } }
+  return out;
+}
+function schemaGem(s: any): any {
+  if (!s || typeof s !== "object") return { type: "STRING" };
+  const d = s.description ? { description: s.description } : {};
+  if (s.type === "object") {
+    const props = s.properties && Object.keys(s.properties).length ? s.properties : null;
+    if (!props) return { type: "STRING", description: (s.description ? s.description + " " : "") + 'Oggetto JSON scritto come testo, per esempio {"ora":"10:00"}.' };
+    return { type: "OBJECT", properties: Object.fromEntries(Object.entries(props).map(([k, v]) => [k, schemaGem(v)])), ...(s.required?.length ? { required: s.required } : {}), ...d };
+  }
+  if (s.type === "array") return { type: "ARRAY", items: schemaGem(s.items || { type: "string" }), ...d };
+  const o: any = { type: String(s.type || "string").toUpperCase(), ...d };
+  if (Array.isArray(s.enum) && o.type === "STRING") { o.enum = s.enum.map(String); o.format = "enum"; }
+  return o;
+}
+const TOOLS_OAI = () => TOOLS.map((t) => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.input_schema } }));
+const TOOLS_GEM = () => [{ functionDeclarations: TOOLS.map((t) => ({ name: t.name, description: t.description, parameters: schemaGem(t.input_schema) })) }];
+const RIFIUTO = () => T("Mi scusi, su questo non posso aiutarla.", "Scusa, su questo non posso aiutarti.");
+const FINE = (azioni: string[]) => (azioni.length ? "Fatto: " + azioni.join("; ") : T("Ai suoi ordini.", "Ci sono."));
+const NON_RIUSCITO = (azioni: string[]) => (azioni.length ? "Fatto: " + azioni.join("; ") : T("Mi perdoni, non sono riuscito a completare la richiesta.", "Scusa, non sono riuscito a completare la richiesta."));
+const usaStrumento = (nome: string, inp: any, azioni: string[]) => { const r = strumento(nome, riparaArgs(nome, inp)); if (r.ok && r.fatto) azioni.push(r.fatto); return r; };
+type Img = { media: string; data: string } | undefined;
+
+async function giroClaude(sys: string, ctx: string, hist: any[], testo: string, img: Img, azioni: string[]) {
+  const userContent: any = img
+    ? [{ type: "image", source: { type: "base64", media_type: img.media, data: img.data } }, { type: "text", text: testo || "Guarda questa foto e salva quello che serve." }]
     : testo;
   const messages: any[] = [...hist, { role: "user", content: userContent }];
-  const system = [{ type: "text", text: systemStatico(), cache_control: { type: "ephemeral" } }, { type: "text", text: contesto() }];
-  const azioni: string[] = [];
+  const system = [{ type: "text", text: sys, cache_control: { type: "ephemeral" } }, { type: "text", text: ctx }];
   for (let giro = 0; giro < 6; giro++) {
     const res: any = await chiama({ max_tokens: 4096, system, tools: TOOLS, messages, output_config: { effort: "low" }, cache_control: { type: "ephemeral" } });
-    if (res.stop_reason === "refusal") return { testo: T("Mi scusi, su questo non posso aiutarla.", "Scusa, su questo non posso aiutarti."), azioni };
+    if (res.stop_reason === "refusal") return { testo: RIFIUTO(), azioni };
     const usi = (res.content || []).filter((b: any) => b.type === "tool_use");
     const testoRisp = (res.content || []).filter((b: any) => b.type === "text").map((b: any) => b.text).join("\n").trim();
-    if (res.stop_reason !== "tool_use" || !usi.length) {
-      return { testo: testoRisp || (azioni.length ? "Fatto: " + azioni.join("; ") : T("Ai suoi ordini.", "Ci sono.")), azioni };
-    }
+    if (res.stop_reason !== "tool_use" || !usi.length) return { testo: testoRisp || FINE(azioni), azioni };
     messages.push({ role: "assistant", content: res.content });
     const risultati: any[] = [];
     for (const u of usi) {
-      const r = strumento(u.name, u.input);
-      if (r.ok && r.fatto) azioni.push(r.fatto);
+      const r = usaStrumento(u.name, u.input, azioni);
       risultati.push({ type: "tool_result", tool_use_id: u.id, content: JSON.stringify(r.out), ...(r.ok ? {} : { is_error: true }) });
     }
     messages.push({ role: "user", content: risultati });
   }
-  return { testo: azioni.length ? "Fatto: " + azioni.join("; ") : T("Mi perdoni, non sono riuscito a completare la richiesta.", "Scusa, non sono riuscito a completare la richiesta."), azioni };
+  return { testo: NON_RIUSCITO(azioni), azioni };
+}
+
+async function giroOpenAI(sys: string, ctx: string, hist: any[], testo: string, img: Img, azioni: string[]) {
+  const model = modelloProv("openai");
+  const user: any = img ? [{ type: "text", text: testo || "Guarda questa foto e salva quello che serve." }, { type: "image_url", image_url: { url: `data:${img.media};base64,${img.data}` } }] : testo;
+  const messages: any[] = [{ role: "system", content: sys + "\n\n" + ctx }, ...hist, { role: "user", content: user }];
+  let extra: any = { reasoning_effort: "low" };
+  for (let giro = 0; giro < 6; giro++) {
+    let j: any;
+    try { j = await (await oaiFetch("/chat/completions", { model, messages, tools: TOOLS_OAI(), max_completion_tokens: 4000, ...extra })).json(); }
+    catch (e: any) {
+      // modelli che non accettano "reasoning_effort": si riprova senza
+      if (e instanceof ErrProv && e.http === 400 && extra.reasoning_effort) { extra = {}; j = await (await oaiFetch("/chat/completions", { model, messages, tools: TOOLS_OAI(), max_completion_tokens: 4000 })).json(); }
+      else throw e;
+    }
+    costoOAI(j.model || model, j.usage);
+    const msg = j.choices?.[0]?.message || {};
+    if (msg.refusal) return { testo: RIFIUTO(), azioni };
+    const calls = (msg.tool_calls || []).filter((c: any) => c.type === "function" || c.function);
+    if (!calls.length) return { testo: String(msg.content || "").trim() || FINE(azioni), azioni };
+    messages.push({ role: "assistant", content: msg.content || null, tool_calls: calls });
+    for (const c of calls) {
+      let inp: any = {}; try { inp = JSON.parse(c.function?.arguments || "{}"); } catch {}
+      const r = usaStrumento(String(c.function?.name || ""), inp, azioni);
+      messages.push({ role: "tool", tool_call_id: c.id, content: JSON.stringify(r.out) });
+    }
+  }
+  return { testo: NON_RIUSCITO(azioni), azioni };
+}
+
+async function giroGemini(sys: string, ctx: string, hist: any[], testo: string, img: Img, azioni: string[]) {
+  const model = modelloProv("gemini");
+  const contents: any[] = hist.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: String(m.content) }] }));
+  const parts: any[] = [];
+  if (img) parts.push({ inlineData: { mimeType: img.media, data: img.data } });
+  parts.push({ text: testo || "Guarda questa foto e salva quello che serve." });
+  contents.push({ role: "user", parts });
+  for (let giro = 0; giro < 6; giro++) {
+    const j = await gemFetch(`/${model}:generateContent`, { systemInstruction: { parts: [{ text: sys + "\n\n" + ctx }] }, contents, tools: TOOLS_GEM(), generationConfig: { maxOutputTokens: 8192 } }, undefined, model);
+    salvaCosto(model.replace(/^models\//, ""), j.usageMetadata?.promptTokenCount || 0, j.usageMetadata?.candidatesTokenCount || 0, 0, 0, 0);
+    const cand = j.candidates?.[0];
+    if (!cand) { if (j.promptFeedback?.blockReason) return { testo: RIFIUTO(), azioni }; throw new ErrProv("errore", "Gemini: risposta vuota"); }
+    if (cand.finishReason === "SAFETY" || cand.finishReason === "PROHIBITED_CONTENT") return { testo: RIFIUTO(), azioni };
+    const ps: any[] = cand.content?.parts || [];
+    const calls = ps.filter((x) => x.functionCall);
+    const txt = ps.filter((x) => x.text && !x.thought).map((x) => x.text).join("").trim();
+    if (!calls.length) return { testo: txt || FINE(azioni), azioni };
+    contents.push(cand.content); // così restano le "firme" del ragionamento che Gemini vuole indietro
+    const risposte = calls.map((x) => {
+      const fc = x.functionCall, r = usaStrumento(String(fc.name), fc.args || {}, azioni);
+      return { functionResponse: { ...(fc.id ? { id: fc.id } : {}), name: fc.name, response: r.ok ? { risultato: r.out } : { errore: r.out } } };
+    });
+    contents.push({ role: "user", parts: risposte });
+  }
+  return { testo: NON_RIUSCITO(azioni), azioni };
+}
+
+// Prova i cervelli in ordine. Se uno si ferma a metà dopo aver già salvato qualcosa, non si ricomincia (niente doppioni).
+async function conversaAI(testo: string, immagine?: { media: string; data: string }): Promise<{ testo: string; azioni: string[]; via: Prov }> {
+  const hist = storicoAI();
+  if (hist.length && hist[hist.length - 1].role === "user") hist.pop(); // il messaggio attuale è già stato salvato: lo rimetto sotto
+  const sys = systemStatico(), ctx = contesto();
+  let ultimo: any = null;
+  for (const p of catena()) {
+    if (!provUsabile(p)) continue;
+    const azioni: string[] = [];
+    try {
+      const r = p === "claude" ? await giroClaude(sys, ctx, hist, testo, immagine, azioni) : p === "openai" ? await giroOpenAI(sys, ctx, hist, testo, immagine, azioni) : await giroGemini(sys, ctx, hist, testo, immagine, azioni);
+      if (p !== "claude" && statoProv(p).stato !== "ok") impostaStatoProv(p, "ok");
+      return { ...r, via: p };
+    } catch (e: any) {
+      ultimo = e;
+      const st = classifica(e);
+      if (p !== "claude") impostaStatoProv(p, st, String(e?.message || ""));
+      console.warn(`AI ${p} non disponibile:`, st, String(e?.message || "").slice(0, 200));
+      if (azioni.length) return { testo: "Fatto: " + azioni.join("; "), azioni, via: p };
+    }
+  }
+  throw ultimo || new NoAI("nessuna_chiave");
 }
 
 // Ogni 12 ore: Stelvio rilegge le ultime conversazioni e aggiorna la sua memoria (una sola richiesta, e solo se c'è qualcosa di nuovo)
 async function aggiornaMemoria(): Promise<string> {
   const ultimo = Number(metaGet(ukey("memoria_chat")) || 0);
   const rows = db.query("SELECT id, ruolo, testo FROM chat WHERE uid=? AND id>? ORDER BY id LIMIT 80").all(UID(), ultimo) as any[];
-  if (rows.length < 2 || !chiaveAI() || statoAI().stato !== "ok") return "";
+  if (rows.length < 2 || statoAI().stato !== "ok") return "";
   const attuale = metaGet(ukey("memoria")) || "(vuota)";
   const conv = rows.map((r) => `[${r.ruolo === "utente" ? "utente" : "Stelvio"}] ${String(r.testo).slice(0, 600)}`).join("\n");
   try {
-    const res: any = await chiama({
-      max_tokens: 2000, output_config: { effort: "low" },
-      system: "Aggiorni la memoria di Stelvio, maggiordomo digitale. Ricevi la memoria attuale e le ultime conversazioni. Scrivi la nuova memoria completa: solo fatti utili e stabili sull'utente (preferenze, abitudini, persone e luoghi ricorrenti, come preferisce essere aiutato). Non copiare appuntamenti o promemoria singoli (sono già salvati), niente dati sanitari oltre ai nomi delle medicine che l'utente gestisce, niente password, codici o numeri di carte. Al massimo 15 righe brevi in italiano, ognuna che inizia con un trattino. Se non c'è nulla di nuovo, riscrivi identica la memoria attuale. Rispondi solo con la memoria.",
-      messages: [{ role: "user", content: `Memoria attuale:\n${attuale}\n\nConversazioni recenti:\n${conv}` }],
-    });
-    const nuova = (res.content || []).filter((b: any) => b.type === "text").map((b: any) => b.text).join("\n").trim().slice(0, 2000);
+    const nuova = (await chiediTesto("Aggiorni la memoria di Stelvio, maggiordomo digitale. Ricevi la memoria attuale e le ultime conversazioni. Scrivi la nuova memoria completa: solo fatti utili e stabili sull'utente (preferenze, abitudini, persone e luoghi ricorrenti, come preferisce essere aiutato). Non copiare appuntamenti o promemoria singoli (sono già salvati), niente dati sanitari oltre ai nomi delle medicine che l'utente gestisce, niente password, codici o numeri di carte. Al massimo 15 righe brevi in italiano, ognuna che inizia con un trattino. Se non c'è nulla di nuovo, riscrivi identica la memoria attuale. Rispondi solo con la memoria.", `Memoria attuale:\n${attuale}\n\nConversazioni recenti:\n${conv}`)).slice(0, 2000);
     metaSet(ukey("memoria_chat"), String(rows[rows.length - 1].id));
-    if (nuova && res.stop_reason !== "refusal" && nuova !== metaGet(ukey("memoria"))) {
+    if (nuova && nuova !== metaGet(ukey("memoria"))) {
       const prima = new Set((metaGet(ukey("memoria")) || "").split("\n").map((s) => s.trim()));
       const nuoveRighe = nuova.split("\n").filter((s: string) => s.trim() && !prima.has(s.trim())).length;
       metaSet(ukey("memoria"), nuova);
@@ -976,12 +1277,11 @@ function comandoLocale(testo: string, aiDisponibile: boolean): { testo: string; 
 async function rispondi(testo: string, immagine: { media: string; data: string } | undefined, fonte: string) {
   testo = text(testo, 2000);
   db.query("INSERT INTO chat(uid,ts,ruolo,testo,info) VALUES(?,?,?,?,?)").run(UID(), Date.now(), "utente", testo + (immagine ? " 📷" : ""), JSON.stringify({ fonte }));
-  const st = statoAI().stato;
-  const aiOk = !!chiaveAI() && !["chiave_non_valida", "credito_esaurito", "limite_spesa", "budget"].includes(st);
+  const aiOk = statoAI().stato === "ok";
   let r: { testo: string; azioni: string[] } | null = null, via = "locale";
   if (!immagine) r = comandoLocale(testo, aiOk);
   if (!r && aiOk) {
-    try { r = await conversaAI(testo, immagine); via = "ai"; }
+    try { const c = await conversaAI(testo, immagine); r = c; via = c.via; }
     catch (e: any) {
       const s = e instanceof NoAI ? e.message : classifica(e);
       console.warn("AI non disponibile:", s, String(e?.message || "").slice(0, 200));
@@ -994,7 +1294,7 @@ async function rispondi(testo: string, immagine: { media: string; data: string }
       const motivo = via.startsWith("ripiego:") ? testoStatoAI(via.slice(8)) : "";
       const domanda = /\?\s*$/.test(testo) || /^(?:che|cosa|come|quando|dove|perche|chi|quant[oiae]|qual[ei]?|mi sai|sai |puoi dirmi|mi dici|dimmi)\b/.test(fold(testo).replace(/^(?:ehi |ciao |ok )?stelvio[,:!]?\s*/, ""));
       if (domanda) {
-        r = { testo: (motivo ? motivo + " " : chiaveAI() ? "" : T("Per rispondere a domande libere mi serve l'AI (si collega nelle Impostazioni). ", "Per rispondere a domande libere mi serve l'AI (si collega nelle Impostazioni). ")) + T("Intanto posso dirle cosa ha in agenda, le medicine, le scadenze e la spesa, o ricordarle qualcosa: per esempio «ricordami di chiamare Marco domani alle 10».", "Intanto posso dirti cosa hai in agenda, le medicine, le scadenze e la spesa, o ricordarti qualcosa: per esempio «ricordami di chiamare Marco domani alle 10»."), azioni: [] };
+        r = { testo: (motivo ? motivo + " " : statoAI().stato !== "nessuna_chiave" ? "" : T("Per rispondere a domande libere mi serve l'AI (si collega nelle Impostazioni). ", "Per rispondere a domande libere mi serve l'AI (si collega nelle Impostazioni). ")) + T("Intanto posso dirle cosa ha in agenda, le medicine, le scadenze e la spesa, o ricordarle qualcosa: per esempio «ricordami di chiamare Marco domani alle 10».", "Intanto posso dirti cosa hai in agenda, le medicine, le scadenze e la spesa, o ricordarti qualcosa: per esempio «ricordami di chiamare Marco domani alle 10»."), azioni: [] };
       } else {
         const q = estraiQuando(testo);
         const it = salvaPromemoria(q, q.resto || testo);
@@ -1122,7 +1422,7 @@ function bollettino(tipo: "mattina" | "sera" | "manuale", extra: string[] = []) 
   const sp = all("spesa").filter((x) => !x.data.fatto).length;
   if (sp) righe.push(`🛒 Spesa: ${sp} ${sp === 1 ? "cosa" : "cose"} in lista`);
   const ai = statoAI(), sm = spesaMese(), b = impApp().budget;
-  const statoTxt = ai.stato === "ok" ? (io()?.admin ? `AI attiva (${impApp().modello === "economico" ? "Economico" : "Massimo"}), spesa del mese ${fmtUsd(sm.usd)}${b > 0 ? " su " + fmtUsd(b) : ""}` : "AI attiva") : STATI_AI[ai.stato];
+  const statoTxt = ai.stato === "ok" ? (io()?.admin ? `AI attiva (${NOME_PROV[ai.via as Prov] || "Claude"}), spesa del mese ${fmtUsd(sm.usd)}${b > 0 ? " su " + fmtUsd(b) : ""}` : "AI attiva") : testoAI(!!io()?.admin);
   righe.push("", `⚙️ ${[...extra, statoTxt].join(". ")}.`.replace(/\.\./g, "."));
   const titolo = tipo === "manuale" ? `Il punto delle ${hm}` : `Bollettino delle ${hm}`;
   const testo = `${saluto}${nome ? ", " + nome : ""}. ${sera ? "Ecco come si presenta domani." : "Ecco la giornata."}\n\n${righe.join("\n")}`;
@@ -1159,10 +1459,11 @@ async function manutenzioneGlobale(): Promise<string[]> {
     }
     fatti.unshift(`Dati ottimizzati in ${Math.max(1, Math.round(performance.now() - t0))} ms`);
     // controllo dell'abbonamento AI (credito)
-    if (chiaveAI()) {
-      const p = await pingAI();
-      if (!p.ok) impostaStatoAI(p.stato, p.errore || "");
-      else if (p.stato === "ok" && jget<any>("ai_stato", { stato: "ok" }).stato !== "ok") impostaStatoAI("ok");
+    for (const pr of PROVIDER) {
+      if (!chiaveProv(pr)) continue;
+      const p = await pingProv(pr);
+      if (!p.ok) impostaStatoProv(pr, p.stato, p.errore || "");
+      else if (p.stato === "ok" && jget<any>(statoKey(pr), { stato: "ok" }).stato !== "ok") impostaStatoProv(pr, "ok");
     }
   } catch (e: any) { console.error("Manutenzione", e); }
   jset("manutenzione", { ts: Date.now(), fatti });
@@ -1181,7 +1482,7 @@ async function manutenzioneUtente(): Promise<string[]> {
     // promemoria ripetuti rimasti indietro: passano alla prossima volta
     for (const r of all("promemoria")) if (!r.data.fatto && r.data.ripeti !== "no" && r.data.data && r.data.data < t) { let n = r.data.data; while (n < t) n = nextDate(n, r.data.ripeti); put("promemoria", r.id, { ...r.data, data: n }); }
     // Stelvio rilegge le ultime conversazioni e aggiorna la memoria (con l'AI attiva)
-    if (chiaveAI()) { const mem = await aggiornaMemoria(); if (mem) fatti.push(maiusc(mem)); }
+    if (statoAI().stato === "ok") { const mem = await aggiornaMemoria(); if (mem) fatti.push(maiusc(mem)); }
   } catch (e: any) { console.error("Manutenzione utente", e); }
   return fatti;
 }
@@ -1393,7 +1694,7 @@ const plain = (s: string, status = 200) => new Response(s, { status, headers: { 
 function file(path: string, cache: string) { return new Response(Bun.file(path), { headers: { ...SEC, "Content-Type": TYPES[extname(path).toLowerCase()] || "application/octet-stream", "Cache-Control": cache } }); }
 const pubItem = (i: Item) => ({ id: i.id, kind: i.kind, data: i.data, seq: i.seq, del: i.del, created: i.created, updated: i.updated });
 
-const testoStatoAI = (st: string) => (!io()?.admin && STATI_AI_UTENTE[st]) || STATI_AI[st] || "";
+const testoStatoAI = (st: string) => (st === "ok" ? "" : testoAI(!!io()?.admin));
 const STATI_AI_UTENTE: Record<string, string> = {
   nessuna_chiave: "AI non collegata: la collega chi gestisce Stelvio (amministratore).",
   chiave_non_valida: "L'AI non è disponibile: avvisi chi gestisce Stelvio.",
@@ -1404,10 +1705,11 @@ function statoApp() {
   const ai = statoAI(), sm = spesaMese(), a = impApp(), u = io();
   const nonLetti = (db.query("SELECT COUNT(*) AS n FROM messaggi WHERE uid=? AND letto=0").get(u.id) as any).n;
   return {
-    ai: { stato: ai.stato, testo: testoStatoAI(ai.stato), modello: a.modello, spesa: u.admin ? Math.round(sm.usd * 10000) / 10000 : null, richieste: u.admin ? sm.n : null, budget: u.admin ? a.budget : null },
+    ai: { stato: ai.stato, testo: testoAI(!!u.admin), via: ai.via, primo: catena()[0], prov: PROVIDER.map((p) => ({ id: p, nome: NOME_PROV[p], chiave: !!chiaveProv(p), stato: statoProv(p).stato })), voceHud: voceHud(), modello: a.modello, spesa: u.admin ? Math.round(sm.usd * 10000) / 10000 : null, richieste: u.admin ? sm.n : null, budget: u.admin ? a.budget : null },
     impostazioni: { ...imp(), ...a }, nonLetti, versione: APP_LABEL, build: VERSION,
     push: (db.query("SELECT COUNT(*) AS n FROM push WHERE uid=?").get(u.id) as any).n,
     utente: { nome: u.utente, admin: !!u.admin }, vocali: vocaliAttivi(),
+    chat: ((db.query("SELECT MAX(id) AS n FROM chat WHERE uid=?").get(u.id) as any).n || 0),
   };
 }
 const bad = (e: any) => { if (e instanceof Bad) return json({ error: e.message }, 400); throw e; };
@@ -1609,6 +1911,8 @@ async function apiUtente(req: Request, url: URL, s: { h: string; uid: string; ut
       ...statoApp(),
       siriUrl: `${base}/api/siri?k=${t.siri}`, calUrl: `${base.replace(/^https?:/, "webcal:")}/cal/${t.cal}.ics`, calHttps: `${base}/cal/${t.cal}.ics`,
       chiave: !!chiaveAI(), chiaveDaServer: admin && !metaGet("ai_key") && !!Bun.env.ANTHROPIC_API_KEY, chiaveFine: admin && chiaveAI() ? chiaveAI().slice(-4) : "",
+      esternoUrl: `${base}/api/esterno?k=${t.siri}`,
+      provDettaglio: admin ? PROVIDER.map((p) => { const s = statoProv(p); return { id: p, nome: NOME_PROV[p], chiave: !!chiaveProv(p), daServer: chiaveDaServer(p), fine: chiaveProv(p) ? chiaveProv(p).slice(-4) : "", stato: s.stato, testo: testoProv(p, s.stato), modello: chiaveProv(p) ? nomeModello(p) : "", ping: Number(metaGet(p === "claude" ? "ai_ping" : "ai_ping_" + p) || 0), dettaglio: s.dettaglio || "" }; }) : [],
       aiDettaglio: admin ? ai.dettaglio || "" : "", ultimo400: admin ? metaGet("ai_ultimo_400") || "" : "", ultimoPing: Number(metaGet("ai_ping") || 0),
       memoria: metaGet(ukey("memoria")) || "", changelog: CHANGELOG, avviato: STARTED,
       dispositivi: (db.query("SELECT COUNT(*) AS n FROM sessions WHERE uid=?").get(uid) as any).n, maxDispositivi: MAX_DISPOSITIVI,
@@ -1622,12 +1926,14 @@ async function apiUtente(req: Request, url: URL, s: { h: string; uid: string; ut
       if (b.tono === "lei" || b.tono === "tu") i.tono = b.tono;
       if (Array.isArray(b.bollettino)) { const h = [...new Set(b.bollettino.filter(Boolean).map(vTime))].sort().slice(0, 4) as string[]; if (!h.length) return json({ error: "Serve almeno un orario per il bollettino" }, 400); i.bollettino = h; }
       if (b.avvisoEventi !== undefined) { const n = numOrNull(b.avvisoEventi, 0, 1440); if (n != null) i.avvisoEventi = Math.round(n); }
-      if (b.suoni && typeof b.suoni === "object") { const x = b.suoni, v = i.suoni || DEF_SUONI; i.suoni = { sigla: typeof x.sigla === "boolean" ? x.sigla : v.sigla, tasti: typeof x.tasti === "boolean" ? x.tasti : v.tasti, voce: ["vocali", "sempre", "mai"].includes(x.voce) ? x.voce : v.voce, musica: typeof x.musica === "boolean" ? x.musica : v.musica }; }
-      const app = b.modello !== undefined || b.budget !== undefined || b.risparmio !== undefined;
+      if (b.suoni && typeof b.suoni === "object") { const x = b.suoni, v = i.suoni || DEF_SUONI; i.suoni = { sigla: typeof x.sigla === "boolean" ? x.sigla : v.sigla, tasti: typeof x.tasti === "boolean" ? x.tasti : v.tasti, voce: ["vocali", "sempre", "mai"].includes(x.voce) ? x.voce : v.voce, musica: typeof x.musica === "boolean" ? x.musica : v.musica, timbro: ["hud", "iphone"].includes(x.timbro) ? x.timbro : v.timbro || "hud", tts: VOCI_TTS.includes(x.tts) ? x.tts : v.tts || "onyx" }; }
+      if (b.abbonamenti && typeof b.abbonamenti === "object") i.abbonamenti = pulisciAbb(b.abbonamenti, i.abbonamenti);
+      const app = b.modello !== undefined || b.budget !== undefined || b.risparmio !== undefined || b.primo !== undefined;
       if (app && !admin) return soloAdmin();
       if (b.modello === "massimo" || b.modello === "economico") a.modello = b.modello;
       if (b.budget !== undefined) { const n = numOrNull(b.budget, 0, 1000); if (n == null) return json({ error: "Budget non valido" }, 400); a.budget = n; }
       if (typeof b.risparmio === "boolean") a.risparmio = b.risparmio;
+      if (PROVIDER.includes(b.primo)) a.primo = b.primo;
       if (app) jset("impostazioni_app", a);
     } catch (e: any) { return bad(e); }
     salvaImp(i);
@@ -1636,21 +1942,72 @@ async function apiUtente(req: Request, url: URL, s: { h: string; uid: string; ut
   if (p === "/api/ai/chiave" && m === "POST") {
     if (!admin) return soloAdmin();
     const b = await body();
+    const pr: Prov = PROVIDER.includes(b.prov) ? b.prov : "claude";
     const k = String(b.chiave || "").trim();
-    if (!k) { metaDel("ai_key"); metaDel("ai_stato"); return json({ ok: true, stato: statoApp() }); }
-    if (!/^sk-ant-[A-Za-z0-9_\-]{20,300}$/.test(k)) return json({ error: "La chiave deve iniziare con sk-ant-: la copi da console.anthropic.com → API Keys" }, 400);
+    if (!k) { metaDel(META_CHIAVE[pr]); metaDel(statoKey(pr)); return json({ ok: true, stato: statoApp() }); }
+    const RE: Record<Prov, [RegExp, string]> = {
+      claude: [/^sk-ant-[A-Za-z0-9_\-]{20,300}$/, "La chiave di Claude inizia con sk-ant-: la copi da console.anthropic.com → API Keys"],
+      openai: [/^sk-[A-Za-z0-9_\-]{20,300}$/, "La chiave di ChatGPT inizia con sk-: la copi da platform.openai.com → API keys"],
+      gemini: [/^[A-Za-z0-9_.\-]{30,160}$/, "La chiave di Gemini si copia da aistudio.google.com → Get API key"],
+    };
+    if (!RE[pr][0].test(k)) return json({ error: RE[pr][1] }, 400);
     if (!rateOk("chiave", 10, 15 * MIN)) return json({ error: "Troppi tentativi: riprovi tra poco" }, 429);
-    const p2 = await pingAI(k);
-    if (!p2.ok && p2.stato !== "occupato" && p2.stato !== "errore") return json({ error: STATI_AI[p2.stato] || "La chiave non funziona" }, 400);
-    metaSet("ai_key", k); jset("ai_stato", { stato: "ok", dal: Date.now(), dettaglio: "" });
+    const p2 = await pingProv(pr, k);
+    if (!p2.ok && p2.stato !== "occupato" && p2.stato !== "errore") return json({ error: testoProv(pr, p2.stato) }, 400);
+    metaSet(META_CHIAVE[pr], k); jset(statoKey(pr), { stato: "ok", dal: Date.now(), dettaglio: "" });
     return json({ ok: true, verificata: p2.ok, stato: statoApp() });
   }
   if (p === "/api/ai/prova" && m === "POST") {
     if (!admin) return soloAdmin();
     if (!rateOk("prova", 10, 15 * MIN)) return json({ error: "Troppi tentativi: riprovi tra poco" }, 429);
-    const r = await pingAI();
-    if (r.ok) impostaStatoAI("ok"); else if (r.stato !== "nessuna_chiave") impostaStatoAI(r.stato, r.errore || "");
-    return json({ ok: r.ok, testo: r.ok ? "La chiave funziona e il credito c'è." : STATI_AI[r.stato] || "Non funziona", stato: statoApp() });
+    const b = await body();
+    const lista: Prov[] = PROVIDER.includes(b.prov) ? [b.prov] : PROVIDER.filter((x) => chiaveProv(x));
+    if (!lista.length) return json({ ok: false, testo: STATI_AI.nessuna_chiave, stato: statoApp() });
+    const esiti: string[] = []; let tutti = true;
+    for (const pr of lista) {
+      const r = await pingProv(pr);
+      if (r.ok) impostaStatoProv(pr, "ok"); else if (r.stato !== "nessuna_chiave") impostaStatoProv(pr, r.stato, r.errore || "");
+      tutti = tutti && r.ok;
+      esiti.push(r.ok ? `${NOME_PROV[pr]} funziona ✓` : testoProv(pr, r.stato));
+    }
+    return json({ ok: tutti, testo: esiti.join(" "), stato: statoApp() });
+  }
+  // voce HUD: la sintesi vocale di OpenAI (circa 1,5 centesimi al minuto di voce); se non c'è si usa la voce dell'iPhone
+  if (p === "/api/tts" && m === "POST") {
+    if (!chiaveProv("openai")) return json({ error: "La voce HUD usa ChatGPT (OpenAI): serve la sua chiave nelle Impostazioni." }, 409);
+    if (!provUsabile("openai")) return json({ error: testoProv("openai", statoProv("openai").stato) }, 409);
+    if (!rateOk("tts:" + uid, 120, 60 * MIN)) return json({ error: "Troppe letture in poco tempo" }, 429);
+    const b = await body();
+    const t = perVoce(text(b.testo, 1500)).slice(0, 900);
+    if (!t) return json({ error: "Niente da leggere" }, 400);
+    const pv = imp().suoni as any;
+    const voce = VOCI_TTS.includes(b.voce) ? b.voce : VOCI_TTS.includes(pv?.tts) ? pv.tts : "onyx";
+    const ck = voce + "|" + t;
+    let audio = cacheTTS.get(ck);
+    if (!audio) {
+      const model = Bun.env.OPENAI_TTS_MODEL || "gpt-4o-mini-tts";
+      const r = await fetch(OPENAI_BASE + "/audio/speech", { method: "POST", headers: { Authorization: "Bearer " + chiaveProv("openai"), "Content-Type": "application/json" }, body: JSON.stringify({ model, voice: voce, input: t, ...(model.startsWith("gpt") ? { instructions: ISTR_VOCE } : {}), response_format: "mp3" }), signal: AbortSignal.timeout(60_000) });
+      if (!r.ok) {
+        const e = erroreOAI(r.status, await r.text());
+        console.warn("TTS:", e.message);
+        if (e.stato === "chiave_non_valida" || e.stato === "credito_esaurito") impostaStatoProv("openai", e.stato, e.message);
+        return json({ error: "Voce HUD non disponibile in questo momento: uso la voce dell'iPhone." }, 502);
+      }
+      audio = new Uint8Array(await r.arrayBuffer());
+      salvaCosto(model, t.length, 0, 0, 0, t.length * 15e-6);
+      cacheTTS.set(ck, audio);
+      if (cacheTTS.size > 60) cacheTTS.delete(cacheTTS.keys().next().value as string);
+    }
+    return new Response(audio, { headers: { ...NOSTORE, "Content-Type": "audio/mpeg" } });
+  }
+  // domanda mandata a un abbonamento (ChatGPT, Claude, Gemini, Copilot): resta nella chat di Stelvio
+  if (p === "/api/esterno/domanda" && m === "POST") {
+    const b = await body();
+    const da = DA_ABB.includes(b.da) ? b.da : "chatgpt";
+    const t = text(b.testo, 2000);
+    if (!t) return json({ error: "Scriva prima la domanda" }, 400);
+    db.query("INSERT INTO chat(uid,ts,ruolo,testo,info) VALUES(?,?,?,?,?)").run(uid, Date.now(), "utente", t, JSON.stringify({ fonte: "abbonamento", da }));
+    return json({ ok: true });
   }
   if (p === "/api/memoria" && m === "POST") {
     const b = await body();
@@ -1758,6 +2115,32 @@ async function siri(req: Request, url: URL, srv: any) {
   });
 }
 
+/* ---------------- abbonamenti: le risposte di ChatGPT e Claude arrivano dalle Scorciatoie dell'iPhone ---------------- */
+async function esterno(req: Request, url: URL, srv: any) {
+  const k = url.searchParams.get("k") || (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  const ip = clientIp(req, srv);
+  if (blocked("siri:" + ip, 10)) return plain("Troppi tentativi. Riprovi più tardi.", 429);
+  const u = /^[A-Za-z0-9_\-]{10,64}$/.test(k) ? utenteDaToken("siri", k) : null;
+  if (!u || !u.pin) { failed("siri:" + ip); return plain("Indirizzo non valido: apra Stelvio, Altro, Abbonamenti, e copi di nuovo l'indirizzo.", 401); }
+  if (req.method !== "POST") return plain("Serve il metodo POST.", 405);
+  if (!rateOk("esterno:" + u.id, 60, 10 * MIN)) return plain("Troppe risposte in poco tempo.", 429);
+  let t = "", dom = "", da = String(url.searchParams.get("da") || "").toLowerCase();
+  const ct = req.headers.get("content-type") || "";
+  try {
+    if (ct.includes("json")) { const b: any = await req.json(); t = String(b?.testo ?? b?.risposta ?? b?.text ?? b?.t ?? ""); dom = String(b?.domanda ?? ""); if (b?.da) da = String(b.da).toLowerCase(); }
+    else if (ct.includes("form")) { const f = await req.formData(); t = String(f.get("testo") || f.get("risposta") || f.get("text") || ""); dom = String(f.get("domanda") || ""); if (f.get("da")) da = String(f.get("da")).toLowerCase(); }
+    else t = await req.text();
+  } catch {}
+  if (!DA_ABB.includes(da)) da = "chatgpt";
+  t = text(t, 8000);
+  if (!t) return plain("Nessuna risposta ricevuta.", 400);
+  return conUtente(u.id, () => {
+    if (dom.trim()) db.query("INSERT INTO chat(uid,ts,ruolo,testo,info) VALUES(?,?,?,?,?)").run(u.id, Date.now(), "utente", text(dom, 2000), JSON.stringify({ fonte: "abbonamento", da }));
+    db.query("INSERT INTO chat(uid,ts,ruolo,testo,info) VALUES(?,?,?,?,?)").run(u.id, Date.now(), "stelvio", t, JSON.stringify({ fonte: "abbonamento", via: "abbonamento", da }));
+    return plain(`Ricevuto: la risposta di ${NOME_ABB[da]} è in Stelvio.`);
+  });
+}
+
 /* ---------------- server ---------------- */
 const server = Bun.serve({
   port: PORT,
@@ -1769,6 +2152,7 @@ const server = Bun.serve({
       if (p === "/health") return json({ ok: true, versione: APP_LABEL, build: VERSION, avviato: new Date(STARTED).toISOString() });
       if (p === "/version.json") return json({ version: VERSION, label: APP_LABEL });
       if (p === "/api/siri") return await siri(req, url, srv);
+      if (p === "/api/esterno") return await esterno(req, url, srv);
       if (p.startsWith("/api/")) return await api(req, url, srv);
       if (p.startsWith("/cal/")) {
         const t = p.slice(5).replace(/\.ics$/, "");
