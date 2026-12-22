@@ -1,0 +1,47 @@
+/* prova del server su un archivio temporaneo */
+import assert from 'node:assert/strict'; import { spawn } from 'node:child_process'; import { mkdtempSync, rmSync, readdirSync } from 'node:fs'; import { tmpdir } from 'node:os'; import path from 'node:path'; import { createHash } from 'node:crypto';
+const D = mkdtempSync(path.join(tmpdir(), 'dw-')), P = 8791, U = 'http://127.0.0.1:' + P, qui = new URL('..', import.meta.url).pathname;
+const accendi = async () => { const p = spawn('node', ['server.js'], { cwd: qui, env: { ...process.env, PORT: P, DATA_DIR: D, STATUS_KEY: 'chiave', DAMA_PIN_HASH: createHash('sha256').update('123456').digest('hex'), SCHEDE_INIZIALI: JSON.stringify([{ id: 'uno', nome: 'Uno', regole: [{ dal: '0000-00', oreSett: 1800 }] }, { id: 'due', nome: 'Due' }]) }, stdio: ['ignore', 'pipe', 'inherit'] }); for (let i = 0; i < 60; i++) { try { if ((await fetch(U + '/health')).ok) return p; } catch {} await new Promise(r => setTimeout(r, 100)); } throw Error('non parte'); };
+let ip = 1; const f = async (m, p, b, tok, h = {}) => { const r = await fetch(U + p, { method: m, headers: { ...(tok && { Authorization: 'Bearer ' + tok }), 'x-real-ip': '10.0.0.' + ip, ...h }, ...(b && { body: JSON.stringify(b) }) }); return { s: r.status, ...(await r.json().catch(() => ({}))) }; };
+let p = await accendi();
+try {
+  assert.equal((await f('POST', '/api/sinc', {})).s, 401); assert.equal((await f('POST', '/api/entra', { pin: '000000' })).s, 401); assert.equal((await f('GET', '/api/stato?k=no')).s, 403);
+  const A = (await f('POST', '/api/entra', { pin: '123456' })).token, B = (await f('POST', '/api/entra', { pin: '123456' })).token; assert.ok(A && B && A !== B);
+  let r = await f('POST', '/api/sinc', { dopo: 0 }, A); assert.equal(r.righe.length, 2); assert.equal(r.ruolo, 'capo'); let sa = r.seq, ep = r.epoca;
+  const t = { scheda: 'uno', giorno: '2026-12-22', tipo: 'lavoro', da: '08:00', a: '16:00', pausa: 30 }, c = (op, id, val, quando = Date.now(), tipo = 'turno') => ({ op, tipo, id, val, quando });
+  r = await f('POST', '/api/sinc', { dopo: sa, epoca: ep, cambi: [c('1', 't1', t), c('2', 't2', { ...t, giorno: '2026-02-30' }), c('3', '../x', t)] }, A); assert.deepEqual(r.fatti, ['1']); assert.equal(r.rifiutati.length, 2);
+  // secondo telefono: riceve solo il nuovo
+  r = await f('POST', '/api/sinc', { dopo: sa, epoca: ep }, B); assert.equal(r.righe.length, 1); assert.equal(r.righe[0][2].da, '08:00');
+  // stessa operazione due volte: nessun doppione
+  const s1 = r.seq; r = await f('POST', '/api/sinc', { dopo: s1, epoca: ep, cambi: [c('1', 't1', t)] }, A); assert.equal(r.seq, s1);
+  // vince la modifica più recente, non l'ultima arrivata
+  const ora = Date.now(); await f('POST', '/api/sinc', { cambi: [c('4', 't1', { ...t, a: '17:00' }, ora)] }, A); r = await f('POST', '/api/sinc', { dopo: s1, epoca: ep, cambi: [c('5', 't1', { ...t, a: '18:00' }, ora - 60000)] }, B); assert.equal(r.righe[0][2].a, '17:00');
+  // PIN personale: vede e scrive solo la sua scheda
+  assert.equal((await f('POST', '/api/pin', { scheda: 'due', pin: '123456' }, A)).s, 409); assert.equal((await f('POST', '/api/pin', { scheda: 'due', pin: '12' }, A)).s, 400); assert.equal((await f('POST', '/api/pin', { scheda: 'due', pin: '222222' }, A)).s, 200);
+  const Z = await f('POST', '/api/entra', { pin: '222222' }); assert.equal(Z.ruolo, 'scheda'); assert.equal(Z.scheda, 'due');
+  r = await f('POST', '/api/sinc', { cambi: [c('6', 't1', null), c('7', 't9', { ...t }), c('8', 't8', { ...t, scheda: 'due' }), c('9', 'due', { nome: 'X' }, ora, 'scheda'), c('10', 'uno', { scheda: 'due', inizio: ora }, ora, 'timbro')] }, Z.token);
+  assert.deepEqual(r.fatti, ['8']); assert.equal(r.rifiutati.length, 4); assert.ok(r.righe.every(x => x[0] === 'scheda' ? x[1] === 'due' : x[2].scheda === 'due')); assert.equal(r.conPin.length, 0);
+  for (const [m, u] of [['GET', '/api/copia'], ['GET', '/api/storia'], ['POST', '/api/svuota'], ['POST', '/api/pin'], ['GET', '/api/accessi']]) assert.equal((await f(m, u, m === 'POST' ? {} : null, Z.token)).s, 403);
+  assert.equal((await f('POST', '/api/pin', { scheda: 'due', pin: null }, A)).s, 200); assert.equal((await f('POST', '/api/sinc', {}, Z.token)).s, 401);
+  // origine esterna rifiutata
+  assert.equal((await f('POST', '/api/sinc', {}, A, { 'sec-fetch-site': 'cross-site' })).s, 403);
+  // cronologia e ripristino
+  await f('POST', '/api/sinc', { cambi: [c('11', 't1', null)] }, A); r = await f('GET', '/api/storia', null, A); assert.equal(r.lista[0].dopo, null); assert.equal((await f('POST', '/api/ripristina', { n: r.lista[0].n }, A)).s, 200);
+  r = await f('GET', '/api/copia', null, A); assert.equal(r.voci.find(v => v.id === 't1').val.a, '17:00'); const salvata = r;
+  // avviso in tempo reale
+  const ev = await fetch(U + '/api/eventi', { headers: { Authorization: 'Bearer ' + B } }), rd = ev.body.getReader(), dec = new TextDecoder(); await rd.read(); setTimeout(() => f('POST', '/api/sinc', { cambi: [c('12', 't3', { ...t, giorno: '2026-12-21' })] }, A), 50); assert.match(dec.decode((await rd.read()).value), /data: \d+/); await rd.cancel();
+  // svuota (con PIN) e reimporta
+  assert.equal((await f('POST', '/api/svuota', { cosa: 'ore', pin: '999999' }, A)).s, 401); r = await f('POST', '/api/svuota', { cosa: 'ore', pin: '123456' }, A); assert.equal(r.n, 3);
+  r = await f('POST', '/api/sinc', { dopo: 0 }, A); assert.equal(r.righe.filter(x => x[0] === 'turno').length, 0); assert.equal(r.righe.filter(x => x[0] === 'scheda').length, 2);
+  r = await f('POST', '/api/importa', { app: salvata.app, voci: salvata.voci }, A); assert.equal(r.no, 0); r = await f('POST', '/api/sinc', { dopo: 0 }, A); assert.equal(r.righe.filter(x => x[0] === 'turno').length, 2);
+  // eliminare una scheda porta via i suoi dati
+  await f('POST', '/api/sinc', { cambi: [c('13', 'uno', null, Date.now(), 'scheda')] }, A); r = await f('POST', '/api/sinc', { dopo: 0 }, A); assert.ok(r.righe.every(x => x[0] !== 'turno' || x[2].scheda === 'due'));
+  // cambio PIN del responsabile: gli altri telefoni escono
+  assert.equal((await f('POST', '/api/pin', { scheda: '', pin: '654321' }, A)).s, 200); assert.equal((await f('POST', '/api/sinc', {}, B)).s, 401); assert.equal((await f('POST', '/api/sinc', {}, A)).s, 200); assert.equal((await f('POST', '/api/entra', { pin: '123456' })).s, 401); assert.equal((await f('POST', '/api/entra', { pin: '654321' })).s, 200);
+  // blocco dopo 5 errori
+  ip = 77; for (let i = 0; i < 5; i++) assert.equal((await f('POST', '/api/entra', { pin: '000001' })).s, 401); assert.equal((await f('POST', '/api/entra', { pin: '654321' })).s, 429); ip = 78; assert.equal((await f('POST', '/api/entra', { pin: '654321' })).s, 200);
+  // riavvio: i dati restano
+  p.kill('SIGTERM'); await new Promise(z => p.on('exit', z)); p = await accendi(); r = await f('POST', '/api/sinc', { dopo: 0 }, A); assert.equal(r.epoca, ep); assert.ok(r.righe.length >= 2);
+  r = await f('GET', '/api/stato?k=chiave'); assert.equal(r.ok, true); assert.equal(r.copie, 1); assert.ok(!JSON.stringify(r).includes('Due')); assert.ok(readdirSync(D + '/copie').some(x => x.startsWith('prima-svuota')));
+  console.log('server: tutto ok');
+} finally { p.kill('SIGKILL'); rmSync(D, { recursive: true, force: true }); }
