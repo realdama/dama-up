@@ -86,6 +86,12 @@ in tempo reale su tutti i dispositivi. È l'unica versione vera dell'app.
 - Script in `assets/dama-zampa/sorgenti/stemmi/` (ordine: `ritaglia.py`, `fischietto.py`, `stemmi.py`, `esporta.py`).
 - Immagini nuove: cambiare il numero `?v=dz20` in `index.html` e in `sw.js` (elenco CORE).
 
+## Logo definitivo (22/12/2026)
+- Scelto dall'utente come logo unico ovunque: nastro GROOMING, "ADDESTRAMENTO PROFESSIONALE", "ISTRUTTORI CINOFILI ENCI", colori più accesi,
+  bagliore arancio dietro ai personaggi, elementi distanziati. Nel logo non ci sono più "toelettatura" e "pet therapy".
+- Sostituiti `public/zampa-logo.webp` (1100 px), `logo.webp` (400 px) e `public/zampa-scritta.webp` (900x324), con le stesse misure di prima:
+  numero `?v=dz21` in `index.html` e `sw.js`. Stemmi (`?v=dz20`) e icone dell'app (cane e gatto) invariati: nessuno deve reinstallare.
+
 ## Controlli interni ogni 12 ore
 
 Il server esegue un controllo iniziale e riparte dall’orario registrato dopo ogni riavvio.

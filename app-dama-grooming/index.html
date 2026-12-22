@@ -501,7 +501,7 @@ aside .dm-music{margin:0 auto 12px}.hero:not(.tr){box-shadow:inset 0 0 0 1px #ff
 <body>
 <div id="login" class="login" hidden></div>
 <div class="app">
-<aside id="side"><div class="brand"><img id="brandlogo" src="/public/zampa-logo.webp?v=dz20" alt="Logo Dama Zampa"><div class="wm">Dama</div><div class="wm2">Zampa</div><small>ADDESTRAMENTO · TOELETTATURA</small></div><button type="button" class="dm-music" data-dm-play title="Passo deciso · rock" aria-label="Riproduci Passo deciso"><span class="dm-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="dm-title">Rock</span></button><nav id="nav"></nav><div class="mecard" id="mecard"></div></aside>
+<aside id="side"><div class="brand"><img id="brandlogo" src="/public/zampa-logo.webp?v=dz21" alt="Logo Dama Zampa"><div class="wm">Dama</div><div class="wm2">Zampa</div><small>ADDESTRAMENTO · TOELETTATURA</small></div><button type="button" class="dm-music" data-dm-play title="Passo deciso · rock" aria-label="Riproduci Passo deciso"><span class="dm-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="dm-title">Rock</span></button><nav id="nav"></nav><div class="mecard" id="mecard"></div></aside>
 <main id="main"><p>Caricamento…</p></main>
 </div>
 <nav class="mob" id="mob"></nav>
@@ -764,7 +764,7 @@ const LOGIN={step:'who',user:null,pin:'',profili:[],marchio:{},err:'',busy:false
 async function showLogin(){const L=$('#login');L.hidden=false;document.body.classList.add('locked');stopEvents();LOGIN.step='who';LOGIN.pin='';LOGIN.err='';LOGIN.busy=false;
  try{const j=await rpc('/api/pubblico');LOGIN.profili=j.profili||[];LOGIN.marchio=j.marchio||{}}catch(e){LOGIN.profili=CL.profili;LOGIN.err=navigator.onLine?'Server non raggiungibile: riprova tra poco':'Sei offline: per entrare serve la rete'}
  paintLogin()}
-function paintLogin(){const L=$('#login'),m=LOGIN.marchio||{},logo='/public/zampa-logo.webp?v=dz20';
+function paintLogin(){const L=$('#login'),m=LOGIN.marchio||{},logo='/public/zampa-logo.webp?v=dz21';
  if(LOGIN.step==='who'){L.innerHTML=`<div class="lg-home"><div class="lg-identity"><img class="lg-logo" fetchpriority="high" decoding="async" src="${esc(logo)}" alt="Dama Zampa"></div><div class="lg-access"><h1 class="lg-t"><img src="${logoS()}" width="900" height="324" alt="Dama Zampa"></h1><p class="lg-s">Addestramento · Toelettatura · Pet therapy</p><h2 class="lg-q">Scegli il tuo profilo</h2><div class="lg-who">${LOGIN.profili.map(p=>`<button class="pcard" data-lu="${esc(p.id)}" style="--uc:${esc(p.colore||'var(--vi)')}">${uavP(p,'xl')}<b>${esc(p.nome)}</b><small>Amministratore</small></button>`).join('')||'<p class="mute">Nessun profilo disponibile.</p>'}</div>${LOGIN.err?`<p class="lg-err">${esc(LOGIN.err)}</p><button class="sm" data-lretry>Riprova</button>`:''}<button type="button" class="dm-music" data-dm-play title="Passo deciso · rock" aria-label="Riproduci Passo deciso"><span class="dm-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="dm-title">Rock</span></button><div class="lg-links"><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">Condividi app</button>${dgContact("WhatsApp ufficiale")}</div><p class="lg-v">Area riservata al team · Accesso con PIN</p></div></div>`;return}
  const p=LOGIN.user;
  L.innerHTML=`<div class="lg-in"><button class="g sm lg-back" data-lback>‹ Cambia profilo</button>${uavP(p,'xl')}<h2 class="lg-q">Ciao ${esc(p.nome)}!</h2><p class="lg-s">Inserisci il tuo PIN di 6 cifre</p><div class="pindots ${LOGIN.err?'shake':''}" aria-label="${LOGIN.pin.length} cifre su 6">${[0,1,2,3,4,5].map(i=>`<i class="${i<LOGIN.pin.length?'on':''}"></i>`).join('')}</div><p class="lg-err" role="alert">${LOGIN.err?esc(LOGIN.err):'&nbsp;'}</p><div class="pinpad">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k===''?'<span></span>':`<button data-pk="${k}" ${LOGIN.busy?'disabled':''} aria-label="${k==='⌫'?'Cancella':k}">${k}</button>`).join('')}</div></div>`}
@@ -859,10 +859,10 @@ function attTxt({c,x}){const nuovo=x.creato===x.agg;const w=c==='appuntamenti'?(
 const TEMI=[['zampa','Dama Zampa','#ff7a12','#e05a00'],['viola','Viola neon','#a855f7','#7a1fd6'],['arancio','Arancio caldo','#ff8a1f','#e0550b'],['oro','Oro reale','#f2c230','#c08a12'],['rosa','Rosa','#ec4899','#be185d'],['blu','Blu notte','#3b82f6','#1d4ed8']];
 const COLORI=['#c07bff','#ff8a1f','#3ddc97','#4cc9ff','#ff6fb5','#ffd23f','#2dd4bf','#ff5d73'];
 function applyTheme(){const t=cfg().tema||'zampa';if(document.documentElement.dataset.tema!==t)document.documentElement.dataset.tema=t}
-const logoG=()=>'/public/zampa-logo.webp?v=dz20';
+const logoG=()=>'/public/zampa-logo.webp?v=dz21';
 const logoT=()=>'/public/zampa-addestramento.webp?v=dz20';
 const logoC=()=>'/public/zampa-toelettatura.webp?v=dz20';
-const logoS=()=>'/public/zampa-scritta.webp?v=dz20';
+const logoS=()=>'/public/zampa-scritta.webp?v=dz21';
 const operatori=()=>{const c=cfg();return c.operatori&&c.operatori.length?[...c.operatori]:CL.profili.map(p=>p.nome)};
 const notifTxt=()=>!('Notification'in window)?'Su questo dispositivo si attivano dall’app installata (iPhone: dalla schermata Home)':Notification.permission==='granted'?'Attive: ti avviso dei nuovi messaggi':Notification.permission==='denied'?'Bloccate nelle impostazioni del telefono':'Ricevi un avviso quando arriva un messaggio';
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
