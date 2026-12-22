@@ -5,13 +5,15 @@
 import { Database } from "bun:sqlite";
 import Anthropic from "@anthropic-ai/sdk";
 import * as webpush from "web-push";
-import { mkdirSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync, unlinkSync } from "node:fs";
+import { mkdirSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync, unlinkSync, renameSync } from "node:fs";
 import { join, extname } from "node:path";
 import { tmpdir } from "node:os";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { vocePronta, flusso, wav, a16bit } from "./voce/motore.ts";
 import "./public/pronuncia.js";
+import { cassetta } from "./cassetta.ts";
+import { centrale, cartellino } from "./centrale.ts";
 
 const pronuncia = (globalThis as any).Pronuncia as (t: string) => string;
 
@@ -28,13 +30,14 @@ for (const d of [DATA, BACKUP]) mkdirSync(d, { recursive: true });
 const STARTED = Date.now();
 const MIN = 60000, ORA = 3600000, DAY = 86400000;
 const SESSION_DAYS = 400;
-const MAX_UTENTI = 10; // persone diverse, ognuna con nome utente, PIN e dati suoi
+const MAX_UTENTI = 20; // persone diverse, ognuna con nome utente, PIN e dati suoi
 const MAX_DISPOSITIVI = 10; // accessi contemporanei per persona
 const TZ = "Europe/Rome";
 
 /* Novità: la prima riga è la versione attuale. A ogni aggiornamento si aggiunge una voce in cima
    e l'app manda il messaggio "Stelvio aggiornato" con le novità. */
 const CHANGELOG = [
+  {v:"10.1",data:"2026-12-23",novita:["Dieci attrezzi nuovi in Altro: abitudini, spese, risparmi, auto e moto, prestiti, dove l’ho messo, regali, garanzie, valigia e posti da provare. Sono nel cloud e funzionano anche senza rete.","Centrale delle app, solo per chi gestisce Stelvio: controlla ogni minuto se tutte le app sono online, che cosa fanno, e avvisa se una si ferma.","Fino a 20 persone, ognuna con il suo profilo e il suo PIN. Priorità, focus e minuti di «Pianifica la giornata» ora si ritrovano su tutti i dispositivi."]},
   {v:"10.0",data:"2026-12-22",novita:["Pianifica la giornata da Oggi o Altro con il tempo libero e i conflitti d’agenda.","Riserva uno spazio, confronta sette giorni, scegli tre priorità e controlla le scadenze.","Timer con pausa e registro sul dispositivo, fusi orari, piano da ascoltare, copiare o esportare in calendario."]},
   {v:"5.4",data:"2026-12-20",novita:["Versione definitiva · Sei voci italiane online e offline. Regola velocità, tono e suono per ognuna.","Nuova sigla, suoneria rock e sottofondo. La musica si abbassa quando parlo.","Sincronizzazione ogni 10 secondi ad app aperta e recupero delle modifiche dopo la riconnessione."]},
   {
@@ -1227,10 +1230,7 @@ async function manutenzioneGlobale(): Promise<string[]> {
     if (weekday(t) === 0 && once("vacuum:" + t)) db.exec("VACUUM;");
     // copia di sicurezza giornaliera di tutti gli utenti (14 giorni)
     if (once("backup:" + t)) {
-      writeFileSync(join(BACKUP, `stelvio-${t}.json`), JSON.stringify({ app: "Stelvio Concierge", versione: APP_LABEL, creato: new Date().toISOString(), utenti: utenti().map((u) => conUtente(u.id, () => esporta())) }));
-      const files = readdirSync(BACKUP).filter((f) => f.startsWith("stelvio-") && f.endsWith(".json")).sort();
-      for (const f of files.slice(0, Math.max(0, files.length - 14))) try { unlinkSync(join(BACKUP, f)); } catch {}
-      fatti.push("Copia di sicurezza fatta");
+copiaDati(t); fatti.push("Copia di sicurezza fatta");
     }
     fatti.unshift(`Dati ottimizzati in ${Math.max(1, Math.round(performance.now() - t0))} ms`);
     // controllo dell'abbonamento AI (credito)
@@ -1242,6 +1242,14 @@ async function manutenzioneGlobale(): Promise<string[]> {
   } catch (e: any) { console.error("Manutenzione", e); }
   jset("manutenzione", { ts: Date.now(), fatti });
   return fatti;
+}
+function copiaDati(t = romeDay()) {
+  const f = `stelvio-${t}.json`, tmp = join(BACKUP, f + ".tmp");
+  writeFileSync(tmp, JSON.stringify({ app: "Stelvio Concierge", versione: APP_LABEL, creato: new Date().toISOString(), utenti: utenti().map((u) => conUtente(u.id, () => esporta())), attrezzi: db.query("SELECT * FROM cassetta WHERE del=0").all() }));
+  renameSync(tmp, join(BACKUP, f));
+  const files = readdirSync(BACKUP).filter((f) => f.startsWith("stelvio-") && f.endsWith(".json")).sort();
+  for (const f of files.slice(0, Math.max(0, files.length - 14))) try { unlinkSync(join(BACKUP, f)); } catch {}
+  return f;
 }
 // Manutenzione dei dati di un utente (a ogni suo bollettino)
 async function manutenzioneUtente(): Promise<string[]> {
@@ -1503,11 +1511,35 @@ function statoApp() {
 }
 const bad = (e: any) => { if (e instanceof Bad) return json({ error: e.message }, 400); throw e; };
 
+/* ---------------- attrezzi personali e Centrale delle app ---------------- */
+const CAS = cassetta(db, Object.fromEntries(["abitudini", "spese", "risparmi", "veicoli", "prestiti", "dove", "regali", "garanzie", "valigia", "luoghi"].map((k) => [k, "p" as const])));
+let errori: number[] = [];
+function mioCartellino() { // solo numeri: niente contenuti
+  const n = (q: string, ...p: any[]) => (db.query(q).get(...p) as any).n as number, g = Date.now() - DAY, copie = readdirSync(BACKUP).filter((f) => f.startsWith("stelvio-") && f.endsWith(".json")).sort();
+  errori = errori.filter((x) => x > g);
+  return { app: "stelvio", versione: APP_LABEL, avviato: STARTED, archivio: n("SELECT 1 AS n") === 1, sincronia: 10, profili: utenti().length, maxProfili: MAX_UTENTI, attivi24h: n("SELECT COUNT(DISTINCT uid) AS n FROM sessions WHERE seen>?", g), ultimaAttivita: n("SELECT COALESCE(MAX(updated),0) AS n FROM items"),
+    fa: [["Elementi salvati", n("SELECT COUNT(*) AS n FROM items WHERE del=0")], ["Modifiche nelle ultime 24 ore", n("SELECT COUNT(*) AS n FROM items WHERE updated>?", g)], ["Messaggi in chat, 24 ore", n("SELECT COUNT(*) AS n FROM chat WHERE ts>?", g)], ["Voci negli attrezzi", CAS.conta()], ["Telefoni con le notifiche", n("SELECT COUNT(*) AS n FROM push")]], errori24h: errori.length, ultimaCopia: copie.at(-1) || null, copie: copie.length };
+}
+const CENTRALE = centrale({ db, leggi: jget, scrivi: jset, chiave: Bun.env.CENTRALE_KEY, avvisa: (t, x) => avvisoAdmin(t, x, "/#centrale"), mio: mioCartellino, miaCopia: () => copiaDati(), prova: Bun.env.CENTRALE_PROVA ? JSON.parse(Bun.env.CENTRALE_PROVA) : undefined });
+CENTRALE.avvia();
+
 /* ---------------- API: accesso (senza sessione) ---------------- */
 async function api(req: Request, url: URL, srv: any): Promise<Response> {
   const p = url.pathname, m = req.method;
   if (m === "POST" && req.headers.get("x-stelvio") !== "1") return json({ error: "Richiesta non valida" }, 400);
 
+  if (p === "/api/cassetta" || p === "/api/centrale-app") {
+    const s = sessione(req); if (!s) return json({ error: "Sessione scaduta: entri di nuovo" }, 401);
+    if (p === "/api/centrale-app") {
+      if (!s.admin) return json({ error: "Questa pagina la vede solo chi gestisce Stelvio" }, 403);
+      if (m === "GET") return json(CENTRALE.vista());
+      try { return json(await CENTRALE.fai(await req.json().catch(() => ({})))); } catch (e: any) { return json({ error: e.message }, 400); }
+    }
+    const u = { id: s.uid, nome: s.utente, capo: false };
+    if (m === "GET") return json(CAS.leggi(u, Number(url.searchParams.get("da") || 0)));
+    if (Number(req.headers.get("content-length") || 0) > 900000) return json({ error: "Troppi dati insieme" }, 413);
+    try { return json(CAS.scrivi(u, await req.json().catch(() => ({})))); } catch (e: any) { return json({ error: e.message }, 400); }
+  }
   if (p === "/api/pubblico" && m === "GET") {
     const n = utenti().length;
     return json({ attivato: n > 0, utenti: n, max: MAX_UTENTI, posti: Math.max(0, MAX_UTENTI - n), versione: APP_LABEL, build: VERSION, codiceRichiesto: !!Bun.env.STELVIO_CODICE || ON_RAILWAY });
@@ -1528,7 +1560,7 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
     return json({ token: nuovaSessione(id, String(b.device || "")), epoch: EPOCH, utente });
   }
 
-  // nuovo utente (fino a 10) con il codice d'invito
+  // nuovo utente (fino a 20) con il codice d'invito
   if (p === "/api/registra" && m === "POST") {
     const ip = clientIp(req, srv);
     if (blocked("reg:" + ip, 8) || blocked("reg:*", 30)) return json({ error: "Troppi tentativi: riprovi tra 15 minuti" }, 429);
@@ -1919,6 +1951,7 @@ const server = Bun.serve({
     try {
       if (p === "/health") return json({ ok: true, release:APP_LABEL, voce: vocePronta, voci: pacVoce?.voci?.length || 0, cpu: disponibileCPU, versione: APP_LABEL, build: VERSION, avviato: new Date(STARTED).toISOString() });
       if (p === "/version.json") return json({ version: VERSION, label: APP_LABEL });
+      if (p === "/api/centrale") return await cartellino(req, Bun.env.CENTRALE_KEY, mioCartellino, () => copiaDati());
       if (p === "/api/siri") return await siri(req, url, srv);
       if (p.startsWith("/api/")) return await api(req, url, srv);
       if (p.startsWith("/cal/")) {
@@ -1941,7 +1974,7 @@ const server = Bun.serve({
       }
       return new Response("Non trovato", { status: 404, headers: SEC });
     } catch (e) {
-      console.error("Errore", p, e);
+      errori.push(Date.now()); console.error("Errore", p, e);
       return json({ error: "Errore del server" }, 500);
     }
   },
@@ -1949,7 +1982,7 @@ const server = Bun.serve({
 
 // annuncio della nuova versione a ogni utente (dopo ogni aggiornamento con una voce nuova nelle novità)
 for (const u of utenti()) conUtente(u.id, () => {
-  if (APP_LABEL === "10.0" || metaGet(ukey("versione_annunciata")) === APP_LABEL) return;
+  if (metaGet(ukey("versione_annunciata")) === APP_LABEL) return;
   metaSet(ukey("versione_annunciata"), APP_LABEL);
   const c = CHANGELOG[0];
   messaggio("aggiornamento", `Stelvio aggiornato alla ${c.v}`, `Stelvio è stato aggiornato alla versione ${c.v}.\n\nNovità:\n${c.novita.map((n) => "• " + n).join("\n")}`);

@@ -13,6 +13,10 @@ Maggiordomo personale: agenda, promemoria, medicine, note, scadenze, spesa, chat
 - `public/suoni.js` sigla, musica, suoni dei tasti, voce; `public/voce.js` motore vocale sul telefono; `public/pronuncia.js` orari, date e importi letti bene (usato anche dal server).
 - `voce/` — `voci.json` (quali voci), `prepara.py` (scarica i pesi ufficiali, li controlla e li comprime durante la costruzione), `motore.ts` (stessa voce sul server), `prova.ts` (prova di costruzione: se una voce non parla, la versione non esce).
 
+## Attrezzi e Centrale delle app (dalla 10.1)
+- `cassetta.ts` + `public/cassetta.js` — cassetta degli attrezzi comune a tutte le app Dama: righe piccole nella tabella `cassetta`, numero di sequenza, coda sul telefono quando manca la rete, giro ogni 10 secondi. `public/attrezzi.js` contiene le dieci funzioni di Stelvio. Anche i dati `d10.*` di «Pianifica la giornata» passano di qui.
+- `centrale.ts` — Centrale delle app (pagina `#centrale`, solo amministratore): ogni minuto chiama `/api/centrale` delle altre app con la chiave `CENTRALE_KEY` (stessa variabile Railway in tutte le app). Solo numeri. Tre controlli falliti di fila = notifica. Da lì si fa una copia o si riavvia un'app (serve la politica di riavvio «sempre» su Railway).
+- Profili: massimo 20 (`MAX_UTENTI`), con il codice d'invito in Altro, Utenti e inviti.
 ## Voce
 - Modello: Kyutai Pocket TTS italiano (CC-BY-4.0), motore `phonon-tts` (Gradium, MIT/Apache-2.0). Circa 136 MB, scaricati a pezzi da 4 MB con ripresa; restano nella dispensa `voce-stelvio-1` del telefono.
 - Ordine: voce sul telefono → voce del server (a flusso) → voce di iOS solo se manca tutto.
