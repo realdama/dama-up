@@ -83,7 +83,7 @@ export function calcSettimana(s, giorni, mappa, adesso = oggi(), inizio = inizio
     cum += netto; notte += nt; giust += gi; if (!l.length && g < adesso && g >= inizio) vuoti++;
     return { g, turni: l, netto, notte: nt, extra, giust: gi, err, lav, tipo: !l.length ? '' : lav || err ? 'lavoro' : l[0].tipo };
   });
-  const pieni = righe.some(x => x.turni.length), prima = giorni[0] < inizio, manca = ob && (pieni || !prima) && !(prima && giorni[6] < adesso) ? Math.max(0, ob - cum - giust) : 0, extra = ob ? Math.max(0, cum - ob) : 0;
+  const pieni = righe.some(x => x.turni.length), prima = giorni[0] < inizio, manca = ob && !(prima && giorni[6] < adesso) ? Math.max(0, ob - cum - giust) : 0, extra = ob ? Math.max(0, cum - ob) : 0;
   const finita = giorni[6] < adesso, futura = giorni[0] > adesso;
   const stato = errori ? 'errore' : futura ? 'futura' : finita && !pieni && prima ? 'vuota' : !ob ? 'libera' : extra ? 'extra' : finita && prima && cum + giust < ob ? 'parziale' : !manca ? 'ok' : !finita ? 'corso' : vuoti ? 'incompleta' : 'manca';
   return { giorni, righe, ob, tot: cum, notte, giust, manca, extra, errori, vuoti, finita, futura, stato };
@@ -105,7 +105,7 @@ export function calcMese(s, m, turni, kg = {}, adesso = oggi()) {
   const p = r.paga, H = v => v / 60; let base = 0, extra = 0, notte = 0, fest = 0;
   if (p.modo === 'ora') { base = H(T.tot) * p.base; extra = H(T.extra) * p.base * p.extra / 100; notte = H(T.notte) * p.base * p.notte / 100; fest = H(T.festive) * p.base * p.festivo / 100; }
   if (p.modo === 'giorno') base = T.lavorati * p.base;
-  if (p.modo === 'mese') { base = p.base; extra = H(T.extra) * (p.oraExtra || 0); }
+  if (p.modo === 'mese') { base = T.tot || T.ferie || T.malattia || T.permesso ? p.base : 0; extra = H(T.extra) * (p.oraExtra || 0); }
   const k = s.kg?.attivo ? calcKg(kg, s.id, m) : null;
   T.paga = { modo: p.modo, base: Math.round(base), extra: Math.round(extra), notte: Math.round(notte), festivo: Math.round(fest), kg: k ? k.cent : 0 };
   T.paga.tot = T.paga.base + T.paga.extra + T.paga.notte + T.paga.festivo + T.paga.kg; T.kg = k;
