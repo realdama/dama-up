@@ -178,3 +178,4 @@ dialog h2:focus,dialog h2:focus-visible{outline:none}
  .vetro::after{inset:auto 0 0;height:100px;pointer-events:none}
  .vetro .didasc{position:relative;bottom:auto;margin:0;padding:10px 0 24px}
 }
+.pushok{color:var(--verde)}.pushok:empty,[data-notifiche] .errore:empty{display:none}

@@ -2,6 +2,7 @@
 // Ogni richiesta che cambia qualcosa passa da qui: prezzi, sconti e permessi si calcolano sul server, mai sul telefono.
 import { cassetta } from "./cassetta.ts";
 import { cartellino } from "./cartellino.ts";
+import { notifiche } from "./notifiche.ts";
 import { Database } from "bun:sqlite";
 import { mkdirSync, existsSync, readdirSync, statSync, unlinkSync, readFileSync } from "node:fs";
 import { join, extname } from "node:path";
@@ -208,7 +209,7 @@ function dati(u: any) {
   const A = annoVero();
   const o: any = {
     v: V, app: VERSIONE, oggi: oggi(), annoSociale: annoSociale(),
-    conf: { paypal: IMP.paypal, iscrizioni: !!IMP.iscrizioni, quote: IMP.quote, sconti: IMP.sconti, benvenuto: IMP.benvenuto, cariche: (IMP.cariche || []).filter((c: any) => c[1]), titolare: IMP.titolare, contatto: IMP.contatto, presidente: !!metaGet("presidente") },
+    conf: { paypal: IMP.paypal, iscrizioni: !!IMP.iscrizioni, quote: IMP.quote, sconti: IMP.sconti, benvenuto: IMP.benvenuto, cariche: (IMP.cariche || []).filter((c: any) => c[1]), titolare: IMP.titolare, contatto: IMP.contatto, presidente: !!metaGet("presidente"), push: PUSH.chiave },
     eventi: righe("eventi").map((e) => ({ ...e, iscritti: ade.get(e.id) || 0, io: mie.get(e.id) || 0, timbro: timbri.some((t) => t.evento === e.id) })),
     gadget: righe("gadget").filter((g) => g.attivo || st).map((g) => ({ ...g, prenotati: pren.get(g.id) || 0 })),
     partner: tutti("SELECT * FROM partner ORDER BY agg").map((p) => ({ id: p.id, ...JSON.parse(p.dati) })),
@@ -265,6 +266,10 @@ function tipoFoto(b: Uint8Array) {
 const viaFoto = (f: string) => { if (fotoOk(f)) { try { unlinkSync(join(MEDIA, f.slice(7))); } catch {} } };
 
 /* ---------------- officina e club: attrezzi personali e in comune ---------------- */
+const PUSH = notifiche(db, metaGet, metaSet, () => "https://" + (Bun.env.RAILWAY_PUBLIC_DOMAIN || "localhost"));
+const MESI_IT = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+const quando = (d: string, o = "") => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); return m ? `${Number(m[3])} ${MESI_IT[Number(m[2]) - 1]}${o ? " alle " + o : ""}` : ""; };
+const idStaff = () => tutti("SELECT id FROM utenti WHERE ruolo IN ('staff','presidente')").map((x: any) => x.id as string);
 const CAS = cassetta(db, { tagliandi: "p", pieni: "p", scadenze: "p", gomme: "p", collezione: "p", strade: "a", officine: "a", mercatino: "a", passaggi: "a", sondaggi: "a" });
 
 /* ---------------- azioni ---------------- */
@@ -421,7 +426,10 @@ const DASOCIO: Record<string, Az> = {
     fai("INSERT INTO garage VALUES(?,?,?,?,?,?,?,?)", nid(), u.id, ...c, Date.now());
   },
   "garage/elimina"(b, u) { const g = leggi("garage", b.id); if (g.utente !== u.id && !staff(u)) no("Non trovato", 404); viaFoto(g.foto); fai("DELETE FROM garage WHERE id=?", g.id); if (g.utente !== u.id) logga(u.id, `Ha tolto un’auto dal garage: ${g.modello}`); },
-  messaggio(b, u) { limite("msg:" + u.id, 30, 60, "Troppi messaggi. Riprova tra un po’."); fai("INSERT INTO messaggi VALUES(?,?,?,?,?,?)", nid(), u.id, 0, testo(b.testo, 1000, "Messaggio", 1), 0, Date.now()); },
+  messaggio(b, u) { limite("msg:" + u.id, 30, 60, "Troppi messaggi. Riprova tra un po’."); const t = testo(b.testo, 1000, "Messaggio", 1); fai("INSERT INTO messaggi VALUES(?,?,?,?,?,?)", nid(), u.id, 0, t, 0, Date.now()); PUSH.a(idStaff().filter((x) => x !== u.id), { titolo: "Messaggio da " + pubblico(u), testo: t, url: "/#/plancia/messaggi/" + u.id, tag: "msg-" + u.id }); },
+  "notifiche/iscrivi"(b, u) { limite("push:" + u.id, 20, 60); try { PUSH.iscrivi(u.id, b.sub); } catch (e: any) { no(e.message); } return { muto: true }; },
+  "notifiche/togli"(b, u) { PUSH.togli(u.id, b.endpoint); return { muto: true }; },
+  async "notifiche/prova"(_b, u) { limite("pushp:" + u.id, 6, 60); if (!PUSH.ha(u.id)) no("Prima attiva le notifiche su questo telefono"); const n = await PUSH.a([u.id], { titolo: "Alfanauti Club", testo: "Le notifiche funzionano. Ci vediamo alla prossima tappa!", url: "/#/", tag: "prova" }); if (!n) no("Il servizio di notifiche non ha risposto. Riprova tra poco."); return { muto: true, mandate: n }; },
   "messaggio/letto"(_b, u) { const r = fai("UPDATE messaggi SET letto=1 WHERE utente=? AND staff=1 AND letto=0", u.id); if (!r.changes) return { muto: true }; },
   quiz(b, u) { const p = intero(b.punti, 0, QUIZ.length, 0)!; fai("INSERT INTO quiz VALUES(?,?,?) ON CONFLICT(utente) DO UPDATE SET punti=excluded.punti, creato=excluded.creato WHERE excluded.punti>quiz.punti", u.id, p, Date.now()); },
   spunta(b, u) { if (!PELLEGRINAGGIO.some((p: any) => p[0] === b.chiave)) no("Voce sconosciuta"); const s = JSON.parse(u.spunte || "{}"); if (b.on) s[b.chiave] = 1; else delete s[b.chiave]; fai("UPDATE utenti SET spunte=? WHERE id=?", JSON.stringify(s), u.id); },
@@ -472,9 +480,9 @@ const DASTAFF: Record<string, Az> = {
       attiva(leggi("tessere", id), u.id); logga(u.id, `Ha assegnato la tessera ${tipo} a ${p.nome}`); return;
     }
     const t = leggi("tessere", b.id), nome = uno("SELECT nome FROM utenti WHERE id=?", t.utente)?.nome || "";
-    if (b.azione === "approva") { if (t.stato !== "attesa") no("Richiesta già gestita"); fai("UPDATE tessere SET stato='dapagare' WHERE id=?", t.id); logga(u.id, `Ha approvato la domanda ${t.tipo} di ${nome}`); }
-    else if (b.azione === "conferma") { if (!["dapagare", "verifica"].includes(t.stato)) no("Richiesta già gestita"); attiva(t, u.id); logga(u.id, `Ha confermato ${t.importo} € e attivato la ${t.tipo} di ${nome}`); }
-    else if (b.azione === "nonarrivato") { if (t.stato !== "verifica") no("Richiesta già gestita"); fai("UPDATE tessere SET stato='dapagare', dichiarato=NULL WHERE id=?", t.id); nonTrovato(t.utente, t.importo, t.causale); logga(u.id, `Pagamento non trovato: ${t.causale} di ${nome}`); }
+    if (b.azione === "approva") { if (t.stato !== "attesa") no("Richiesta già gestita"); fai("UPDATE tessere SET stato='dapagare' WHERE id=?", t.id); logga(u.id, `Ha approvato la domanda ${t.tipo} di ${nome}`); PUSH.a([t.utente], { titolo: "Domanda approvata", testo: "Ora puoi pagare la quota dall’app: la tessera si attiva appena arriva il pagamento.", url: "/#/tessera", tag: "tessera" }); }
+    else if (b.azione === "conferma") { if (!["dapagare", "verifica"].includes(t.stato)) no("Richiesta già gestita"); attiva(t, u.id); logga(u.id, `Ha confermato ${t.importo} € e attivato la ${t.tipo} di ${nome}`); PUSH.a([t.utente], { titolo: "La tua tessera è attiva", testo: "Benvenuto nell’Alfanauti Club! La tessera è nell’app, anche senza rete.", url: "/#/tessera", tag: "tessera" }); }
+    else if (b.azione === "nonarrivato") { if (t.stato !== "verifica") no("Richiesta già gestita"); fai("UPDATE tessere SET stato='dapagare', dichiarato=NULL WHERE id=?", t.id); nonTrovato(t.utente, t.importo, t.causale); PUSH.a([t.utente], { titolo: "Pagamento non ancora arrivato", testo: "Il Presidente ti ha scritto: apri i messaggi.", url: "/#/messaggi", tag: "msg" }); logga(u.id, `Pagamento non trovato: ${t.causale} di ${nome}`); }
     else if (b.azione === "rifiuta") { if (!["attesa", "dapagare", "verifica"].includes(t.stato)) no("Richiesta già gestita"); fai("UPDATE tessere SET stato='rifiutata', nota=? WHERE id=?", testo(b.nota, 200), t.id); logga(u.id, `Ha rifiutato la domanda ${t.tipo} di ${nome}`); }
     else no("Azione sconosciuta");
   },
@@ -492,7 +500,11 @@ const DASTAFF: Record<string, Az> = {
   evento(b, u) {
     const d = { titolo: testo(b.titolo, 60, "Titolo", 2), mese: intero(b.mese, 0, 12, 0), data: data(b.data), ora: /^\d{2}:\d{2}$/.test(b.ora || "") ? b.ora : "", luogo: testo(b.luogo, 100), testo: testo(b.testo, 1500), prezzo: soldi(b.prezzo), posti: intero(b.posti, 1, 5000), icona: ICONE.includes(b.icona) ? b.icona : "bandiera", stato: ["previsto", "chiuso", "fatto", "annullato"].includes(b.stato) ? b.stato : "previsto", aperto: b.aperto === "soci" ? "soci" : "tutti", mappa: linkOk(b.mappa) };
     if (d.data) d.mese = Number(d.data.slice(5, 7));
-    salva("eventi", b, d); logga(u.id, `Ha salvato la tappa ${d.titolo}`);
+    const prima = b.id ? JSON.parse(leggi("eventi", b.id).dati) : null, id = salva("eventi", b, d); logga(u.id, `Ha salvato la tappa ${d.titolo}`);
+    const dove = [quando(d.data, d.ora), d.luogo].filter(Boolean).join(" · "), av = { url: "/#/tappe", tag: "tappa-" + id };
+    if (!prima) PUSH.tutti({ ...av, titolo: "Nuova tappa: " + d.titolo, testo: dove || "Guarda le tappe dell’anno nell’app" }, (x) => x !== u.id);
+    else if (d.stato === "annullato" && prima.stato !== "annullato") PUSH.tutti({ ...av, titolo: "Tappa annullata: " + d.titolo, testo: "Apri l’app per i dettagli" }, (x) => x !== u.id);
+    else if (d.data && (d.data !== prima.data || d.ora !== prima.ora) && d.stato !== "annullato") PUSH.tutti({ ...av, titolo: (prima.data ? "Cambio data: " : "Data fissata: ") + d.titolo, testo: dove }, (x) => x !== u.id);
   },
   "evento/elimina"(b, u) { const r = leggi("eventi", b.id); fai("DELETE FROM eventi WHERE id=?", r.id); fai("DELETE FROM adesioni WHERE evento=?", r.id); logga(u.id, `Ha eliminato la tappa ${JSON.parse(r.dati).titolo}`); },
   timbro(b, u) {
@@ -512,11 +524,11 @@ const DASTAFF: Record<string, Az> = {
   avviso(b, u) {
     const t = testo(b.titolo, 90, "Titolo", 2), x = testo(b.testo, 3000, "Testo", 1), foto = fotoOk(b.foto);
     if (b.id) { const a = leggi("avvisi", b.id); if (a.foto !== foto) viaFoto(a.foto); fai("UPDATE avvisi SET titolo=?, testo=?, foto=?, soci=? WHERE id=?", t, x, foto, b.soci ? 1 : 0, a.id); }
-    else fai("INSERT INTO avvisi VALUES(?,?,?,?,?,?,?)", nid(), t, x, foto, b.soci ? 1 : 0, u.ruolo === "presidente" ? "Dama, il Presidente" : pubblico(u), Date.now());
+    else { fai("INSERT INTO avvisi VALUES(?,?,?,?,?,?,?)", nid(), t, x, foto, b.soci ? 1 : 0, u.ruolo === "presidente" ? "Dama, il Presidente" : pubblico(u), Date.now()); const st = new Set(idStaff()); PUSH.tutti({ titolo: t, testo: x, url: "/#/bacheca", tag: "bacheca" }, (id) => id !== u.id && (!b.soci || st.has(id) || socio(id))); }
     logga(u.id, `Bacheca: ${t}`);
   },
   "avviso/elimina"(b, u) { const a = leggi("avvisi", b.id); viaFoto(a.foto); fai("DELETE FROM avvisi WHERE id=?", a.id); fai("DELETE FROM cuori WHERE avviso=?", a.id); logga(u.id, `Ha tolto dalla bacheca: ${a.titolo}`); },
-  messaggio(b, _u) { const p = leggi("utenti", b.utente); fai("INSERT INTO messaggi VALUES(?,?,?,?,?,?)", nid(), p.id, 1, testo(b.testo, 1000, "Messaggio", 1), 0, Date.now()); fai("UPDATE messaggi SET letto=1 WHERE utente=? AND staff=0", p.id); },
+  messaggio(b, _u) { const p = leggi("utenti", b.utente), t = testo(b.testo, 1000, "Messaggio", 1); fai("INSERT INTO messaggi VALUES(?,?,?,?,?,?)", nid(), p.id, 1, t, 0, Date.now()); PUSH.a([p.id], { titolo: "Messaggio dal Presidente", testo: t, url: "/#/messaggi", tag: "msg" }); fai("UPDATE messaggi SET letto=1 WHERE utente=? AND staff=0", p.id); },
   "messaggio/letto"(b) { const r = fai("UPDATE messaggi SET letto=1 WHERE utente=? AND staff=0 AND letto=0", String(b.utente || "")); if (!r.changes) return { muto: true }; },
   recupero(b, u) {
     const r = leggi("recuperi", b.id), p = leggi("utenti", r.utente);
@@ -539,7 +551,7 @@ const DASTAFF: Record<string, Az> = {
 };
 function cancellaUtente(id: string) {
   const u = uno("SELECT * FROM utenti WHERE id=?", id); if (!u) return;
-  CAS.cancella(id, true); viaFoto(u.foto); for (const g of tutti("SELECT foto FROM garage WHERE utente=?", id)) viaFoto(g.foto);
+  CAS.cancella(id, true); PUSH.cancella(id); viaFoto(u.foto); for (const g of tutti("SELECT foto FROM garage WHERE utente=?", id)) viaFoto(g.foto);
   db.transaction(() => {
     for (const t of ["sessioni", "adesioni", "timbri", "garage", "messaggi", "quiz", "recuperi", "cuori"]) fai(`DELETE FROM ${t} WHERE utente=?`, id);
     // quote e ordini pagati restano in cassa senza nome: servono al rendiconto del club
@@ -668,7 +680,7 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
         richiesteAperte: uno("SELECT COUNT(*) AS n FROM tessere WHERE stato IN ('attesa','verifica')").n, daPagare: uno("SELECT COUNT(*) AS n FROM tessere WHERE stato='dapagare'").n,
         tessereDaCollegare: uno("SELECT COUNT(*) AS n FROM pronte").n, ordiniDaVerificare: uno("SELECT COUNT(*) AS n FROM ordini WHERE stato='verifica'").n,
         messaggiNonLetti: uno("SELECT COUNT(*) AS n FROM messaggi WHERE staff=0 AND letto=0").n, recuperiPassword: uno("SELECT COUNT(*) AS n FROM recuperi").n,
-        collegatiOra: ascolto.size, errori24h: ERRORI.filter((e) => e.t > n - DAY).length, ultimiErrori: ERRORI.slice(-5).map((e) => ({ quando: new Date(e.t).toISOString(), dove: e.p, cosa: e.m })),
+        collegatiOra: ascolto.size, telefoniConNotifiche: PUSH.conta(), notificheMandate: PUSH.stat.mandate, notificheFallite: PUSH.stat.fallite, errori24h: ERRORI.filter((e) => e.t > n - DAY).length, ultimiErrori: ERRORI.slice(-5).map((e) => ({ quando: new Date(e.t).toISOString(), dove: e.p, cosa: e.m })),
         ultimaCopia: copie.at(-1) || null, copie: copie.length, integrita: uno("PRAGMA quick_check").quick_check });
     }
     if (p.startsWith("verifica/")) {

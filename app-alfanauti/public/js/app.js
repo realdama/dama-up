@@ -179,7 +179,7 @@ const FA = {
   async avantiQuiz() { const q = S.quiz; q.i++; if (q.i < QUIZ.length) q.opzioni = opzioni(q.ordine[q.i]); disegna(); scrollTo(0, 0); if (q.i >= QUIZ.length && io()) { try { await manda("quiz", { punti: q.punti }); } catch {} } },
   inClassifica: () => manda("profilo", { ...io(), classifica: true }, "Ora sei in classifica"), cuore: (b) => (io() ? manda("cuore", { avviso: b.dataset.id }) : vai("#/accesso/nuovo")),
   modAuto: (b) => apri(() => V.foglioAuto(b.dataset.id)), togliAuto: (b) => manda("garage/elimina", { id: b.dataset.id }, "Tolta dal garage"),
-  async esci() { await api("uscita", {}); memo("bacheca", "0"); inCopia(null); S.D = null; await carica(); vai("#/"); }, async installa() { const x = S.installa; S.installa = null; await x?.prompt(); disegna(); },
+  async esci() { await window.AlfaNotifiche?.togliQui?.().catch?.(() => {}); await api("uscita", {}); memo("bacheca", "0"); inCopia(null); S.D = null; await carica(); vai("#/"); }, async installa() { const x = S.installa; S.installa = null; await x?.prompt(); disegna(); },
   async timbra(b) { await manda("plancia/timbro", { evento: b.dataset.evento, utente: b.dataset.utente }, "Timbro messo"); if (ora.k === "verifica") cercaTessera(ora.a); },
   ...P.FA,
 };

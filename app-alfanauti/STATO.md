@@ -63,12 +63,17 @@ In Plancia, «Fai una tessera»: nome, tipo, numero (vuoto = primo libero), quan
 Pulsante musica nella testata: `public/sportivo.m4a`, giro di 64 battute (30,7 s) da «Sports Highlights» di Ahjay Stelino (Mixkit, Mixkit Stock Music Free License, niente crediti obbligatori), -13 LUFS. Il file ha 0,5 s prima e dopo il giro: il player suona da `loopStart` 0,5 a `loopEnd` 31,21848, così non si sente lo stacco. La suoneria scaricabile resta `tricolore-suoneria.m4a`.
 Cariche (Plancia, Impostazioni): Presidente, Presidente onorario, Vicepresidente, Tesoriere, Segretario. Il 23/12/2026 una migrazione una tantum (`cariche-onorario-v1`) ha aggiunto Cecco presidente onorario e Ciminiera vicepresidente se il posto era vuoto, senza toccare gli altri nomi.
 
+## Notifiche sul telefono
+
+Dal 23/12/2026. Ognuno le attiva dal Profilo («Notifiche sul telefono», con «Manda una prova»), una volta per telefono o browser; su iPhone solo con l'app messa sulla schermata Home (iOS 16.4 o più). Arrivano per: nuova tappa, data fissata o cambiata, tappa annullata (a tutti tranne chi la salva); avviso in bacheca (a tutti, o solo ai soci se l'avviso è per i soci); messaggio del Presidente al socio e messaggio del socio allo staff; domanda approvata, tessera attiva, pagamento non arrivato.
+`notifiche.ts`: Web Push standard (cifratura aes128gcm RFC 8291, controllata col vettore di prova ufficiale; firma VAPID RFC 8292) senza librerie. La chiave VAPID nasce al primo avvio e sta nel database sul volume (`meta` vapid-v1), mai nel deposito. Iscrizioni nella tabella `push`, al massimo 8 per persona, accettate solo verso i servizi dei browser (Google, Mozilla, Apple, Microsoft). Un telefono che risponde 404/410 o sbaglia 5 volte viene dimenticato. Uscendo dall'app la notifica si toglie da quel telefono. Il resoconto `/api/stato` riporta telefoni iscritti, notifiche mandate e fallite (solo numeri).
+
 ## Prove
 
-Cartella `prove/`: `avvia.sh <porta> <cartella dati>` accende un server di prova; `flusso.mjs` e `flusso2.mjs` provano tutto con Presidente e soci dal vivo; `safari.mjs` usa il motore di Safari; `lettore.mjs` usa una fotocamera finta; `accessibile.mjs` controlla la leggibilità. Servono Playwright e Chrome.
+Cartella `prove/`: `avvia.sh <porta> <cartella dati>` accende un server di prova; `flusso.mjs` e `flusso2.mjs` provano tutto con Presidente e soci dal vivo; `safari.mjs` usa il motore di Safari; `lettore.mjs` usa una fotocamera finta; `accessibile.mjs` controlla la leggibilità; `notifiche.mjs` prova le notifiche con un finto servizio push che controlla la firma e decifra (avvio: `PUSH_PROVA=http://localhost:4399/ prove/avvia.sh 4330 <cartella vuota>`). Servono Playwright e Chrome.
 
 Le password e il codice scritti nelle prove valgono solo sul server di prova.
 
 ## Idee per dopo
 
-Notifiche sul telefono quando esce una tappa, album foto dei raduni, conferma automatica dei pagamenti (serve un conto PayPal Business del club), dominio proprio.
+Album foto dei raduni, conferma automatica dei pagamenti (serve un conto PayPal Business del club), dominio proprio.
