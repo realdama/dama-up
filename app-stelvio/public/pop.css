@@ -159,6 +159,7 @@ html:not(#_) .dots i{border:3px solid var(--k);background:#fff;width:18px;height
 html:not(#_) .dots i.on{background:var(--gold);border-color:var(--k);box-shadow:0 0 0 2.5px var(--gold)}
 html:not(#_) .keypad button:not(.nb){background:var(--punti),linear-gradient(180deg,#FFF27A,var(--gold) 45%,var(--gold2));color:var(--k);border:3px solid var(--k);box-shadow:4px 5px 0 var(--k)}
 html:not(#_) .keypad button.nb{color:#fff}
+html:not(#_) .login>.sub,html:not(#_) .login>* >.sub:first-child{color:#fff;font-weight:600;text-shadow:0 1px 0 #0b0440,0 0 7px #0b0440}
 html:not(#_) .login .lnk{color:#fff;background:#0a0428;border:2.5px solid var(--k);border-radius:12px;padding:10px 16px}
 html:not(#_) .boot-lines{color:#fff}html:not(#_) .boot-bar{height:12px;border:2.5px solid var(--k);background:#0a0428;border-radius:8px}
 html:not(#_) .boot-bar i{background:var(--gold)}html:not(#_) .boot-skip{color:#fff}
