@@ -343,3 +343,5 @@ if(type==="clock"){
 }
 view();
 })();
+// iPhone: il pizzico ignora user-scalable=no, lo fermiamo qui
+for (const g of ["gesturestart", "gesturechange"]) document.addEventListener(g, (e) => e.preventDefault(), { passive: false });

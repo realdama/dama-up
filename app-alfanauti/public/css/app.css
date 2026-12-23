@@ -179,3 +179,6 @@ dialog h2:focus,dialog h2:focus-visible{outline:none}
  .vetro .didasc{position:relative;bottom:auto;margin:0;padding:10px 0 24px}
 }
 .pushok{color:var(--verde)}.pushok:empty,[data-notifiche] .errore:empty{display:none}
+
+/* niente zoom involontario sul telefono (doppio tocco e pizzico): l'app è a tutto schermo */
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
