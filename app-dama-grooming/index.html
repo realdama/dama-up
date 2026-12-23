@@ -21,7 +21,7 @@
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:ital,wght@0,500;0,700;1,700;1,800&family=Barlow:wght@400;500;600;700;800&family=Kaushan+Script&family=Bangers&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:ital,wght@0,500;0,700;1,700;1,800&family=Barlow:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#080809;--panel:#151517;--panel2:#202023;--ink:#fff;--mute:#cfc7bd;--line:#3a332c;
 --vi:#ff9a3d;--vib:#ff7a12;--vi2:#2e1b0b;--gold:#ffc83d;--ok:#3ddc97;--bad:#ff5d73;--nav:#050505;--k:#000;
@@ -1316,7 +1316,7 @@ V.impostazioni=()=>{const c=cfg(),io=prof(me())||AUTH.user||{},t=c.tema||'zampa'
 
  <div class="card"><h3>App e dati</h3><div class="mini" style="margin-top:8px">
  <div class="it"><span class="cdot" data-cloud="${CL.state}"></span><div class="grow"><b>Cloud</b><small><span data-cloudtxt>${esc(cloudShort())}</span>${CL.last?' · ultimo controllo '+ago(CL.last+CL.skew):''} · in tempo reale, con verifica periodica</small></div><button class="sm" data-a="syncOra">Aggiorna ora</button></div>
- <div class="it"><div class="grow"><b>Dama Zampa 10.1</b><small>${APP_VERSION} · gli aggiornamenti si applicano quando hai finito di lavorare</small></div><button class="sm" data-a="checkUpd">Controlla</button></div>
+ <div class="it"><div class="grow"><b>Dama Zampa 10.2</b><small>${APP_VERSION} · gli aggiornamenti si applicano quando hai finito di lavorare</small></div><button class="sm" data-a="checkUpd">Controlla</button></div>
  <div class="it"><div class="grow"><b>Notifiche della chat</b><small>${esc(notifTxt())}</small></div>${'Notification'in window&&Notification.permission==='default'?'<button class="sm" data-a="notif">Attiva</button>':''}</div>
  <div class="it"><div class="grow"><b>Condividi app</b><small>Invia il link su WhatsApp, senza dati o PIN.</small></div><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">↗ Condividi su WhatsApp</button></div>
  <div class="it"><div class="grow"><b>App sul telefono</b><small>${esc(installTxt())}</small></div>${UI.bip?'<button class="sm" data-a="install">Installa</button>':''}</div>
