@@ -28,6 +28,12 @@ export function cassetta(db: any, attrezzi: Record<string, "p" | "c" | "a">) {
       })();
       return { seq, rifiutate };
     },
+    /** via i dati di chi elimina il profilo: i personali spariscono, quelli in comune scritti da lui pure se `anche` */
+    cancella(uid: string, anche = false) {
+      db.query("DELETE FROM cassetta WHERE spazio=?").run(uid);
+      if (anche) for (const r of db.query("SELECT id FROM cassetta WHERE uid=? AND spazio='tutti' AND del=0").all(uid) as any[]) db.query("UPDATE cassetta SET del=1, dati='{}', da='', seq=? WHERE id=?").run(++seq, r.id);
+      for (const r of db.query("SELECT id,dati FROM cassetta WHERE spazio='tutti' AND del=0 AND dati LIKE ?").all(`%"${uid}"%`) as any[]) { const d = JSON.parse(r.dati); if (d.voti && uid in d.voti) { delete d.voti[uid]; db.query("UPDATE cassetta SET dati=?, seq=? WHERE id=?").run(JSON.stringify(d), ++seq, r.id); } }
+    },
     conta: () => (db.query("SELECT COUNT(*) n FROM cassetta WHERE del=0 AND tool<>'d10'").get() as any).n as number,
   };
 }
