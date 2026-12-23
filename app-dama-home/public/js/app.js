@@ -10,6 +10,9 @@ import * as G from "./foglio.js?v=__BUILD__";
 function aspetto() { const h = document.documentElement, t = mem.leggi("tema", "auto"); t === "auto" ? delete h.dataset.tema : (h.dataset.tema = t); h.dataset.lettere = mem.leggi("lettere", "normali"); const sc = t === "notte" || (t === "auto" && matchMedia("(prefers-color-scheme:dark)").matches); $('meta[name="theme-color"]').content = sc ? "#24165C" : "#FFF1CC"; }
 aspetto(); matchMedia("(prefers-color-scheme:dark)").addEventListener("change", aspetto);
 
+// iPhone: niente ingrandimenti per errore con due dita
+document.addEventListener("gesturestart", (x) => x.preventDefault());
+
 /* ---- pagine ---- */
 const via = () => { const [a, ...b] = decodeURIComponent(location.hash.slice(1)).split("/"); return [a || "casa", b.join("/")]; };
 const PAG = { casa: vistaCasa, dispositivi: W.vistaDispositivi, stanza: W.vistaStanza, telecamere: W.vistaTelecamere, chat: W.vistaChat, gestione: W.vistaGestione, altro: W.vistaAltro, account: vistaAccount, scene: W.vistaScene, automazioni: W.vistaAutomazioni, memoria: W.vistaMemoria, famiglia: R.vistaFamiglia, messaggi: R.vistaMessaggi, profilo: R.vistaProfilo, famiglie: R.vistaFamiglie, energia: W.vistaEnergia, eventi: W.vistaEventi, siri: W.vistaSiri, impostazioni: W.vistaImpostazioni };

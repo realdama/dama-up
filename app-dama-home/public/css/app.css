@@ -216,3 +216,5 @@ label.bot,label.tondo{position:relative}
 .spunta{appearance:none;-webkit-appearance:none;width:38px;height:38px;border-radius:12px;border:2.8px solid var(--ink);background:#fff;margin:0;flex:none}.spunta:checked{background:var(--prato) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231B1230' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l5 5 9-11'/%3E%3C/svg%3E") center/26px no-repeat}
 .tinte label{position:relative}.tinte input,.scelta input,.campo .tinte input{position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none}
 .passi .copia{flex-wrap:wrap;padding:9px 9px 9px 13px}.passi .copia code{flex:1 1 100%}.passi .copia .bot{margin:0 0 0 auto}
+/* contatti: numeri e gruppi WhatsApp */
+.contatti>div{flex-wrap:wrap}.contatti>div>.sp{flex:1 1 180px}.contatti .tasti{display:flex;gap:9px;flex-wrap:wrap;width:100%}.contatti .tasti .bot{flex:1 1 auto}.contatti .wa{background:#4BE08A;color:#1B1230}

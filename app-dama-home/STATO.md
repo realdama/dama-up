@@ -36,6 +36,8 @@ Il deposito è pubblico: mai password, codici, chiavi o dati della casa in quest
 - Account personali: `servizio~<uid>`. Con «Li vedo solo io» i dispositivi non compaiono agli altri, né in scene, guardia e automazioni.
 - Senza rete: `scrivi()` in `base.js` mette in coda note, spesa, promemoria, memoria e messaggi, e li manda quando torna internet. I comandi ai dispositivi non vanno mai in coda.
 
+- Contatti (11.1): ogni voce può avere un numero (WhatsApp e Chiama) e il link d'invito di un gruppo (`gruppo`, solo `chat.whatsapp.com`). Li vede tutta la famiglia, non gli ospiti.
+
 ## Regole da tenere
 
 - L'app si aggiorna ogni 10 secondi, più il canale dal vivo. I servizi esterni hanno un tetto mensile di richieste (Tuya 26.000, Imou 30.000, SmartThings 100.000): `passo()` in `servizi/base.ts` rallenta da solo. Non togliere quel freno.
