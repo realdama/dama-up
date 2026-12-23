@@ -23,3 +23,5 @@ label,small,p{color:#f0dcc6!important}
 .k b,.big{font-family:var(--fum);font-weight:400!important;color:#ffd21f;letter-spacing:.03em}
 .s{color:#f0dcc6!important;padding-top:9px!important}.o{border-color:#ffd21f!important;color:#f0dcc6!important}
 .n,.msg:not(:empty){background:#ffd21f!important;color:#1a0a00!important;border:3px solid #000;font-weight:800}
+/* titoli degli attrezzi tutti alla stessa altezza */
+.a i{margin:0 0 8px!important}.a b{margin-top:0!important}

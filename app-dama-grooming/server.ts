@@ -355,7 +355,7 @@ function mioCartellino() { // solo numeri
   const n = (q: string, ...p: any[]) => Number((db.query(q).get(...p) as any)?.n || 0), g = Date.now() - 86400000, copie = readdirSync(BACKUP).filter((f) => f.startsWith("grooming-") && f.endsWith(".sqlite")).sort();
   errori = errori.filter((x) => x > g);
   const c = (k: string) => n("SELECT COUNT(*) AS n FROM docs WHERE c=? AND del=0", k);
-  return { app: "zampa", versione: "10.2", avviato: STARTED, archivio: n("SELECT 1 AS n") === 1, sincronia: 10, profili: users().length, maxProfili: MAX_PROFILI, attivi24h: n("SELECT COUNT(DISTINCT user) AS n FROM sessions WHERE seen>?", g), ultimaAttivita: n("SELECT MAX(ts) AS n FROM docs"),
+  return { app: "zampa", versione: "10.3", avviato: STARTED, archivio: n("SELECT 1 AS n") === 1, sincronia: 10, profili: users().length, maxProfili: MAX_PROFILI, attivi24h: n("SELECT COUNT(DISTINCT user) AS n FROM sessions WHERE seen>?", g), ultimaAttivita: n("SELECT MAX(ts) AS n FROM docs"),
     fa: [["Animali in archivio", c("animali")], ["Appuntamenti", c("appuntamenti")], ["Vendite registrate", c("vendite")], ["Modifiche nelle ultime 24 ore", n("SELECT COUNT(*) AS n FROM docs WHERE ts>?", g)], ["Voci negli attrezzi", CAS.conta()]], errori24h: errori.length, ultimaCopia: copie.at(-1) || null, copie: copie.length };
 }
 
@@ -539,7 +539,7 @@ const server = Bun.serve({
     const url = new URL(req.url);
     const p = url.pathname;
     try {
-      if (p === "/health") return json({ ok: true, release:"10.2", versione: VERSION, seq: SEQ, avviato: new Date(STARTED).toISOString() });
+      if (p === "/health") return json({ ok: true, release:"10.3", versione: VERSION, seq: SEQ, avviato: new Date(STARTED).toISOString() });
       if (p === "/version.json") return json({ version: VERSION });
       if (p === "/api/stato") {
         const key = Bun.env.STATUS_KEY || "";

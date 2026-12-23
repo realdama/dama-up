@@ -121,6 +121,16 @@ in tempo reale su tutti i dispositivi. È l'unica versione vera dell'app.
 - Taglie, numeri grandi, giallo dei pulsanti, sfondo dell'accesso e listino: un tono più carico. Nomi sulle testate colorate: scuri, senza contorno.
 - Controllo: contrasto misurato sui pixel dietro ogni testo, in tutte le pagine e in tutti i temi. Pixel molto chiari in Oggi: dal 23% al 7%.
 
+## Rifiniture 10.3 (23/12/2026)
+- L'utente: «rendi perfette tutte le app, colori ecc.». Tutte le pagine riviste a 320, 390, 700, 920, 1100, 1280 e 1440 px, nei temi dei colori.
+- **Agenda**: la griglia si allarga da sola se ci sono appuntamenti prima dell'apertura o dopo la chiusura (fasce fuori orario tratteggiate,
+  classe `fuori`). Appuntamenti brevi (`xs`, `corto`) con nome sempre leggibile. Settimana: colonna delle ore fissa, si apre sul giorno scelto
+  (`allineaCal`), titolo «21–27 dicembre».
+- **Cassa**: sul telefono il pulsante «Scontrino · N voci · totale» porta allo scontrino e sparisce quando è a schermo (`barraScontrino`). Le
+  ricevute diventano righe impilate sotto i 610 px del loro riquadro (container query), il listino rapido sta tutto nello schermo.
+- **Temi**: pulsanti e listini nascono dal colore del tema (`color-mix` su `--p1`): il viola non diventa più arancio, l'oro ha raggi più scuri.
+- Tutto in coda a `public/pop.css` (blocco «rifiniture del 23/12») e in `index.html` (`evHtml`, `calendario`, `V.cassa`, `V.profilo`, `V.stats`).
+
 ## Controlli interni ogni 12 ore
 
 Il server esegue un controllo iniziale e riparte dall’orario registrato dopo ogni riavvio.
