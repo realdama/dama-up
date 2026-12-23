@@ -114,6 +114,13 @@ in tempo reale su tutti i dispositivi. È l'unica versione vera dell'app.
   WhatsApp non permette di preparare un testo per un gruppo: si copia da solo e si incolla.
 - Il controllo «nome o grafiche» si ripete subito dopo un aggiornamento se l'ultimo era negativo.
 
+## Colori più carichi (23/12/2026)
+- L'utente: colori troppo chiari. Stesso stile pop, toni più scuri, tutto in `public/pop.css` e `public/pop-finestre.css`.
+- Riquadro grande (Oggi, Addestramento) e testate delle finestre: raggi scuri con testo chiaro. I raggi nascono dal tema (`--ra`, `--rb`): non
+  tornare al giallo o all'azzurro chiaro, sotto il testo non si leggevano.
+- Taglie, numeri grandi, giallo dei pulsanti, sfondo dell'accesso e listino: un tono più carico. Nomi sulle testate colorate: scuri, senza contorno.
+- Controllo: contrasto misurato sui pixel dietro ogni testo, in tutte le pagine e in tutti i temi. Pixel molto chiari in Oggi: dal 23% al 7%.
+
 ## Controlli interni ogni 12 ore
 
 Il server esegue un controllo iniziale e riparte dall’orario registrato dopo ogni riavvio.

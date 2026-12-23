@@ -5,6 +5,17 @@
  --cont:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 -2.5px 0 #000,0 2.5px 0 #000,-2.5px 0 0 #000,2.5px 0 0 #000;
  --cont1:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 2px 0 #000}
 html:not(#_){--bg:#1a110b;--panel:#251a14;--panel2:#3a2a20;--line:#5a4232;--field:#120b07;--mute:#f0dcc6;--ink:#fff}
+/* raggi del riquadro grande: nascono dal tema scelto, abbastanza scuri da leggerci sopra il testo chiaro */
+html:not(#_){--ra:color-mix(in srgb,var(--p2) 90%,#000);--rb:linear-gradient(160deg,color-mix(in srgb,var(--p3) 88%,#000),color-mix(in srgb,var(--p3) 74%,#000))}
+html[data-tema=oro]:not(#_){--ra:color-mix(in srgb,var(--p2) 76%,#000)}
+html:not(#_){--k1:var(--p1);--k2:color-mix(in srgb,var(--p1) 45%,var(--p2))}
+html:is([data-tema=viola],[data-tema=rosa],[data-tema=blu]):not(#_){--k1:color-mix(in srgb,var(--p1) 72%,#fff);--k2:var(--p1)}
+/* taglie e gatto: un tono piu' carico (testo sopra sempre scuro) */
+html:not(#_){--mini:#f25fa6;--piccola:#f59430;--media:#30c787;--grande:#3ab2ea;--gigante:#f3c22c;--gatto:#b88cf0}
+html:not(#_) :is(.acard .hd2,.size .hd) h3{color:#170b02;text-shadow:none}
+html:not(#_) .size{background:#f4e8d6}
+html:not(#_) .size th{background:var(--p3)}
+html:not(#_) .size summary{color:color-mix(in srgb,var(--p3) 82%,#000)}
 /* pagina: retino a puntini negli angoli */
 html:not(#_) body{background:linear-gradient(200deg,color-mix(in srgb,var(--p1) 30%,var(--bg)) 0,var(--bg) 46%,var(--bg) 70%,color-mix(in srgb,var(--p2) 26%,var(--bg)) 100%) fixed,var(--bg)}
 body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;background:radial-gradient(circle,var(--p1) 0 2.7px,transparent 3.2px) 0 0/15px 15px,radial-gradient(circle,var(--p1) 0 2.7px,transparent 3.2px) 7.5px 7.5px/15px 15px;-webkit-mask:linear-gradient(205deg,#000 0,transparent 40%,transparent 72%,#000 125%);mask:linear-gradient(205deg,#000 0,transparent 40%,transparent 72%,#000 125%)}
@@ -19,30 +30,33 @@ html:not(#_) .card:nth-of-type(3n+2){--o:var(--pg)}
 html:not(#_) .card:nth-of-type(3n){--o:var(--pc)}
 html:not(#_) .ticket{border:3px solid #000;box-shadow:0 0 0 2.5px var(--pg),6px 6px 0 2px #000}
 /* riquadro grande: raggi e puntini come nel logo */
-html:not(#_) .hero{border:4px solid #000;border-radius:24px;box-shadow:0 0 0 2.5px var(--pg),6px 7px 0 2px #000;background:radial-gradient(circle,#0000001f 0 2.6px,transparent 3px) 0 0/13px 13px,repeating-conic-gradient(from 4deg at 84% 34%,#ffc93a 0 9deg,transparent 9deg 18deg),linear-gradient(160deg,var(--p1),var(--p2))}
-html:not(#_) .hero.tr{background:radial-gradient(circle,#0000001a 0 2.6px,transparent 3px) 0 0/13px 13px,repeating-conic-gradient(from 4deg at 84% 34%,#8fe3ff 0 9deg,transparent 9deg 18deg),linear-gradient(160deg,#39c6ff,#0b84d8)}
-html:not(#_) .hero :is(p,.sub,.mute,small,p *):not(button *){color:#170b02;opacity:1;font-weight:800;text-shadow:0 0 5px #ffd98a,0 0 5px #ffd98a}
+html:not(#_) .hero{border:4px solid #000;border-radius:24px;box-shadow:0 0 0 2.5px var(--pg),6px 7px 0 2px #000;background:radial-gradient(circle,#0000001f 0 2.6px,transparent 3px) 0 0/13px 13px,repeating-conic-gradient(from 4deg at 84% 34%,var(--ra) 0 9deg,transparent 9deg 18deg),var(--rb)}
+html:not(#_) .hero.tr{background:radial-gradient(circle,#0000001a 0 2.6px,transparent 3px) 0 0/13px 13px,repeating-conic-gradient(from 4deg at 84% 34%,#0d78bb 0 9deg,transparent 9deg 18deg),linear-gradient(160deg,#0b639c,#084a78)}
+html:not(#_) .hero :is(p,.sub,.mute,small,p *):not(button *){color:#fff4e4;opacity:1;font-weight:700;text-shadow:0 1px 0 #0009,0 0 5px #0006}
+html:not(#_) .hero h1{text-shadow:var(--cont),4px 4px 0 #000}
+html:not(#_) .hero .nx :is(small,.mute){color:#e6d6c6;font-weight:600;text-shadow:none}
 html:not(#_) .hero>img{filter:drop-shadow(0 0 0 #000) drop-shadow(3px 4px 0 #000)}
 /* pulsanti */
 html:not(#_) :is(button,.btnlike):not(.g,.cdot,.dotc,.ev,.slot,.has,.out,.td,.uchip,.pcard){border:2.5px solid #000;box-shadow:2px 3px 0 #000;font-weight:800}
 html:not(#_) :is(button,.btnlike):not(.g):active{transform:translate(2px,3px);box-shadow:0 0 0 #000}
-html:not(#_) :is(button.p,button.or){background:linear-gradient(180deg,#ffb347,var(--p1) 45%,var(--p2));color:#1a0a00;border-color:#000}
-html:not(#_) button.gd{background:linear-gradient(180deg,#ffe969,var(--pg) 45%,#ffb300);color:#1a0a00}
-html:not(#_) .hero button:not(.gd,.or,.p){background:#fff6e2;color:#1a0a00}
-html:not(#_) .hero button.or{background:linear-gradient(180deg,#ff8f6b,#ff4d3d);color:#1a0400}
-html:not(#_) .hero.tr button.or{background:linear-gradient(180deg,#ffe969,var(--pg) 45%,#ffb300);color:#1a0a00}
+html:not(#_) :is(button.p,button.or){background:linear-gradient(180deg,#ff9838,var(--p1) 45%,var(--p2));color:#1a0a00;border-color:#000}
+html:not(#_) button.gd{background:linear-gradient(180deg,#ffd84a,#ffc81c 45%,#f0a000);color:#1a0a00}
+html:not(#_) .hero button:not(.gd,.or,.p){background:#2b1a10;color:#fff}
+html:not(#_) .hero button.or{background:linear-gradient(180deg,#ff7f5c,#ec4433);color:#1a0400}
+html:not(#_) .hero.tr button.or{background:linear-gradient(180deg,#ffd84a,#ffc81c 45%,#f0a000);color:#1a0a00}
 /* numeri grandi */
-html:not(#_) .card.kpi{border:3px solid #000;box-shadow:3px 4px 0 2px #000;background:radial-gradient(circle,#0000001c 0 2.4px,transparent 2.8px) 0 0/12px 12px,linear-gradient(160deg,#ffb84d,var(--p1) 60%,var(--p2));color:#1a0a00}
-html:not(#_) .card.kpi.s{background:radial-gradient(circle,#0000001c 0 2.4px,transparent 2.8px) 0 0/12px 12px,linear-gradient(160deg,#8fe3ff,#39c6ff 60%,#1595dd)}
-html:not(#_) .card.kpi.m{background:radial-gradient(circle,#0000001c 0 2.4px,transparent 2.8px) 0 0/12px 12px,linear-gradient(160deg,#9cf5c2,#43e08d 60%,#17b566)}
-html:not(#_) .card.kpi.y{background:radial-gradient(circle,#0000001c 0 2.4px,transparent 2.8px) 0 0/12px 12px,linear-gradient(160deg,#fff08a,var(--pg) 60%,#ffb300)}
+html:not(#_) .card.kpi{border:3px solid #000;box-shadow:3px 4px 0 2px #000;background:radial-gradient(circle,#0000001c 0 2.4px,transparent 2.8px) 0 0/12px 12px,linear-gradient(160deg,var(--k1),var(--k2) 60%,var(--p2));color:#1a0a00}
+html:not(#_) .card.kpi.s{background:radial-gradient(circle,#0000001c 0 2.4px,transparent 2.8px) 0 0/12px 12px,linear-gradient(160deg,#3bb5ea,#239fdc 60%,#1588c6)}
+html:not(#_) .card.kpi.m{background:radial-gradient(circle,#0000001c 0 2.4px,transparent 2.8px) 0 0/12px 12px,linear-gradient(160deg,#45d089,#2fbb75 60%,#1da25d)}
+html:not(#_) .card.kpi.y{background:radial-gradient(circle,#0000001c 0 2.4px,transparent 2.8px) 0 0/12px 12px,linear-gradient(160deg,#ffcf30,#f8bb12 60%,#e29a00)}
 html:not(#_) .card.kpi b{font-family:var(--fum);font-style:normal;font-weight:400;letter-spacing:.03em;color:#fff;text-shadow:var(--cont),4px 4px 0 #000}
+html:not(#_) .card.kpi b[style*=inherit]{color:#fff!important}
 html:not(#_) .card.kpi :is(span,small){color:#1a0a00;opacity:1;font-weight:800}
 /* etichette, tabelle, campi */
 html:not(#_) .tag{border:2px solid #000;font-weight:800}
 html:not(#_) :is(input,select,textarea){border:2.5px solid #000;box-shadow:0 0 0 1.5px var(--line)}
 html:not(#_) :is(input,select,textarea):focus{outline:none;box-shadow:0 0 0 3px var(--pg)}
-html:not(#_) .tabs button.on{background:linear-gradient(180deg,#ffe969,var(--pg) 45%,#ffb300);color:#1a0a00}
+html:not(#_) .tabs button.on{background:linear-gradient(180deg,#ffd84a,#ffc81c 45%,#f0a000);color:#1a0a00}
 /* finestre */
 html:not(#_) dialog{border:4px solid #000;border-radius:22px;box-shadow:0 0 0 3px var(--pg),7px 8px 0 3px #000}
 /* barra in basso e menu */
@@ -51,18 +65,18 @@ html:not(#_) .mob a.on{color:var(--pg)}
 html:not(#_) .mob a.on svg{color:#000;background:var(--pg);border-radius:5px;box-shadow:0 0 0 5px var(--pg);filter:none}
 html:not(#_) .more.open{border:4px solid #000;box-shadow:0 0 0 3px var(--pg);background:#1a110b}
 html:not(#_) aside{background:#0d0805;border-right:4px solid #000;box-shadow:3px 0 0 var(--p1)}
-html:not(#_) aside a.on{background:linear-gradient(180deg,#ffe969,var(--pg) 45%,#ffb300);color:#1a0a00;border:2.5px solid #000;box-shadow:2px 3px 0 #000}
+html:not(#_) aside a.on{background:linear-gradient(180deg,#ffd84a,#ffc81c 45%,#f0a000);color:#1a0a00;border:2.5px solid #000;box-shadow:2px 3px 0 #000}
 /* avvisi */
 html:not(#_) .toast{border:3px solid #000;background:var(--pg);color:#1a0a00;box-shadow:4px 5px 0 #000;rotate:-1.2deg;font-weight:800}
 /* accesso: raggi a tutto schermo */
-html:not(#_) .login{background:radial-gradient(circle,#00000022 0 3px,transparent 3.5px) 0 0/16px 16px,repeating-conic-gradient(from 0deg at 50% 30%,#ffc02e 0 7.5deg,#ff8a14 7.5deg 15deg)}
+html:not(#_) .login{background:radial-gradient(circle,#00000022 0 3px,transparent 3.5px) 0 0/16px 16px,repeating-conic-gradient(from 0deg at 50% 30%,#ea760f 0 7.5deg,#c65204 7.5deg 15deg)}
 html:not(#_) :is(.lg-home,.lg-in){background:#1a110bf2;border:4px solid #000;border-radius:28px;box-shadow:0 0 0 3px var(--pg),8px 9px 0 3px #000}
 html:not(#_) .lg-in{padding:18px 16px 24px;width:min(400px,100%)}
 html:not(#_) .lg-q{font-family:var(--fum);font-weight:400;letter-spacing:.035em;color:#fff;font-size:32px;text-shadow:var(--cont1),3px 3px 0 var(--p2)}
-html:not(#_) .pcard{border:3px solid #000;background:radial-gradient(circle,#0000001f 0 2.6px,transparent 3px) 0 0/13px 13px,linear-gradient(170deg,#ffb84d,var(--p1) 55%,var(--p2));box-shadow:0 0 0 2px var(--pg),4px 5px 0 2px #000}
+html:not(#_) .pcard{border:3px solid #000;background:radial-gradient(circle,#0000001f 0 2.6px,transparent 3px) 0 0/13px 13px,linear-gradient(170deg,#ff9838,var(--p1) 50%,var(--p2));box-shadow:0 0 0 2px var(--pg),4px 5px 0 2px #000}
 html:not(#_) .pcard b{font-family:var(--fum);font-weight:400;letter-spacing:.04em;color:#fff;text-shadow:var(--cont1),2px 3px 0 #000}
 html:not(#_) .pcard small{color:#1a0a00;font-weight:800}
-html:not(#_) .lg-in .pinpad button{border:3px solid #000;background:linear-gradient(180deg,#ffe969,var(--pg) 45%,#ffb300);color:#1a0a00;font:400 34px/1 var(--fum);box-shadow:0 5px 0 #000}
+html:not(#_) .lg-in .pinpad button{border:3px solid #000;background:linear-gradient(180deg,#ffd84a,#ffc81c 45%,#f0a000);color:#1a0a00;font:400 34px/1 var(--fum);box-shadow:0 5px 0 #000}
 html:not(#_) .lg-in .pinpad button:active{background:var(--p1);color:#fff;transform:translateY(5px);box-shadow:none}
 html:not(#_) .pindots i{border-color:var(--pg);width:20px;height:20px}
 html:not(#_) .pindots i.on{background:var(--pg);box-shadow:none}
