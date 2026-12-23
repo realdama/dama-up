@@ -119,6 +119,7 @@ dialog.foglio{border:4px solid var(--k);border-bottom:0;box-shadow:0 -4px 0 var(
 @media (min-width:900px){#vista:has(>.chat){min-height:calc(100dvh - 62px)}}
 /* ---- sezione Ittico ---- */
 .barra[data-i=true]{grid-template-columns:repeat(6,minmax(0,1fr));padding-inline:2px}
+.taglie .d{max-width:46%}.nota a{color:inherit;text-decoration:underline}
 .ch[aria-current]{background:var(--cielo)}a.ch{text-decoration:none}
 .itgg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.itgg .ch{min-width:0;padding-inline:0;justify-content:center}
 .asta.itb{display:block;height:11px;width:100%;margin-top:2px;border-width:2px}.lista .asta.itb i{display:block;height:100%;background:#1f9a55}

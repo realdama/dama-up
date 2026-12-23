@@ -19,6 +19,9 @@ assert.equal(A.tel('333 123 4567'), '393331234567'); assert.equal(A.tel('+39 06 
 
 /* server */
 const D = mkdtempSync(path.join(tmpdir(), 'dw-')), PO = 8793, U = 'http://127.0.0.1:' + PO, qui = new URL('..', import.meta.url).pathname;
+/* taglie minime: nomi scritti come capita, e nessuna taglia inventata per chi non è nella tabella europea */
+for (const [n, t] of [['Spigola 300-400 g', '25 cm'], ['BRANZINO', '25 cm'], ['Alici', '9 cm'], ['sarde', '11 cm'], ['Triglia di fango', '11 cm'], ['gamberi rosa', '20 mm di carapace'], ['Pagello fragolino', '15 cm'], ['pagello', '17 cm'], ['Sarago', '23 cm'], ['sarago pizzuto', '18 cm'], ['Vongole veraci', '25 mm'], ['Tonno rosso', '30 kg o 115 cm alla forca'], ['Pesce spada', '100 cm alla forca o 11,4 kg'], ['Càppesante', '10 cm']]) assert.equal(A.tagliaDi(n)?.taglia, t, n);
+assert.match(A.tagliaDi('Lupini').nota, /22 mm/); for (const n of ['', 'Gambero rosso', 'Gambero viola', 'Polpo', 'Rombo', 'Tonno alletterato', 'Palamita', 'Cozze', 'Calamaro']) assert.equal(A.tagliaDi(n), null, n);
 const accendi = async () => { const p = spawn('node', ['server.js'], { cwd: qui, env: { ...process.env, PORT: PO, DATA_DIR: D, STATUS_KEY: 'chiave', DAMA_PIN_HASH: createHash('sha256').update('123456').digest('hex'), SCHEDE_INIZIALI: JSON.stringify([{ id: 'uno', nome: 'Uno' }]) }, stdio: ['ignore', 'pipe', 'inherit'] }); for (let i = 0; i < 60; i++) { try { if ((await fetch(U + '/health')).ok) return p; } catch {} await new Promise(r => setTimeout(r, 100)); } throw Error('non parte'); };
 let ip = 1; const f = async (m, p, b, tok) => { const r = await fetch(U + p, { method: m, headers: { ...(tok && { Authorization: 'Bearer ' + tok }), 'x-real-ip': '10.1.' + (ip >> 8) + '.' + (ip & 255) }, ...(b && { body: JSON.stringify(b) }) }); return { s: r.status, ...(await r.json().catch(() => ({}))) }; };
 let p = await accendi(), n = 0;

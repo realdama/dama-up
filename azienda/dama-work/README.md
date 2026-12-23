@@ -25,7 +25,8 @@ Schermate in `public/js/ittico.js`, regole e conti in `public/js/aste.js` (usato
 - **Massimo in asta** = (vendita × (1 − margine) − trasporto − imballo) × (1 − calo) ÷ (1 + diritti), arrotondato per difetto. Vale quello scritto a mano nel lotto, altrimenti quello della richiesta collegata.
 - **Mercati**: giorni e ore; «Metti i 4 porti del Lazio» aggiunge orari raccolti da fonti pubbliche, segnati «da confermare». Nei festivi l'app dice di chiedere. Chiusure per uno o tutti i mercati.
 - **Avviso** mezz'ora prima dell'asta (Promemoria → «Avvisami prima delle aste»), solo a chi vede ancora la sezione.
-- Non ci sono prezzi di mercato già dentro né taglie minime di legge: la tabella ufficiale non è stata verificata.
+- **Taglie minime** (`TAGLIE` in `aste.js`, pagina `#ittico/taglie`): lette su EUR-Lex il 23/12/2026, Reg. (UE) 2019/1241 allegato IX (testo al 1/1/2026), 2023/2053 art. 19 per il tonno rosso, 2019/1154 art. 11 per il pesce spada. Da ricontrollare quando i testi cambiano; le regole solo italiane o locali non ci sono.
+- Non ci sono prezzi di mercato già dentro.
 
 ## Profilo, colori, suoni e sicurezza (23/12/2026)
 Tre file sono uguali in tutte le app Dama e non si modificano qui: `app/insieme.mjs` (server), `app/public/js/insieme.js` e `app/public/js/colori.js` (finestre). Il collegamento a Dama Work sta in `app/public/js/profilo.js`, `avvio.js` e `app/public/colori.css` (quale colore va dove).
