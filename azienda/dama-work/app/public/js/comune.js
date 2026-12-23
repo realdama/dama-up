@@ -18,6 +18,8 @@ export const mesi = (m = V.mese) => `<div class="mesi"><button type="button" dat
 export const sceltaSchede = ({ con = '', fai = 'scheda', lista = attive(), sel = corrente()?.id } = {}) => lista.length + (con ? 1 : 0) < 2 ? '' : `<div class="scelte" role="group" aria-label="Scegli la scheda">${con}${lista.map(s => `<button type="button" class="ch" style="--c:${s.colore}" aria-pressed="${s.id === sel}" data-fai="${fai}:${s.id}"><i></i>${h(s.nome)}</button>`).join('')}</div>`;
 export const indietro = (t = 'Altro', a = '#altro') => `<a class="indietro" style="text-decoration:none" href="${a}">${ic('sx', 20)}${h(t)}</a>`;
 export const riga = ({ i, t, s, d = '', fai, href, c }) => { const x = `${i ? `<span class="ico">${ic(i)}</span>` : c ? `<span class="seg" style="--c:${c}"></span>` : ''}<span class="t"><b>${h(t)}</b>${s ? `<span>${h(s)}</span>` : ''}</span>${d ? `<span class="d">${d}</span>` : ''}`; return href ? `<a href="${href}">${x}${ic('dx')}</a>` : fai ? `<button type="button" data-fai="${fai}">${x}${ic('dx')}</button>` : `<div>${x}</div>`; };
+/* la foto di una persona, se c'è; altrimenti il segno con il colore della sua scheda */
+export const faccia = (id, altro = '') => D.nomi[id]?.[2] ? `<img class="faccia" src="${h(D.nomi[id][2])}" alt="" loading="lazy">` : altro;
 export const etichetta = t => t.tipo === 'lavoro' ? t.da + '–' + t.a : C.TIPI[t.tipo] + (t.ore ? ' ' + C.hm(t.ore) : '');
 export const nonLetti = () => { const io = mia() || 'capo'; return Object.values(D.chat).filter(m => m.ts > V.letto && m.scheda !== io).length; };
 /* profili nuovi da confermare: in cima a Oggi e in PIN e accessi */

@@ -1,0 +1,29 @@
+/* Colori a scelta (finestra Colori). Qui si dice solo quale colore va dove: con i colori di serie l'aspetto è lo stesso di prima.
+   Se la persona sceglie altri colori, colori.js scrive questi stessi nomi su <html> e tutto li segue. */
+:root:root:root:root:root{--main:#ff7a1a;--su-main:#0b1020;--main-t:#ffc94a;--su-sole:#0b1020;--sole-b:var(--sole);--su-cielo:#0b1020;--cima:#0b1020;--su-barra:#fff;--su-barra2:#d7def7;--notte:#2747c4;--notte2:#101c56;
+ --arancio:var(--main);--arancio-t:var(--main-t);--riga:var(--k);--sole-chiaro:#fff08a;--sole-scuro:#ffb000;
+ --ico1:var(--sole);--su-ico1:var(--su-sole);--ico2:var(--cielo);--su-ico2:var(--su-cielo);--ico3:#ff8a7a;--su-ico3:#0b1020;--ico4:#5fe8bb;--su-ico4:#0b1020}
+:root:root:root:root:root[data-tema=chiaro]{--main-t:#a83a00}
+body::before,.cima,.barra{background-color:var(--cima)}
+.cima .marchio{color:var(--su-barra)}.cima .marchio b{color:var(--sole-b)}.cima .marchio img{border-color:var(--sole-b)}
+.nuvola,.barra a{color:var(--su-barra2)}.barra .piu{color:var(--su-barra)}
+.barra a[aria-current]{color:var(--sole-b)}.barra a[aria-current] svg{background:var(--sole);color:var(--su-sole)}
+.barra .piu span{background:var(--main);color:var(--su-main)}
+.sez>header h2,.sez>h2,.punta,.guida li::before,.avviso:not(.male),.mesi button,.sett>button.f{background:var(--sole);color:var(--su-sole)}
+.b.pieno{background:linear-gradient(180deg,var(--sole-chiaro),var(--sole) 45%,var(--sole-scuro));color:var(--su-sole)}.cifre>div.uno{background:linear-gradient(180deg,var(--sole-chiaro),var(--sole));color:var(--su-sole)}.cifre>div.uno :is(.k,small,dt){color:color-mix(in srgb,var(--su-sole) 86%,var(--sole))}
+.cart .b.pieno{color:var(--su-sole)}
+.ch[aria-pressed=true],.ch[aria-selected=true],.tre button[aria-pressed=true]{background:var(--cielo);color:var(--su-cielo)}
+.sett>button[aria-pressed=true],.sett>button[aria-pressed=true] b,.tasti button:active{background-color:var(--main);color:var(--su-main)}
+.foglio>header{background:repeating-conic-gradient(from 4deg at 82% 60%,#ffffff33 0 8deg,transparent 8deg 16deg),linear-gradient(180deg,color-mix(in srgb,var(--main) 82%,#fff),var(--main))}
+.porta{background:repeating-conic-gradient(from 4deg at 50% 26%,#ffffff17 0 8deg,transparent 8deg 16deg),radial-gradient(circle,#ffffff22 0 2.2px,transparent 2.8px) 0 0/16px 16px,linear-gradient(180deg,var(--notte),var(--notte2))}
+/* icone delle liste: quattro colori che si ripetono */
+.ico{background:var(--ico1);color:var(--su-ico1)!important}.lista>:nth-child(4n+2) .ico{background:var(--ico2);color:var(--su-ico2)!important}.lista>:nth-child(4n+3) .ico{background:var(--ico3);color:var(--su-ico3)!important}.lista>:nth-child(4n) .ico{background:var(--ico4);color:var(--su-ico4)!important}
+/* un colore per ogni scheda: etichette dei titoli e voce accesa nel menu */
+#vista[data-v=oggi]{--et:var(--oggi,var(--sole));--su-et:var(--su-oggi,var(--su-sole))}#vista[data-v=schede]{--et:var(--schede,var(--sole));--su-et:var(--su-schede,var(--su-sole))}#vista[data-v=conti]{--et:var(--conti,var(--sole));--su-et:var(--su-conti,var(--su-sole))}#vista[data-v=altro]{--et:var(--altro,var(--sole));--su-et:var(--su-altro,var(--su-sole))}
+#vista .sez>header h2,#vista .sez>h2{background:var(--et,var(--sole));color:var(--su-et,var(--su-sole))}
+.barra a[data-v=oggi][aria-current] svg{background:var(--oggi,var(--sole));color:var(--su-oggi,var(--su-sole))}.barra a[data-v=schede][aria-current] svg{background:var(--schede,var(--sole));color:var(--su-schede,var(--su-sole))}.barra a[data-v=conti][aria-current] svg{background:var(--conti,var(--sole));color:var(--su-conti,var(--su-sole))}.barra a[data-v=altro][aria-current] svg{background:var(--altro,var(--sole));color:var(--su-altro,var(--su-sole))}
+/* testata: suoni e profilo; foto delle persone */
+.cima{gap:9px}.cima .ins-av{border-color:var(--sole)}.cima .ins-au{border-color:var(--k)}
+@media (max-width:439px){.cima .nuvola[data-s=ok] span{display:none}}
+.faccia{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--k);object-fit:cover;flex:none;background:#fff}.msg .faccia{width:28px;height:28px;margin-right:6px;vertical-align:-8px}
+.porta .ins-piede{color:#fff;margin-top:2px}
