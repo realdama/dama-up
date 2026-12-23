@@ -8,7 +8,7 @@ App delle ore di lavoro (prima "Dama Ore"). Ogni persona ha una scheda con regol
 
 ## Variabili
 `PORT`, `DATA_DIR`, `DAMA_PIN_HASH` (sha256 del PIN del responsabile, 6 cifre), `STATUS_KEY` (per `/api/stato?k=`),
-`SCHEDE_INIZIALI` (JSON, letto solo se l'archivio è vuoto). Nessun dato personale nel repository.
+`SCHEDE_INIZIALI` (JSON, letto solo se l'archivio è vuoto), `RESET_EMAIL` (la casella che riceve le richieste di PIN dimenticato e da cui partono le istruzioni). Nessun dato personale nel repository.
 
 ## Pubblicazione
 Il vecchio indirizzo di Dama Ore usa `vecchio-indirizzo.tsx` (Railway Function) e rimanda alla nuova app.
@@ -16,6 +16,15 @@ Railway, servizio `dama-work`, cartella `azienda/dama-work/app`, volume su `/dat
 
 ## Profili nuovi
 Chi non ha un PIN tocca «Non hai un profilo? Crealo» nella schermata d'ingresso: sceglie nome e PIN, il responsabile conferma in Oggi (o in Altro → PIN e accessi) e il telefono entra da solo. La conferma serve perché l'indirizzo è pubblico e dentro ci sono la chat e il link del gruppo. Se la persona ha già una scheda senza PIN, il responsabile la sceglie e il PIN va su quella. Massimo 20 profili; tabella `richieste`, scade dopo 30 giorni. Un PIN già preso conta come tentativo sbagliato.
+
+## Profilo, colori, suoni e sicurezza (23/12/2026)
+Tre file sono uguali in tutte le app Dama e non si modificano qui: `app/insieme.mjs` (server), `app/public/js/insieme.js` e `app/public/js/colori.js` (finestre). Il collegamento a Dama Work sta in `app/public/js/profilo.js`, `avvio.js` e `app/public/colori.css` (quale colore va dove).
+- Avatar in alto a destra: foto, musica, suoni al tocco, colori, telefoni collegati, cambio PIN, «Riconosci l'app vera», uscita. L'altoparlante accanto spegne o riaccende tutti i suoni. Musica e suoni partono da soli al primo tocco.
+- Colori: record `persona` (id = scheda, `capo`, oppure `tutti` per quelli dati a tutta la squadra); vince la scelta più recente.
+- Foto: `POST /api/foto` (JPEG già ritagliato, massimo 400 kB), servita da `/foto/<32 caratteri>.jpg`; l'indirizzo cambia a ogni foto.
+- PIN dimenticato: la persona scrive nome ed email, il responsabile riceve un avviso e apre un'email già scritta con un codice (vale 2 giorni, una volta sola, 10 prove). L'app non spedisce email da sola.
+- Telefono mai visto: avviso agli altri telefoni della stessa persona, che possono scollegarlo. I link verso siti sconosciuti chiedono conferma.
+- Prove: `prove/insieme.mjs` e `prove/profilo.mjs`.
 
 ## Gruppo WhatsApp
 Altro → Gruppo WhatsApp. Il responsabile copia i messaggi del gruppo (o sceglie il file di «Esporta chat») e l'app li trasforma in turni da confermare (`public/js/gruppo.js`, prove in `prove/gruppo.mjs`); ricorda chi è chi. Nell'altro verso prepara messaggi pronti (chi manca, oggi, settimana, mese), senza importi. Niente lettura automatica: l'API ufficiale dei gruppi vale solo per account Official Business e gruppi creati via API.

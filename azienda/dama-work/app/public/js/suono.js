@@ -1,5 +1,5 @@
-/* Il "Tic tac" di sempre: orologio e carillon, generati al volo. Tace mentre si detta. */
-const K = 'dw.suono'; let ctx, master, pista, fonte = null, vuole = false; try { vuole = localStorage.getItem(K) === 'si'; } catch {}
+/* Il "Tic tac" di sempre: orologio e carillon, generati al volo. Parte da solo al primo tocco, finché non lo spegni; tace mentre si detta. */
+const K = 'dw.suono'; let ctx, master, pista, fonte = null, vuole = true; try { vuole = localStorage.getItem(K) !== 'no'; } catch {}
 export const suona = () => vuole;
 function compose(){
  // Meccanismo a due battiti al secondo, campane con parziali inarmoniche e cassa di legno.
@@ -34,8 +34,11 @@ function compose(){
  }
  return buf
 }
-function via() { if (fonte || document.hidden || !vuole) return; try { if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = .45; master.connect(ctx.destination); } if (ctx.state !== 'running') ctx.resume().catch(() => {}); pista ??= compose(); const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = pista; src.loop = true; src.connect(g); g.connect(master); g.gain.value = 0; g.gain.linearRampToValueAtTime(.57, ctx.currentTime + .48); src.start(); fonte = { src, g }; } catch {} }
+function via(voluto) { if (!vuole || document.hidden || window.Insieme?.muto) return; if (fonte) { if (ctx.state !== 'running') ctx.resume().catch(() => {}); return; } try {
+ // da solo rispetta il tasto del silenzioso e la musica di altre app; se lo accendi tu si sente comunque
+ const a = navigator.audioSession; if (a && (voluto === true || a.type === 'auto')) try { a.type = voluto === true ? 'playback' : 'ambient'; } catch {}
+ if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = .45; master.connect(ctx.destination); } if (ctx.state !== 'running') ctx.resume().catch(() => {}); pista ??= compose(); const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = pista; src.loop = true; src.connect(g); g.connect(master); g.gain.value = 0; g.gain.linearRampToValueAtTime(.57, ctx.currentTime + .48); src.start(); fonte = { src, g }; } catch {} }
 export function zitto() { if (!fonte) return; const { src, g } = fonte; fonte = null; try { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setTargetAtTime(0, ctx.currentTime, .03); src.stop(ctx.currentTime + .15); } catch {} }
 export const riprendi = via;
-export function suono(si) { vuole = si; try { localStorage.setItem(K, si ? 'si' : 'no'); } catch {} si ? via() : zitto(); }
-document.addEventListener('pointerdown', () => { if (vuole && !fonte) via(); }); document.addEventListener('visibilitychange', () => document.hidden ? zitto() : via()); addEventListener('pagehide', zitto);
+export function suono(si) { vuole = si; try { localStorage.setItem(K, si ? 'si' : 'no'); } catch {} si ? via(true) : zitto(); }
+for (const e of ['click', 'keydown']) document.addEventListener(e, via); document.addEventListener('visibilitychange', () => document.hidden ? zitto() : ctx && via()); addEventListener('pagehide', zitto);

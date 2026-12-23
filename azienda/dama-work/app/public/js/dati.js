@@ -2,7 +2,7 @@
 const K = 'dw.dati', KC = 'dw.coda', KA = 'dw.accesso', KP = 'dw.profilo';
 const leggi = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 export const uid = () => { const b = crypto.getRandomValues(new Uint8Array(12)); return [...b].map(x => 'abcdefghijkmnpqrstuvwxyz23456789'[x & 31]).join(''); };
-const vuoto = () => ({ scheda: {}, turno: {}, timbro: {}, kg: {}, chat: {}, gruppo: {} });
+const vuoto = () => ({ scheda: {}, turno: {}, timbro: {}, kg: {}, chat: {}, gruppo: {}, persona: {} });
 export const D = { ...vuoto(), seq: 0, epoca: '', ruolo: '', io: null, conPin: [], nomi: {}, richieste: [], stato: 'attesa', ultimo: 0, pieno: false, coda: [], token: '' };
 const ascoltatori = new Set(); export const quando = f => ascoltatori.add(f);
 const avvisa = m => { for (const f of ascoltatori) f(m); };
@@ -15,7 +15,7 @@ export function carica() {
 let tSalva = 0;
 function salva(subito) {
   clearTimeout(tSalva);
-  const f = () => { try { const { scheda, turno, timbro, kg, chat, gruppo, seq, epoca, ruolo, io, conPin, nomi, ultimo } = D; localStorage.setItem(K, JSON.stringify({ scheda, turno, timbro, kg, chat, gruppo, seq, epoca, ruolo, io, conPin, nomi, ultimo })); localStorage.setItem(KC, JSON.stringify(D.coda)); D.pieno = false; } catch { D.pieno = true; } };
+  const f = () => { try { const { scheda, turno, timbro, kg, chat, gruppo, persona, seq, epoca, ruolo, io, conPin, nomi, ultimo } = D; localStorage.setItem(K, JSON.stringify({ scheda, turno, timbro, kg, chat, gruppo, persona, seq, epoca, ruolo, io, conPin, nomi, ultimo })); localStorage.setItem(KC, JSON.stringify(D.coda)); D.pieno = false; } catch { D.pieno = true; } };
   if (subito) f(); else tSalva = setTimeout(f, 60);
 }
 addEventListener('pagehide', () => D.token && salva(true));
@@ -26,7 +26,7 @@ export function scrivi(...cambi) {
   const t = Date.now() + scarto;
   for (const [tipo, id, val] of cambi) {
     if (val === null) delete D[tipo][id]; else D[tipo][id] = val;
-    if (tipo === 'scheda' && val === null) for (const k of ['turno', 'timbro', 'kg', 'chat']) for (const [i, v] of Object.entries(D[k])) if (v.scheda === id) delete D[k][i];
+    if (tipo === 'scheda' && val === null) for (const k of ['turno', 'timbro', 'kg', 'chat', 'persona']) for (const [i, v] of Object.entries(D[k])) if (v.scheda === id) delete D[k][i];
     const i = D.coda.findIndex(c => c.tipo === tipo && c.id === id && !c.via); if (i >= 0) D.coda.splice(i, 1);
     D.coda.push({ op: uid(), tipo, id, val, quando: t });
   }
@@ -71,7 +71,8 @@ async function ascolta() {
   try {
     const r = await fetch('/api/eventi', { headers: { Authorization: 'Bearer ' + D.token }, signal: c.signal, cache: 'no-store' }); if (!r.ok || !r.body) throw 0;
     const l = r.body.getReader(), t = new TextDecoder(); let b = '';
-    for (;;) { const { value, done } = await l.read(); if (done) break; b += t.decode(value, { stream: true }); const p = b.split('\n\n'); b = p.pop(); if (p.some(x => { const m = /^data: (\d+)/.exec(x); return m && +m[1] !== D.seq; })) sinc(); }
+    for (;;) { const { value, done } = await l.read(); if (done) { setTimeout(sinc, 200 + Math.random() * 600); break; } // chiuso dal server: forse questo telefono è stato scollegato
+      b += t.decode(value, { stream: true }); const p = b.split('\n\n'); b = p.pop(); if (p.some(x => { const m = /^data: (\d+)/.exec(x); return m && +m[1] !== D.seq; })) sinc(); }
   } catch {} finally { if (flusso === c) flusso = null; }
 }
 const ferma = () => { flusso?.abort(); flusso = null; };
@@ -85,12 +86,12 @@ async function entrato(r, ricorda) {
   Object.assign(D, vuoto(), { seq: 0, epoca: '', coda: [], token: r.token, ruolo: r.ruolo, io: r.scheda });
   const a = JSON.stringify({ token: r.token }); try { (ricorda ? localStorage : sessionStorage).setItem(KA, a); localStorage.removeItem(KP); } catch {} await sinc();
 }
-export async function entra(pin, ricorda) { D.token = ''; await entrato(await api('POST', '/api/entra', { pin, ricorda, nome: dispositivo() }), ricorda); }
+export async function entra(pin, ricorda) { D.token = ''; await entrato(await api('POST', '/api/entra', { pin, ricorda, nome: dispositivo(), tel: window.Insieme.telefono }), ricorda); }
 /* chi non ha un profilo: lo chiede da qui, il responsabile conferma, poi il telefono entra da solo */
 export const richiesta = () => leggi(KP, null);
 export async function chiediProfilo(nome, pin) { const r = await api('POST', '/api/profilo', { nome, pin, dove: dispositivo() }); try { localStorage.setItem(KP, JSON.stringify({ chiave: r.chiave, nome })); } catch {} }
 export async function controllaProfilo(annulla) {
-  const x = richiesta(); if (!x) return 'no'; const r = await api('POST', '/api/profilo/stato', { chiave: x.chiave, ...(annulla && { annulla: true }) }); if (r.stato === 'attesa') return r.stato;
+  const x = richiesta(); if (!x) return 'no'; const r = await api('POST', '/api/profilo/stato', { chiave: x.chiave, tel: window.Insieme.telefono, ...(annulla && { annulla: true }) }); if (r.stato === 'attesa') return r.stato;
   if (r.stato === 'ok') await entrato(r, true); else try { localStorage.removeItem(KP); } catch {} return r.stato;
 }
 export function esciQui(perche) { ferma(); clearTimeout(prossimo); clearTimeout(tSalva); Object.assign(D, vuoto(), { seq: 0, epoca: '', coda: [], token: '', ruolo: '', io: null, richieste: [], stato: 'attesa' }); for (const k of [K, KC, KA]) { localStorage.removeItem(k); sessionStorage.removeItem(k); } avvisa({ uscito: perche || '' }); }

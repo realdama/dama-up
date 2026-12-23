@@ -17,8 +17,8 @@ try {
   // vince la modifica più recente, non l'ultima arrivata
   const ora = Date.now(); await f('POST', '/api/sinc', { cambi: [c('4', 't1', { ...t, a: '17:00' }, ora)] }, A); r = await f('POST', '/api/sinc', { dopo: s1, epoca: ep, cambi: [c('5', 't1', { ...t, a: '18:00' }, ora - 60000)] }, B); assert.equal(r.righe[0][2].a, '17:00');
   // PIN personale: vede e scrive solo la sua scheda
-  assert.equal((await f('POST', '/api/pin', { scheda: 'due', pin: '123456' }, A)).s, 409); assert.equal((await f('POST', '/api/pin', { scheda: 'due', pin: '12' }, A)).s, 400); assert.equal((await f('POST', '/api/pin', { scheda: 'due', pin: '222222' }, A)).s, 200);
-  const Z = await f('POST', '/api/entra', { pin: '222222' }); assert.equal(Z.ruolo, 'scheda'); assert.equal(Z.scheda, 'due');
+  for (const q of ['12', '123456', '222222']) assert.equal((await f('POST', '/api/pin', { scheda: 'due', pin: q }, A)).s, 400); assert.equal((await f('POST', '/api/pin', { scheda: 'due', pin: '204060' }, A)).s, 200); assert.equal((await f('POST', '/api/pin', { scheda: 'uno', pin: '204060' }, A)).s, 409);
+  const Z = await f('POST', '/api/entra', { pin: '204060' }); assert.equal(Z.ruolo, 'scheda'); assert.equal(Z.scheda, 'due');
   // gruppo WhatsApp: il link lo vedono tutti, "chi è chi" solo il responsabile; scrive solo il responsabile
   const gr = (op, id, val) => c(op, id, val, Date.now(), 'gruppo'), sinc = (b, k) => f('POST', '/api/sinc', b, k), LG = 'https://chat.whatsapp.com/AbCdEf1234567890';
   let w = await sinc({ cambi: [gr('g1', 'link', { nome: 'Banco', link: LG }), gr('g2', 'nomi', { mappa: { '+39 333': 'due', male: '../x' } }), gr('g3', 'altro', { nome: '', link: 'javascript:alert(1)' })] }, A); assert.deepEqual(w.fatti, ['g1', 'g2', 'g3']);
@@ -44,9 +44,9 @@ try {
   // eliminare una scheda porta via i suoi dati
   await f('POST', '/api/sinc', { cambi: [c('13', 'uno', null, Date.now(), 'scheda')] }, A); r = await f('POST', '/api/sinc', { dopo: 0 }, A); assert.ok(r.righe.every(x => x[0] !== 'turno' || x[2].scheda === 'due'));
   // cambio PIN del responsabile: gli altri telefoni escono
-  assert.equal((await f('POST', '/api/pin', { scheda: '', pin: '654321' }, A)).s, 200); assert.equal((await f('POST', '/api/sinc', {}, B)).s, 401); assert.equal((await f('POST', '/api/sinc', {}, A)).s, 200); assert.equal((await f('POST', '/api/entra', { pin: '123456' })).s, 401); assert.equal((await f('POST', '/api/entra', { pin: '654321' })).s, 200);
+  assert.equal((await f('POST', '/api/pin', { scheda: '', pin: '275918' }, A)).s, 200); assert.equal((await f('POST', '/api/sinc', {}, B)).s, 401); assert.equal((await f('POST', '/api/sinc', {}, A)).s, 200); assert.equal((await f('POST', '/api/entra', { pin: '123456' })).s, 401); assert.equal((await f('POST', '/api/entra', { pin: '275918' })).s, 200);
   // blocco dopo 5 errori
-  ip = 77; for (let i = 0; i < 5; i++) assert.equal((await f('POST', '/api/entra', { pin: '000001' })).s, 401); assert.equal((await f('POST', '/api/entra', { pin: '654321' })).s, 429); ip = 78; assert.equal((await f('POST', '/api/entra', { pin: '654321' })).s, 200);
+  ip = 77; for (let i = 0; i < 5; i++) assert.equal((await f('POST', '/api/entra', { pin: '000001' })).s, 401); assert.equal((await f('POST', '/api/entra', { pin: '275918' })).s, 429); ip = 78; assert.equal((await f('POST', '/api/entra', { pin: '275918' })).s, 200);
   // profilo nuovo: chi non ha un PIN lo chiede, il responsabile conferma, il telefono entra da solo
   ip = 90; const N = (nome, pin) => f('POST', '/api/profilo', { nome, pin, dove: 'iPhone' }), st = (chiave, x) => f('POST', '/api/profilo/stato', { chiave, ...x }), lista = async () => (await f('POST', '/api/sinc', { dopo: 0 }, A)).richieste, decidi = (id, ok, scheda) => f('POST', '/api/richieste', { id, ok, scheda }, A);
   for (const [n, q] of [['', '739164'], ['Tre', '7391'], ['Tre', '111111'], ['Tre', '123456'], ['Tre', '252525'], ['Tre', '654321']]) assert.equal((await N(n, q)).s, 400);

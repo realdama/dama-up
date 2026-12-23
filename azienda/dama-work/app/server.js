@@ -29,7 +29,8 @@ const log = (...a) => console.log(new Date().toISOString().slice(0, 19), ...a);
 /* ---------- regole di validità ---------- */
 let C; // calcoli condivisi con l'app
 const ID = /^[A-Za-z0-9_-]{1,64}$/, testo = (v, n) => typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').slice(0, n) : '', int = (v, a, b, d) => Number.isInteger(v) && v >= a && v <= b ? v : d;
-const TIPI = ['scheda', 'turno', 'timbro', 'kg', 'chat', 'gruppo'];
+const TIPI = ['scheda', 'turno', 'timbro', 'kg', 'chat', 'gruppo', 'persona'];
+const HEX = /^#[0-9a-f]{6}$/i;
 const perc = v => typeof v === 'number' && v >= 0 && v <= 500 ? Math.round(v * 100) / 100 : 0;
 const pulisci = {
   scheda(v) {
@@ -51,6 +52,12 @@ const pulisci = {
   },
   timbro(v) { return ID.test(v.scheda) && int(v.inizio, 1e12, 1e13, 0) ? { scheda: v.scheda, inizio: v.inizio, pause: (Array.isArray(v.pause) ? v.pause : []).slice(0, 40).filter(p => p && int(p.da, 1e12, 1e13, 0)).map(p => ({ da: p.da, a: int(p.a, 1e12, 1e13, null) })) } : null; },
   kg(v) { const o = { scheda: v.scheda, giorno: v.giorno, g: v.g, tariffa: v.tariffa }; return ID.test(v.scheda) && C.okKg(o) ? o : null; },
+  // colori scelti da una persona (id = la sua scheda, o "capo"); "tutti" = quelli che il responsabile dà alla squadra
+  persona(v) {
+    const c = v.colori; if (!ID.test(v.scheda || '') || !c || typeof c !== 'object') return null; const o = { q: int(c.q, 0, 1e14, 0) };
+    if (/^[a-z]{2,12}$/.test(c.p || '')) o.p = c.p; if (['chiaro', 'scuro'].includes(c.t)) o.t = c.t; for (const k of ['f', 'm', 'a']) if (HEX.test(c[k] || '')) o[k] = c[k];
+    if (c.s && typeof c.s === 'object') o.s = Object.fromEntries(Object.entries(c.s).slice(0, 40).filter(([k, x]) => /^[a-z0-9]{1,16}$/i.test(k) && HEX.test(x || ''))); return { scheda: v.scheda, colori: o };
+  },
   chat(v) { const t = testo(v.testo, 1000).trim(); return t && ID.test(v.scheda || '') ? { scheda: v.scheda, testo: t, ts: int(v.ts, 1e12, 1e13, Date.now()) } : null; },
   // gruppo WhatsApp: "link" lo vedono tutti, "nomi" (chi è chi nel gruppo) solo il responsabile
   gruppo(v) { if (v.mappa && typeof v.mappa === 'object') return { mappa: Object.fromEntries(Object.entries(v.mappa).filter(([k, x]) => k && k.length <= 60 && ID.test(x)).slice(-200).map(([k, x]) => [testo(k, 60), x])) }; return { nome: testo(v.nome, 40).trim(), link: /^https:\/\/chat\.whatsapp\.com\/(?:invite\/)?[A-Za-z0-9_-]{8,60}$/.test(v.link || '') ? v.link : '' }; }
@@ -64,7 +71,7 @@ function scrivi(tipo, id, val, quando, chi, forza) {
   if (p && !forza && p.quando > quando) return false; // vale la modifica più recente
   const scheda = tipo === 'scheda' ? id : val?.scheda || p?.scheda || '';
   q('INSERT OR REPLACE INTO voci(tipo,id,scheda,val,quando,seq) VALUES(?,?,?,?,?,?)').run(tipo, id, scheda, t, quando, nuovaSeq());
-  if (tipo !== 'timbro' && tipo !== 'chat' && tipo !== 'gruppo') q('INSERT INTO storia(tipo,id,scheda,prima,dopo,chi,ts) VALUES(?,?,?,?,?,?,?)').run(tipo, id, scheda, p?.val ?? null, t, chi, Date.now());
+  if (!['timbro', 'chat', 'gruppo', 'persona'].includes(tipo)) q('INSERT INTO storia(tipo,id,scheda,prima,dopo,chi,ts) VALUES(?,?,?,?,?,?,?)').run(tipo, id, scheda, p?.val ?? null, t, chi, Date.now());
   return true;
 }
 /* schede iniziali: una sola volta, da variabile privata */
@@ -115,7 +122,7 @@ const avvisa = () => { const s = 'data: ' + meta('seq') + '\n\n'; for (const r o
 setInterval(() => { for (const r of ascolto.keys()) r.write(': \n\n'); }, 2e4).unref();
 
 /* ---------- sincronizzazione ---------- */
-const puo = (s, tipo, id, val, vecchia) => s.ruolo === 'capo' || (tipo !== 'scheda' && (val === null || val.scheda === s.scheda) && (!vecchia || vecchia.scheda === s.scheda) && (tipo !== 'timbro' || id === s.scheda));
+const puo = (s, tipo, id, val, vecchia) => s.ruolo === 'capo' || (tipo !== 'scheda' && (val === null || val.scheda === s.scheda) && (!vecchia || vecchia.scheda === s.scheda) && (!['timbro', 'persona'].includes(tipo) || id === s.scheda));
 function sincronizza(s, b) {
   const chi = s.ruolo === 'capo' ? 'capo' : s.scheda, ora = Date.now(), fatti = [], rifiutati = []; let mosso = false; const chat = [];
   const cambi = Array.isArray(b.cambi) ? b.cambi.slice(0, 500) : [];
@@ -129,7 +136,7 @@ function sincronizza(s, b) {
       if (!puo(s, c.tipo, c.id, val, v)) { no('non hai il permesso'); continue; }
       if (c.tipo === 'chat' && v && val) { fatti.push(c.op); continue; }
       if (c.tipo === 'scheda' && val === null) for (const r of q('SELECT tipo,id FROM voci WHERE scheda=? AND tipo<>? AND val IS NOT NULL').all(c.id, 'scheda')) scrivi(r.tipo, r.id, null, ora, chi, true);
-      if (c.tipo === 'scheda' && val === null) { q('DELETE FROM pin WHERE scheda=? AND scheda<>?').run(c.id, ''); q("DELETE FROM sessioni WHERE scheda=? AND ruolo='scheda'").run(c.id); }
+      if (c.tipo === 'scheda' && val === null) { q('DELETE FROM pin WHERE scheda=? AND scheda<>?').run(c.id, ''); q("DELETE FROM sessioni WHERE scheda=? AND ruolo='scheda'").run(c.id); I.dimentica(c.id); }
       if (scrivi(c.tipo, c.id, val, Math.min(ora, int(c.quando, 1e12, 1e13, ora)), chi)) { mosso = true; if (c.tipo === 'chat' && val) chat.push(val); }
       fatti.push(c.op);
     }
@@ -137,11 +144,11 @@ function sincronizza(s, b) {
   if (mosso) setImmediate(avvisa);
   for (const m of chat) setImmediate(avvisaChat, m, s.tok);
   const epoca = meta('epoca'), dopo = b.epoca === epoca ? int(b.dopo, 0, 1e15, 0) : 0;
-  const righe = s.ruolo === 'capo' ? q('SELECT * FROM voci WHERE seq>? AND (? OR val IS NOT NULL) ORDER BY seq LIMIT 5000').all(dopo, dopo ? 1 : 0) : q("SELECT * FROM voci WHERE seq>? AND (? OR val IS NOT NULL) AND (scheda=? OR tipo='chat' OR (tipo='gruppo' AND id='link')) ORDER BY seq LIMIT 5000").all(dopo, dopo ? 1 : 0, s.scheda);
+  const righe = s.ruolo === 'capo' ? q('SELECT * FROM voci WHERE seq>? AND (? OR val IS NOT NULL) ORDER BY seq LIMIT 5000').all(dopo, dopo ? 1 : 0) : q("SELECT * FROM voci WHERE seq>? AND (? OR val IS NOT NULL) AND (scheda=? OR tipo='chat' OR (tipo='gruppo' AND id='link') OR (tipo='persona' AND id='tutti')) ORDER BY seq LIMIT 5000").all(dopo, dopo ? 1 : 0, s.scheda);
   const pieno = righe.length === 5000;
   return { adesso: Date.now(), epoca, seq: pieno ? righe.at(-1).seq : +meta('seq'), altro: pieno, da: dopo, righe: righe.map(r => [r.tipo, r.id, r.val === null ? null : JSON.parse(r.val), r.quando]), fatti, rifiutati, v: VERSIONE, ruolo: s.ruolo, scheda: s.scheda, conPin: s.ruolo === 'capo' ? q("SELECT scheda FROM pin WHERE scheda<>''").all().map(r => r.scheda) : [], nomi: nomiChat(), richieste: s.ruolo === 'capo' ? inAttesa() : [] };
 }
-const nomiChat = () => Object.fromEntries(schede().map(x => [x.id, [x.nome, x.colore]]));
+const nomiChat = () => { const f = I.foto(); return { ...Object.fromEntries(schede().map(x => [x.id, [x.nome, x.colore, f[x.id] || '']])), capo: ['Responsabile', '#ff7a1a', f.capo || ''] }; };
 
 /* ---------- copie giornaliere ---------- */
 function copia(etichetta) {
@@ -169,6 +176,23 @@ function promemoria() {
   }
 }
 
+/* ---------- profilo: foto, PIN dimenticato, telefoni collegati (insieme.mjs è lo stesso in tutte le app Dama) ---------- */
+let I, apparecchio;
+const uidDi = s => s.ruolo === 'capo' ? 'capo' : s.scheda, nomeDi = uid => uid === 'capo' ? 'Responsabile' : schede().find(x => x.id === uid && !x.archiviata)?.nome || '';
+const liscio = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+function chiE(t) { // il nome scritto da chi non riesce a entrare: vale solo se indica una persona sola
+  t = liscio(t); if (!t) return ''; if (/^(il |la )?(responsabile|capo|titolare)$/.test(t)) return 'capo';
+  const l = schede().filter(x => !x.archiviata), solo = f => { const r = l.filter(f); return r.length === 1 ? r[0].id : ''; }; return solo(x => liscio(x.nome) === t) || solo(x => liscio(x.nome).split(' ')[0] === t);
+}
+const DI = uid => uid === 'capo' ? ["s.ruolo='capo'"] : ["s.ruolo='scheda' AND s.scheda=?", uid];
+const sessioniDi = uid => { const [w, ...a] = DI(uid); return q('SELECT * FROM sessioni s WHERE s.scade>? AND ' + w).all(Date.now(), ...a).map(r => ({ h: r.tok, nome: r.nome, creata: r.creata, vista: r.vista })); };
+const chiudi = tok => { q('DELETE FROM push WHERE tok=?').run(tok); q('DELETE FROM sessioni WHERE tok=?').run(tok); vedute.delete(tok); for (const [r, t] of ascolto) if (t === tok) { ascolto.delete(r); r.end(); } }; // via dall'elenco prima di chiudere: scrivere a un flusso chiuso ferma il server
+const usato = (pin, scheda) => { const c = trova(pin); return !!(c && (c.scheda || '') !== scheda) || pinRichiesto(pin); };
+const pinNo = (pin, scheda) => !pinOk(pin) ? 'Il PIN deve avere 6 cifre.' : pinFacile(pin) ? 'Questo PIN è troppo facile da indovinare: scegline un altro.' : usato(pin, scheda) ? 'Questo PIN non si può usare: scegline un altro.' : '';
+const preparaInsieme = M => { apparecchio = M.apparecchio; I = M.insieme({ db, email: process.env.RESET_EMAIL, trova: chiE, nome: nomeDi, valido: (p, uid) => pinNo(p, uid === 'capo' ? '' : uid), sessioni: sessioniDi, chiudi,
+  imposta: async (uid, p) => { salvaPin(uid === 'capo' ? '' : uid, p); for (const s of sessioniDi(uid)) chiudi(s.h); nuovaSeq(); avvisa(); },
+  avvisa: (t, x) => avvisaCapo(t, x, '#dimenticati'), avvisaLui: (uid, t, x) => { const [w, ...a] = DI(uid); for (const r of q('SELECT p.* FROM push p JOIN sessioni s ON s.tok=p.tok WHERE ' + w).all(...a)) manda(r, t, x, '#oggi'); } }); };
+
 /* ---------- pagine e file ---------- */
 const TIPO = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json; charset=utf-8', txt: 'text/plain; charset=utf-8' };
 const FILES = new Map();
@@ -176,7 +200,7 @@ const FILES = new Map();
 const VERSIONE = sha([...FILES].sort(([a], [b]) => a < b ? -1 : 1).map(([k, f]) => k + sha(f.b)).join()).slice(0, 12);
 for (const k of ['/index.html', '/sw.js']) { const f = FILES.get(k); if (f) f.b = Buffer.from(f.b.toString().replaceAll('__VERSIONE__', VERSIONE).replaceAll('__FILE__', JSON.stringify([...FILES.keys()].filter(x => !/^\/(sw\.js|index\.html|lib\/|img\/(logo|icona-(512|masch))|.*\.txt)/.test(x))))); }
 for (const f of FILES.values()) { f.e = '"' + sha(f.b).slice(0, 20) + '"'; if (/text|javascript|json|svg/.test(f.t)) { f.br = zlib.brotliCompressSync(f.b, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }); f.gz = zlib.gzipSync(f.b); } }
-const SICURO = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Strict-Transport-Security': 'max-age=31536000', 'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=()',
+const SICURO = { 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex, nofollow', 'Cross-Origin-Opener-Policy': 'same-origin', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Strict-Transport-Security': 'max-age=31536000', 'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=()',
   'Content-Security-Policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net blob:; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net https://tessdata.projectnaptha.com data: blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" };
 function invia(req, res, f, stato = 200) {
   const h = { ...SICURO, 'Content-Type': f.t, ETag: f.e, 'Cache-Control': 'no-cache', Vary: 'Accept-Encoding' };
@@ -185,6 +209,7 @@ function invia(req, res, f, stato = 200) {
   h['Content-Length'] = b.length; res.writeHead(stato, h); res.end(req.method === 'HEAD' ? undefined : b);
 }
 const json = (res, o, stato = 200) => { const b = Buffer.from(JSON.stringify(o)); res.writeHead(stato, { ...SICURO, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': b.length }); res.end(b); };
+const grezzo = (req, max) => new Promise((ok, no) => { let n = 0; const p = []; req.on('data', c => { n += c.length; if (n > max) { no(Object.assign(new Error('Foto troppo pesante.'), { stato: 413 })); req.destroy(); } else p.push(c); }); req.on('end', () => ok(Buffer.concat(p))); req.on('error', no); });
 const corpo = (req, max = 2e6) => new Promise((ok, no) => { let n = 0; const p = []; req.on('data', c => { n += c.length; if (n > max) { no(Object.assign(new Error('troppo grande'), { stato: 413 })); req.destroy(); } else p.push(c); }); req.on('end', () => { try { const o = JSON.parse(Buffer.concat(p).toString() || '{}'); if (!o || typeof o !== 'object') throw 0; ok(o); } catch { no(Object.assign(new Error('richiesta non valida'), { stato: 400 })); } }); req.on('error', no); });
 
 const API = {
@@ -192,7 +217,7 @@ const API = {
     const ip = ipDi(req), b = await corpo(req, 2000); if (bloccato(ip)) return json(res, { errore: 'Troppi tentativi. Riprova tra 15 minuti.' }, 429);
     const chi = pinOk(b.pin) ? trova(b.pin) : null; if (!chi) { sbagliato(ip); return json(res, { errore: 'PIN sbagliato.' }, 401); }
     const tok = caso(), t = Date.now(); q('DELETE FROM sessioni WHERE scade<?').run(t); q('DELETE FROM tentativi WHERE chiave=?').run(ip);
-    q('INSERT INTO sessioni VALUES(?,?,?,?,?,?,?)').run(sha(tok), chi.ruolo, chi.scheda, testo(b.nome, 60), t, t, t + (b.ricorda === false ? G / 2 : 180 * G)); json(res, { token: tok, ...chi });
+    q('INSERT INTO sessioni VALUES(?,?,?,?,?,?,?)').run(sha(tok), chi.ruolo, chi.scheda, testo(b.nome, 60), t, t, t + (b.ricorda === false ? G / 2 : 180 * G)); I.accesso(uidDi(chi), sha(tok), testo(b.nome, 60) || apparecchio(req.headers['user-agent']), b.tel); json(res, { token: tok, ...chi });
   } },
   // chi non ha un profilo: nome e PIN scelti da lui. Un PIN già preso vale come un tentativo sbagliato, così non si può usare per indovinarli
   'POST /api/profilo': { libero: true, async f(req, res) {
@@ -210,7 +235,7 @@ const API = {
     const b = await corpo(req, 2000), r = typeof b.chiave === 'string' ? q('SELECT * FROM richieste WHERE chiave=?').get(sha(b.chiave)) : null; if (!r) return json(res, { stato: 'no' });
     if (b.annulla === true && r.stato === 'attesa') { q('DELETE FROM richieste WHERE id=?').run(r.id); nuovaSeq(); avvisa(); return json(res, { stato: 'no' }); }
     if (r.stato !== 'ok') return json(res, { stato: 'attesa' }); q('DELETE FROM richieste WHERE id=?').run(r.id); if (!schede().some(x => x.id === r.scheda)) return json(res, { stato: 'no' });
-    const tok = caso(), t = Date.now(); q('INSERT INTO sessioni VALUES(?,?,?,?,?,?,?)').run(sha(tok), 'scheda', r.scheda, r.dove, t, t, t + 180 * G); json(res, { stato: 'ok', token: tok, ruolo: 'scheda', scheda: r.scheda });
+    const tok = caso(), t = Date.now(); q('INSERT INTO sessioni VALUES(?,?,?,?,?,?,?)').run(sha(tok), 'scheda', r.scheda, r.dove, t, t, t + 180 * G); I.accesso(r.scheda, sha(tok), r.dove, b.tel); json(res, { stato: 'ok', token: tok, ruolo: 'scheda', scheda: r.scheda });
   } },
   'POST /api/richieste': { capo: true, async f(req, res) {
     const b = await corpo(req, 2000), r = q("SELECT * FROM richieste WHERE id=? AND stato='attesa'").get(testo(b.id, 64)); if (!r) return json(res, { errore: 'Questa richiesta non c’è più.' }, 404);
@@ -227,11 +252,23 @@ const API = {
   'POST /api/esci': { async f(req, res, s) { q('DELETE FROM push WHERE tok=?').run(s.tok); q('DELETE FROM sessioni WHERE tok=?').run(s.tok); json(res, { ok: 1 }); } },
   'POST /api/sinc': { async f(req, res, s) { json(res, sincronizza(s, await corpo(req))); } },
   'GET /api/eventi': { async f(req, res, s) { res.writeHead(200, { ...SICURO, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' }); res.write('data: ' + meta('seq') + '\n\n'); ascolto.set(res, s.tok); req.on('close', () => ascolto.delete(res)); } },
+  // ognuno cambia il suo PIN, scrivendo prima quello di adesso
+  'POST /api/pin/mio': { async f(req, res, s) {
+    const ip = ipDi(req), b = await corpo(req, 2000), mia = s.ruolo === 'capo' ? '' : s.scheda; if (bloccato(ip)) return json(res, { errore: 'Troppi tentativi. Riprova tra 15 minuti.' }, 429);
+    const c = pinOk(b.vecchio) ? trova(b.vecchio) : null; if (!c || uidDi(c) !== uidDi(s)) { sbagliato(ip); return json(res, { errore: 'Il PIN di adesso è sbagliato.' }, 401); }
+    const no = pinNo(b.nuovo, mia); if (no) { if (pinOk(b.nuovo) && !pinFacile(b.nuovo)) sbagliato(ip); return json(res, { errore: no }, 400); }
+    salvaPin(mia, b.nuovo); for (const x of sessioniDi(uidDi(s))) if (x.h !== s.tok) chiudi(x.h); json(res, { ok: 1 });
+  } },
+  // foto già ritagliata dal telefono; senza niente dentro la toglie. Il responsabile può mettere anche quella di una scheda
+  'POST /api/foto': { async f(req, res, s) {
+    const di = new URL(req.url, 'http://x').searchParams.get('di') || uidDi(s), b = await grezzo(req, 5e5); if (di !== uidDi(s) && (s.ruolo !== 'capo' || !schede().some(x => x.id === di))) return json(res, { errore: 'Puoi cambiare solo la tua foto.' }, 403);
+    const foto = b.length ? I.mettiFoto(di, b) : I.togliFoto(di); nuovaSeq(); avvisa(); json(res, { ok: 1, foto });
+  } },
   'POST /api/pin': { capo: true, async f(req, res, s) {
     const b = await corpo(req, 2000); if (typeof b.scheda !== 'string') return json(res, { errore: 'Scheda mancante.' }, 400);
     if (b.scheda && !schede().some(x => x.id === b.scheda)) return json(res, { errore: 'Scheda non trovata.' }, 404);
     if (b.pin === null && b.scheda) { q('DELETE FROM pin WHERE scheda=?').run(b.scheda); q("DELETE FROM sessioni WHERE scheda=? AND ruolo='scheda'").run(b.scheda); return json(res, { ok: 1 }); }
-    if (!pinOk(b.pin)) return json(res, { errore: 'Il PIN deve avere 6 cifre.' }, 400);
+    if (!pinOk(b.pin)) return json(res, { errore: 'Il PIN deve avere 6 cifre.' }, 400); if (pinFacile(b.pin)) return json(res, { errore: 'Questo PIN è troppo facile da indovinare: scegline un altro.' }, 400);
     const c = trova(b.pin); if ((c && (c.scheda || '') !== b.scheda) || pinRichiesto(b.pin)) return json(res, { errore: 'Questo PIN è già usato: scegline un altro.' }, 409);
     salvaPin(b.scheda, b.pin); if (b.scheda) q("DELETE FROM sessioni WHERE scheda=? AND ruolo='scheda'").run(b.scheda); else q("DELETE FROM sessioni WHERE ruolo='capo' AND tok<>?").run(s.tok);
     json(res, { ok: 1 });
@@ -273,9 +310,10 @@ async function gestisci(req, res) {
   if (p === '/health') return json(res, { ok: true, v: VERSIONE });
   if (p === '/api/versione') return json(res, { v: VERSIONE });
   if (p === '/api/stato') return process.env.STATUS_KEY && uguale(sha(u.searchParams.get('k') || ''), sha(process.env.STATUS_KEY)) ? json(res, stato()) : json(res, { errore: 'Chiave non valida.' }, 403);
-  const a = API[req.method + ' ' + p];
+  const a = API[req.method + ' ' + p], comune = p === '/api/insieme' || p.startsWith('/api/insieme/');
+  if ((a || comune) && req.headers['sec-fetch-site'] && !['same-origin', 'none'].includes(req.headers['sec-fetch-site'])) return json(res, { errore: 'Origine non ammessa.' }, 403);
+  if (comune) { const s = sessione(req), r = await I.rispondi(p, req.method, req.method === 'POST' ? await corpo(req, 4000) : null, s && { uid: uidDi(s), h: s.tok, capo: s.ruolo === 'capo' }, ipDi(req)); return r ? json(res, r) : json(res, { errore: 'Non trovato.' }, 404); }
   if (a) {
-    if (req.headers['sec-fetch-site'] && !['same-origin', 'none'].includes(req.headers['sec-fetch-site'])) return json(res, { errore: 'Origine non ammessa.' }, 403);
     const s = a.libero ? null : sessione(req); if (!a.libero && !s) return json(res, { errore: 'Accesso scaduto.', esci: 1 }, 401);
     if (a.capo && s.ruolo !== 'capo') return json(res, { errore: 'Solo il responsabile può farlo.' }, 403);
     return a.f(req, res, s);
@@ -283,12 +321,13 @@ async function gestisci(req, res) {
   if (p.startsWith('/api/')) return json(res, { errore: 'Non trovato.' }, 404);
   if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, { errore: 'Metodo non ammesso.' }, 405);
   if (p === '/' || p === '/index.html') return invia(req, res, FILES.get('/index.html'));
+  if (p.startsWith('/foto/')) { const d = I.leggiFoto(p); if (!d) return json(res, { errore: 'Foto non trovata.' }, 404); res.writeHead(200, { ...SICURO, 'Content-Type': 'image/jpeg', 'Content-Length': d.length, 'Cache-Control': 'private, max-age=31536000, immutable' }); return res.end(req.method === 'HEAD' ? undefined : d); }
   const f = FILES.get(p); if (f) return invia(req, res, f);
   res.writeHead(302, { Location: '/' }); res.end();
 }
 
 (async () => {
-  C = await import('./public/js/calcoli.js'); primaVolta(); try { copia(); } catch (e) { console.error('copia', e.message); }
+  C = await import('./public/js/calcoli.js'); preparaInsieme(await import('./insieme.mjs')); primaVolta(); try { copia(); } catch (e) { console.error('copia', e.message); }
   const srv = http.createServer((req, res) => gestisci(req, res).catch(e => { if (!e.stato) console.error(req.method, req.url.split('?')[0], e); if (!res.headersSent) json(res, { errore: e.stato ? e.message : 'Errore del server.' }, e.stato || 500); else res.end(); }));
   srv.keepAliveTimeout = 65e3; srv.listen(PORTA, () => log('Dama Work sulla porta', PORTA, 'versione', VERSIONE));
   setInterval(() => { try { copia(); promemoria(); q('DELETE FROM storia WHERE ts<?').run(Date.now() - 400 * G); q('DELETE FROM richieste WHERE quando<?').run(Date.now() - 30 * G); } catch (e) { console.error('giro', e.message); } }, 6e4).unref();
