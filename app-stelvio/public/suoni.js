@@ -1,10 +1,15 @@
 /* Stelvio — sigla, musica, suoni dei tasti e voce. Usa le funzioni della pagina (S, LS, api, toast…) quando servono. */
 "use strict";
-const DEF_SUONI={sigla:true,tasti:true,voce:"vocali",musica:false,timbro:"stelvio"};
+const DEF_SUONI={sigla:true,tasti:true,voce:"vocali",musica:true,timbro:"stelvio"}; // accesi da soli, finché non li spegni tu
 const audioKey=()=> "suoni54_"+(S.utente||"io");
 const pendingSuoni=()=>LS.get(audioKey()+"_invio",null);
 const pref=()=>Object.assign({},DEF_SUONI,LS.get(audioKey(),{}),S.stato?.impostazioni?.suoni||{},pendingSuoni()||{});
-function salvaPref(){const s=S.stato?.impostazioni?.suoni;if(s&&!pendingSuoni())LS.set(audioKey(),s)}
+function salvaPref(){const s=S.stato?.impostazioni?.suoni;if(s&&!pendingSuoni())LS.set(audioKey(),s);accordaMusica()}
+// la musica spenta o accesa su un altro telefono vale anche qui
+let musicaVoluta=null;
+function accordaMusica(){const si=!!pref().musica;if(si===musicaVoluta)return;musicaVoluta=si;if(sbloccato&&TOKEN&&!S.rec&&si!==MUS.on)si?musicaOn():musicaOff();segnaSuoni()}
+/** il pulsante in alto e gli interruttori delle Impostazioni dicono sempre la stessa cosa */
+function segnaSuoni(){const p=pref();document.querySelectorAll("input[type=checkbox][data-suono]").forEach(i=>{i.checked=!!p[i.name]});window.Insieme?.disegna?.()}
 let syncSuoni=false;
 async function inviaSuoni(){
  if(syncSuoni||!navigator.onLine||!TOKEN)return;
@@ -23,24 +28,28 @@ async function inviaSuoni(){
 function salvaSuoni(p){
  const nuovo=Object.assign(pref(),p);LS.set(audioKey(),nuovo);LS.set(audioKey()+"_invio",nuovo);
  if(S.stato?.impostazioni)S.stato.impostazioni.suoni=nuovo;
- if("musica"in p){if(p.musica&&!MUS.on)musicaOn();else if(!p.musica&&MUS.on)musicaOff()}
+ if("musica"in p){musicaVoluta=!!p.musica;if(p.musica&&!MUS.on)musicaOn();else if(!p.musica&&MUS.on)musicaOff()}
+ segnaSuoni();
  return inviaSuoni()
 }
 /* ---------- audio di base ---------- */
 let AC=null;
 function ac(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C({latencyHint:"interactive"})}if(AC.state!=="running"&&AC.state!=="closed")AC.resume().catch(()=>{});return AC}catch(e){return null}}
 const decodifica=(c,b)=>new Promise((res,rej)=>{try{const p=c.decodeAudioData(b,res,rej);if(p&&p.then)p.then(res,rej)}catch(e){rej(e)}});
-function preparaAudio(){
- try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}
+// da sola la musica rispetta il tasto del silenzioso e quello che stai già ascoltando; la voce, e la musica che chiedi tu, si sentono sempre
+let voluta=false;
+const sessione=t=>{try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t}catch{}};
+function preparaAudio(daSola){
+ sessione(daSola&&!voluta?"ambient":"playback");
  const c=ac();if(!c)return;
  try{const a=c.createBufferSource();a.buffer=c.createBuffer(1,1,c.sampleRate);a.connect(c.destination);a.start()}catch{}
 }
 let sbloccato=false;
 // iPhone: l'audio parte solo dopo un tocco; al primo tocco si sblocca tutto
-function sblocca(e){if(AC&&AC.state!=="running")AC.resume().catch(()=>{});if(sbloccato)return;sbloccato=true;preparaAudio();caricaSuoni();
+function sblocca(e){if(AC&&AC.state!=="running")AC.resume().catch(()=>{});if(sbloccato)return;sbloccato=true;preparaAudio(true);caricaSuoni();
  const q=s=>e&&e.target&&e.target.closest&&e.target.closest(s);
- if(TOKEN&&!q('[data-act="musica"]')){if(pref().musica&&!MUS.on)musicaOn();else if(!q('[data-act="rec"],[data-act="parla"],[data-act="test-audio"],[data-act="timbro"],[data-act="voce-prova"]'))suonaSigla()}}
-document.addEventListener("pointerdown",sblocca,{capture:true,passive:true});
+ if(TOKEN&&!q('[data-act="musica"],[data-insieme="audio"]')){if(pref().musica&&!MUS.on)musicaOn();else if(!q('[data-act="rec"],[data-act="parla"],[data-act="test-audio"],[data-act="timbro"],[data-act="voce-prova"]'))suonaSigla()}}
+for(const t of["pointerdown","touchend","click","keydown"])document.addEventListener(t,sblocca,{capture:true,passive:true});
 
 /* ---------- file audio: sigla, sottofondo e suoni dei tasti ---------- */
 const FA={},VA=()=>"?v="+APP_VERSION;
@@ -70,7 +79,7 @@ function musicaOff(){MUS.on=false;aggMus();const c=AC,s=MUS.src,g=MUS.g;MUS.src=
 function musicaVol(v,d){const c=AC,g=MUS.g;if(!c||!g)return;try{g.gain.cancelScheduledValues(c.currentTime);g.gain.setValueAtTime(g.gain.value,c.currentTime);g.gain.linearRampToValueAtTime(v,c.currentTime+(d||.4))}catch(e){}}
 function musicaPausa(si){if(MUS.on)musicaVol(si?0:MUSV,si?.25:.8)}
 const musBtn=()=>`<button class="hud-mus${MUS.on?" on":""}" data-act="musica" aria-label="Musica di sottofondo" aria-pressed="${MUS.on}"><i></i><i></i><i></i> ${MUS.on?"ON":"OFF"}</button>`;
-function aggMus(){document.querySelectorAll(".hud-mus").forEach(b=>{b.classList.toggle("on",MUS.on);b.setAttribute("aria-pressed",MUS.on);b.lastChild.textContent=" "+(MUS.on?"ON":"OFF")})}
+function aggMus(){document.querySelectorAll(".hud-mus").forEach(b=>{b.classList.toggle("on",MUS.on);b.setAttribute("aria-pressed",MUS.on);b.lastChild.textContent=" "+(MUS.on?"ON":"OFF")});window.Insieme?.disegna?.()}
 
 /* ---------- voce ---------- */
 const TIMBRI={stelvio:["Stelvio","Calda e sicura"],giulia:["Giulia","Chiara e gentile"],giovanni:["Giovanni","Italiana e colloquiale"],alba:["Alba","Luminosa e vivace"],leone:["Leone","Piena e posata"],elena:["Elena","Morbida e distesa"]};
@@ -112,7 +121,7 @@ function pannelloVoce(dove){
  else if(!tutte)h=`<div class="t2" style="margin:2px 0 12px">${st.byte?`Scaricati ${mb(st.byte)} di ${mb(st.totale)}: riparte da qui.`:`Si scaricano una volta sola (${mb(st.totale)}, meglio con il Wi-Fi), poi parlano dal telefono anche senza rete.`}</div><button class="btn ${dove==="foglio"?"":"sm "}block" data-act="voce-scarica">${st.byte?"Riprendi":"Scarica le voci"}</button>`;
  else if(dove!=="foglio")h=`<div class="t2 ok">✓ Sul telefono · funzionano senza rete</div>`;
  if(q===null&&!tutte&&st.possibile){
-   if(st.memoria)h+='<p role="status" class="t2" style="color:#ffdc99">Memoria del browser insufficiente. Libera spazio sul dispositivo o apri Stelvio in Safari. Puoi usare le sei voci online e la voce di sistema senza rete.</p>';
+   if(st.memoria)h+='<p role="status" class="t2" style="color:var(--sole-t,#ffdc99)">Memoria del browser insufficiente. Libera spazio sul dispositivo o apri Stelvio in Safari. Puoi usare le sei voci online e la voce di sistema senza rete.</p>';
    if(st.byte&&!st.installate.length)h+='<button type="button" class="lnk" data-act="voce-incompleta">Libera lo spazio del download incompleto</button>';
  }
  const s=timbro();
@@ -135,6 +144,8 @@ let SIST=null;
 function scegliVoce(){if(!("speechSynthesis"in window))return null;const vs=speechSynthesis.getVoices().filter(v=>/^it([-_]|$)/i.test(v.lang));if(!vs.length)return null;
  for(const n of["Luca","Cosimo","Diego","Paolo","Riccardo","Giorgio","Google italiano","Alice","Federica","Emma"]){const v=vs.find(x=>x.name.includes(n)&&/premium|enhanced|miglior/i.test(x.name))||vs.find(x=>x.name.includes(n));if(v)return v}
  return vs.find(v=>v.localService)||vs[0]}
+// finito di parlare, la musica torna discreta
+const preparaAudioDopo=()=>{if(AC&&!voluta)sessione("ambient")};
 let lettura=0,fraseInCorso=null,timerVoce=0,ultimoTesto="",vocale=false;
 const parlando=()=>vocale||!!fraseInCorso;
 function statoVoce(txt,on=false){
@@ -151,14 +162,14 @@ function fermaVoce(){
  try{Voce.ferma()}catch{}
  if(fraseInCorso){fraseInCorso.onend=fraseInCorso.onerror=fraseInCorso.onstart=null;fraseInCorso=null}
  try{speechSynthesis.cancel()}catch{}
- onda(null);musicaPausa(false);statoVoce("")
+ onda(null);musicaPausa(false);statoVoce("");if(!S.rec)preparaAudioDopo()
 }
 /** Legge un testo: prima la voce sul telefono, poi quella del server, infine quella di iOS. */
 async function parla(t,o={}){
  const x=String(t||"").trim();if(!x||S.rec)return;
  fermaVoce();fermaSigla();ultimoTesto=x;preparaAudio();
  const id=lettura,vivo=()=>id===lettura,tm=o.timbro||timbro(),nome=TIMBRI[tm][0];
- const fine=()=>{if(!vivo())return;clearTimeout(timerVoce);fraseInCorso=null;onda(null);musicaPausa(false);statoVoce("")};
+ const fine=()=>{if(!vivo())return;clearTimeout(timerVoce);fraseInCorso=null;onda(null);musicaPausa(false);statoVoce("");preparaAudioDopo()};
  const via=an=>{musicaVol(.02,.12);statoVoce(nome+" sta parlando",true);onda(an)};
  statoVoce(haVoce(tm)&&!Voce.ritmo()?"Preparo la voce su questo telefono, solo la prima volta…":"Un attimo…",true);
  const c=ac();if(c&&c.state!=="running")await Promise.race([c.resume().catch(()=>{}),new Promise(ok=>setTimeout(ok,700))]);

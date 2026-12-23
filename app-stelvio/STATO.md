@@ -29,6 +29,15 @@ Maggiordomo personale: agenda, promemoria, medicine, note, scadenze, spesa, chat
 - Rifiniture 10.4, in fondo ai due fogli di stile: fascia opaca dietro l’orologio quando si scorre (`body.scorsa`, classe messa da `index.html`), cursori e menu delle voci, campi vicini (`.two`) sempre dentro il foglio, titoli più piccoli sotto i 385 px, tasti in basso raccolti al centro sul computer.
 - Centrale: `ore` ora è Dama Work (`solo: true`: si vede se è online e la versione; copia e riavvio no, perché quell’app non ha `/api/centrale`).
 - Niente ingrandimenti per errore: `user-scalable=no`, `touch-action` e blocco di `gesturestart`.
+## Profilo, colori, suoni e sicurezza (10.5, 23/12/2026)
+- File comuni a tutte le app Dama, uguali byte per byte: `insieme.mjs` (server), `public/insieme.js` (finestra Profilo) e `public/colori.js` (finestra Colori). Le parti che cambiano da un'app all'altra stanno in `public/avvio.js` (colori di serie, sezioni, collegamenti alla pagina) e in `public/colori.css` (pulsanti in alto, aspetto chiaro, tastierino del PIN sui telefoni bassi). Una correzione ai file comuni va portata in tutte le app.
+- **Colori**: `pop.css` e `pop-finestre.css` usano solo variabili; con i colori di serie i valori sono quelli della 10.4. La scelta sta in `d10.colori`, personale, e viaggia con la cassetta. `vars()` in `avvio.js` ricava le variabili dai pochi colori scelti, con le scritte sempre leggibili.
+- **Suoni**: musica e suoni al tocco accesi per tutti (passaggio unico `musica105`), si spengono con il pulsante in alto in Oggi, nel Profilo o in Impostazioni; la scelta è nelle impostazioni dell'utente e vale su tutti i suoi telefoni. La musica che parte da sola rispetta il tasto del silenzioso (`audioSession` «ambient»), quella accesa a mano no.
+- **Foto del profilo**: ritagliata sul telefono, JPEG fino a 400 kB, `POST /api/foto`, si legge da `/foto/<32 caratteri>.jpg`.
+- **PIN dimenticato**: la richiesta arriva all'amministratore (notifica, Altro → Utenti → PIN dimenticati, oppure `#dimenticati`); lui manda l'email già scritta con un codice che vale 2 giorni e una volta sola. L'app non spedisce email da sola. L'indirizzo di chi risponde sta nella variabile Railway `RESET_EMAIL`, mai nel repository.
+- **Se resta fuori l'amministratore**: variabile Railway `RIENTRO_HASH` = impronta sha256 di un codice di 8 caratteri; vale 2 giorni, una volta sola. Resta valido anche il codice di attivazione.
+- **Sicurezza**: PIN troppo facili rifiutati, avviso a ogni accesso da un telefono nuovo, elenco dei telefoni con Scollega (toglie anche le notifiche di quel telefono), avviso prima di aprire siti sconosciuti, pagina «È l'app vera?» con l'indirizzo ufficiale.
+- `entraPersona()` in `avvio.js`: se sullo stesso telefono entra un'altra persona, i dati `d10.*` di prima si tolgono dal telefono (sono già nel cloud di ognuno).
 ## Voce
 - Modello: Kyutai Pocket TTS italiano (CC-BY-4.0), motore `phonon-tts` (Gradium, MIT/Apache-2.0). Circa 136 MB, scaricati a pezzi da 4 MB con ripresa; restano nella dispensa `voce-stelvio-1` del telefono.
 - Ordine: voce sul telefono → voce del server (a flusso) → voce di iOS solo se manca tutto.

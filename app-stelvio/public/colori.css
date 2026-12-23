@@ -1,0 +1,53 @@
+/* Stelvio 10.5 · dopo pop.css: pulsanti del profilo e dei suoni, e l'aspetto chiaro della finestra Colori.
+   Con i colori di serie qui cambia solo la testata di Oggi. */
+html:not(#_) .hud-io{display:flex;align-items:center;gap:9px;min-width:0;letter-spacing:.06em}
+html:not(#_) .hud-io>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 0 #0b0440,0 0 6px #0b0440}
+html:not(#_) .hud-top{gap:10px}
+html:not(#_) :is(.ins-av,.ins-au){box-shadow:2px 3px 0 var(--k)}
+html:not(#_) .ins-av{background:var(--ins-c,var(--mag));color:var(--ins-s,var(--su-main))}
+html:not(#_) .ins-av b,html:not(#_) .hud-top .hud-io .ins-av b{color:inherit;font:700 16px/1 O,sans-serif;letter-spacing:0}
+html:not(#_) .ins-au[aria-pressed=true]{background:var(--gold);color:var(--su-sole)}
+html:not(#_) .row .ins-av{width:42px;height:42px;box-shadow:2px 3px 0 var(--k);pointer-events:none}
+html:not(#_) .login :is(.who,.pin-t){text-shadow:0 1px 0 #0b0440,0 0 3px #0b0440,0 0 6px #0b0440,0 0 11px #0b0440}
+html:not(#_) .login .pin-t{font-weight:600}
+html:not(#_) .login .ins-piede{color:#fff;font:700 16px/1.2 R,sans-serif;letter-spacing:.03em;text-shadow:0 1px 0 #0b0440,0 0 7px #0b0440}
+html:not(#_) .keypad button.dim{font:700 14px/1.25 R,sans-serif;letter-spacing:.02em;white-space:nowrap;display:grid;place-items:center;justify-self:center;width:auto;min-width:74px;padding:0;border-radius:14px;text-shadow:0 1px 0 #0b0440,0 0 7px #0b0440}
+@media(max-width:399px){html:not(#_) .hud-io>b{display:none}}
+/* ingresso con il PIN: il tastierino sta tutto nello schermo, anche sui telefoni bassi */
+@media(max-height:1000px){
+ html:not(#_) .login:has(.keypad){padding-top:calc(var(--st) + 8px);padding-bottom:calc(var(--sb) + 6px)}
+ html:not(#_) .login:has(.keypad) .reactor{width:142px;height:142px}
+ html:not(#_) .login:has(.keypad) .wm{margin-top:12px}
+ html:not(#_) .login:has(.keypad) .who{margin-top:16px}
+ html:not(#_) .login:has(.keypad) :is(.lnks,.ins-piede){margin-top:12px}
+}
+@media(max-height:900px){
+ html:not(#_) .login:has(.keypad) .reactor{width:92px;height:92px}
+ html:not(#_) .login:has(.keypad) .wm{margin-top:8px}
+ html:not(#_) .login:has(.keypad) .who{margin-top:10px}
+ html:not(#_) .login:has(.keypad) .dots{margin:10px 0 2px}
+ html:not(#_) .keypad{gap:9px 24px;margin-top:8px}
+ html:not(#_) .login:has(.keypad) .ins-piede{margin-top:4px}
+}
+@media(max-height:760px){
+ html:not(#_) .login:has(.keypad) .reactor{display:none}
+ html:not(#_) .keypad{grid-template-columns:repeat(3,66px)}html:not(#_) .keypad button{width:66px;height:66px}html:not(#_) .keypad button.dim{width:auto;min-width:66px}
+}
+@media(max-height:620px){
+ html:not(#_) .login:has(.keypad) :is(.wm-rule,.wm-cc,.pin-t){display:none}
+ html:not(#_) .keypad{gap:6px 24px}html:not(#_) .login:has(.keypad) .lnks{margin-top:8px}
+}
+/* impegni già passati: più spenti, ma sempre leggibili */
+html:not(#_) .row.dim :is(.rt,.tm,.ico){opacity:var(--passato,.68)}
+/* scritte che nel foglio di base usano un colore pieno: qui prendono la versione che si legge sempre */
+html:not(#_) .st-mix :is(.kv,output){color:var(--cielo-t)}
+
+/* ---- aspetto chiaro: testate, ingresso, barre e composizione restano scure ---- */
+html[data-aspetto=chiaro]:not(#_){color-scheme:light;--puntini:#0b10200d;--punti:radial-gradient(circle,var(--puntini) 0 2.4px,transparent 2.9px) 0 0/12px 12px}
+html[data-aspetto=chiaro]:not(#_) :is(.h2:not(.chat-h *),.calh b){color:var(--testo);text-shadow:none}
+html[data-aspetto=chiaro]:not(#_) .t2.ok{color:var(--verde)}
+html[data-aspetto=chiaro]:not(#_) .login .err{color:#ffc2cd}
+html[data-aspetto=chiaro]:not(#_) .login .card .err{color:var(--rosso)}
+html[data-aspetto=chiaro]:not(#_) .ce-ore i.cosi{background:#e0a100}html[data-aspetto=chiaro]:not(#_) .ce-ore i.si{background:#24b45c}html[data-aspetto=chiaro]:not(#_) .ce-ore i.no{background:#e0364f}
+html[data-aspetto=chiaro]:not(#_) :focus-visible{outline-color:var(--k)}
+html[data-aspetto=chiaro]:not(#_) :is(.hero,.login,#tabs,.composer,.chat-h) :focus-visible{outline-color:#fff}

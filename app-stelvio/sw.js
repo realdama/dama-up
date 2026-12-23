@@ -2,7 +2,7 @@
 const V = "__VERSION__";
 const C = "stelvio-" + V;
 const CORE = ["/", "/manifest.json", "/public/owl-512.webp", "/public/avatar-128.webp", "/public/panorama.webp", "/public/orbitron-500.woff2", "/public/orbitron-700.woff2", "/public/rajdhani-600.woff2", "/public/rajdhani-700.woff2", "/public/icon-192.png", "/public/apple-touch-icon.png",
-  ...["/public/piano10.js", "/public/pop.css", "/public/pop-finestre.css", "/public/rubrica.js", "/public/cassetta.js", "/public/attrezzi.js", "/public/pronuncia.js", "/public/voce.js", "/public/suoni.js", "/cervello.js", "/public/st-tasti.wav", "/public/st-sigla.m4a", "/public/st-sottofondo.m4a", "/public/stelvio-suoneria.m4a", ...["stelvio","giulia","giovanni","alba","leone","elena"].map(id=>"/public/prova-"+id+".wav")].map((x) => x + "?v=" + V)];
+  ...["/public/piano10.js", "/public/pop.css", "/public/colori.css", "/public/pop-finestre.css", "/public/colori.js", "/public/insieme.js", "/public/avvio.js", "/public/rubrica.js", "/public/cassetta.js", "/public/attrezzi.js", "/public/pronuncia.js", "/public/voce.js", "/public/suoni.js", "/cervello.js", "/public/st-tasti.wav", "/public/st-sigla.m4a", "/public/st-sottofondo.m4a", "/public/stelvio-suoneria.m4a", ...["stelvio","giulia","giovanni","alba","leone","elena"].map(id=>"/public/prova-"+id+".wav")].map((x) => x + "?v=" + V)];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(C).then(async c=>{
@@ -41,6 +41,11 @@ self.addEventListener("fetch", (e) => {
         catch { return (await salvata()) || new Response("Sei senza rete: riapri Stelvio quando torna.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }); }
       })()
     );
+    return;
+  }
+  // foto del profilo: il nome cambia a ogni foto nuova, quindi basta scaricarla una volta
+  if (p.startsWith("/foto/")) {
+    e.respondWith(caches.open(C).then(async (c) => (await c.match(p)) || fetch(r).then((res) => { if (res.ok) c.put(p, res.clone()); return res; })));
     return;
   }
   if (p.startsWith("/public/") || p === "/cervello.js" || p === "/manifest.json" || p === "/apple-touch-icon.png" || p === "/favicon.png") {

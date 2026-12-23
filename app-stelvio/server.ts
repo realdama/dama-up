@@ -14,6 +14,7 @@ import { vocePronta, flusso, wav, a16bit } from "./voce/motore.ts";
 import "./public/pronuncia.js";
 import { cassetta } from "./cassetta.ts";
 import { centrale, cartellino } from "./centrale.ts";
+import { insieme, pinDebole, apparecchio } from "./insieme.mjs";
 
 const pronuncia = (globalThis as any).Pronuncia as (t: string) => string;
 
@@ -37,6 +38,7 @@ const TZ = "Europe/Rome";
 /* Novità: la prima riga è la versione attuale. A ogni aggiornamento si aggiunge una voce in cima
    e l'app manda il messaggio "Stelvio aggiornato" con le novità. */
 const CHANGELOG = [
+  {v:"10.5",data:"2026-12-23",novita:["Colori a scelta: tocca la tua immagine in alto in Oggi, poi Colori. Ci sono tavolozze pronte, chiaro o scuro, e un colore per ogni sezione.","Il tuo profilo: metti la tua foto, guarda i telefoni collegati e scollega quelli che non usi. Se entra un telefono nuovo, ti avviso.","Musica e suoni al tocco partono da soli. Il pulsante con la nota, in alto in Oggi, li spegne e li riaccende.","PIN dimenticato? Dalla schermata di accesso lasci la tua email e ricevi le istruzioni. I PIN troppo facili da indovinare non si possono più scegliere."]},
   {v:"10.4",data:"2026-12-23",novita:["Rifiniture ovunque: i testi non passano più dietro l’orologio, i titoli restano interi anche sui telefoni piccoli, i moduli stanno tutti nello schermo.","Regolazioni della voce più chiare: cursori colorati e menu che si leggono bene.","Nella Centrale c’è Dama Work al posto di Dama Ore, con la versione."]},
   {v:"10.3",data:"2026-12-23",novita:["Nuovo stile pop cartoon futuristico: colori accesi, contorni da fumetto e luci al neon in tutte le pagine.","Rubrica WhatsApp in Oggi e negli attrezzi: il tuo numero, altri numeri e i gruppi, a un tocco. È nel cloud e la vedi solo tu.","Su iPhone niente più ingrandimenti per errore. Il primo messaggio della chat non finisce più sotto l’intestazione."]},
   {v:"10.2",data:"2026-12-23",novita:["Catena di cervelli: se Claude finisce il credito o si ferma, risponde subito ChatGPT; se si ferma anche lui, Gemini, che ha un piano gratuito. Poi il modello sul server e i comandi semplici.","Nuova scheda Cervelli AI nelle Impostazioni: una chiave per Claude, ChatGPT e Gemini, chi risponde per primo e lo stato di ognuno. Se uno si ferma ti avviso con una notifica."]},
@@ -85,6 +87,8 @@ CREATE TABLE IF NOT EXISTS messaggi(id INTEGER PRIMARY KEY AUTOINCREMENT, uid TE
 CREATE INDEX IF NOT EXISTS messaggi_uid ON messaggi(uid, id);
 CREATE TABLE IF NOT EXISTS spesa_ai(giorno TEXT NOT NULL, modello TEXT NOT NULL, richieste INTEGER NOT NULL, input INTEGER NOT NULL, output INTEGER NOT NULL, cache_r INTEGER NOT NULL, cache_w INTEGER NOT NULL, usd REAL NOT NULL, PRIMARY KEY(giorno, modello));`);
 
+try { db.exec("ALTER TABLE push ADD COLUMN h TEXT NOT NULL DEFAULT ''"); } catch {} // di quale accesso sono le notifiche: se si scollega un telefono, smettono di arrivare lì
+
 const metaGet = (k: string) => (db.query("SELECT v FROM meta WHERE k=?").get(k) as any)?.v as string | undefined;
 const metaSet = (k: string, v: string) => db.query("INSERT INTO meta(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").run(k, v);
 const metaDel = (k: string) => db.query("DELETE FROM meta WHERE k=?").run(k);
@@ -129,7 +133,7 @@ if (!EPOCH) { EPOCH = randomBytes(8).toString("hex"); metaSet("epoch", EPOCH); }
 /* ---------------- impostazioni ---------------- */
 // impostazioni di ogni utente
 // suoni: sigla all'accesso, suoni dei tasti, risposte lette ad alta voce (solo ai vocali, sempre, mai), musica di sottofondo
-const DEF_SUONI = { sigla: true, tasti: true, voce: "vocali", musica: false, timbro: "stelvio" };
+const DEF_SUONI = { sigla: true, tasti: true, voce: "vocali", musica: true, timbro: "stelvio" };
 const DEF_IMP = { nome: "", tono: "lei", bollettino: ["08:00", "20:00"], avvisoEventi: 30, suoni: DEF_SUONI };
 type Imp = typeof DEF_IMP;
 function imp(): Imp { return { ...DEF_IMP, ...jget(ukey("impostazioni"), {}) }; }
@@ -1663,6 +1667,7 @@ function failed(k: string, win = 15 * MIN) {
   else db.query("UPDATE attempts SET n=n+1 WHERE k=?").run(k);
 }
 const validPin = (p: any) => typeof p === "string" && /^\d{6}$/.test(p);
+const noPin = (p: any) => (validPin(p) ? "Questo PIN è troppo facile da indovinare: ne scelga un altro" : "Il PIN deve avere 6 cifre");
 function eq(a: string, b: string) { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); }
 const PIN_FINTO = await Bun.password.hash("finto-" + tok(8)); // stessa attesa anche se il nome utente non esiste
 function nuovaSessione(uid: string, device: string) {
@@ -1670,8 +1675,21 @@ function nuovaSessione(uid: string, device: string) {
   db.query("INSERT INTO sessions(h,uid,exp,device,created,seen) VALUES(?,?,?,?,?,?)").run(sha(token), uid, now + SESSION_DAYS * DAY, device.slice(0, 80), now, now);
   // al massimo 10 dispositivi per persona: il meno usato esce
   db.query("DELETE FROM sessions WHERE uid=? AND h NOT IN (SELECT h FROM sessions WHERE uid=? ORDER BY seen DESC LIMIT ?)").run(uid, uid, MAX_DISPOSITIVI);
+  db.query("DELETE FROM push WHERE uid=? AND h<>'' AND h NOT IN (SELECT h FROM sessions)").run(uid);
   db.query("UPDATE users SET ultimo=? WHERE id=?").run(now, uid);
   return token;
+}
+// ogni accesso riuscito: se il telefono è nuovo, gli altri telefoni della stessa persona ricevono un avviso
+function accedi(req: Request, uid: string, b: any) {
+  const nome = apparecchio(String(req.headers.get("user-agent") || b.device || "")), token = nuovaSessione(uid, nome);
+  I.accesso(uid, sha(token), nome, b.tel);
+  return token;
+}
+function chiudiSessione(h: string) {
+  const s = db.query("SELECT uid FROM sessions WHERE h=?").get(h) as any;
+  db.query("DELETE FROM sessions WHERE h=?").run(h); db.query("DELETE FROM push WHERE h=?").run(h);
+  // iscrizioni di prima della 10.5, senza accesso: se resta un solo telefono è quello in uso, che si è già iscritto di nuovo
+  if (s && (db.query("SELECT COUNT(*) AS n FROM sessions WHERE uid=?").get(s.uid) as any).n < 2) db.query("DELETE FROM push WHERE uid=? AND h=''").run(s.uid);
 }
 function sessione(req: Request) {
   const raw = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -1714,18 +1732,18 @@ async function creaUtente(utente: string, pin: string, admin: boolean, nome: any
   db.query("INSERT INTO users(id,utente,pin,admin,created,ultimo) VALUES(?,?,?,?,?,0)").run(id, utente, await Bun.password.hash(pin), admin ? 1 : 0, Date.now());
   conUtente(id, () => {
     const i = imp(); i.nome = line(nome, 40); i.tono = tono === "tu" ? "tu" : "lei"; salvaImp(i);
-    tokens(); metaSet(ukey("versione_annunciata"), APP_LABEL);
+    tokens(); metaSet(ukey("versione_annunciata"), APP_LABEL); metaSet(ukey("musica105"), "1");
     const tu = i.tono === "tu";
     messaggio("benvenuto", "Stelvio Concierge è pronto", `${tu ? "Ciao" : "Salve"}${i.nome ? " " + i.nome : ""}! Sono Stelvio, il ${tu ? "tuo" : "suo"} maggiordomo. Tengo in ordine agenda, cose da ricordare, medicine, note, scadenze e spesa, e ogni 12 ore ${tu ? "ti" : "le"} mando il bollettino. I ${tu ? "tuoi" : "suoi"} dati sono solo ${tu ? "tuoi" : "suoi"}: si ritrovano su ogni dispositivo entrando con il nome utente «${utente}».\n\nPer cominciare: ${tu ? "attiva" : "attivi"} le notifiche, ${tu ? "collega" : "colleghi"} Siri e il calendario dell'iPhone (Altro → Permessi e collegamenti)${admin ? `${tu ? " e, se vuoi" : " e, se vuole"} l'AI, ${tu ? "aggiungi" : "aggiunga"} la chiave nelle Impostazioni` : ""}.`);
   });
   return id;
 }
 function eliminaUtente(uid: string) {
-  CAS.cancella(uid);
+  CAS.cancella(uid); I.dimentica(uid);
   db.query("DELETE FROM items WHERE uid=?").run(uid);
   for (const [id, it] of ITEMS) if (it.uid === uid) ITEMS.delete(id);
   for (const t of ["chat", "messaggi", "push", "sessions"]) db.query(`DELETE FROM ${t} WHERE uid=?`).run(uid);
-  for (const k of ["impostazioni", "tokens", "memoria", "memoria_chat", "versione_annunciata"]) metaDel(ukey(k, uid));
+  for (const k of ["impostazioni", "tokens", "memoria", "memoria_chat", "versione_annunciata", "musica105"]) metaDel(ukey(k, uid));
   db.query("DELETE FROM users WHERE id=?").run(uid);
 }
 
@@ -1790,7 +1808,7 @@ function statoApp() {
     voceServer: vocePronta, neurale: vocePronta, cpu:disponibileCPU, ai: { stato: ai.stato, testo: testoAI(!!u.admin), via: ai.via, primo: catena()[0], prov: PROVIDER.map((p) => ({ id: p, nome: NOME_PROV[p], chiave: !!chiaveProv(p), stato: statoProv(p).stato })), modello: a.modello, spesa: u.admin ? Math.round(sm.usd * 10000) / 10000 : null, richieste: u.admin ? sm.n : null, budget: u.admin ? a.budget : null },
     impostazioni: { ...imp(), ...a }, nonLetti, versione: APP_LABEL, build: VERSION,
     push: (db.query("SELECT COUNT(*) AS n FROM push WHERE uid=?").get(u.id) as any).n,
-    utente: { nome: u.utente, admin: !!u.admin, archivio:sha("offline:"+u.id).slice(0,24) }, vocali: vocaliAttivi(),
+    utente: { nome: u.utente, admin: !!u.admin, archivio:sha("offline:"+u.id).slice(0,24), foto: I.fotoDi(u.id) }, vocali: vocaliAttivi(),
   };
 }
 const bad = (e: any) => { if (e instanceof Bad) return json({ error: e.message }, 400); throw e; };
@@ -1806,6 +1824,28 @@ function mioCartellino() { // solo numeri: niente contenuti
 }
 const CENTRALE = centrale({ db, leggi: jget, scrivi: jset, chiave: Bun.env.CENTRALE_KEY, avvisa: (t, x) => avvisoAdmin(t, x, "/#centrale"), mio: mioCartellino, miaCopia: () => copiaDati(), prova: Bun.env.CENTRALE_PROVA ? JSON.parse(Bun.env.CENTRALE_PROVA) : undefined });
 CENTRALE.avvia();
+
+/* ---------------- profilo, foto, PIN dimenticato, telefoni collegati (insieme.mjs è lo stesso file in tutte le app Dama) ---------------- */
+const nomeDi = (uid: string) => { const u = utenteDa(uid); return u ? conUtente(uid, () => imp().nome) || u.utente : ""; };
+const I = insieme({
+  db, email: Bun.env.RESET_EMAIL, nome: nomeDi, utente: (uid: string) => utenteDa(uid)?.utente || "",
+  trova: (t: string) => { // il nome utente; oppure il nome, se ce l'ha una persona sola
+    const n = t.trim().replace(/^@/, "").toLowerCase(), u = utenteNome(n); if (u) return u.id;
+    const x = utenti().filter((v) => nomeDi(v.id).toLowerCase() === n); return x.length === 1 ? x[0].id : "";
+  },
+  valido: (pin: string) => (validPin(pin) && !pinDebole(pin) ? "" : noPin(pin)),
+  imposta: async (uid: string, pin: string) => {
+    db.query("UPDATE users SET pin=? WHERE id=?").run(await Bun.password.hash(pin), uid);
+    for (const t of ["sessions", "push"]) db.query(`DELETE FROM ${t} WHERE uid=?`).run(uid);
+    db.query("DELETE FROM attempts WHERE k=?").run("u:" + utenteDa(uid)?.utente);
+  },
+  // gli accessi di prima della 10.5 hanno la firma del browser, tagliata a 80 caratteri
+  sessioni: (uid: string) => (db.query("SELECT h, device, created, seen FROM sessions WHERE uid=? AND exp>?").all(uid, Date.now()) as any[]).map((s) => ({ h: s.h, nome: /^Mozilla\//.test(s.device || "") ? apparecchio(s.device + " Mobile") : s.device, creata: s.created, vista: s.seen })),
+  chiudi: chiudiSessione,
+  avvisa: (t: string, x: string) => avvisoAdmin(t, x, "/#dimenticati"), avvisaLui: (uid: string, t: string, x: string) => conUtente(uid, () => avviso(t, x)),
+});
+// se resta fuori proprio chi gestisce Stelvio: RIENTRO_HASH = impronta sha256 di un codice di 8 caratteri (vale 2 giorni, una volta sola)
+{ const a = utenti().find((u) => u.admin); if (a && Bun.env.RIENTRO_HASH && I.emergenza(a.id, Bun.env.RIENTRO_HASH)) console.log("Codice di rientro pronto per", a.utente); }
 
 /* ---------------- API: accesso (senza sessione) ---------------- */
 async function api(req: Request, url: URL, srv: any): Promise<Response> {
@@ -1824,6 +1864,14 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
     if (Number(req.headers.get("content-length") || 0) > 900000) return json({ error: "Troppi dati insieme" }, 413);
     try { return json(CAS.scrivi(u, await req.json().catch(() => ({})))); } catch (e: any) { return json({ error: e.message }, 400); }
   }
+  if (p === "/api/insieme" || p.startsWith("/api/insieme/")) {
+    if (Number(req.headers.get("content-length") || 0) > 20000) return json({ error: "Troppi dati insieme" }, 413);
+    const s = sessione(req);
+    try {
+      const r = await I.rispondi(p, m, m === "POST" ? await req.json().catch(() => ({})) : null, s && { uid: s.uid, h: s.h, capo: !!s.admin }, clientIp(req, srv));
+      return r ? json(r) : json({ error: "Non trovato" }, 404);
+    } catch (e: any) { if (!e.stato) throw e; return json({ error: e.message }, e.stato); }
+  }
   if (p === "/api/pubblico" && m === "GET") {
     const n = utenti().length;
     return json({ attivato: n > 0, utenti: n, max: MAX_UTENTI, posti: Math.max(0, MAX_UTENTI - n), versione: APP_LABEL, build: VERSION, codiceRichiesto: !!Bun.env.STELVIO_CODICE || ON_RAILWAY });
@@ -1838,10 +1886,10 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
     if (ON_RAILWAY && !Bun.env.STELVIO_CODICE) return json({ error: "Manca il codice di attivazione sul server (variabile STELVIO_CODICE)" }, 503);
     if (Bun.env.STELVIO_CODICE && !codiceValido(b.codice, "attivazione")) { failed("att:" + ip); failed("att:*"); return json({ error: "Codice di attivazione non corretto" }, 401); }
     const utente = nomeValido(b.utente); if (!utente) return json({ error: ERR_NOME }, 400);
-    if (!validPin(b.pin)) return json({ error: "Il PIN deve avere 6 cifre" }, 400);
+    if (!validPin(b.pin) || pinDebole(b.pin)) return json({ error: noPin(b.pin) }, 400);
     const id = await creaUtente(utente, b.pin, true, b.nome, b.tono);
     codiceInvito(); vapid();
-    return json({ token: nuovaSessione(id, String(b.device || "")), epoch: EPOCH, utente });
+    return json({ token: accedi(req, id, b), epoch: EPOCH, utente });
   }
 
   // nuovo utente (fino a 20) con il codice d'invito
@@ -1855,10 +1903,10 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
     if (!codiceValido(b.codice, "invito")) { failed("reg:" + ip); failed("reg:*"); return json({ error: "Codice d'invito non corretto: lo trova chi gestisce Stelvio in Impostazioni → Utenti" }, 401); }
     const utente = nomeValido(b.utente); if (!utente) return json({ error: ERR_NOME }, 400);
     if (utenteNome(utente)) return json({ error: "Questo nome utente è già preso: ne scelga un altro" }, 409);
-    if (!validPin(b.pin)) return json({ error: "Il PIN deve avere 6 cifre" }, 400);
+    if (!validPin(b.pin) || pinDebole(b.pin)) return json({ error: noPin(b.pin) }, 400);
     const id = await creaUtente(utente, b.pin, false, b.nome, b.tono);
     avvisoAdmin("👤 Nuovo utente", `${utente} ora usa Stelvio (${n + 1} di ${MAX_UTENTI} utenti).`, "/#impostazioni");
-    return json({ token: nuovaSessione(id, String(b.device || "")), epoch: EPOCH, utente });
+    return json({ token: accedi(req, id, b), epoch: EPOCH, utente });
   }
 
   if (p === "/api/entra" && m === "POST") {
@@ -1873,7 +1921,7 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
     const ok = validPin(b.pin) && (await Bun.password.verify(b.pin, u?.pin || PIN_FINTO));
     if (!u || !ok) { failed("ip:" + ip); failed("pin:*"); failed("u:" + nome); return json({ error: "Nome utente o PIN non corretti" }, 401); }
     db.query("DELETE FROM attempts WHERE k=? OR k=?").run("ip:" + ip, "u:" + nome);
-    return json({ token: nuovaSessione(u.id, String(b.device || "")), epoch: EPOCH, utente: u.utente });
+    return json({ token: accedi(req, u.id, b), epoch: EPOCH, utente: u.utente });
   }
 
   // PIN da reimpostare (sbloccato dall'amministratore, o azzerato con STELVIO_RESET_PIN)
@@ -1884,9 +1932,9 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
     const u = utenteNome(String(b.utente ?? "").trim().toLowerCase());
     if (!u || u.pin) { failed("np:" + ip); return json({ error: "Richiesta non valida" }, 400); }
     if (!codiceValido(b.codice, u.admin ? "attivazione" : "invito")) { failed("np:" + ip); return json({ error: u.admin ? "Codice di attivazione non corretto (variabile STELVIO_CODICE su Railway)" : "Codice d'invito non corretto: lo trova chi gestisce Stelvio in Impostazioni → Utenti" }, 401); }
-    if (!validPin(b.pin)) return json({ error: "Il PIN deve avere 6 cifre" }, 400);
+    if (!validPin(b.pin) || pinDebole(b.pin)) return json({ error: noPin(b.pin) }, 400);
     db.query("UPDATE users SET pin=? WHERE id=?").run(await Bun.password.hash(b.pin), u.id);
-    return json({ token: nuovaSessione(u.id, String(b.device || "")), epoch: EPOCH, utente: u.utente });
+    return json({ token: accedi(req, u.id, b), epoch: EPOCH, utente: u.utente });
   }
 
   const s = sessione(req);
@@ -1908,9 +1956,16 @@ async function apiUtente(req: Request, url: URL, s: { h: string; uid: string; ut
   if (p === "/api/esci" && m === "POST") {
     const b = await body();
     if (typeof b.endpoint === "string") db.query("DELETE FROM push WHERE endpoint=? AND uid=?").run(b.endpoint, uid);
-    db.query("DELETE FROM sessions WHERE h=?").run(s.h);
+    chiudiSessione(s.h);
     return json({ ok: true });
   }
+  // foto del profilo: il telefono la manda già ritagliata
+  if (p === "/api/foto" && m === "POST") {
+    if (Number(req.headers.get("content-length") || 0) > 400_000) return json({ error: "Foto troppo pesante" }, 413);
+    if (!rateOk("foto:" + uid, 20, 10 * MIN)) return json({ error: "Troppe foto in poco tempo: riprovi tra qualche minuto" }, 429);
+    try { return json({ foto: I.mettiFoto(uid, await req.arrayBuffer()) }); } catch (e: any) { if (!e.stato) throw e; return json({ error: e.message }, e.stato); }
+  }
+  if (p === "/api/foto/via" && m === "POST") return json({ foto: I.togliFoto(uid) });
 
   if (p === "/api/sync" && m === "GET") {
     const since = Number(url.searchParams.get("since") || 0), ep = url.searchParams.get("epoch") || "";
@@ -2127,9 +2182,10 @@ async function apiUtente(req: Request, url: URL, s: { h: string; uid: string; ut
     if (blocked("cambio:" + uid, 8)) return json({ error: "Troppi tentativi: riprovi tra 15 minuti" }, 429);
     const b = await body();
     if (!validPin(b.nuovo)) return json({ error: "Il nuovo PIN deve avere 6 cifre" }, 400);
+    if (pinDebole(b.nuovo)) return json({ error: noPin(b.nuovo) }, 400);
     if (!validPin(b.vecchio) || !(await Bun.password.verify(b.vecchio, io()?.pin || PIN_FINTO))) { failed("cambio:" + uid); return json({ error: "Il PIN attuale non è corretto" }, 401); }
     db.query("UPDATE users SET pin=? WHERE id=?").run(await Bun.password.hash(b.nuovo), uid);
-    db.query("DELETE FROM sessions WHERE uid=? AND h<>?").run(uid, s.h);
+    for (const t of ["sessions", "push"]) db.query(`DELETE FROM ${t} WHERE uid=? AND h<>?`).run(uid, s.h);
     return json({ ok: true });
   }
 
@@ -2158,7 +2214,7 @@ async function apiUtente(req: Request, url: URL, s: { h: string; uid: string; ut
     if (!u) return json({ error: "Utente non trovato" }, 404);
     if (u.id === uid) return json({ error: "Il suo PIN lo cambia più sotto, in «Cambia PIN»" }, 400);
     db.query("UPDATE users SET pin='' WHERE id=?").run(u.id);
-    db.query("DELETE FROM sessions WHERE uid=?").run(u.id);
+    for (const t of ["sessions", "push"]) db.query(`DELETE FROM ${t} WHERE uid=?`).run(u.id);
     return json({ ok: true });
   }
   if (p === "/api/invito" && m === "POST") {
@@ -2172,8 +2228,8 @@ async function apiUtente(req: Request, url: URL, s: { h: string; uid: string; ut
     const b = await body();
     const sub = b.sub || {};
     if (typeof sub.endpoint !== "string" || !/^https:\/\/[^\s]{10,800}$/.test(sub.endpoint) || typeof sub.keys?.p256dh !== "string" || typeof sub.keys?.auth !== "string") return json({ error: "Iscrizione non valida" }, 400);
-    db.query("INSERT INTO push(endpoint,uid,p256dh,auth,ua,created,fails) VALUES(?,?,?,?,?,?,0) ON CONFLICT(endpoint) DO UPDATE SET uid=excluded.uid, p256dh=excluded.p256dh, auth=excluded.auth, ua=excluded.ua, fails=0")
-      .run(sub.endpoint, uid, sub.keys.p256dh.slice(0, 200), sub.keys.auth.slice(0, 100), String(req.headers.get("user-agent") || "").slice(0, 160), Date.now());
+    db.query("INSERT INTO push(endpoint,uid,p256dh,auth,ua,created,fails,h) VALUES(?,?,?,?,?,?,0,?) ON CONFLICT(endpoint) DO UPDATE SET uid=excluded.uid, p256dh=excluded.p256dh, auth=excluded.auth, ua=excluded.ua, h=excluded.h, fails=0")
+      .run(sub.endpoint, uid, sub.keys.p256dh.slice(0, 200), sub.keys.auth.slice(0, 100), String(req.headers.get("user-agent") || "").slice(0, 160), Date.now(), s.h);
     return json({ ok: true, stato: statoApp() });
   }
   if (p === "/api/push/disiscrivi" && m === "POST") {
@@ -2242,6 +2298,8 @@ function vocePacchetto(req: Request, p: string) {
 for (const u of utenti()) if(u.admin && u.utente==="dama" && !metaGet(ukey("preferenze51",u.id))) conUtente(u.id,()=>{
  const i=imp(); i.suoni={...DEF_SUONI,...i.suoni,voce:"sempre",sigla:true}; salvaImp(i);metaSet(ukey("preferenze51"),"1")
 });
+// 10.5: musica e suoni al tocco accesi per tutti, una volta sola; poi ognuno li spegne con il pulsante
+for (const u of utenti()) if (!metaGet(ukey("musica105", u.id))) conUtente(u.id, () => { const i = imp(); i.suoni = { ...DEF_SUONI, ...i.suoni, musica: true, tasti: true }; salvaImp(i); metaSet(ukey("musica105"), "1"); });
 const server = Bun.serve({
   port: PORT,
   idleTimeout: 180,
@@ -2264,6 +2322,7 @@ const server = Bun.serve({
       if (p === "/sw.js") return new Response(SW, { headers: { ...NOSTORE, "Content-Type": "text/javascript; charset=utf-8", "Service-Worker-Allowed": "/" } });
       if (p === "/cervello.js") return new Response(CERVELLO, { headers: { ...NOSTORE, "Content-Type": "text/javascript; charset=utf-8" } });
       if (p.startsWith("/voce/")) return vocePacchetto(req, p);
+      if (p.startsWith("/foto/")) { const d = I.leggiFoto(p); return d ? new Response(d, { headers: { ...SEC, "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=31536000, immutable" } }) : new Response("Non trovato", { status: 404, headers: SEC }); }
       if (p === "/manifest.json") return new Response(manifest, { headers: { ...NOSTORE, "Content-Type": "application/manifest+json" } });
       if (p === "/favicon.ico" || p === "/favicon.png") return file(join(PUB, "favicon-64.png"), "public, max-age=86400");
       if (p === "/apple-touch-icon.png" || p === "/apple-touch-icon-precomposed.png") return file(join(PUB, "apple-touch-icon.png"), "public, max-age=86400");

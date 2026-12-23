@@ -5,7 +5,7 @@ const inRitardo = (d, g) => d && mancano(d) <= g;
 const serie = (l) => { const s = new Set(l || []); let d = s.has(oggi()) ? oggi() : piuGiorni(oggi(), -1), n = 0; while (s.has(d)) { n++; d = piuGiorni(d, -1); } return n; };
 const setti = (l) => (l || []).filter((d) => mancano(d) > -7).length;
 window.StelvioAttrezzi = DamaCassetta.crea({
-  app: "stelvio", titolo: "I miei attrezzi", tema: { fondo: "#0B1626", carta: "#14243A", carta2: "#1F3450", testo: "#F5F2EA", tenue: "#A9B8CC", accento: "#E9BE6A", su: "#1B1405", riga: "#2C4463" },
+  app: "stelvio", titolo: "I miei attrezzi", tema: { fondo: "#0B1626", carta: "#14243A", carta2: "var(--at-c,#1F3450)", testo: "#F5F2EA", tenue: "var(--at-t,#A9B8CC)", accento: "var(--at-a,#E9BE6A)", su: "var(--at-s,#1B1405)", riga: "#2C4463" },
   chi: () => (TOKEN && S.utente ? { id: S.stato?.utente?.archivio || S.utente, nome: S.utente, capo: false } : null),
   api: (corpo, da) => (corpo ? api("/api/cassetta", corpo) : api("/api/cassetta?da=" + (da || 0))),
   conto: () => DamaRubrica.aggiorna(), chiuso: () => DamaRubrica.aggiorna(),
