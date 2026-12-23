@@ -16,3 +16,6 @@ Railway, servizio `dama-work`, cartella `azienda/dama-work/app`, volume su `/dat
 
 ## Gruppo WhatsApp
 Altro → Gruppo WhatsApp. Il responsabile copia i messaggi del gruppo (o sceglie il file di «Esporta chat») e l'app li trasforma in turni da confermare (`public/js/gruppo.js`, prove in `prove/gruppo.mjs`); ricorda chi è chi. Nell'altro verso prepara messaggi pronti (chi manca, oggi, settimana, mese), senza importi. Niente lettura automatica: l'API ufficiale dei gruppi vale solo per account Official Business e gruppi creati via API.
+
+## Stile pop cartoon
+Sta in `app/public/pop.css`, sopra `stile.css`, con versione chiara e scura; titoli in Bangers (`font/fumetto.woff2`, licenza OFL). Per toglierlo basta levare il collegamento da `index.html`. I file stampati (PDF, Word) non cambiano.
