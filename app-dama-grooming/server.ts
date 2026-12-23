@@ -512,7 +512,7 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
       if (!id || id === s.user) return json({ error: "Non puoi eliminare il tuo profilo" }, 400);
       if (users().length <= 1) return json({ error: "Serve almeno un profilo" }, 400);
       db.query("DELETE FROM users WHERE id=?").run(id);
-      db.query("DELETE FROM sessions WHERE user=?").run(id);
+      db.query("DELETE FROM sessions WHERE user=?").run(id); CAS.cancella(id);
       notify();
       return json({ profili: users().map(pubUser) });
     }
