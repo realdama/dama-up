@@ -22,3 +22,4 @@ Altro → Gruppo WhatsApp. Il responsabile copia i messaggi del gruppo (o scegli
 
 ## Stile pop cartoon
 Sta in `app/public/pop.css`, sopra `stile.css`, con versione chiara e scura; titoli in Bangers (`font/fumetto.woff2`, licenza OFL). Per toglierlo basta levare il collegamento da `index.html`. I file stampati (PDF, Word) non cambiano.
+Rifiniture del 23/12 in coda a `pop.css`: la chat parte dall'alto e il campo di scrittura non copre i messaggi, le file che scorrono sfumano sul bordo, feste e giorni degli altri mesi si leggono. La tavolozza (giallo e nero da cantiere) piace all'utente: non cambiarla.
