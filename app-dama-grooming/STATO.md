@@ -54,7 +54,7 @@ in tempo reale su tutti i dispositivi. È l'unica versione vera dell'app.
 ## Marchio Dama Zampa (18/12/2026)
 - Nome "Dama Zampa" ovunque (titolo, manifest, notifiche, backup `dama-zampa-backup-…`, listino condiviso `listino-dama-zampa.jpg`);
   la sezione "Dama Training" ora si chiama "Addestramento" (istruttori cinofili ENCI).
-- Colori: arancio #ff7a12 / #e05a00, nero, argento. Tema predefinito `zampa`; il vecchio viola resta sceglibile come "Viola neon".
+- Colori: dal 23/12/2026 quelli di Dama Work, scuro e chiaro (vedi «Colori 10.4» in fondo). I vecchi temi non ci sono più: chi ne aveva uno riparte dai colori di Dama Work e sceglie nella finestra «Colori».
 - Logo definitivo (18/12/2026, rivisto con Manuel: l'addestramento deve risaltare più della toelettatura): D rifatta nello
   stile delle lettere "ama", divise invariate. Addestramento: fischietto al collo di Manuel e Christian, guinzaglio con
   moschettone nel taschino, frisbee in volo, cono con fischietto, riportello in legno, pastore tedesco che salta l'ostacolo.
@@ -180,3 +180,21 @@ L'hash si crea con `bun -e 'console.log(await Bun.password.hash("111111"))'`. Po
   `percentualeSoglia` ora è quella della persona più vicina alla soglia.
 - Provato in locale con due profili e due dispositivi (cassa, oggi, statistiche, personalizza, cambio regime, `/api/stato`):
   18 controlli superati, nessun errore in console.
+
+## Colori 10.4 (23/12/2026)
+- L'utente: «l'app Dama Zampa i colori non mi piacciono, la fai che si capisce meglio e i colori di Dama Work; la scheda colori personalizzabili;
+  aggiorna tutte le app». Il marrone e arancio scuro di prima NON piaceva: non tornarci. I blocchi sopra sui raggi scuri e sui temi sono storici.
+- **Colori di partenza**: quelli di Dama Work (blu notte di sera, giallo chiaro di giorno, riquadri con bordo nero, arancio, giallo, celeste).
+  Chiaro o scuro segue il telefono, oppure si sceglie. Stanno nei primi blocchi di `public/pop.css` come ruoli: `--fondo --piano --testo --main --sole …`.
+- **Ogni scheda ha il suo colore** (`--agenda`, `--cassa`, `--chat`, `--animali`, `--addestramento`, `--listino`, `--schede`, `--ordini`, `--stats`) e
+  così ogni taglia (`--mini` … `--gigante`, `--gatto`): lo stesso nel menu, nel titolo e nei riquadri. Sopra a un colore si scrive con `--su-<nome>`,
+  mai con un colore fisso: in pagina si usa `cs('nome')` dentro `style="--c:…"`, che imposta tutti e due.
+- **Finestra «Colori»**: «Altro» → Colori, oppure Personalizza → Scegli i colori. `public/colori.js` è UGUALE in tutte le app Dama (originale unico: se si
+  corregge, va ricopiato nelle altre). Chiaro/scuro, otto tavolozze, sfondo, principale, evidenza, un colore per scheda e per taglia. Il testo diventa
+  da solo nero o bianco e resta leggibile (contrasto ≥ 4,5) con qualunque colore.
+- **Dove si salva**: chiave `d10.colori` nel telefono; la cassetta la porta nel cloud e su tutti i telefoni della stessa persona. Gli amministratori hanno
+  «Dai questi colori a tutto il team»: va in `config.colori`. Vince sempre la scelta più recente (`q`); il chiaro/scuro resta di ognuno.
+- **Oggi** più semplice: prossimo appuntamento e due pulsanti, sei scorciatoie colorate, agenda del giorno, poi i numeri. WhatsApp e aggiornamenti in fondo,
+  anche in Cassa, Ordini, Chat e Personalizza. Nei giorni dell'agenda una sola data da cambiare.
+- `public/pop-finestre.css` (Turno in salone, Attrezzi del salone) usa gli stessi ruoli: cambia insieme al resto.
+- Provato a 375, 440 e 1366 px, chiaro e scuro, con quattro tavolozze e con colori sbagliati apposta; 19 prove d'uso della finestra su tre telefoni.
