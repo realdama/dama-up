@@ -1719,6 +1719,7 @@ async function creaUtente(utente: string, pin: string, admin: boolean, nome: any
   return id;
 }
 function eliminaUtente(uid: string) {
+  CAS.cancella(uid);
   db.query("DELETE FROM items WHERE uid=?").run(uid);
   for (const [id, it] of ITEMS) if (it.uid === uid) ITEMS.delete(id);
   for (const t of ["chat", "messaggi", "push", "sessions"]) db.query(`DELETE FROM ${t} WHERE uid=?`).run(uid);
