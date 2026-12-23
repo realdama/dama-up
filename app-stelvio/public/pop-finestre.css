@@ -26,3 +26,7 @@ label,small,p{color:#D9D2FF!important}
 .s{color:#D9D2FF!important;padding-top:9px!important}.o{border-color:#2BE8FF!important;color:#D9D2FF!important}
 .r .z{color:#FFE11F!important}
 .n,.msg:not(:empty){background:#FFE11F!important;color:var(--k)!important;border:3px solid var(--k);font-weight:750}
+/* rifiniture del 23/12: le schede che scorrono sfumano sul bordo; via il numero di versione dal titolo */
+nav{padding-right:34px;scroll-padding:0 34px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 30px),#0000);mask:linear-gradient(90deg,#000 calc(100% - 30px),#0000);scrollbar-width:none!important}nav::-webkit-scrollbar{display:none}
+header strong{display:none}
+nav button:last-child{margin-right:26px}

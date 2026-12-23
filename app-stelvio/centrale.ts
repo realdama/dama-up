@@ -1,13 +1,13 @@
 // Stelvio · Centrale delle app: controlla da qui tutte le app Dama. La vede e la usa solo chi gestisce Stelvio.
 import { timingSafeEqual, createHash } from "node:crypto";
-type App = { id: string; nome: string; url: string; icona: string; mia?: boolean; aggiunta?: boolean };
+type App = { id: string; nome: string; url: string; icona: string; mia?: boolean; aggiunta?: boolean; solo?: boolean }; // solo: si vede se è online, niente copia e riavvio da qui
 type Esito = { ok: boolean; ms: number; ts: number; errore?: string; info?: any };
 const DAMA: App[] = [
   { id: "stelvio", nome: "Stelvio", url: "https://stelvio-production.up.railway.app", icona: "🦉", mia: true },
   { id: "home", nome: "Dama Home", url: "https://dama-home.up.railway.app", icona: "🏠", mia: true },
   { id: "alfanauti", nome: "Alfanauti Club", url: "https://alfanauti-club.up.railway.app", icona: "🏁", mia: true },
   { id: "zampa", nome: "Dama Zampa", url: "https://app-production-4073aa21.up.railway.app", icona: "🐾", mia: true },
-  { id: "ore", nome: "Dama Ore", url: "https://dama-ore-mobile-production.up.railway.app", icona: "⏱️", mia: true },
+  { id: "ore", nome: "Dama Work", url: "https://dama-work-production.up.railway.app", icona: "🦺", mia: true, solo: true },
 ];
 const MIN = 60_000, ORA = 3600_000, GIORNO = 24 * ORA, GIU = 3; // tre controlli andati male di fila prima di dare l'allarme: così un aggiornamento non fa scattare nulla
 /** Cartellino di un'app per la Centrale: solo numeri, mai dati personali. POST: copia o riavvio. */
@@ -41,7 +41,7 @@ export function centrale(o: { db: any; leggi: (k: string, d: any) => any; scrivi
       const c = await leggi("/api/centrale", auth); let j: any = null; try { j = JSON.parse(c.t); } catch {}
       if (c.s === 200 && j) return fine({ ok: j.ok !== false, errore: j.errore, info: j });
       const h = await leggi("/health"); let g: any = null; try { g = JSON.parse(h.t); } catch {}
-      return fine({ ok: h.s === 200 && g?.ok !== false, errore: h.s === 200 ? undefined : `Risponde con l'errore ${h.s}`, info: g ? { versione: g.release || g.versione, avviato: g.avviato } : null });
+      return fine({ ok: h.s === 200 && g?.ok !== false, errore: h.s === 200 ? undefined : `Risponde con l'errore ${h.s}`, info: g ? { versione: g.release || g.versione || g.v, avviato: g.avviato } : null });
     } catch (e: any) { return fine({ errore: /timeout|timed/i.test(String(e)) ? "Non risponde entro 12 secondi" : "Non si riesce a raggiungerla" }); }
   }
   let corso: Promise<void> | null = null;
@@ -63,7 +63,7 @@ export function centrale(o: { db: any; leggi: (k: string, d: any) => any; scrivi
     if (!a) no("App non trovata.");
     if (b.azione === "togli") { if (!a!.aggiunta) no("Questa app non si può togliere."); o.scrivi("centrale_app", (o.leggi("centrale_app", []) as App[]).filter((x) => x.id !== a!.id)); db.query("DELETE FROM centrale WHERE app=?").run(a!.id); ora.delete(a!.id); delete giu[a!.id]; o.scrivi("centrale_giu", giu); return vista(); }
     if (b.azione === "copia" || b.azione === "riavvia") {
-      if (a!.aggiunta) no("Per questa app puoi solo vedere se è online.");
+      if (a!.aggiunta || a!.solo) no("Per questa app puoi solo vedere se è online.");
       if (b.azione === "riavvia") { if ((frena.get(a!.id) || 0) > Date.now() - 10 * MIN) no("L'hai riavviata da poco: aspetta dieci minuti."); frena.set(a!.id, Date.now()); }
       if (a!.id === "stelvio") { if (b.azione === "copia") await o.miaCopia(); else setTimeout(() => process.exit(1), 800); }
       else { const r = await fetch(a!.url + "/api/centrale", { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ azione: b.azione }), signal: AbortSignal.timeout(60000) }).catch(() => null), j: any = await r?.json().catch(() => null); if (!r?.ok) { frena.delete(a!.id); no(j?.errore && r!.status !== 404 ? j.errore : "L'app non ha risposto alla richiesta."); } }

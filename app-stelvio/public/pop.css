@@ -170,3 +170,31 @@ html:not(#_) .wa-b a.btn{background:linear-gradient(180deg,#8DFFAA,#35DB67);colo
 html:not(#_) :focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(max-width:385px){html:not(#_) .clk{font-size:38px}html:not(#_) .stats{gap:7px}html:not(#_) .stat span{font-size:10.5px;letter-spacing:0}html:not(#_) .tab{letter-spacing:0}}
 @media print{html:not(#_) body{background:#fff}}
+/* ---- rifiniture del 23/12 ---- */
+/* niente testo dietro l'orologio dell'iPhone quando si scorre */
+html:not(#_) body::before{content:"";position:fixed;inset:0 0 auto;height:var(--st);background:#0a0428;box-shadow:0 3px 0 var(--k),0 5px 0 var(--cyan);z-index:5;opacity:0;pointer-events:none;transition:opacity .15s}
+html:not(#_) body.scorsa::before{opacity:1}
+/* pulsanti che vanno a capo: testo al centro */
+html:not(#_) .btn{text-align:center}
+html:not(#_) .btns{flex-wrap:wrap}html:not(#_) .btns>*{min-width:min(100%,8.2em)}
+/* campi da 16 px: l'iPhone non ingrandisce la pagina */
+html:not(#_) .code input{font-size:16px;min-width:0;text-overflow:ellipsis}
+/* regolazioni della voce: menu e cursori come nel resto dell'app */
+html:not(#_) .st-mix select{background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6.5px 6.5px;background-repeat:no-repeat;padding:9px 36px 9px 13px;border-radius:11px;color:#140a2e}
+html:not(#_) input[type=range]{-webkit-appearance:none;appearance:none;background:none;border:0;height:42px;box-shadow:none}
+html:not(#_) input[type=range]::-webkit-slider-runnable-track{height:16px;border:2.5px solid var(--k);border-radius:9px;background:linear-gradient(90deg,var(--cyan),var(--mag));box-shadow:0 0 0 2px var(--vio)}
+html:not(#_) input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:var(--gold);border:3px solid var(--k);box-shadow:2px 3px 0 var(--k)}
+html:not(#_) input[type=range]::-moz-range-track{height:12px;border:2.5px solid var(--k);border-radius:9px;background:linear-gradient(90deg,var(--cyan),var(--mag))}
+html:not(#_) input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--gold);border:3px solid var(--k)}
+/* file che scorrono: sfumano sul bordo invece di sembrare tagliate */
+html:not(#_) :is(.chips,.voice-deck){padding-right:40px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 30px),#0000);mask:linear-gradient(90deg,#000 calc(100% - 30px),#0000)}
+/* moduli: due campi vicini restano sempre dentro il foglio */
+html:not(#_) .two{grid-template-columns:repeat(2,minmax(0,1fr))}html:not(#_) .two.largo{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+html:not(#_) .two :is(input,select){min-width:0;padding-left:11px}html:not(#_) .two select{padding-right:29px;background-position:calc(100% - 17px) 21px,calc(100% - 12px) 21px;text-overflow:ellipsis}
+html:not(#_) .code input:not([readonly]){font-family:-apple-system,BlinkMacSystemFont,I,sans-serif}
+html:not(#_) .row.dim :is(.rt,.tm,.ico){opacity:.68}
+html:not(#_) .two{align-items:end}
+/* telefoni piccoli: i titoli restano interi */
+@media(max-width:385px){html:not(#_) .h1{font-size:21px;letter-spacing:.02em}html:not(#_) .calh b{font-size:14.5px;letter-spacing:.02em}html:not(#_) .head{gap:8px;padding-inline:14px}html:not(#_) .head .btn{padding-inline:11px;flex:none;max-width:44%}}
+/* computer: i tasti in basso stanno sotto la colonna */
+@media(min-width:900px){html:not(#_) #tabs{justify-content:center;gap:26px}html:not(#_) #tabs>*{flex:0 0 104px}}

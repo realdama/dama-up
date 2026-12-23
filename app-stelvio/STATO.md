@@ -26,6 +26,8 @@ Maggiordomo personale: agenda, promemoria, medicine, note, scadenze, spesa, chat
 ## Stile pop cartoon futuristico e rubrica WhatsApp (10.3)
 - Lo stile sta in `public/pop.css` (pagina) e `public/pop-finestre.css` (finestre isolate di `piano10.js` e `cassetta.js`), sopra lo stile di base di `index.html`. Per toglierlo basta levare i due collegamenti.
 - `public/rubrica.js` è lo stesso file di Dama Zampa: attrezzo `whatsapp` della cassetta, personale per ogni utente. Numeri, «Il mio numero» e gruppi (link d'invito). Per un gruppo WhatsApp non permette di preparare il testo.
+- Rifiniture 10.4, in fondo ai due fogli di stile: fascia opaca dietro l’orologio quando si scorre (`body.scorsa`, classe messa da `index.html`), cursori e menu delle voci, campi vicini (`.two`) sempre dentro il foglio, titoli più piccoli sotto i 385 px, tasti in basso raccolti al centro sul computer.
+- Centrale: `ore` ora è Dama Work (`solo: true`: si vede se è online e la versione; copia e riavvio no, perché quell’app non ha `/api/centrale`).
 - Niente ingrandimenti per errore: `user-scalable=no`, `touch-action` e blocco di `gesturestart`.
 ## Voce
 - Modello: Kyutai Pocket TTS italiano (CC-BY-4.0), motore `phonon-tts` (Gradium, MIT/Apache-2.0). Circa 136 MB, scaricati a pezzi da 4 MB con ripresa; restano nella dispensa `voce-stelvio-1` del telefono.
