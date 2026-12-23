@@ -4,8 +4,8 @@ import { randomUUID } from "node:crypto";
 import type { Comando, Disp } from "./tipi";
 const API = env.ST_API || "https://api.smartthings.com", AUTH = env.ST_AUTH || "https://auth-global.api.smartthings.com";
 export const PERMESSI = ["r:devices:*", "w:devices:*", "x:devices:*", "r:hubs:*", "r:locations:*", "w:locations:*", "x:locations:*", "r:scenes:*", "x:scenes:*", "r:rules:*", "w:rules:*", "sse", "r:installedapps:*", "w:installedapps:*"];
-async function rete(url: string, o: any, che = "") {
-  conta("smartthings");
+async function rete(url: string, o: any, che = "", conto = "smartthings") {
+  conta(conto);
   let r: Response;
   try { r = await fetch(url, { ...o, signal: AbortSignal.timeout(20000) }); } catch { throw new Errore("SmartThings non risponde in questo momento.", 502, { rete: true }); }
   const t = await r.text(); let j: any = {}; try { j = t ? JSON.parse(t) : {}; } catch {}
@@ -29,13 +29,13 @@ export async function scambia(c: any, corpo: Record<string, string>) {
 }
 export class SmartThings {
   private inCorso: Promise<void> | null = null;
-  constructor(public c: any, private salva: (c: any) => void) {}
+  constructor(public c: any, private salva: (c: any) => void, private conto = "smartthings") {}
   private async vai(metodo: string, p: string, corpo?: any) {
     if (this.c.rinnovo && Date.now() > this.c.scade - 3600_000) {
       this.inCorso ??= scambia(this.c, { grant_type: "refresh_token", refresh_token: this.c.rinnovo }).then((t) => { Object.assign(this.c, t); this.salva(this.c); }).finally(() => { this.inCorso = null; });
       await this.inCorso;
     }
-    return rete(`${API}/v1${p}`, { method: metodo, headers: { Authorization: `Bearer ${this.c.accesso}`, Accept: "application/vnd.smartthings+json;v=20170916", ...(corpo ? { "Content-Type": "application/json" } : {}) }, body: corpo ? JSON.stringify(corpo) : undefined });
+    return rete(`${API}/v1${p}`, { method: metodo, headers: { Authorization: `Bearer ${this.c.accesso}`, Accept: "application/vnd.smartthings+json;v=20170916", ...(corpo ? { "Content-Type": "application/json" } : {}) }, body: corpo ? JSON.stringify(corpo) : undefined }, "", this.conto);
   }
   elenco = async () => (await this.vai("GET", "/devices?includeStatus=true&includeHealth=true&max=200")).items || [];
   stanze = async () => { const m: Record<string, string> = {}; for (const l of (await this.vai("GET", "/locations")).items || []) for (const r of (await this.vai("GET", `/locations/${l.locationId}/rooms`)).items || []) m[r.roomId] = r.name; return m; };

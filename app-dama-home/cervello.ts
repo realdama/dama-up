@@ -1,6 +1,6 @@
 // Dama Home · assistente. Prima il cervello di casa (gratis, immediato), poi Claude se c'è la chiave AI.
 import { cifra, decifra, Errore, evento, fai, giornoRoma, GIORNO, J, meta, metaJ, MIN, minuti, nuovoId, oraRoma, cambiato, scrivi, settimanaRoma, tutte, una } from "./servizi/base";
-import { alexaDice, avviaScena, cambiaModo, casa, comanda, dispositivi, inParole, MODI, modo, regole, scene, sole, type D } from "./motore";
+import { alexaDice, mandaMessaggio, soloMiei, avviaScena, cambiaModo, casa, comanda, dispositivi, inParole, MODI, modo, regole, scene, sole, type D } from "./motore";
 import { meteo } from "./meteo";
 
 export type Risposta = { testo: string; azioni?: any[]; fatto?: boolean; capito: boolean };
@@ -12,14 +12,15 @@ const parole = (s: string) => N(s).split(" ").filter((w) => w && !VUOTE.has(w));
 const TIPI: [RegExp, (d: D) => boolean, string][] = [
   [/\b(luc[ei]|lampad\w*|lampadin\w*|faretti|abat|led|illuminazione)\b/, (d) => d.tipo === "luce", "luci"],
   [/\b(clima\w*|condizionator\w*|aria condizionata)\b/, (d) => d.tipo === "clima", "climatizzatori"],
-  [/\b(riscaldament\w*|stuf\w*|termosifon\w*|caldaia|termostat\w*|pannell\w* riscaldant\w*)\b/, (d) => /termostato|riscaldamento/.test(d.tipo), "riscaldamento"],
+  [/\b(riscaldament\w*|stuf\w*|termo|termi|termosifon\w*|scaldabagn\w*|boiler|caldaia|termostat\w*|pannell\w* riscaldant\w*)\b/, (d) => /termostato|riscaldamento/.test(d.tipo), "riscaldamento"],
   [/\b(tapparell\w*|tend[ae]|serrand\w*|persian\w*)\b/, (d) => d.tipo === "tapparella", "tapparelle"],
   [/\b(pres[ae]|spin[ae])\b/, (d) => d.tipo === "presa", "prese"],
   [/\b(telecamer\w*|camera di sorveglianza|videocamer\w*)\b/, (d) => /telecamera|citofono/.test(d.tipo), "telecamere"],
   [/\b(citofon\w*|videocitofon\w*|campanell\w*)\b/, (d) => d.tipo === "citofono", "citofono"],
   [/\b(cancell\w*|garage|box)\b/, (d) => d.tipo === "cancello", "cancello"],
   [/\b(serratur\w*)\b/, (d) => d.tipo === "serratura", "serratura"],
-  [/\b(tv|televisor\w*|televisione|tele)\b/, (d) => d.tipo === "tv", "TV"],
+  [/\b(tv|televisor\w*|televisione|tele|fire ?stick|chromecast|decoder)\b/, (d) => d.tipo === "tv", "TV"],
+  [/\b(cassa|casse|altoparlant\w*|homepod|speaker)\b/, (d) => d.tipo === "altoparlante", "altoparlanti"],
   [/\b(ventilator\w*)\b/, (d) => d.tipo === "ventilatore", "ventilatori"],
   [/\b(deumidificator\w*)\b/, (d) => d.tipo === "deumidificatore", "deumidificatore"],
   [/\b(umidificator\w*)\b/, (d) => d.tipo === "umidificatore", "umidificatore"],
@@ -95,8 +96,23 @@ export async function capisci(frase: string, u: U, conferma = false): Promise<Ri
   if ((x = frase.match(/^(?:togli|elimina|cancella|ho (?:comprato|preso))\s+(.+?)(?:\s+dalla\s+(?:lista|spesa).*)?$/i)) && (parlaSpesa || /^ho /.test(f))) { const w = parole(x[1]).map(radice), v = ordinaVoci("spesa").filter((s) => parole(s.nome).map(radice).some((y) => w.includes(y))); for (const s of v) fai("UPDATE voci SET fatto=1,cambiata=? WHERE id=?", Date.now(), s.id); cambiato(); if (v.length) return niente(`Tolto dalla spesa: ${elenco(v.map((s) => s.nome))}.`); if (parlaSpesa) return niente("Non lo trovo nella lista della spesa."); }
   if (/\b(cosa|che).*(comprare|manca)\b|\b(leggi|dimmi|mostra\w*|cosa c e).*\b(spesa|lista)\b/.test(f)) { const v = ordinaVoci("spesa"); return { testo: v.length ? `Nella spesa ci sono: ${elenco(v.map((s) => s.nome))}.` : "La lista della spesa è vuota.", capito: true, azioni: [{ t: "vai", a: "gestione/spesa", n: "Apri la spesa" }] }; }
 
+  // cose da ricordare, note, messaggi alla famiglia
+  if (!ospite && (x = frase.match(/^\s*(?:ricordami|promemoria|aggiungi(?: un| il)? promemoria|avvisami)\s*(?:di|che|:)?\s*(.+)$/is))) {
+    let n = x[1], data = "", ora = ""; const t = N(n), togli = (z: string) => { const i = N(n).indexOf(z); if (i >= 0) n = (N(n).length === n.length ? n.slice(0, i) + " " + n.slice(i + z.length) : N(n).replace(z, " ")).replace(/\s+/g, " ").trim(); };
+    const tra = t.match(/\b(?:tra|fra) (\d+|un|una|due|cinque|dieci|mezz) ?(minut\w|or[ae]|ora)\b/), al = t.match(/\b(?:alle|per le) (\d{1,2})(?:[:.](\d{2})| e (mezza|un quarto|\d{1,2}))?\b/), g = trovaData(n);
+    if (tra) { const q = ({ un: 1, una: 1, due: 2, cinque: 5, dieci: 10, mezz: 0.5 } as any)[tra[1]] || +tra[1], il = Date.now() + q * (tra[2][0] === "m" ? MIN : 60 * MIN); data = giornoRoma(il); ora = oraRoma(il); togli(tra[0]); }
+    else { if (g) { data = g.data; togli(g.testo); } if (al && +al[1] < 24) { let h = +al[1]; const m = al[2] ? +al[2] : al[3] === "mezza" ? 30 : al[3] === "un quarto" ? 15 : +(al[3] || 0); if (h < 12 && /\b(sera|stasera|pomeriggio)\b/.test(t)) h += 12; ora = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`; togli(al[0]); if (!data) data = ora > oraRoma() ? giornoRoma() : giornoRoma(Date.now() + GIORNO); } }
+    n = grande(n.replace(/\s+/g, " ").replace(/^\s*(?:di|che|a|,)\s+/i, "").replace(/\b(entro|per|il|alle|di)\s*$/i, "").trim());
+    if (n) { const pag = !ora && /pag|bollett|rata|affitto|mutuo|scad|assicuraz|tari|imu/i.test(n); const id = aggiungiVoce(pag ? "scadenza" : "ricordo", { nome: n, ...(data || pag ? { data: data || giornoRoma() } : {}), ...(ora ? { ora } : {}), ...(pag ? {} : { per: u.id }) }, u.nome); fai("UPDATE voci SET uid=? WHERE id=?", u.id, id); return { testo: `Va bene, ti ricordo: ${n}${data ? `, ${dataBella(data)}` : ""}${ora ? ` alle ${ora}` : ""}.`, capito: true, azioni: [{ t: "vai", a: pag ? "gestione/scadenza" : "gestione/ricordo", n: "Vedi l'elenco" }] }; }
+  }
+  if (!ospite && (x = frase.match(/^\s*(?:prendi nota|nuova nota|scrivi una nota|nota|annota)\s*(?:che|di|:|,)?\s+(.+)$/is))) { const t = grande(x[1].trim()), id = aggiungiVoce("nota", { nome: t.split("\n")[0].slice(0, 60), note: t.length > 60 || t.includes("\n") ? t : "" }, u.nome); fai("UPDATE voci SET uid=? WHERE id=?", u.id, id); return { testo: `Ho scritto la nota: ${t.slice(0, 80)}.`, capito: true, azioni: [{ t: "vai", a: "gestione/nota", n: "Vedi le note" }] }; }
+  if (!ospite && (x = frase.match(/^\s*(?:scrivi|manda un messaggio|di(?:'|’)|dillo)\s+(?:a(?:lla| tutta la)?|in|nella chat(?: di)?)\s*(?:tutti in )?famiglia\s*(?:che|di|:|,)?\s+(.+)$/is))) { mandaMessaggio(u, "tutti", grande(x[1].trim())); return { testo: "Scritto nella chat di famiglia.", capito: true, azioni: [{ t: "vai", a: "messaggi/tutti", n: "Apri la chat" }] }; }
+
+  // TV, Fire Stick, Chromecast, Apple TV
+  { const r = tv(f); if (r) { if ("testo" in r) return { capito: true, ...r }; await comanda(r.d.id, r.k, r.v, { chi: u.nome, conferma }); return { testo: r.dico, capito: true, fatto: true, azioni: [{ t: "dispositivo", id: r.d.id, n: r.d.nome }] }; } }
+
   // scadenze e faccende
-  if (!ospite && (x = frase.match(/^\s*(?:ricordami|aggiungi(?: la)? (?:scadenza|faccenda|promemoria))\s*(?:di|che|:)?\s*(.+)$/is))) { const d = trovaData(x[1]); let n = x[1]; if (d) { const i = N(n).indexOf(d.testo); if (i >= 0) n = N(n).length === n.length ? n.slice(0, i) + n.slice(i + d.testo.length) : N(n).replace(d.testo, ""); } n = grande(n.replace(/\s+/g, " ").replace(/\b(entro|per|il)\s*$/i, "").trim()); const pag = /pag|bollett|rata|affitto|mutuo|scad|assicuraz|tari|imu/i.test(n); if (n) { aggiungiVoce(pag ? "scadenza" : "faccenda", { nome: n, data: d?.data || giornoRoma() }, u.nome); return { testo: `Va bene, ${dataBella(d?.data || giornoRoma())} ti ricordo: ${n}.`, capito: true, azioni: [{ t: "vai", a: `gestione/${pag ? "scadenza" : "faccenda"}`, n: "Vedi l'elenco" }] }; } }
+  if (!ospite && (x = frase.match(/^\s*(?:aggiungi(?: la)? (?:scadenza|faccenda))\s*(?:di|che|:)?\s*(.+)$/is))) { const d = trovaData(x[1]); let n = x[1]; if (d) { const i = N(n).indexOf(d.testo); if (i >= 0) n = N(n).length === n.length ? n.slice(0, i) + n.slice(i + d.testo.length) : N(n).replace(d.testo, ""); } n = grande(n.replace(/\s+/g, " ").replace(/\b(entro|per|il)\s*$/i, "").trim()); const pag = /pag|bollett|rata|affitto|mutuo|scad|assicuraz|tari|imu/i.test(n); if (n) { aggiungiVoce(pag ? "scadenza" : "faccenda", { nome: n, data: d?.data || giornoRoma() }, u.nome); return { testo: `Va bene, ${dataBella(d?.data || giornoRoma())} ti ricordo: ${n}.`, capito: true, azioni: [{ t: "vai", a: `gestione/${pag ? "scadenza" : "faccenda"}`, n: "Vedi l'elenco" }] }; } }
   if (/\b(scadenz\w*|bollett\w*|cosa (devo|dobbiamo) (fare|pagare)|faccend\w*|da fare)\b/.test(f) && !/^(aggiungi|paga)/.test(f)) { const v = [...ordinaVoci("scadenza"), ...ordinaVoci("faccenda"), ...ordinaVoci("manutenzione")].sort((a, b) => (a.data || "9").localeCompare(b.data || "9")).slice(0, 7); return { testo: v.length ? "Ecco le prossime cose:\n" + v.map((s) => `• ${s.nome}${s.data ? `, ${dataBella(s.data)}` : ""}${s.importo ? ` (${num(+s.importo)} €)` : ""}`).join("\n") : "Non c'è niente da fare. Goditi la casa.", capito: true, azioni: [{ t: "vai", a: "gestione", n: "Apri Gestione" }] }; }
 
   // Alexa
@@ -119,7 +135,7 @@ export async function capisci(frase: string, u: U, conferma = false): Promise<Ri
   if (/\b(com e (la )?(casa|situazione)|come va|situazione|riassunto|riepilogo|stato della casa|come sta la casa)\b/.test(f)) return niente(riassunto());
   if (/^(ciao|buongiorno|buonasera|ehi|salve)\b/.test(f) && parole(f).length < 4) return niente(`Ciao ${u.nome.split(" ")[0]}. ${riassunto()}`);
   if (/^(grazie|perfetto|ok|bene|ottimo)\b/.test(f) && parole(f).length < 3) return niente("Di niente, sono qui.");
-  if (/\b(cosa sai fare|aiuto|cosa posso (chiederti|dire)|come funzioni)\b/.test(f)) return niente("Puoi dirmi per esempio:\n• Accendi le luci del salotto\n• Metti il clima a 21 gradi\n• Spegni tutto alle 23\n• Mostrami il giardino\n• Aggiungi latte e pane alla spesa\n• Ricorda che la caldaia si pulisce a ottobre\n• È tutto chiuso?");
+  if (/\b(cosa sai fare|aiuto|cosa posso (chiederti|dire)|come funzioni)\b/.test(f)) return niente("Puoi dirmi per esempio:\n• Accendi le luci del salotto\n• Metti il clima a 21 gradi\n• Spegni tutto alle 23\n• Mostrami il giardino\n• Aggiungi latte e pane alla spesa\n• Ricorda che la caldaia si pulisce a ottobre\n• Apri Netflix sulla Fire Stick\n• Metti in pausa la TV\n• Ricordami domani alle 10 di chiamare Marco\n• Prendi nota: codice del cancello\n• Scrivi alla famiglia: torno tardi\n• È tutto chiuso?");
   if (/\b(mostra\w*|fammi vedere|apri|vedi|guarda|vedere)\b/.test(f)) { const c = trova(frase, (d) => /telecamera|citofono/.test(d.tipo)); if (c.l.length && (/\b(telecamer|citofon|vedere|mostra|guarda|vedi)/.test(f))) return { testo: c.l.length === 1 ? `Ecco ${c.l[0].nome}.` : "Ecco le telecamere.", capito: true, azioni: [c.l.length === 1 ? { t: "dispositivo", id: c.l[0].id, n: "Apri la diretta", subito: true } : { t: "vai", a: "telecamere", n: "Apri le telecamere", subito: true }] }; }
 
   // comandi, anche programmati
@@ -139,6 +155,28 @@ export async function capisci(frase: string, u: U, conferma = false): Promise<Ri
   return { testo: no.length ? `Fatto in parte. ${no[0].reason?.message}` : `Fatto: ${c.dico}.`, capito: true, fatto: true, azioni: c.mosse.length === 1 ? [{ t: "dispositivo", id: c.mosse[0].d.id, n: c.mosse[0].d.nome }] : [] };
 }
 
+/** Frasi per la televisione: app, pausa, volume, telecomando. */
+function tv(f: string): null | { testo: string; azioni?: any[] } | { d: D; k: string; v: any; dico: string } {
+  const M = dispositivi().filter((d) => /^(tv|altoparlante)$/.test(d.tipo)), nomina = /\b(tv|televis\w*|tele|fire ?stick|chromecast|homepod|cassa|casse|altoparlant\w*|decoder|film|video|musica|canzone)\b/.test(f);
+  const vol = /\bvolume\b/.test(f), pausa = /\b(pausa|ferma (il|la) (film|video|musica|canzone|serie))\b/.test(f), riprendi = /\b(riprendi|fai ripartire|play|continua (il|la) (film|video|musica|serie))\b/.test(f), avanti = /\b(manda|vai|porta) avanti\b/.test(f), dietro = /\b(torna|manda|vai) indietro\b|\briavvolgi\b/.test(f), muto = /\b(muto|muta|togli (l )?audio|silenzia)\b/.test(f), casa_ = /\b(home|schermata iniziale)\b/.test(f) && nomina;
+  const apri = /\b(apri|metti|avvia|lancia|fai partire|accendi|guarda|voglio vedere)\b/.test(f), opz = (d: D) => (d.comandi.find((c) => c.k === "x:app")?.opz || []) as any[];
+  const conApp = apri ? M.flatMap((d) => opz(d).map((o) => ({ d, o, n: N(o.n) }))).filter((x) => x.n.length > 1 && !/^(tv|home|video|film|musica|hdmi)$/.test(x.n) && ` ${f} `.includes(` ${x.n} `)).sort((a, b) => b.n.length - a.n.length) : [];
+  const nota = /\b(netflix|youtube|prime video|disney|raiplay|dazn|spotify|sky|infinity|now)\b/.exec(f);
+  if (!(vol || pausa || riprendi || avanti || dietro || muto || casa_ || conApp.length || (apri && nota))) return null;
+  if (!M.length) return { testo: "Non ho ancora una TV collegata. Fire Stick, Chromecast e Apple TV si collegano con il ponte di casa.", azioni: [{ t: "vai", a: "account", n: "Collega la TV" }] };
+  const marca = /\bfire\b|firestick/.test(f) ? "Fire TV" : /chromecast/.test(f) ? "Google Cast" : /google tv/.test(f) ? "Google TV" : /apple tv/.test(f) ? "Apple TV" : /homepod/.test(f) ? "HomePod" : "", st = trova(f).stanza;
+  let l = M.filter((d) => (!marca || d.marca === marca) && (!st || d.stanza === st)); if (!l.length) l = M; const on = l.filter((d) => d.online); if (!on.length) return { testo: `${elenco(l.slice(0, 3).map((d) => d.nome))}: ${l.length > 1 ? "non rispondono" : "non risponde"} in questo momento.` };
+  const scegli = (k: string) => on.filter((d) => d.comandi.some((c) => c.k === k)).sort((a, b) => Number(!!b.stato.acceso) - Number(!!a.stato.acceso) || Number(!!b.stato.titolo) - Number(!!a.stato.titolo))[0], senza = (c: string) => ({ testo: `${on[0].nome} non permette di ${c} da qui.` });
+  if (conApp.length) { const x = conApp.find((y) => on.includes(y.d)) || conApp[0]; return { d: x.d, k: "x:app", v: x.o.v, dico: `Apro ${x.o.n} su ${x.d.nome}.` }; }
+  if (vol || muto) {
+    if (muto) { const d = scegli("x:muto"); return d ? { d, k: "x:muto", v: !/\b(togli|leva) (il )?muto\b/.test(f), dico: `${d.nome}: audio ${/\b(togli|leva) (il )?muto\b/.test(f) ? "di nuovo attivo" : "spento"}.` } : senza("togliere l'audio"); }
+    const n = f.match(/\b(\d{1,3})\b/), su = /\b(alza|aumenta|piu)\b/.test(f), d = scegli("x:volume"); if (d) { const v = Math.max(0, Math.min(100, n ? +n[1] : (d.stato["x:volume"] ?? 30) + (su ? 10 : -10))); return { d, k: "x:volume", v, dico: `${d.nome}: volume a ${v}.` }; }
+    const e = scegli("x:suono"); return e ? { d: e, k: "x:suono", v: su ? "piu" : "meno", dico: `${e.nome}: volume ${su ? "alzato" : "abbassato"}.` } : senza("cambiare il volume");
+  }
+  if (casa_) { const d = scegli("x:tasto"); return d ? { d, k: "x:tasto", v: "home", dico: `${d.nome}: schermata iniziale.` } : null; }
+  if (pausa || riprendi || avanti || dietro) { const d = scegli("x:media"); return d ? { d, k: "x:media", v: pausa ? "pause" : riprendi ? "play" : avanti ? "avanti" : "indietro", dico: `${d.nome}: ${pausa ? "in pausa" : riprendi ? "riprende" : avanti ? "avanti" : "indietro"}.` } : null; }
+  return { testo: `Su ${elenco(on.slice(0, 3).map((d) => d.nome))} non trovo ${nota ? grande(nota[1]) : "quell'app"}.` };
+}
 function interpreta(frase: string): null | { mosse: { d: D; k: string; v: any }[]; dico: string; errore?: string } {
   const f = N(frase), F = ` ${f} `;
   const acc = /\b(accend\w*|attiva|avvia|riaccend\w*)\b/.test(f), spe = /\b(speg\w*|disattiva|ferma|stacca)\b/.test(f), apri = /\b(apri|alza|solleva|sblocca|tira su)\b/.test(f), chi = /\b(chiudi|abbassa|blocca|tira giu)\b/.test(f), met = /\b(metti|imposta|porta|regola|cambia|colora|fai|aumenta|diminuisci|alza|abbassa)\b/.test(f);
@@ -197,8 +235,9 @@ const STRUMENTI = [
   { name: "scena", description: "Avvia una scena.", input_schema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] } },
   { name: "modalita", description: "Cambia la modalità della casa.", input_schema: { type: "object", properties: { modo: { type: "string", enum: ["casa", "notte", "fuori", "vacanza"] } }, required: ["modo"] } },
   { name: "ricorda", description: "Salva un fatto duraturo sulla casa o sulla famiglia, solo se la persona chiede di ricordarlo o lo racconta come cosa da sapere.", input_schema: { type: "object", properties: { testo: { type: "string" } }, required: ["testo"] } },
-  { name: "aggiungi", description: "Aggiunge una voce: spesa, faccenda, scadenza o manutenzione.", input_schema: { type: "object", properties: { tipo: { type: "string", enum: ["spesa", "faccenda", "scadenza", "manutenzione"] }, nome: { type: "string" }, data: { type: "string", description: "AAAA-MM-GG" }, importo: { type: "number" } }, required: ["tipo", "nome"] } },
+  { name: "aggiungi", description: "Aggiunge una voce: spesa, faccenda, scadenza, manutenzione, nota, oppure ricordo (cosa da ricordare a chi parla, con data e ora per la notifica).", input_schema: { type: "object", properties: { tipo: { type: "string", enum: ["spesa", "faccenda", "scadenza", "manutenzione", "nota", "ricordo"] }, nome: { type: "string" }, testo: { type: "string", description: "testo lungo, per le note" }, data: { type: "string", description: "AAAA-MM-GG" }, ora: { type: "string", description: "HH:MM" }, importo: { type: "number" } }, required: ["tipo", "nome"] } },
   { name: "automazione", description: "Crea un'automazione a orario, all'alba, al tramonto o quando cambia un dispositivo.", input_schema: { type: "object", properties: { nome: { type: "string" }, quando: { type: "object", description: "{t:'orario',ora:'22:30',giorni:[0-6, domenica=0, vuoto=tutti]} oppure {t:'tramonto'|'alba',scarto:minuti} oppure {t:'dispositivo',id,k,op:'='|'>'|'<',v}" }, azioni: { type: "array", items: { type: "object" }, description: "ognuna: {t:'dispositivo',id,k,v} oppure {t:'scena',id} oppure {t:'notifica',titolo,testo} oppure {t:'alexa',testo}" } }, required: ["nome", "quando", "azioni"] } },
+  { name: "messaggio", description: "Scrive un messaggio nella chat di famiglia a nome di chi parla, solo se lo chiede.", input_schema: { type: "object", properties: { testo: { type: "string" } }, required: ["testo"] } },
   { name: "alexa", description: "Fa dire una frase ad Alexa in casa.", input_schema: { type: "object", properties: { testo: { type: "string" } }, required: ["testo"] } },
 ];
 export async function conClaude(frase: string, u: U, storia: any[]): Promise<Risposta> {
@@ -214,7 +253,7 @@ DISPOSITIVI: ${JSON.stringify(dd).slice(0, 60000)}
 SCENE: ${JSON.stringify(scene().map((x) => ({ id: x.id, nome: x.nome })))}
 ${ospite ? "" : `AUTOMAZIONI: ${JSON.stringify(regole().map((r) => r.nome))}
 MEMORIA: ${JSON.stringify(tutte("SELECT testo FROM memoria ORDER BY fissata DESC, ts DESC LIMIT 80").map((r) => r.testo))}
-DA FARE: ${JSON.stringify(tutte("SELECT tipo,dati FROM voci WHERE fatto=0 AND tipo<>'contatto' LIMIT 120").map((v) => ({ tipo: v.tipo, ...J<any>(v.dati, {}) })))}`}`;
+DA FARE: ${JSON.stringify(tutte("SELECT tipo,dati FROM voci WHERE fatto=0 AND tipo<>'contatto' AND (privata=0 OR uid=?) LIMIT 120", u.id).map((v) => ({ tipo: v.tipo, ...J<any>(v.dati, {}) })))}`}`;
   const msg: any[] = []; for (const x of storia.slice(-10)) { const role = x.chi === "io" ? "user" : "assistant"; if (msg.at(-1)?.role === role) msg.at(-1).content += "\n" + x.testo; else if (msg.length || role === "user") msg.push({ role, content: x.testo }); }
   if (msg.at(-1)?.role === "user") msg.pop();
   msg.push({ role: "user", content: frase });
@@ -238,7 +277,8 @@ async function strumento(n: string, i: any, u: U, azioni: any[]) {
   if (u.ruolo === "ospite") throw new Error("Gli ospiti non possono farlo.");
   if (n === "modalita") { await cambiaModo(i.modo, `${u.nome} (AI)`); return "Fatto"; }
   if (n === "ricorda") { fai("INSERT INTO memoria(id,testo,da,ts) VALUES(?,?,?,?)", nuovoId(), String(i.testo).slice(0, 500), u.nome, Date.now()); cambiato(); return "Salvato in memoria"; }
-  if (n === "aggiungi") { aggiungiVoce(i.tipo, { nome: String(i.nome).slice(0, 120), data: /^\d{4}-\d\d-\d\d$/.test(i.data || "") ? i.data : undefined, importo: Number(i.importo) || undefined }, u.nome); azioni.push({ t: "vai", a: `gestione/${i.tipo}`, n: "Vedi l'elenco" }); return "Aggiunto"; }
+  if (n === "messaggio") { mandaMessaggio(u, "tutti", String(i.testo)); return "Scritto nella chat di famiglia"; }
+  if (n === "aggiungi") { const id = aggiungiVoce(["spesa", "faccenda", "scadenza", "manutenzione", "nota", "ricordo"].includes(i.tipo) ? i.tipo : "faccenda", { nome: String(i.nome).slice(0, 120), ...(i.testo ? { note: String(i.testo).slice(0, 2000) } : {}), ...(/^([01]\d|2[0-3]):[0-5]\d$/.test(i.ora || "") ? { ora: i.ora } : {}), ...(i.tipo === "ricordo" ? { per: u.id } : {}), data: /^\d{4}-\d\d-\d\d$/.test(i.data || "") ? i.data : undefined, importo: Number(i.importo) || undefined }, u.nome); fai("UPDATE voci SET uid=? WHERE id=?", u.id, id); azioni.push({ t: "vai", a: `gestione/${i.tipo}`, n: "Vedi l'elenco" }); return "Aggiunto"; }
   if (n === "automazione") { salvaRegola({ nome: i.nome, quando: i.quando, azioni: i.azioni, attiva: true }); azioni.push({ t: "vai", a: "automazioni", n: "Vedi le automazioni" }); return "Automazione creata"; }
   if (n === "alexa") { await alexaDice(String(i.testo)); return "Detto"; }
   throw new Error("Strumento sconosciuto");
@@ -249,6 +289,7 @@ export function salvaRegola(r: any) {
   if (!String(r.nome || "").trim()) throw new Errore("Dai un nome all'automazione.");
   if (q.t === "orario") { if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(q.ora || "")) throw new Errore("Scegli l'ora."); } else if (q.t === "alba" || q.t === "tramonto") { if (!sole()) throw new Errore("Prima scegli la città della casa nelle impostazioni."); } else if (q.t === "dispositivo") { if (!una("SELECT 1 FROM dispositivi WHERE id=?", String(q.id))) throw new Errore("Scegli il dispositivo."); } else throw new Errore("Scegli quando deve partire.");
   if (!az.length) throw new Errore("Aggiungi almeno una cosa da fare.");
+  if (soloMiei([q, ...az])) throw new Errore("I dispositivi solo tuoi non entrano nelle automazioni di casa: prima condividili con la famiglia.");
   for (const a of az) if (!["dispositivo", "gruppo", "scena", "modo", "notifica", "alexa", "routine", "attesa"].includes(a.t)) throw new Errore("Azione non valida.");
   const id = r.id && una("SELECT 1 FROM regole WHERE id=?", r.id) ? r.id : nuovoId();
   fai("INSERT INTO regole(id,nome,attiva,quando,se,azioni,creata) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET nome=excluded.nome,attiva=excluded.attiva,quando=excluded.quando,se=excluded.se,azioni=excluded.azioni", id, String(r.nome).trim().slice(0, 60), r.attiva === false ? 0 : 1, JSON.stringify(q), JSON.stringify(r.se || {}), JSON.stringify(az), Date.now());

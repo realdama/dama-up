@@ -14,10 +14,10 @@ const ERR: Record<string, string> = {
 export const firmaImou = (tempo: number, nonce: string, segreto: string) => createHash("md5").update(`time:${tempo},nonce:${nonce},appSecret:${segreto}`).digest("hex");
 export class Imou {
   private token = ""; private scade = 0; private base: string; private attesa: Promise<void> | null = null;
-  constructor(public id: string, private segreto: string, regione = "fk") { this.base = env.IMOU_API || `https://${(REGIONI_IMOU[regione] || REGIONI_IMOU.fk).host}`; }
+  constructor(public id: string, private segreto: string, regione = "fk", private conto = "imou") { this.base = env.IMOU_API || `https://${(REGIONI_IMOU[regione] || REGIONI_IMOU.fk).host}`; }
   private async grezza(metodo: string, params: any) {
     const time = Math.round(Date.now() / 1000), nonce = randomBytes(16).toString("hex");
-    conta("imou");
+    conta(this.conto);
     let j: any;
     try {
       const r = await fetch(`${this.base}/openapi/${metodo}`, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(20000),

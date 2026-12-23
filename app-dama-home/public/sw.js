@@ -1,11 +1,11 @@
 // Dama Home · copia dell'app sul telefono e notifiche. La versione cambia a ogni aggiornamento.
 const V = "__BUILD__", C = "dama-home-" + V;
-const BASE = ["/", "/css/app.css?v=" + V, ...["app", "base", "icone", "casa", "viste", "foglio", "guide"].map((x) => `/js/${x}.js?v=${V}`), "/font/titoli.woff2", "/font/testo.woff2", "/img/logo.svg", "/img/icona-192.png", "/manifest.webmanifest"];
+const BASE = ["/", "/css/app.css?v=" + V, ...["app", "base", "icone", "casa", "viste", "foglio", "guide", "persone"].map((x) => `/js/${x}.js?v=${V}`), "/font/titoli.woff2", "/font/testo.woff2", "/img/logo.svg", "/img/icona-192.png"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(C).then((c) => c.addAll(BASE.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith("dama-home-") && x !== C).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
   const r = e.request, u = new URL(r.url);
-  if (r.method !== "GET" || u.origin !== location.origin || /^\/(api|alexa|ganci|health|version\.json|sw\.js)/.test(u.pathname)) return;
+  if (r.method !== "GET" || u.origin !== location.origin || /^\/(api|alexa|ganci|health|ponte|f\/|version\.json|sw\.js|manifest\.webmanifest)/.test(u.pathname)) return;
   if (r.mode === "navigate") {
     if (u.pathname !== "/") return;
     e.respondWith((async () => { const salvata = () => caches.match("/"); const rete = fetch(r).then(async (x) => (x.status >= 500 ? (await salvata()) || x : x)); const attesa = new Promise((ok) => setTimeout(async () => { const s = await salvata(); if (s) ok(s); }, 2500)); try { return await Promise.race([rete, attesa]); } catch { return (await salvata()) || Response.error(); } })());

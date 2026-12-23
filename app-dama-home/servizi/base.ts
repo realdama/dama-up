@@ -2,11 +2,12 @@
 import { Database } from "bun:sqlite";
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { createCipheriv, createDecipheriv, randomBytes, createHash } from "node:crypto";
 
 export const env = process.env as Record<string, string | undefined>;
 export const SU_RAILWAY = !!(env.RAILWAY_ENVIRONMENT_NAME || env.RAILWAY_PROJECT_ID);
-export const VERSIONE = "10.0";
+export const VERSIONE = "11.0";
 export const MIN = 60_000, ORA = 3600_000, GIORNO = 86400_000;
 
 // I dati di Dama Home stanno in una cartella loro: quelli di Dama Sea Trade restano dove sono, intatti.
@@ -33,8 +34,18 @@ CREATE TABLE IF NOT EXISTS chat(id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT, 
 CREATE TABLE IF NOT EXISTS storico(dev TEXT, k TEXT, ora INTEGER, somma REAL, n INTEGER, minimo REAL, massimo REAL, PRIMARY KEY(dev,k,ora));
 CREATE TABLE IF NOT EXISTS push(endpoint TEXT PRIMARY KEY, uid TEXT, p256dh TEXT, auth TEXT, creata INTEGER, errori INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS alexa(h TEXT PRIMARY KEY, tipo TEXT, uid TEXT, scade INTEGER, dati TEXT);
+CREATE TABLE IF NOT EXISTS messaggi(id INTEGER PRIMARY KEY AUTOINCREMENT, stanza TEXT, uid TEXT, ts INTEGER, testo TEXT, foto TEXT, via INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS letti(uid TEXT, stanza TEXT, fino INTEGER, PRIMARY KEY(uid,stanza));
+CREATE INDEX IF NOT EXISTS i_msg ON messaggi(stanza,id);
 CREATE INDEX IF NOT EXISTS i_ev ON eventi(ts); CREATE INDEX IF NOT EXISTS i_chat ON chat(uid,id);`);
 
+// colonne nate dopo la prima versione
+for (const [t, c] of [["utenti", "foto TEXT"], ["servizi", "privato INTEGER DEFAULT 0"], ["dispositivi", "di TEXT DEFAULT ''"], ["dispositivi", "privato INTEGER DEFAULT 0"], ["voci", "uid TEXT DEFAULT ''"], ["voci", "privata INTEGER DEFAULT 0"]]) try { db.exec(`ALTER TABLE ${t} ADD COLUMN ${c}`); } catch {}
+/** Chi sta usando l'app in questo momento: serve per vedere anche i dispositivi solo suoi. */
+export const CHI = new AsyncLocalStorage<string>();
+export const FAMIGLIA = env.FAMIGLIA || "";                    // vuota per la famiglia principale
+export const PREFISSO = FAMIGLIA ? `/f/${FAMIGLIA}` : "";      // strada delle altre famiglie
+export const base = (id: string) => id.split("~")[0], dono = (id: string) => id.split("~")[1] || "";
 export const una = <T = any>(q: string, ...p: any[]) => db.query(q).get(...p) as T | null;
 export const tutte = <T = any>(q: string, ...p: any[]) => db.query(q).all(...p) as T[];
 export const fai = (q: string, ...p: any[]) => db.query(q).run(...p);
@@ -119,7 +130,8 @@ export function evento(tipo: string, titolo: string, testo = "", o: { dev?: stri
 }
 
 /* ---- conteggio delle chiamate: ogni servizio ha un tetto mensile gratuito ---- */
-export const TETTI: Record<string, number> = { smartlife: 26000, imou: 30000, smartthings: 100000 };
+const TETTI_: Record<string, number> = { smartlife: 26000, imou: 30000, smartthings: 100000 };
+export const TETTI = new Proxy(TETTI_, { get: (o, k) => (o as any)[base(String(k))] }) as Record<string, number>;
 export function conta(servizio: string, n = 1) {
   const g = giornoRoma();
   fai("INSERT INTO chiamate(servizio,mese,giorno,n) VALUES(?,?,?,?) ON CONFLICT(servizio,giorno) DO UPDATE SET n=n+excluded.n", servizio, g.slice(0, 7), g, n);

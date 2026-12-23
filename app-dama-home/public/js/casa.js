@@ -1,5 +1,5 @@
 // Dama Home · la facciata della casa e la prima pagina
-import { S, e, n, ic, visibili, eTele, frase, dataB, giorno, ora, disp, NOMI_TIPO, mem } from "./base.js?v=__BUILD__";
+import { S, e, n, ic, ava, coda, visibili, eTele, frase, dataB, giorno, ora, disp, NOMI_TIPO, mem } from "./base.js?v=__BUILD__";
 export const ICONA_MODO = { casa: "house", notte: "moon", fuori: "footprints", vacanza: "plane" };
 const NOME_MODO = { casa: "In casa", notte: "Notte", fuori: "Fuori", vacanza: "Vacanza" };
 
@@ -9,11 +9,12 @@ export function fase(t = Date.now()) {
   const m = 42 * 6e4;
   return { nome: Math.abs(t - a) < m ? "alba" : Math.abs(t - b) < m ? "tramonto" : t > a && t < b ? "giorno" : "notte", q: t > a && t < b ? (t - a) / (b - a) : ((t < a ? t + 864e5 : t) - b) / (864e5 - (b - a)) };
 }
+/* cielo a raggi, muri, tetto, vetri, persiane, colline, prato, porta, chioma */
 const PAL = {
-  notte: { c: ["#0A1730", "#173049", "#2A4B62"], m: "#3D5566", m2: "#33495A", t: "#20343F", t2: "#182932", v: "#13242F", p: "#1D4A4C", colle: "#122A35", colle2: "#0E2029", terra: "#0E1F27", porta: "#5B3B26", tronco: "#1C2B2E" },
-  alba: { c: ["#41538A", "#DE8F82", "#F9CF9B"], m: "#EBC9A5", m2: "#D9B08D", t: "#8F4433", t2: "#7A392C", v: "#7E8FA6", p: "#2E6A68", colle: "#8A7A86", colle2: "#5E6B72", terra: "#46575A", porta: "#7A4A2B", tronco: "#4B4038" },
-  giorno: { c: ["#79B9DC", "#B9DDEA", "#E3F1EE"], m: "#F6E4C8", m2: "#E8D0AC", t: "#B9593C", t2: "#A04A31", v: "#9DBFCB", p: "#2F7F78", colle: "#93BDA6", colle2: "#6FA38B", terra: "#5C8E77", porta: "#8A5230", tronco: "#6B5138" },
-  tramonto: { c: ["#2C3B6C", "#B65A7B", "#F6A866"], m: "#D6A184", m2: "#C28B71", t: "#6E3331", t2: "#5B2A2B", v: "#4C5470", p: "#26595A", colle: "#64476A", colle2: "#40385A", terra: "#2C3448", porta: "#5E3822", tronco: "#33293A" },
+  notte: { c: ["#3A25A0", "#442DB4"], m: "#9B8CFF", m2: "#7A69E6", t: "#FF4D6D", t2: "#D6315A", v: "#2A1B75", p: "#2EC4F1", colle: "#5B3FD0", colle2: "#4A31B5", terra: "#1FA968", porta: "#FF8A3D", ch: "#24B870", ch2: "#3DDC84" },
+  alba: { c: ["#FFA9C4", "#FFBDD2"], m: "#FFF0C9", m2: "#FFD98A", t: "#8A5CF6", t2: "#6F42DB", v: "#A9DDF0", p: "#FF4D6D", colle: "#FF8FB0", colle2: "#FF7A9E", terra: "#3DDC84", porta: "#2EC4F1", ch: "#24B870", ch2: "#7BEFAE" },
+  giorno: { c: ["#4DD0F5", "#6BDBF9"], m: "#FFF6DC", m2: "#FFDD7A", t: "#FF4D6D", t2: "#E0305A", v: "#BFEFFF", p: "#8A5CF6", colle: "#7BEFAE", colle2: "#52E396", terra: "#2BC772", porta: "#FF8A3D", ch: "#1FB56C", ch2: "#7BEFAE" },
+  tramonto: { c: ["#FF7E3D", "#FF9552"], m: "#FFE1B0", m2: "#FFC067", t: "#8A2FA8", t2: "#6D1F8A", v: "#7A5BD6", p: "#2EC4F1", colle: "#D9468F", colle2: "#B5327F", terra: "#5B3FD0", porta: "#FFD23F", ch: "#8A2FA8", ch2: "#B455D1" },
 };
 /** Una riga per stanza: che cosa succede dentro. */
 export function stanze() {
@@ -26,44 +27,45 @@ export function facciata() {
   const N = Math.max(st.length, 4), col = N <= 4 ? 2 : N <= 6 ? 3 : 4, rig = 2, fw = 42, fh = 52, px = col === 4 ? 66 : 76, W = col * px + 26, H = rig * 76 + 20, X = 200 - (W + 58) / 2, Y = 262 - H;
   const buio = f.nome !== "giorno", r = [];
   // cielo
-  if (f.nome === "notte") for (let i = 0; i < 34; i++) r.push(`<circle cx="${n1(casuale(i) * 400)}" cy="${n1(casuale(i + 50) * 150)}" r="${n1(0.6 + casuale(i + 9) * 1.1)}" fill="#fff" opacity="${n1(0.3 + casuale(i + 3) * 0.6)}"/>`);
-  const sx = 26 + f.q * 348, sy = 120 - Math.sin(Math.max(0, Math.min(1, f.q)) * Math.PI) * 88;
-  if (f.nome === "notte") r.push(`<circle cx="${n1(sx)}" cy="${n1(sy)}" r="13" fill="#F5EBD0"/><circle cx="${n1(sx + 5.5)}" cy="${n1(sy - 3.5)}" r="11.5" fill="#142C45"/>`);
-  else { const c = f.nome === "giorno" ? "#FFE28A" : "#FFD9A0"; r.push(`<circle cx="${n1(sx)}" cy="${n1(sy)}" r="34" fill="${c}" opacity=".25"/><circle cx="${n1(sx)}" cy="${n1(sy)}" r="16" fill="${c}"/>`); }
-  const me = S.stato?.meteo?.icona; if (/nube|pioggia|neve|temporale|nebbia/.test(me || "")) for (const [x, y, k] of [[70, 58, 1], [262, 40, 0.85], [340, 84, 0.7]].slice(0, me === "sole-nube" ? 2 : 3)) r.push(`<g fill="#fff" opacity="${buio ? 0.17 : 0.8}" transform="translate(${x} ${y}) scale(${k})"><ellipse rx="34" ry="11" cy="9"/><circle cx="-11" r="13"/><circle cx="9" cy="-5" r="16"/></g>`);
-  if (/pioggia|temporale/.test(me || "")) for (let i = 0; i < 26; i++) { const x = casuale(i) * 400, y = 70 + casuale(i + 7) * 130; r.push(`<path d="M${n1(x)} ${n1(y)}l-3 11" stroke="#BFE0EE" stroke-width="1.5" opacity=".55"/>`); }
-  if (me === "neve") for (let i = 0; i < 34; i++) r.push(`<circle cx="${n1(casuale(i) * 400)}" cy="${n1(40 + casuale(i + 7) * 200)}" r="1.8" fill="#fff" opacity=".85"/>`);
-  // colline, terra, albero
-  r.push(`<path d="M0 214q70-44 150-16t140-8 110 12v70H0Z" fill="${P.colle}"/><path d="M0 236q90-28 190-10t210-10v60H0Z" fill="${P.colle2}"/><rect y="260" width="400" height="22" fill="${P.terra}"/>`);
-  const ax = X - 26; r.push(`<rect x="${n1(ax - 3)}" y="214" width="6" height="48" fill="${P.tronco}"/><path d="M${n1(ax)} 128c17 0 21 34 21 60s-9 36-21 36-21-10-21-36 4-60 21-60Z" fill="${P.p}" opacity=".95"/>`);
+  if (f.nome === "notte") for (let i = 0; i < 26; i++) { const x = n1(casuale(i) * 400), y = n1(26 + casuale(i + 50) * 130), k = 1.6 + casuale(i + 9) * 3; r.push(`<path class="nb" d="M${x} ${n1(y - k)}Q${x} ${y} ${n1(x + k)} ${y}Q${x} ${y} ${x} ${n1(y + k)}Q${x} ${y} ${n1(x - k)} ${y}Q${x} ${y} ${x} ${n1(y - k)}Z" fill="#FFE99B"/>`); }
+  const sx = 34 + f.q * 332, sy = 122 - Math.sin(Math.max(0, Math.min(1, f.q)) * Math.PI) * 82;
+  if (f.nome === "notte") r.push(`<path d="M${n1(sx + 6)} ${n1(sy - 17)}a19 19 0 1 0 12 27 15 15 0 0 1-12-27Z" fill="#FFE99B"/>`);
+  else { const raggi = Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * 2 * Math.PI; return `<path d="M${n1(sx + Math.cos(a - 0.17) * 23)} ${n1(sy + Math.sin(a - 0.17) * 23)}L${n1(sx + Math.cos(a) * 34)} ${n1(sy + Math.sin(a) * 34)}L${n1(sx + Math.cos(a + 0.17) * 23)} ${n1(sy + Math.sin(a + 0.17) * 23)}Z" fill="#FFD23F"/>`; }).join(""); r.push(`${raggi}<circle cx="${n1(sx)}" cy="${n1(sy)}" r="18" fill="#FFD23F"/><circle class="nb" cx="${n1(sx - 6)}" cy="${n1(sy - 6)}" r="4.5" fill="#FFF3B8"/>`); }
+  const me = S.stato?.meteo?.icona; if (/nube|pioggia|neve|temporale|nebbia/.test(me || "")) for (const [x, y, k] of [[66, 66, 1], [284, 50, 0.85], [352, 92, 0.66]].slice(0, me === "sole-nube" ? 2 : 3)) r.push(`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-32 14c-16 0-15-21 1-21 2-18 27-21 33-6 12-8 27 2 23 14 15 1 11 13 0 13Z" fill="${f.nome === "notte" ? "#C9BEFF" : "#fff"}"/></g>`);
+  if (/pioggia|temporale/.test(me || "")) for (let i = 0; i < 20; i++) { const x = casuale(i) * 400, y = 80 + casuale(i + 7) * 120; r.push(`<path class="nb" d="M${n1(x)} ${n1(y)}l-4 13" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`); }
+  if (me === "neve") for (let i = 0; i < 30; i++) r.push(`<circle class="nb" cx="${n1(casuale(i) * 400)}" cy="${n1(40 + casuale(i + 7) * 200)}" r="3" fill="#fff"/>`);
+  // colline, prato, albero
+  r.push(`<path d="M-6 214q76-44 156-16t140-8 116 12v84H-6Z" fill="${P.colle}"/><path d="M-6 238q96-28 196-10t216-10v66H-6Z" fill="${P.colle2}"/><path d="M-6 261h412v26H-6Z" fill="${P.terra}"/>`);
+  const ax = Math.max(15, X - 27); r.push(`<path d="M${n1(ax - 5)} 206h10v56h-10Z" fill="#B0662F"/><path d="M${n1(ax)} 134c17 0 23 15 19 25 12 9 8 27-3 31 3 15-11 25-16 21-6 4-19-6-16-21-11-4-15-22-3-31-4-10 2-25 19-25Z" fill="${P.ch}"/><path class="nb" d="M${n1(ax - 8)} 150q-6 5-4 12" stroke="${P.ch2}" stroke-width="5" stroke-linecap="round" fill="none"/>`);
   // casa
-  r.push(`<path d="M${X + W * 0.76} ${Y - 40}h15v34h-15Z" fill="${P.m2}"/><path d="M${X + W * 0.76 - 3} ${Y - 45}h21v7h-21Z" fill="${P.t}"/>`);
-  r.push(`<rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="${P.m}"/><rect x="${X + W - 14}" y="${Y}" width="14" height="${H}" fill="${P.m2}" opacity=".6"/>`);
-  r.push(`<path d="M${X - 13} ${Y + 5} ${X + W / 2} ${Y - 56} ${X + W + 13} ${Y + 5}Z" fill="${P.t}"/><path d="M${X + W / 2} ${Y - 56} ${X + W + 13} ${Y + 5}h-26Z" fill="${P.t2}"/>`);
-  r.push(`<circle cx="${X + W / 2}" cy="${Y - 19}" r="9.5" fill="${P.m2}"/><circle cx="${X + W / 2}" cy="${Y - 19}" r="6.5" fill="${S.stato && S.rete ? "#FFC860" : P.v}"/>`);
+  r.push(`<path d="M${n1(X + W * 0.74)} ${Y - 44}h18v40h-18Z" fill="${P.m2}"/><path d="M${n1(X + W * 0.74 - 4)} ${Y - 51}h26v9h-26Z" fill="${P.t2}"/>`);
+  r.push(`<rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="${P.m}"/><rect class="nb" x="${X + W - 13}" y="${Y + 4}" width="11.5" height="${H - 5}" fill="${P.m2}"/>`);
+  r.push(`<path d="M${X - 15} ${Y + 7} ${X + W / 2} ${Y - 60} ${X + W + 15} ${Y + 7}Z" fill="${P.t}"/><path class="nb" d="M${X + 6} ${Y - 0.5} ${X + W / 2} ${Y - 50}" stroke="#fff" stroke-opacity=".55" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="26 9 200"/>`);
+  r.push(`<circle cx="${X + W / 2}" cy="${Y - 20}" r="11" fill="${S.stato && S.rete ? "#FFD23F" : P.v}"/>`);
   // finestre
   for (let i = 0; i < col * rig; i++) {
     const s = st[i], c = i % col, g = Math.floor(i / col), x = X + 13 + c * px + (px - fw) / 2, y = Y + 15 + g * 76;
-    const acc = s?.luci.length, tv = s?.tv && !acc, forza = acc ? Math.max(...s.luci.map((d) => d.stato.luminosita ?? 100)) / 100 : 0;
+    const acc = s?.luci.length, tv = s?.tv && !acc, forza = acc ? Math.max(...s.luci.map((d) => d.stato.luminosita ?? 100)) / 100 : 0, tin = acc ? s.luci.find((d) => d.stato.colore?.s > 25)?.stato.colore : null, luce = tin ? `hsl(${Math.round(tin.h)} 95% 66%)` : "#FFE14D";
     r.push(`<g class="fin" ${s ? `data-a="stanza" data-nome="${e(s.nome)}" role="button" tabindex="0" aria-label="${e(s.nome)}: ${acc ? "luce accesa" : "luce spenta"}"` : ""}>`);
-    r.push(`<rect x="${x - 14}" y="${y - 6}" width="${fw + 28}" height="${fh + 18}" fill="#0000"/>`);
-    r.push(`<circle class="alone" cx="${x + fw / 2}" cy="${y + fh / 2}" r="46" fill="url(#gl)" opacity="${acc ? (buio ? 0.35 + forza * 0.6 : 0.3) : 0}"/>`);
-    r.push(`<rect x="${x - 3}" y="${y - 3}" width="${fw + 6}" height="${fh + 6}" rx="3" fill="${P.m2}"/><rect class="vetro" x="${x}" y="${y}" width="${fw}" height="${fh}" fill="${acc ? "url(#lu)" : tv ? "#7FA7F5" : P.v}" fill-opacity="${acc ? 0.55 + forza * 0.45 : 1}"/>`);
-    if (tv) r.push(`<rect x="${x}" y="${y}" width="${fw}" height="${fh}" fill="#DCE7FF" opacity=".3"><animate attributeName="opacity" values=".3;.05;.45;.15;.3" dur="2.6s" repeatCount="indefinite"/></rect>`);
-    if (s?.tapp != null && s.tapp < 99) { const h = fh * (1 - s.tapp / 100); r.push(`<rect x="${x}" y="${y}" width="${fw}" height="${n1(h)}" fill="${P.p}"/>`); for (let k = 5; k < h; k += 6) r.push(`<path d="M${x} ${y + k}h${fw}" stroke="#0003" stroke-width="1.2"/>`); }
-    r.push(`<path d="M${x + fw / 2} ${y}v${fh}M${x} ${y + 19}h${fw}" stroke="${P.m2}" stroke-width="2.6"/>`);
-    r.push(`<g fill="${P.p}"><rect x="${x - 14}" y="${y - 2}" width="10" height="${fh + 4}" rx="1.5"/><rect x="${x + fw + 4}" y="${y - 2}" width="10" height="${fh + 4}" rx="1.5"/></g><rect x="${x - 6}" y="${y + fh + 3}" width="${fw + 12}" height="4.5" rx="1" fill="${P.m2}"/>`);
-    if (s?.clima) { const caldo = /hot|heat|cald/i.test(s.clima.stato.modalita || "") || s.clima.tipo !== "clima"; r.push(`<circle cx="${x + fw - 1}" cy="${y + fh - 1}" r="8.5" fill="${caldo ? "#F0683C" : "#4DA3D8"}" stroke="${P.m}" stroke-width="2"/>${caldo ? `<path d="M${x + fw - 1} ${y + fh - 6.4}c3.6 3.4 4.4 5 4.4 6.8a4.4 4.4 0 0 1-8.8 0c0-1.5.8-2.5 1.9-3.5.2 1 .8 1.6 1.4 1.8.2-2 .3-3.600 1.100-5.100Z" fill="#fff"/>` : `<path d="M${x + fw - 1} ${y + fh - 6}v10M${x + fw - 5.4} ${y + fh - 3.500}l8.800 5M${x + fw + 3.4} ${y + fh - 3.500}l-8.800 5" stroke="#fff" stroke-width="1.700" stroke-linecap="round"/>`}`); }
-    if (s?.aperto || s?.allarme) r.push(`<circle cx="${x + 1}" cy="${y + 1}" r="7" fill="#E5402B" stroke="${P.m}" stroke-width="2"/><path d="M${x + 1} ${y - 2.600}v3.600M${x + 1} ${y + 3.700}v.2" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`);
+    r.push(`<rect class="nb" x="${x - 14}" y="${y - 6}" width="${fw + 28}" height="${fh + 18}" fill="#0000"/>`);
+    r.push(`<g fill="${P.p}"><rect x="${x - 13}" y="${y - 1}" width="12" height="${fh + 2}" rx="2"/><rect x="${x + fw + 1}" y="${y - 1}" width="12" height="${fh + 2}" rx="2"/></g>`);
+    r.push(`<rect class="vetro" x="${x}" y="${y}" width="${fw}" height="${fh}" rx="3" fill="${acc ? luce : tv ? "#8FB4FF" : P.v}" ${acc ? `fill-opacity="${n1(0.6 + forza * 0.4)}"` : ""}/>`);
+    if (acc) r.push(`<path class="nb" d="M${x + 6} ${y + 15}l9-9M${x + 6} ${y + 25}l5-5" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`);
+    if (tv) r.push(`<rect class="nb" x="${x + 2}" y="${y + 2}" width="${fw - 4}" height="${fh - 4}" fill="#fff" opacity=".4"><animate attributeName="opacity" values=".4;.05;.55;.15;.4" dur="2.6s" repeatCount="indefinite"/></rect>`);
+    if (s?.tapp != null && s.tapp < 99) { const h = Math.max(4, fh * (1 - s.tapp / 100)); r.push(`<rect x="${x}" y="${y}" width="${fw}" height="${n1(h)}" fill="${P.p}"/>`); for (let k = 8; k < h - 2; k += 8) r.push(`<path class="nb" d="M${x + 2} ${y + k}h${fw - 4}" stroke="#1B1230" stroke-opacity=".5" stroke-width="1.6"/>`); }
+    else r.push(`<path d="M${x + fw / 2} ${y}v${fh}M${x} ${y + 21}h${fw}" fill="none"/>`);
+    r.push(`<rect x="${x - 5}" y="${y + fh}" width="${fw + 10}" height="6" rx="2" fill="${P.m2}"/>`);
+    if (s?.clima) { const caldo = /hot|heat|cald/i.test(s.clima.stato.modalita || "") || s.clima.tipo !== "clima"; r.push(`<circle cx="${x + fw}" cy="${y + fh - 1}" r="9.5" fill="${caldo ? "#FF8A3D" : "#2EC4F1"}"/>${caldo ? `<path class="nb" d="M${x + fw} ${y + fh - 7}c3.9 3.6 4.7 5.2 4.7 7.200a4.7 4.7 0 0 1-9.4 0c0-1.6.9-2.7 2-3.7.2 1 .9 1.7 1.5 1.9.2-2.1.4-3.8 1.2-5.400Z" fill="#fff"/>` : `<path class="nb" d="M${x + fw} ${y + fh - 6.2}v10.400M${x + fw - 4.5} ${y + fh - 3.6}l9 5.200M${x + fw + 4.5} ${y + fh - 3.6}l-9 5.2" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`}`); }
+    if (s?.aperto || s?.allarme) r.push(`<circle cx="${x + 1}" cy="${y + 1}" r="8.5" fill="#FF4D6D"/><path class="nb" d="M${x + 1} ${y - 3}v4.200M${x + 1} ${y + 4.7}v.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>`);
     r.push("</g>");
   }
   // ingresso con lanterna: racconta la modalità
   const ix = X + W, iy = 186, m = S.stato?.modo || "casa", ap = fuori.some((s) => s.aperto), lant = fuori.some((s) => s.luci.length) || (buio && m !== "vacanza" && m !== "notte");
-  r.push(`<g class="fin" ${fuori[0] ? `data-a="stanza" data-nome="${e(fuori[0].nome)}" role="button" tabindex="0" aria-label="Ingresso: ${ap ? "aperto" : "chiuso"}"` : ""}><rect x="${ix}" y="${iy}" width="56" height="76" fill="${P.m2}"/><path d="M${ix - 2} ${iy + 3}v-9l62 9v5h-62Z" fill="${P.t}"/>`);
-  r.push(`<rect x="${ix + 13}" y="${iy + 20}" width="30" height="56" rx="15" fill="${P.m}"/>` + (ap ? `<rect x="${ix + 16}" y="${iy + 23}" width="24" height="53" rx="12" fill="#1A120C"/><path d="M${ix + 16} ${iy + 30}l-9 6v44l9-4Z" fill="${P.porta}" stroke="#E5402B" stroke-width="2"/>` : `<rect x="${ix + 16}" y="${iy + 23}" width="24" height="53" rx="12" fill="${P.porta}"/><circle cx="${ix + 36}" cy="${iy + 52}" r="1.900" fill="#FFD58A"/>`));
-  r.push(`<circle class="alone" cx="${ix + 28}" cy="${iy + 14}" r="26" fill="url(#gl)" opacity="${lant ? 0.85 : 0}"/><rect x="${ix + 25}" y="${iy + 9}" width="6" height="9" rx="1.500" fill="${lant ? "#FFD98C" : P.t2}"/></g>`);
-  if (m === "fuori" || m === "vacanza" || (m === "notte" && S.stato?.opzioni?.guardiaNotte !== false)) r.push(`<g transform="translate(${X + W / 2} ${Y - 19}) scale(1.12)"><path d="M0-13 11-9v8c0 7-5 11-11 14-6-3-11-7-11-14v-8Z" fill="#5CC7B8" stroke="#fff" stroke-opacity=".85" stroke-width="1.800"/><path d="m-4.500 0 3.200 3.400L4.700-3.500" fill="none" stroke="#06312C" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></g>`);
-  return { svg: `<svg class="facciata" viewBox="0 22 400 252" preserveAspectRatio="xMidYMax slice" role="group" aria-label="La tua casa"><defs><radialGradient id="gl"><stop offset="0" stop-color="#FFC45A" stop-opacity=".9"/><stop offset=".45" stop-color="#FFB03B" stop-opacity=".32"/><stop offset="1" stop-color="#FFB03B" stop-opacity="0"/></radialGradient><linearGradient id="lu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0C2"/><stop offset="1" stop-color="#FFB94D"/></linearGradient></defs>${r.join("")}</svg>`, cielo: `linear-gradient(${P.c[0]},${P.c[1]} 62%,${P.c[2]})`, fase: f.nome };
+  r.push(`<g class="fin" ${fuori[0] ? `data-a="stanza" data-nome="${e(fuori[0].nome)}" role="button" tabindex="0" aria-label="Ingresso: ${ap ? "aperto" : "chiuso"}"` : ""}><rect x="${ix}" y="${iy}" width="56" height="76" fill="${P.m2}"/><path d="M${ix - 1} ${iy + 4}v-12l64 11v7h-64Z" fill="${P.t}"/>`);
+  r.push(ap ? `<path d="M${ix + 14} ${iy + 76}v-38a14 14 0 0 1 28 0v38Z" fill="#1B1230"/><path d="M${ix + 14} ${iy + 34}l-10 6v44l10-8Z" fill="${P.porta}"/><circle cx="${ix + 44}" cy="${iy + 24}" r="8" fill="#FF4D6D"/><path class="nb" d="M${ix + 44} ${iy + 20}v4.500M${ix + 44} ${iy + 28}v.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>` : `<path d="M${ix + 14} ${iy + 76}v-38a14 14 0 0 1 28 0v38Z" fill="${P.porta}"/><circle class="nb" cx="${ix + 36}" cy="${iy + 54}" r="2.6" fill="#1B1230"/>`);
+  r.push(`<rect x="${ix + 23}" y="${iy + 8}" width="10" height="11" rx="2.5" fill="${lant ? "#FFE14D" : "#fff"}"/></g>`);
+  if (m === "fuori" || m === "vacanza" || (m === "notte" && S.stato?.opzioni?.guardiaNotte !== false)) r.push(`<g transform="translate(${X + W / 2} ${Y - 20}) scale(1.35)"><path d="M0-13 11-9v8c0 7-5 11-11 14-6-3-11-7-11-14v-8Z" fill="#3DDC84" style="stroke-width:1.9"/><path class="nb" d="m-4.5 0 3.2 3.400L4.7-3.5" fill="none" stroke="#1B1230" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>`);
+  return { svg: `<svg class="facciata" viewBox="0 18 400 256" preserveAspectRatio="xMidYMax slice" role="group" aria-label="La tua casa">${r.join("")}</svg>`, cielo: `repeating-conic-gradient(from 4deg at ${n1((sx / 400) * 100)}% ${n1(((sy + 90) / 360) * 100)}%,${P.c[0]} 0 11.25deg,${P.c[1]} 11.25deg 22.5deg)`, fase: f.nome };
 }
 const n1 = (x) => Math.round(x * 10) / 10;
 
@@ -72,8 +74,8 @@ const FREDDO = (d) => (d.tipo === "clima" && /cold|cool|freddo/i.test(d.stato.mo
 export function piastrella(d) {
   const s = d.stato, puo = d.comandi.some((c) => c.k === "acceso"), on = d.online && (s.acceso === true || (d.tipo === "tapparella" && s.posizione > 1) || (d.tipo === "sensore" && s.movimento)), male = d.online && (s.aperto === true || s.chiusa === false || s.fumo || s.gas || s.acqua || s.guasto);
   const lv = d.tipo === "luce" && on && s.luminosita != null ? s.luminosita : d.tipo === "tapparella" && s.posizione != null ? s.posizione : null, ico = d.tipo === "sensore" ? (s.aperto != null ? (s.aperto ? "door-open" : "door-closed") : s.temp != null ? "thermometer" : "radar") : d.tipo === "serratura" && s.chiusa === false ? "lock-open" : d.tipo;
-  return `<div class="pia ${on ? "on" : ""} ${on && FREDDO(d) ? "freddo" : ""} ${male ? "guasto" : ""} ${d.online ? "" : "via"} ${S.attese.has(d.id) ? "attesa" : ""}"><button class="apri" data-a="dispositivo" data-id="${e(d.id)}" aria-label="${e(d.nome)}, ${e(frase(d))}"></button>
-  <div class="su">${puo ? `<button class="icona" data-a="accendi" data-id="${e(d.id)}" role="switch" aria-checked="${!!s.acceso}" aria-label="${s.acceso ? "Spegni" : "Accendi"} ${e(d.nome)}">${ic(ico)}</button>` : `<span class="icona">${ic(ico)}</span>`}${!d.online ? ic("wifi-off", "tenue") : typeof s.batteria === "number" && s.batteria <= 20 ? ic("battery-low", "stelo") : d.servizio === "prova" ? '<span class="eti">prova</span>' : ""}</div>
+  return `<div data-t="${e(d.tipo)}" class="pia ${on ? "on" : ""} ${on && FREDDO(d) ? "freddo" : ""} ${male ? "guasto" : ""} ${d.online ? "" : "via"} ${S.attese.has(d.id) ? "attesa" : ""}"><button class="apri" data-a="dispositivo" data-id="${e(d.id)}" aria-label="${e(d.nome)}, ${e(frase(d))}"></button>
+  <div class="su">${puo ? `<button class="icona" data-a="accendi" data-id="${e(d.id)}" role="switch" aria-checked="${!!s.acceso}" aria-label="${s.acceso ? "Spegni" : "Accendi"} ${e(d.nome)}">${ic(ico)}</button>` : `<span class="icona">${ic(ico)}</span>`}${!d.online ? ic("wifi-off", "tenue") : typeof s.batteria === "number" && s.batteria <= 20 ? ic("battery-low", "stelo") : d.privato ? `<span class="eti" aria-label="Lo vedi solo tu">${ic("lock", "mini")}</span>` : d.di && d.di !== S.stato.io.id ? ava(S.stato.famiglia.find((x) => x.id === d.di), "s") : d.servizio === "prova" ? '<span class="eti">prova</span>' : ""}</div>
   <b>${e(d.nome)}</b><small>${e(frase(d))}</small>${lv != null ? `<div class="livello"><i style="width:${lv}%"></i></div>` : ""}</div>`;
 }
 export function quadroTele(d, extra = "") {
@@ -88,7 +90,7 @@ export function scenaFinta(d) {
 }
 const buon = () => { const h = +ora(Date.now()).slice(0, 2); return h < 5 ? "Buonanotte" : h < 13 ? "Buongiorno" : h < 18 ? "Buon pomeriggio" : "Buonasera"; };
 export function polso() {
-  if (!S.rete) return `<span class="polso fermo">${ic("wifi-off")}Senza rete</span>`;
+  if (!S.rete) return `<span class="polso fermo">${ic("wifi-off")}Senza rete${coda().length ? ` · ${coda().length} da mandare` : ""}</span>`;
   return `<span class="polso" title="Si aggiorna ogni 10 secondi"><svg viewBox="0 0 20 20"><circle class="g" cx="10" cy="10" r="7"/><circle class="r" cx="10" cy="10" r="7"/></svg>In diretta</span>`;
 }
 function racconto() {
@@ -99,25 +101,33 @@ function racconto() {
   if (w > 5) p.push(`Stai consumando ${n(w, 0)} watt.`);
   return p.join(" ");
 }
-export const daFare = () => (S.stato.voci || []).filter((v) => !v.fatto && ["scadenza", "faccenda", "manutenzione"].includes(v.tipo) && v.data).sort((a, b) => a.data.localeCompare(b.data));
+export const daFare = () => (S.stato.voci || []).filter((v) => !v.fatto && ["scadenza", "faccenda", "manutenzione", "ricordo"].includes(v.tipo) && v.data).sort((a, b) => a.data.localeCompare(b.data));
+/** Le note come foglietti attaccati, su due colonne. */
+export function foglietti(l, righe = 9) {
+  const uno = (x) => `<button class="foglietto n-${/^(giallo|rosa|cielo|verde|viola|arancio)$/.test(x.colore) ? x.colore : "giallo"}" data-a="voce" data-id="${e(x.id)}">${x.fissata ? ic("pin") : ""}<b>${e(x.nome)}</b>${x.note && x.note !== x.nome ? `<p style="-webkit-line-clamp:${righe}">${e(x.note)}</p>` : ""}<small>${x.attesa ? ic("wifi-off") + "da mandare" : x.privata ? ic("lock") + "solo tua" : e(x.da || "")}</small></button>`;
+  return `<div class="foglietti">${[0, 1].map((k) => `<div>${l.filter((_, i) => i % 2 === k).map(uno).join("")}</div>`).join("")}</div>`;
+}
 export function vistaCasa() {
   const s = S.stato, l = visibili(), f = facciata(), sc = s.scene.filter((x) => x.preferita), pf = l.filter((d) => d.preferito), te = l.filter(eTele), g = giorno(), df = daFare().filter((v) => v.data <= giorno(Date.now() + 2 * 864e5)).slice(0, 4), osp = s.io.ruolo === "ospite";
-  const rotti = (s.servizi || []).filter((x) => x.stato === "errore"), st = stanze(), scelti = pf.length ? pf : l.filter((d) => !eTele(d) && d.tipo !== "sensore").slice(0, 6), bach = (s.voci || []).filter((v) => v.tipo === "bacheca" && !v.fatto).at(-1);
-  return `<section class="cielo" data-fase="${f.fase}" style="background:${f.cielo}"><header class="testa"><div class="sp"><h1>${buon()}, ${e(s.io.nome.split(" ")[0])}</h1><p>${s.meteo ? `${s.meteo.gradi}° ${e(s.meteo.testo)} · ` : ""}<span id="polso">${polso()}</span></p></div><a class="tondo io" href="#altro" aria-label="Menu e impostazioni" style="background:${e(s.io.colore)}">${e(s.io.nome[0])}</a></header>${f.svg}</section>
+  const rotti = (s.servizi || []).filter((x) => x.stato === "errore"), st = stanze(), fam = (s.famiglia || []).filter((p) => p.attivo && p.ruolo !== "ospite" && p.id !== s.io.id), note = (s.voci || []).filter((v) => v.tipo === "nota" && v.fissata), scelti = pf.length ? pf : l.filter((d) => !eTele(d) && d.tipo !== "sensore").slice(0, 6), bach = (s.voci || []).filter((v) => v.tipo === "bacheca" && !v.fatto).at(-1);
+  return `<section class="cielo" data-fase="${f.fase}" style="background:${f.cielo}"><header class="testa"><div class="sp"><h1>${buon()}, ${e(s.io.nome.split(" ")[0])}</h1><p>${s.meteo ? `${s.meteo.gradi}° · ` : ""}<span id="polso">${polso()}</span></p></div><a href="#altro" aria-label="Menu e profilo" style="text-decoration:none">${ava(s.io, "", 'data-io')}</a></header>${f.svg}</section>
   ${osp ? "<div style='height:14px'></div>" : `<div class="modi" role="group" aria-label="Modalità della casa">${Object.keys(NOME_MODO).map((m) => `<button data-a="modo" data-m="${m}" aria-pressed="${s.modo === m}">${ic(ICONA_MODO[m])}${NOME_MODO[m]}</button>`).join("")}</div>`}
-  ${l.length ? `<p class="dice">${racconto()}</p>` : ""}
+  ${l.length ? `<div class="fumetto dice">${racconto()}</div>` : ""}
+  ${!osp && fam.length ? `<div class="scorri" style="margin-bottom:6px;gap:16px">${[{ id: "tutti", nome: "Tutti", foto: s.casa.foto, colore: "#FF4D6D" }, ...fam].map((p) => `<a class="persona" style="width:66px" href="#messaggi/${e(p.id)}">${ava(p, "m")}${s.chat?.[p.id]?.nuovi ? `<span class="bollo" style="right:0">${s.chat[p.id].nuovi}</span>` : ""}<small>${e(p.nome.split(" ")[0])}</small></a>`).join("")}</div>` : ""}
   ${s.prova ? `<div class="nota riga"><span class="sp">Questa è una <b>casa di prova</b>, con dispositivi finti. Collega i tuoi account per vedere i tuoi.</span><a class="bot min pieno" href="#account">Collega</a></div>` : ""}
   ${rotti.map((r) => `<a class="nota r riga" href="#account/${r.id}" style="text-decoration:none;margin-top:12px">${ic("triangle-alert")}<span class="sp"><b>${e(r.nome)}</b>: ${e(r.messaggio)}</span></a>`).join("")}
-  ${!l.length ? `<div class="box centro" style="margin-top:4px"><h2>Portiamo dentro la tua casa</h2><p class="tenue" style="margin:8px 0 18px">Collega Smart Life, Klarstein, Imou, CloudEdge, SmartThings e Alexa. Oppure guarda prima come funziona con una casa di prova.</p><a class="bot pieno largo" href="#account">${ic("link")}Collega i miei account</a>${osp ? "" : `<button class="bot largo" style="margin-top:10px" data-a="prova" data-v="1">${ic("sparkles")}Apri la casa di prova</button>`}</div>` : ""}
+  ${!l.length ? `<div class="box centro" style="margin-top:4px"><h2>Portiamo dentro la tua casa</h2><p class="tenue" style="margin:8px 0 18px">Luci, termo, stufa, telecamere, Fire Stick, Chromecast, Apple TV e Alexa. Oppure guarda prima come funziona con una casa di prova.</p><a class="bot pieno largo" href="#account">${ic("link")}Collega i dispositivi</a>${osp ? "" : `<button class="bot largo" style="margin-top:10px" data-a="prova" data-v="1">${ic("sparkles")}Apri la casa di prova</button>`}</div>` : ""}
   ${bach ? `<a class="nota v riga" href="#gestione/bacheca" style="text-decoration:none;margin-top:12px">${ic("megaphone")}<span class="sp"><b>${e(bach.da)}:</b> ${e(bach.nome)}</span></a>` : ""}
+  ${note.length ? `<div style="margin-top:18px">${foglietti(note.slice(0, 4), 3)}</div>` : ""}
+  ${s.apple?.length ? `<div class="titoletto"><h2>I miei comandi iPhone</h2><a href="#account/apple">Modifica</a></div><div class="scorri">${s.apple.map((x) => `<a class="scena" style="color:inherit;text-decoration:none" href="shortcuts://run-shortcut?name=${encodeURIComponent(x.nome)}"><i>${ic(x.icona || "apple")}</i>${e(x.nome)}</a>`).join("")}</div>` : ""}
   ${sc.length ? `<div class="titoletto"><h2>Scene</h2>${osp ? "" : '<a href="#scene">Modifica</a>'}</div><div class="scorri">${sc.map((x) => `<button class="scena" data-a="scena" data-id="${e(x.id)}"><i>${ic(ICONE_SCENA[x.icona] || "sparkles")}</i>${e(x.nome)}</button>`).join("")}</div>` : ""}
   ${scelti.length ? `<div class="titoletto"><h2>${pf.length ? "Preferiti" : "Dispositivi"}</h2><a href="#dispositivi">Vedi tutti</a></div><div class="griglia">${scelti.map(piastrella).join("")}</div>` : ""}
   ${te.length ? `<div class="titoletto"><h2>Telecamere</h2><a href="#telecamere">Vedi tutte</a></div><div class="scorri">${te.map((d) => quadroTele(d)).join("")}</div>` : ""}
   ${df.length ? `<div class="titoletto"><h2>Da fare</h2><a href="#gestione">Vedi tutto</a></div><div class="lista">${df.map((v) => rigaVoce(v)).join("")}</div>` : ""}
-  ${st.length ? `<div class="titoletto"><h2>Stanze</h2></div><div class="lista">${st.map((x) => `<button data-a="stanza" data-nome="${e(x.nome)}"><span class="icona" ${x.luci.length ? 'style="background:var(--acceso);color:#3A1D02"' : ""}>${ic(x.luci.length ? "lightbulb" : "door-closed")}</span><span class="sp"><b>${e(x.nome)}</b><small>${[x.luciTot ? (x.luci.length ? `${x.luci.length} ${x.luci.length === 1 ? "luce accesa" : "luci accese"}` : "Luci spente") : `${x.d.length} ${x.d.length === 1 ? "dispositivo" : "dispositivi"}`, x.aperto ? "qualcosa è aperto" : ""].filter(Boolean).join(" · ")}</small></span>${x.temp != null ? `<span class="num" style="font-size:1.15rem">${n(x.temp)}°</span>` : ""}${ic("chevron-right", "fr")}</button>`).join("")}</div>` : ""}`;
+  ${st.length ? `<div class="titoletto"><h2>Stanze</h2></div><div class="lista">${st.map((x) => `<button data-a="stanza" data-nome="${e(x.nome)}"><span class="icona">${ic(x.luci.length ? "lightbulb" : "door-closed")}</span><span class="sp"><b>${e(x.nome)}</b><small>${[x.luciTot ? (x.luci.length ? `${x.luci.length} ${x.luci.length === 1 ? "luce accesa" : "luci accese"}` : "Luci spente") : `${x.d.length} ${x.d.length === 1 ? "dispositivo" : "dispositivi"}`, x.aperto ? "qualcosa è aperto" : ""].filter(Boolean).join(" · ")}</small></span>${x.temp != null ? `<span class="num" style="font-size:1.15rem">${n(x.temp)}°</span>` : ""}${ic("chevron-right", "fr")}</button>`).join("")}</div>` : ""}`;
 }
 export const ICONE_SCENA = { sole: "sun", porta: "footprints", casa: "house", luna: "moon", film: "clapperboard", scena: "sparkles", cena: "utensils", libro: "book-open", musica: "music", letto: "bed", festa: "party-popper", caffe: "coffee", fuoco: "flame", fresco: "snowflake", fulmine: "zap" };
 export function rigaVoce(v) {
-  const sc = v.data && !v.fatto && v.data < giorno(), ico = { scadenza: "receipt", faccenda: "broom", manutenzione: "wrench" }[v.tipo];
-  return `<div class="${v.fatto ? "fatta" : ""}"><button class="tacca" role="checkbox" aria-checked="${!!v.fatto}" data-a="fatto" data-id="${e(v.id)}" aria-label="Segna come fatto: ${e(v.nome)}">${ic("check")}</button><button class="sp" data-a="voce" data-id="${e(v.id)}"><b>${e(v.nome)}</b><small>${[v.data ? (sc ? `<span class="eti no">era per ${dataB(v.data, 1)}</span>` : dataB(v.data)) : "", v.importo ? n(v.importo, 2) + " €" : "", v.chi ? "tocca a " + e(v.chi) : "", v.quantita ? e(v.quantita) : "", v.note ? e(v.note.slice(0, 60)) : ""].filter(Boolean).join(" · ")}</small></button>${ico ? ic(ico, "fr") : ""}</div>`;
+  const sc = v.data && !v.fatto && v.data < giorno(), ico = { scadenza: "receipt", faccenda: "broom", manutenzione: "wrench", ricordo: "bell-ring" }[v.tipo];
+  return `<div class="${v.fatto ? "fatta" : ""}"><button class="tacca" role="checkbox" aria-checked="${!!v.fatto}" data-a="fatto" data-id="${e(v.id)}" aria-label="Segna come fatto: ${e(v.nome)}">${ic("check")}</button><button class="sp" data-a="voce" data-id="${e(v.id)}"><b>${e(v.nome)}</b><small>${[v.data ? (sc ? `<span class="eti no">era per ${dataB(v.data, 1)}</span>` : dataB(v.data)) : "", v.ora ? "alle " + e(v.ora) : "", v.privata ? "solo tuo" : "", v.per ? "per " + e(v.per === S.stato.io.id ? "te" : S.stato.famiglia.find((p) => p.id === v.per)?.nome || "tutti") : "", v.attesa ? "parte appena torna la rete" : "", v.importo ? n(v.importo, 2) + " €" : "", v.chi ? "tocca a " + e(v.chi) : "", v.quantita ? e(v.quantita) : "", v.note ? e(v.note.slice(0, 60)) : ""].filter(Boolean).join(" · ")}</small></button>${ico ? ic(ico, "fr") : ""}</div>`;
 }

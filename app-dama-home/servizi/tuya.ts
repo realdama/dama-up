@@ -32,7 +32,7 @@ const ERRORI: Record<string, string> = {
 };
 export class Tuya {
   private token = ""; private scade = 0; private inCorso: Promise<void> | null = null; api: string;
-  constructor(public id: string, private segreto: string, public regione = "eu") { this.api = env.TUYA_API || (REGIONI[regione] || REGIONI.eu).api; }
+  constructor(public id: string, private segreto: string, public regione = "eu", private conto = "smartlife") { this.api = env.TUYA_API || (REGIONI[regione] || REGIONI.eu).api; }
   private async accedi() {
     if (this.token && Date.now() < this.scade) return;
     this.inCorso ??= (async () => {
@@ -46,7 +46,7 @@ export class Tuya {
     const h: Record<string, string> = { client_id: this.id, sign: firmaTuya(this.id, this.segreto, tk, t, metodo, url, corpo), t, sign_method: "HMAC-SHA256", lang: "it" };
     if (tk) h.access_token = tk;
     if (corpo) h["Content-Type"] = "application/json";
-    conta("smartlife");
+    conta(this.conto);
     let j: any;
     try {
       const r = await fetch(this.api + url, { method: metodo, headers: h, body: corpo || undefined, signal: AbortSignal.timeout(15000) });

@@ -13,7 +13,8 @@ Il deposito è pubblico: mai password, codici, chiavi o dati della casa in quest
 
 | File | Cosa fa |
 |---|---|
-| `server.ts` | Accesso, API, Siri, skill Alexa, file dell'app |
+| `server.ts` | Porta d'ingresso: accende una casa per ogni famiglia e ci manda le richieste (`/f/<id>/` cambia casa) |
+| `casa.ts` | Una famiglia: accesso, API, chat di famiglia, foto, note, Siri, skill Alexa, file dell'app |
 | `motore.ts` | Dispositivi, comandi, scene, automazioni, guardia, telecamere, consumi |
 | `cervello.ts` | Chat: prima il cervello di casa in italiano, poi Claude se c'è la chiave AI |
 | `servizi/tuya.ts` | Smart Life e Klarstein: Tuya Cloud e canale eventi in tempo reale |
@@ -21,8 +22,19 @@ Il deposito è pubblico: mai password, codici, chiavi o dati della casa in quest
 | `servizi/smartthings.ts` | SmartThings: crea la sua app con un codice temporaneo, poi OAuth |
 | `servizi/cloudedge.ts`, `cloudedge_ponte.py` | CloudEdge, con la libreria libera pycloudedge (non ufficiale) |
 | `servizi/alexa.ts` | Annunci con Voice Monkey e skill Smart Home privata |
+| `servizi/ponte.ts`, `public/ponte.py` | Ponte di casa: programma su un computer in casa per Fire TV, Chromecast, Google TV, Apple TV, HomePod |
+| `servizi/homeassistant.ts` | Home Assistant con indirizzo https e token |
+| `servizi/ascolta.ts` | Comandi a voce trascritti sul server con whisper.cpp (serve all'iPhone dalla schermata Home) |
+| `servizi/cartellino.ts` | `/api/centrale`: risponde alla Centrale delle app, che sta in Stelvio |
 | `servizi/prova.ts` | Casa di prova: dispositivi finti, sempre indicati come tali |
 | `public/js/casa.js` | La facciata: finestre accese = luci accese, cielo secondo l'ora |
+
+## Versione 11 (23/12/2026)
+
+- Stile pop cartoon: contorni d'inchiostro, colori pieni, ombre dure, puntini. Caratteri Bangers e Baloo 2. Tutto in `public/css/app.css`.
+- Fino a 20 persone per famiglia e 10 famiglie in più (le crea solo il capofamiglia della prima casa). Ogni famiglia ha dati, chiave e processo propri in `famiglie/<id>`.
+- Account personali: `servizio~<uid>`. Con «Li vedo solo io» i dispositivi non compaiono agli altri, né in scene, guardia e automazioni.
+- Senza rete: `scrivi()` in `base.js` mette in coda note, spesa, promemoria, memoria e messaggi, e li manda quando torna internet. I comandi ai dispositivi non vanno mai in coda.
 
 ## Regole da tenere
 
@@ -32,5 +44,5 @@ Il deposito è pubblico: mai password, codici, chiavi o dati della casa in quest
 
 ## Prove
 
-`bun prove/server.mjs` prova tutto il server contro finti servizi che controllano le firme. `node prove/occhio.mjs <cartella> [webkit]` fotografa le pagine.
+`bun prove/server.mjs` prova tutto il server contro finti servizi che controllano le firme. `bun prove/nuove.mjs` prova le novità 11 (chat, famiglie, ponte con una finta Fire TV, Home Assistant). `node prove/occhio.mjs <cartella> [webkit]` e `node prove/occhio11.mjs <cartella> [webkit]` fotografano le pagine. `node prove/spento.mjs [webkit]` prova l'uso senza rete.
 Non ancora provato con dispositivi veri: i formati seguono le librerie ufficiali di dicembre 2026.

@@ -1,6 +1,6 @@
 Dama Home usa, con gratitudine:
 - Icone Lucide, licenza ISC, © Lucide Icons and Contributors
-- Bricolage Grotesque e Hanken Grotesk, SIL Open Font License 1.1
+- Bangers e Baloo 2, SIL Open Font License 1.1
 - hls.js, Apache License 2.0, © Dailymotion e contributori
 - web-push, MPL 2.0
 - pycloudedge, Apache License 2.0, © Francesco D'Aloisio
