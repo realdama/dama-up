@@ -1,8 +1,10 @@
 /* Dama Work: archivio sul telefono + sincronizzazione. Si scrive subito qui, poi parte verso il server. */
+import { turniCambiati } from './calcoli.js';
 const K = 'dw.dati', KC = 'dw.coda', KA = 'dw.accesso', KP = 'dw.profilo';
 const leggi = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 export const uid = () => { const b = crypto.getRandomValues(new Uint8Array(12)); return [...b].map(x => 'abcdefghijkmnpqrstuvwxyz23456789'[x & 31]).join(''); };
-const vuoto = () => ({ scheda: {}, turno: {}, timbro: {}, kg: {}, chat: {}, gruppo: {}, persona: {} });
+const vuoto = () => ({ scheda: {}, turno: {}, timbro: {}, kg: {}, chat: {}, gruppo: {}, persona: {}, accesso: {}, ittico: {} });
+const FORMA = 2; // quando nascono tipi nuovi si aumenta: il telefono rilegge tutto, così non gli manca niente
 export const D = { ...vuoto(), seq: 0, epoca: '', ruolo: '', io: null, conPin: [], nomi: {}, richieste: [], stato: 'attesa', ultimo: 0, pieno: false, coda: [], token: '' };
 const ascoltatori = new Set(); export const quando = f => ascoltatori.add(f);
 const avvisa = m => { for (const f of ascoltatori) f(m); };
@@ -10,12 +12,12 @@ const avvisa = m => { for (const f of ascoltatori) f(m); };
 export function carica() {
   const a = leggi(KA, null) || (() => { try { return JSON.parse(sessionStorage.getItem(KA)); } catch { return null; } })();
   D.token = a?.token || ''; const d = leggi(K, null);
-  if (D.token && d) Object.assign(D, { ...vuoto(), ...d }); D.coda = D.token ? leggi(KC, []) : [];
+  if (D.token && d) Object.assign(D, { ...vuoto(), ...d, ...(d.forma !== FORMA && { epoca: '' }) }); D.coda = D.token ? leggi(KC, []) : [];
 }
 let tSalva = 0;
 function salva(subito) {
   clearTimeout(tSalva);
-  const f = () => { try { const { scheda, turno, timbro, kg, chat, gruppo, persona, seq, epoca, ruolo, io, conPin, nomi, ultimo } = D; localStorage.setItem(K, JSON.stringify({ scheda, turno, timbro, kg, chat, gruppo, persona, seq, epoca, ruolo, io, conPin, nomi, ultimo })); localStorage.setItem(KC, JSON.stringify(D.coda)); D.pieno = false; } catch { D.pieno = true; } };
+  const f = () => { try { const { scheda, turno, timbro, kg, chat, gruppo, persona, accesso, ittico, seq, epoca, ruolo, io, conPin, nomi, ultimo } = D; localStorage.setItem(K, JSON.stringify({ forma: FORMA, scheda, turno, timbro, kg, chat, gruppo, persona, accesso, ittico, seq, epoca, ruolo, io, conPin, nomi, ultimo })); localStorage.setItem(KC, JSON.stringify(D.coda)); D.pieno = false; } catch { D.pieno = true; } };
   if (subito) f(); else tSalva = setTimeout(f, 60);
 }
 addEventListener('pagehide', () => D.token && salva(true));
@@ -26,7 +28,8 @@ export function scrivi(...cambi) {
   const t = Date.now() + scarto;
   for (const [tipo, id, val] of cambi) {
     if (val === null) delete D[tipo][id]; else D[tipo][id] = val;
-    if (tipo === 'scheda' && val === null) for (const k of ['turno', 'timbro', 'kg', 'chat', 'persona']) for (const [i, v] of Object.entries(D[k])) if (v.scheda === id) delete D[k][i];
+    if (tipo === 'scheda' && val === null) for (const k of ['turno', 'timbro', 'kg', 'chat', 'persona', 'accesso']) for (const [i, v] of Object.entries(D[k])) if (v.scheda === id) delete D[k][i];
+    if (tipo === 'turno' || tipo === 'scheda') turniCambiati(D.turno);
     const i = D.coda.findIndex(c => c.tipo === tipo && c.id === id && !c.via); if (i >= 0) D.coda.splice(i, 1);
     D.coda.push({ op: uid(), tipo, id, val, quando: t });
   }
@@ -53,6 +56,7 @@ export async function sinc() {
     const attese = new Set(D.coda.map(c => c.tipo + '|' + c.id));
     for (const [tipo, id, val] of r.righe) { if (attese.has(tipo + '|' + id) || !D[tipo]) continue; if (JSON.stringify(D[tipo][id] ?? null) === JSON.stringify(val)) continue; mosso = true; if (val === null) delete D[tipo][id]; else D[tipo][id] = val; }
     if (r.da === 0) for (const c of D.coda) if (c.val === null) delete D[c.tipo][c.id]; else D[c.tipo][c.id] = c.val;
+    if (mosso) turniCambiati(D.turno);
     if (D.ruolo !== r.ruolo || D.io !== r.scheda || JSON.stringify([D.conPin, D.nomi, D.richieste]) !== JSON.stringify([r.conPin, r.nomi, r.richieste || []])) mosso = true;
     Object.assign(D, { seq: r.seq, epoca: r.epoca, ruolo: r.ruolo, io: r.scheda, conPin: r.conPin, nomi: r.nomi, richieste: r.richieste || [], stato: 'ok', ultimo: Date.now() }); attesa = 0; salva();
     if (r.rifiutati.length) { D.epoca = ''; ancora = true; avvisa({ rifiutati: r.rifiutati }); } // rilegge tutto dal server

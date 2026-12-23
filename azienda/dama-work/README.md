@@ -15,7 +15,17 @@ Il vecchio indirizzo di Dama Ore usa `vecchio-indirizzo.tsx` (Railway Function) 
 Railway, servizio `dama-work`, cartella `azienda/dama-work/app`, volume su `/data`, controllo `/health`.
 
 ## Profili nuovi
-Chi non ha un PIN tocca «Non hai un profilo? Crealo» nella schermata d'ingresso: sceglie nome e PIN, il responsabile conferma in Oggi (o in Altro → PIN e accessi) e il telefono entra da solo. La conferma serve perché l'indirizzo è pubblico e dentro ci sono la chat e il link del gruppo. Se la persona ha già una scheda senza PIN, il responsabile la sceglie e il PIN va su quella. Massimo 20 profili; tabella `richieste`, scade dopo 30 giorni. Un PIN già preso conta come tentativo sbagliato.
+Chi non ha un PIN tocca «Non hai un profilo? Crealo» nella schermata d'ingresso: sceglie nome e PIN, il responsabile conferma in Oggi (o in Altro → Profili, PIN e accessi) e il telefono entra da solo. La conferma serve perché l'indirizzo è pubblico e dentro ci sono la chat e il link del gruppo. Se la persona ha già una scheda senza PIN, il responsabile la sceglie e il PIN va su quella. Tabella `richieste`, scade dopo 30 giorni; al massimo 200 in attesa insieme. Un PIN già preso conta come tentativo sbagliato.
+
+I profili sono illimitati. Il responsabile li crea anche da sé: «Nuovo profilo» (Schede, Profili e accessi, Chi vede Ittico) chiede nome, PIN già pronto e se la persona vede Ittico, poi prepara il messaggio WhatsApp con link e PIN (`POST /api/profili`). Per restare veloci con tante persone i PIN sono divisi in 256 cesti (`cesto`) e i turni in memoria sono già divisi per scheda (`turniCambiati` in `calcoli.js`).
+
+## Ittico: aste, lotti, richieste, prezzi, contatti (23/12/2026)
+Schermate in `public/js/ittico.js`, regole e conti in `public/js/aste.js` (usato anche dal server), prove in `prove/ittico.mjs`. Tutto sta nel tipo `ittico`; il campo `cosa` dice cos'è (lotto, mercato, chiusura, contatto, richiesta, prezzo, conf). Soldi in centesimi al kg, pesi in grammi.
+- **Chi la vede**: il responsabile sempre; gli altri solo con il permesso `accesso` (id = scheda), che cambia solo il responsabile. Il blocco è sul server: senza permesso i dati non partono, e quando lo si toglie il telefono rilegge tutto (epoca con `~i`) e i dati spariscono. Chi ha il permesso vede e segna tutto; margine e costi (`conf`) li cambia solo il responsabile.
+- **Massimo in asta** = (vendita × (1 − margine) − trasporto − imballo) × (1 − calo) ÷ (1 + diritti), arrotondato per difetto. Vale quello scritto a mano nel lotto, altrimenti quello della richiesta collegata.
+- **Mercati**: giorni e ore; «Metti i 4 porti del Lazio» aggiunge orari raccolti da fonti pubbliche, segnati «da confermare». Nei festivi l'app dice di chiedere. Chiusure per uno o tutti i mercati.
+- **Avviso** mezz'ora prima dell'asta (Promemoria → «Avvisami prima delle aste»), solo a chi vede ancora la sezione.
+- Non ci sono prezzi di mercato già dentro né taglie minime di legge: la tabella ufficiale non è stata verificata.
 
 ## Profilo, colori, suoni e sicurezza (23/12/2026)
 Tre file sono uguali in tutte le app Dama e non si modificano qui: `app/insieme.mjs` (server), `app/public/js/insieme.js` e `app/public/js/colori.js` (finestre). Il collegamento a Dama Work sta in `app/public/js/profilo.js`, `avvio.js` e `app/public/colori.css` (quale colore va dove).

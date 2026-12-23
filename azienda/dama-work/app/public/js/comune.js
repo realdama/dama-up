@@ -5,6 +5,8 @@ export const V = { s: '', mese: C.oggi().slice(0, 7), tutte: false, io: '', lett
 export const ricorda = () => { try { localStorage.setItem('dw.vista', JSON.stringify({ s: V.s, tutte: V.tutte, io: V.io, letto: V.letto })); } catch {} };
 export const azioni = {}, viste = {};
 export const capo = () => D.ruolo === 'capo';
+/* la sezione Ittico: il responsabile sempre, gli altri solo se lui l'ha deciso (il server manda i dati solo a loro) */
+export const vedeIttico = () => capo() || D.accesso[D.io]?.ittico === true;
 export const tutte = () => Object.entries(D.scheda).map(([id, s]) => ({ id, ...s })).sort((a, b) => a.ordine - b.ordine || a.nome.localeCompare(b.nome));
 export const attive = () => tutte().filter(s => !s.archiviata);
 export const scheda = id => D.scheda[id] ? { id, ...D.scheda[id] } : null;

@@ -117,3 +117,14 @@ dialog.foglio{border:4px solid var(--k);border-bottom:0;box-shadow:0 -4px 0 var(
 .cal button.lav.fest>span{color:#650700}
 .cal button.fuori{opacity:.66}
 @media (min-width:900px){#vista:has(>.chat){min-height:calc(100dvh - 62px)}}
+/* ---- sezione Ittico ---- */
+.barra[data-i=true]{grid-template-columns:repeat(6,minmax(0,1fr));padding-inline:2px}
+.ch[aria-current]{background:var(--cielo)}a.ch{text-decoration:none}
+.itgg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.itgg .ch{min-width:0;padding-inline:0;justify-content:center}
+.asta.itb{display:block;height:11px;width:100%;margin-top:2px;border-width:2px}.lista .asta.itb i{display:block;height:100%;background:#1f9a55}
+.battuta{display:grid;gap:8px;justify-items:center;text-align:center;border:3px solid var(--k);border-radius:18px;box-shadow:var(--ombra);background:#fff;color:#0b1020;padding:14px 12px 13px}
+.battuta label{display:flex;align-items:baseline;justify-content:center;gap:8px;font-weight:700}.battuta input{width:5.2ch;border:0;border-bottom:4px solid #0b1020;border-radius:0;background:none;font:400 58px/1.05 Fumetto,Archivo,sans-serif;text-align:center;color:#0b1020;padding:0}
+.battuta input:focus{outline:none;border-bottom-color:var(--arancio)}.battuta b{font-size:18px;font-weight:800}
+.battuta.ok{background:#8df0b4}.battuta.occhio{background:var(--sole)}.battuta.oltre{background:#ff9daa}
+.passi6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.passi6 .b{padding-inline:0;justify-content:center;min-height:56px;font-size:20px}.passi6 .b:nth-child(-n+3){background:#fff3b8}
+@media (min-width:900px){.barra[data-i=true]{grid-template-columns:1fr;padding:92px 14px 20px}}

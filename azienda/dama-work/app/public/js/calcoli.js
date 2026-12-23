@@ -63,8 +63,11 @@ export function calcola(t, r) {
 export const pausaNotteMinima = (t, r) => { const c = calcola({ ...t, pausaNotte: 0 }, r); return c.serveNotte || 0; };
 
 /* ---------- raccolte ---------- */
+/* con tante persone, cercare i turni di ognuno in mezzo a quelli di tutti è lento: per l'elenco dell'app, che avvisa a ogni cambio, si tengono già divisi per scheda */
+const divisi = new WeakMap(); export const turniCambiati = turni => { divisi.set(turni, null); };
+const turniDi = (turni, scheda) => { if (!divisi.has(turni)) return Object.entries(turni); let x = divisi.get(turni); if (!x) { x = new Map(); for (const e of Object.entries(turni)) if (e[1]) { const l = x.get(e[1].scheda); l ? l.push(e) : x.set(e[1].scheda, [e]); } divisi.set(turni, x); } return x.get(scheda) || []; };
 export function perGiorno(turni, scheda) {
-  const m = {}; for (const [id, t] of Object.entries(turni)) if (t && t.scheda === scheda && okGiorno(t.giorno)) (m[t.giorno] ??= []).push({ id, ...t });
+  const m = {}; for (const [id, t] of turniDi(turni, scheda)) if (t && t.scheda === scheda && okGiorno(t.giorno)) (m[t.giorno] ??= []).push({ id, ...t });
   for (const l of Object.values(m)) l.sort((a, b) => (a.da || '').localeCompare(b.da || ''));
   return m;
 }
