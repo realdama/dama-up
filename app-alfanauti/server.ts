@@ -650,7 +650,7 @@ function calendario(id: string) {
 /* ---------------- instradamento ---------------- */
 function mioCartellino() { // per la Centrale delle app dentro Stelvio: solo numeri
   const g = Date.now() - DAY, n = (q: string, ...p: any[]) => Number(uno(q, ...p)?.n || 0), copie = readdirSync(BACKUP).filter((x) => x.startsWith("alfanauti-")).sort();
-  return { app: "alfanauti", versione: "10.1", avviato: STARTED, archivio: n("SELECT 1 AS n") === 1, sincronia: 10, profili: n("SELECT COUNT(*) AS n FROM utenti"), maxProfili: Number(IMP.massimo) || 20, attivi24h: n("SELECT COUNT(*) AS n FROM utenti WHERE visto>?", g), ultimaAttivita: n("SELECT MAX(visto) AS n FROM utenti"),
+  return { app: "alfanauti", versione: "10.2", avviato: STARTED, archivio: n("SELECT 1 AS n") === 1, sincronia: 10, profili: n("SELECT COUNT(*) AS n FROM utenti"), maxProfili: Number(IMP.massimo) || 20, attivi24h: n("SELECT COUNT(*) AS n FROM utenti WHERE visto>?", g), ultimaAttivita: n("SELECT MAX(visto) AS n FROM utenti"),
     fa: [["Soci con tessera attiva", n("SELECT COUNT(DISTINCT utente) AS n FROM tessere WHERE stato='attiva' AND tipo<>'friend' AND anno>=?", annoVero())], ["Richieste da vedere", n("SELECT COUNT(*) AS n FROM tessere WHERE stato IN ('attesa','verifica')")], ["Messaggi da leggere", n("SELECT COUNT(*) AS n FROM messaggi WHERE staff=0 AND letto=0")], ["Voci in Officina e club", CAS.conta()], ["Collegati adesso", ascolto.size]], errori24h: ERRORI.filter((e) => e.t > g).length, ultimaCopia: copie.at(-1) || null, copie: copie.length };
 }
 async function api(req: Request, url: URL, srv: any): Promise<Response> {
@@ -726,7 +726,7 @@ const server = Bun.serve({
   async fetch(req, srv) {
     const url = new URL(req.url), p = url.pathname;
     try {
-      if (p === "/health") return json({ ok: true, release:"10.1", versione: VERSIONE, avviato: new Date(STARTED).toISOString() });
+      if (p === "/health") return json({ ok: true, release:"10.2", versione: VERSIONE, avviato: new Date(STARTED).toISOString() });
       if (p === "/version.json") return json({ versione: VERSIONE });
       if (p === "/api/centrale") return await cartellino(req, Bun.env.CENTRALE_KEY, mioCartellino, () => copia(true));
       if (p.startsWith("/api/")) return await api(req, url, srv);

@@ -68,6 +68,14 @@ Cariche (Plancia, Impostazioni): Presidente, Presidente onorario, Vicepresidente
 Dal 23/12/2026. Ognuno le attiva dal Profilo («Notifiche sul telefono», con «Manda una prova»), una volta per telefono o browser; su iPhone solo con l'app messa sulla schermata Home (iOS 16.4 o più). Arrivano per: nuova tappa, data fissata o cambiata, tappa annullata (a tutti tranne chi la salva); avviso in bacheca (a tutti, o solo ai soci se l'avviso è per i soci); messaggio del Presidente al socio e messaggio del socio allo staff; domanda approvata, tessera attiva, pagamento non arrivato.
 `notifiche.ts`: Web Push standard (cifratura aes128gcm RFC 8291, controllata col vettore di prova ufficiale; firma VAPID RFC 8292) senza librerie. La chiave VAPID nasce al primo avvio e sta nel database sul volume (`meta` vapid-v1), mai nel deposito. Iscrizioni nella tabella `push`, al massimo 8 per persona, accettate solo verso i servizi dei browser (Google, Mozilla, Apple, Microsoft). Un telefono che risponde 404/410 o sbaglia 5 volte viene dimenticato. Uscendo dall'app la notifica si toglie da quel telefono. Il resoconto `/api/stato` riporta telefoni iscritti, notifiche mandate e fallite (solo numeri).
 
+## Rifiniture 10.2 (23/12/2026)
+
+- Testata piena quando si scorre (`body.scorsa`, in `app.js`): niente passa più sotto l'orologio. Sul telefono la testata della home è fissa.
+- Colori: montagne visibili anche di notte e di sera, tramonto fisso in fondo alla pagina (`body::before`), riquadro della curiosità in home con il
+  tramonto (prima una regola in `app.js` lo rendeva quasi nero), icone rosse negli elenchi.
+- Confronto delle tessere (`.tab.confronto`): sul telefono sta tutto nello schermo, nomi in verticale e intestazione che resta ferma.
+- `prove/flusso2.mjs` aggiornato ai testi attuali (senza rete, password sbagliata): 30 su 30.
+
 ## Prove
 
 Cartella `prove/`: `avvia.sh <porta> <cartella dati>` accende un server di prova; `flusso.mjs` e `flusso2.mjs` provano tutto con Presidente e soci dal vivo; `safari.mjs` usa il motore di Safari; `lettore.mjs` usa una fotocamera finta; `accessibile.mjs` controlla la leggibilità; `notifiche.mjs` prova le notifiche con un finto servizio push che controlla la firma e decifra (avvio: `PUSH_PROVA=http://localhost:4399/ prove/avvia.sh 4330 <cartella vuota>`). Servono Playwright e Chrome.
