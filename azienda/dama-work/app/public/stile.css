@@ -256,6 +256,13 @@ dialog::backdrop{background:#040817b8;animation:vela .2s}@keyframes vela{from{op
 .tasti button:active{background:#ff6b0f;color:#0f1830;transform:scale(.96)}.tasti button.v{background:none;font-size:15px}
 .porta .levetta{color:#dfe5f3;width:min(320px,100%)}.porta .levetta input:not(:checked){background:#34436c}
 .porta .err{color:#ff9d95;min-height:22px}.porta .err:empty{display:block}
+.porta .giu{display:grid;gap:18px;justify-items:center;width:100%}.porta .giu>.b{width:min(320px,100%)}
+@media (max-height:760px){.porta:not(.nuovo){padding-top:calc(14px + var(--sopra));padding-bottom:calc(14px + var(--sotto));gap:10px}.porta:not(.nuovo) .su{gap:10px}.porta:not(.nuovo) .su img{width:min(210px,54vw)}.porta .giu{gap:9px}.porta .tasti{gap:8px}.porta .tasti button{height:clamp(44px,8dvh,56px)}.porta .giu .levetta{min-height:40px}.porta .giu>.b{min-height:46px}}
+.porta.nuovo{align-content:center;grid-template-rows:auto auto}.porta form,.porta .sotto3{display:grid;gap:14px;width:min(340px,100%);justify-items:stretch}.porta form>img{width:min(230px,60vw);height:auto;justify-self:center}
+.porta h1{font-size:30px;text-align:center;color:#fff}.porta .campo{color:#dfe5f3}.porta .dice{color:#d5ddf0;font-size:15.5px;line-height:1.45;text-align:center;max-width:32ch;justify-self:center}.porta form .err{margin:0;text-align:center}
+.aspetta{display:flex;gap:10px}.aspetta i{width:14px;height:14px;border-radius:50%;background:#ff6b0f;animation:aspetta 1.2s infinite ease-in-out}.aspetta i:nth-child(2){animation-delay:.16s}.aspetta i:nth-child(3){animation-delay:.32s}@keyframes aspetta{0%,70%,100%{transform:none;opacity:.5}35%{transform:translateY(-9px);opacity:1}}
+@media (prefers-reduced-motion:reduce){.aspetta i{animation:none}}
+.chientra .lista>div{flex-wrap:wrap}.chientra .t{flex:1 1 150px}.chientra .due{display:flex;gap:10px;margin-left:auto}
 
 /* chat */
 .chat{display:grid;gap:10px;align-content:end;min-height:calc(100dvh - 330px)}

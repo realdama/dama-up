@@ -90,6 +90,7 @@ dialog.foglio{border:4px solid var(--k);border-bottom:0;box-shadow:0 -4px 0 var(
 .tasti button{background:#fff;color:#0b1020;border:3px solid #04081a;box-shadow:3px 4px 0 #04081a;font:400 34px/1 Fumetto,Archivo,sans-serif}
 .tasti button:active{background:var(--arancio);transform:translate(3px,4px);box-shadow:0 0 0 #04081a}.tasti button.v{background:#ff8a7a;box-shadow:3px 4px 0 #04081a}
 .porta .levetta{color:#fff}
+.porta h1{font:400 34px/1.05 Fumetto,Archivo,sans-serif;letter-spacing:.03em;text-shadow:var(--fumo)}.porta .campo,.porta .dice{color:#fff}.aspetta i{background:var(--sole);border:2.5px solid #04081a;width:17px;height:17px}
 /* chat e gruppo */
 .msg{border:3px solid var(--k);box-shadow:3px 4px 0 var(--k);background:#fff;color:#0b1020}.msg small{color:#4a4a63}.msg.io{color:#0b1020}
 .invio{background:none}.mess{border:3px solid var(--k);background:#fff;color:#0b1020}.mess small{color:#a83a00}

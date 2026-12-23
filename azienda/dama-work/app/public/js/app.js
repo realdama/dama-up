@@ -1,8 +1,8 @@
 /* Dama Work: avvio, navigazione, schermate principali */
-import { D, carica, quando, scrivi, sinc, entra, uid } from './dati.js';
+import { D, carica, quando, scrivi, sinc, entra, uid, richiesta, chiediProfilo, controllaProfilo } from './dati.js';
 import * as C from './calcoli.js';
 import { $, $$, h, ic, avviso, vibra, foglio, chiedi, aperti, inCima, numero } from './ui.js';
-import { V, ricorda, azioni, viste, capo, tutte, attive, scheda, corrente, mia, giornoLungo, giornoBreve, Gr, meseNome, mesi, sceltaSchede, indietro, riga, etichetta, nonLetti } from './comune.js';
+import { V, ricorda, azioni, viste, capo, tutte, attive, scheda, corrente, mia, giornoLungo, giornoBreve, Gr, meseNome, mesi, sceltaSchede, indietro, riga, etichetta, nonLetti, chiEntra } from './comune.js';
 import * as E from './esporta.js';
 import './strumenti.js';
 
@@ -24,7 +24,7 @@ function fraseSett(w) { return w.ob ? [`<span><b class="num">${C.hm(w.tot)}</b> 
 
 /* ---------- Oggi ---------- */
 viste.oggi = () => {
-  const s = corrente(); if (!s) return benvenuto(); const g = C.oggi(), w = settDi(s, g), x = w.righe.find(r => r.g === g), t = D.timbro[s.id], r = C.regolaPer(s, g.slice(0, 7)), mp = C.perGiorno(D.turno, s.id);
+  const s = corrente(); if (!s) return chiEntra() + benvenuto(); const g = C.oggi(), w = settDi(s, g), x = w.righe.find(r => r.g === g), t = D.timbro[s.id], r = C.regolaPer(s, g.slice(0, 7)), mp = C.perGiorno(D.turno, s.id);
   const inPausa = t?.pause?.at(-1) && !t.pause.at(-1).a, min = t ? C.durataTimbro(t) / 6e4 : 0;
   const testa = t ? `<div><p class="sotto">${inPausa ? 'In pausa dalle ' + C.oraRoma(t.pause.at(-1).da) : 'In turno dalle ' + C.oraRoma(t.inizio)}</p><p class="num grande" id="cron">${C.hc(min)}</p></div>` : `<div><p class="sotto">${x.err ? 'Orario da correggere' : x.lav ? x.turni.filter(y => y.tipo === 'lavoro').map(etichetta).join(' + ') : x.tipo ? 'Oggi' : 'Oggi non c’è ancora niente'}</p><p class="num grande">${x.lav ? C.hc(x.netto) + ' <small>ore</small>' : x.tipo && x.tipo !== 'lavoro' ? `<span style="font-size:44px">${C.TIPI[x.tipo]}</span>` : '0:00'}</p></div>`;
   const bott = t ? `<div class="gr2"><button type="button" class="b chiaro" data-fai="pausa">${ic(inPausa ? 'via' : 'pausa')}${inPausa ? 'Riprendi' : 'Pausa'}</button><button type="button" class="b vai" data-fai="esci">${ic('stop')}Esci</button></div>` : `<div class="gr2"><button type="button" class="b vai" data-fai="entra">${ic('via')}Entra ora</button><button type="button" class="b chiaro" data-fai="ore:${g}">${ic('penna')}Metti ore</button></div>`;
@@ -34,7 +34,7 @@ viste.oggi = () => {
   const vuoti = []; const da = C.inizioDi(mp); for (let k = C.piu(g, -1); k >= C.piu(g, -14) && k >= da && vuoti.length < 4; k = C.piu(k, -1)) if (!mp[k]) vuoti.push(k);
   const buchi = vuoti.length ? `<section class="sez"><header><h2>Da compilare</h2></header><div class="lista">${vuoti.map(k => `<div><span class="t"><b>${h(Gr(giornoLungo(k)))}</b></span><button type="button" class="b mini" data-fai="segna:riposo|${k}">Riposo</button><button type="button" class="b mini pieno" data-fai="ore:${k}">Ore</button></div>`).join('')}</div></section>` : '';
   const altri = attive().filter(y => y.id !== s.id), sq = altri.length ? `<section class="sez"><header><h2>Squadra oggi</h2><a href="#schede">Tutte le schede</a></header><div class="lista">${altri.map(y => { const a = settDi(y, g), q = a.righe.find(z => z.g === g), k = D.timbro[y.id]; return `<button type="button" data-fai="scheda:${y.id}"><span class="seg" style="--c:${y.colore}"></span><span class="t"><b>${h(y.nome)}</b><span>${k ? 'In turno dalle ' + C.oraRoma(k.inizio) : q.lav ? q.turni.filter(z => z.tipo === 'lavoro').map(etichetta).join(' + ') : q.tipo && !q.err ? C.TIPI[q.tipo] : 'Niente per oggi'}</span></span><span class="d num">${C.hm(a.tot)}<small>in settimana</small></span></button>`; }).join('')}</div>${capo() ? `<a class="b largo" href="#gruppo">${ic('gruppo')}Ore dal gruppo WhatsApp</a>` : ''}</section>` : '';
-  return `<div class="testata tutta"><div><h1>${h(Gr(giornoLungo(g)))}</h1><p>${C.festa(g) ? h(C.festa(g)) + ', giorno festivo. ' : ''}Sono le <span id="orologio" class="num">${new Date().toLocaleTimeString('it-IT', { timeZone: 'Europe/Rome' })}</span></p></div></div>
+  return `<div class="testata tutta"><div><h1>${h(Gr(giornoLungo(g)))}</h1><p>${C.festa(g) ? h(C.festa(g)) + ', giorno festivo. ' : ''}Sono le <span id="orologio" class="num">${new Date().toLocaleTimeString('it-IT', { timeZone: 'Europe/Rome' })}</span></p></div></div>${chiEntra()}
   <section class="schedario">${linguette(s.id)}<div class="cart" id="cart" style="--c:${s.colore}"><div class="capo">${testa}</div>${bott}${fori(w)}<div>${barra(w.tot, w.ob)}<div class="dati" style="margin-top:9px">${fraseSett(w).join('')}</div></div><a href="#scheda/${s.id}" class="b chiaro">Apri la scheda di ${h(s.nome)}</a></div></section>
   <div class="sez" style="gap:22px;align-content:start">${rapidi}${buchi}${sq}</div>`;
 };
@@ -248,15 +248,40 @@ const punta = e => { const g = e.target.closest?.('[data-punta]'); $$('.punta').
 for (const t of ['pointerover', 'focusin']) document.addEventListener(t, punta);
 
 /* ---------- ingresso con PIN ---------- */
-let messaggio = '';
-function porta() {
+let messaggio = '', guardia = 0;
+function porta(vista) {
+  if (vista !== 'pin' && richiesta()) return portaAttesa();
   ultima = ''; R.className = ''; document.documentElement.style.overflow = ''; let pin = '', fermo = false, resta = true;
-  R.innerHTML = `<main class="porta"><div class="su"><img src="/img/logo-scuro.svg" alt="Dama Work"><p>Scrivi il tuo PIN</p><div class="punti" aria-hidden="true">${'<i></i>'.repeat(6)}</div><p class="err" role="alert">${h(messaggio)}</p></div><div style="display:grid;gap:18px;justify-items:center;width:100%"><div class="tasti">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-n="${n}">${n}</button>`).join('')}<span></span><button type="button" data-n="0">0</button><button type="button" class="v" data-n="x" aria-label="Cancella">${ic('canc', 28)}</button></div><label class="levetta"><span>Resta collegato</span><input type="checkbox" checked></label></div></main>`; messaggio = '';
+  R.innerHTML = `<main class="porta"><div class="su"><img src="/img/logo-scuro.svg" alt="Dama Work"><p>Scrivi il tuo PIN</p><div class="punti" aria-hidden="true">${'<i></i>'.repeat(6)}</div><p class="err" role="alert">${h(messaggio)}</p></div><div class="giu"><div class="tasti">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-n="${n}">${n}</button>`).join('')}<span></span><button type="button" data-n="0">0</button><button type="button" class="v" data-n="x" aria-label="Cancella">${ic('canc', 28)}</button></div><label class="levetta"><span>Resta collegato</span><input type="checkbox" checked></label><button type="button" class="b chiaro largo" data-fai="profilo">${richiesta() ? 'La mia richiesta' : 'Non hai un profilo? Crealo'}</button></div></main>`; messaggio = '';
   const p = $('.punti'), er = $('.porta .err'); $('.porta input').onchange = e => { resta = e.target.checked; };
   const segna = () => $$('i', p).forEach((x, i) => x.classList.toggle('si', i < pin.length));
   const batti = async k => { if (fermo) return; if (k === 'x') pin = pin.slice(0, -1); else if (pin.length < 6) { pin += k; vibra(8); } er.textContent = ''; segna(); if (pin.length < 6) return; fermo = true; try { await entra(pin, resta); location.hash = location.hash || '#oggi'; if (!D.ultimo && D.stato !== 'ok') avviso('Entrato. Scarico i dati appena torna la rete.'); disegna(); } catch (e) { p.classList.add('no'); vibra([40, 40, 40]); er.textContent = e.message; setTimeout(() => { p.classList.remove('no'); pin = ''; fermo = false; segna(); }, 450); } };
   $('.tasti').onclick = e => { const b = e.target.closest('[data-n]'); if (b) batti(b.dataset.n); }; porta.tasto = batti;
 }
+/* chi non ha un profilo: sceglie nome e PIN, il responsabile conferma e il telefono entra da solo */
+function portaProfilo() {
+  porta.tasto = null; ultima = ''; R.className = ''; document.documentElement.style.overflow = ''; const attr = 'type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"';
+  R.innerHTML = `<main class="porta nuovo"><form novalidate><img src="/img/logo-scuro.svg" alt="Dama Work"><h1>Crea il tuo profilo</h1><label class="campo">Come ti chiami?<input id="pf-nome" maxlength="40" autocomplete="name" autocapitalize="words" placeholder="Nome e cognome"></label><label class="campo">Scegli un PIN di 6 cifre<input id="pf-pin" ${attr}></label><label class="campo">Ripeti il PIN<input id="pf-pin2" ${attr}></label><p class="err" role="alert"></p><button class="b pieno largo">Crea il profilo</button><button type="button" class="b chiaro largo" data-fai="profiloPin">Ho già un PIN</button><div class="dice">Il responsabile riceve la richiesta e la conferma. Vedrai solo le tue ore e la chat della squadra.</div></form></main>`;
+  const f = $('.porta form'), er = $('.err', f), v = i => $('#pf-' + i, f).value.trim(); f.oninput = () => { er.textContent = ''; };
+  f.onsubmit = async e => {
+    e.preventDefault(); const nome = v('nome'), pin = v('pin'), no = (t, i) => { er.textContent = t; $('#pf-' + i, f).focus(); };
+    if (nome.length < 2) return no('Scrivi il tuo nome.', 'nome'); if (!/^\d{6}$/.test(pin)) return no('Il PIN deve avere 6 cifre.', 'pin'); if (pin !== v('pin2')) return no('I due PIN sono diversi.', 'pin2');
+    const b = $('.pieno', f); b.disabled = true; try { await chiediProfilo(nome, pin); vibra([20, 40, 20]); portaAttesa(); } catch (x) { er.textContent = x.message; b.disabled = false; }
+  };
+}
+function portaAttesa() {
+  const x = richiesta(); if (!x) return porta('pin'); porta.tasto = null; ultima = ''; R.className = ''; document.documentElement.style.overflow = '';
+  R.innerHTML = `<main class="porta nuovo"><div class="su"><img src="/img/logo-scuro.svg" alt="Dama Work"><h1>Ci siamo quasi, ${h(x.nome.split(' ')[0])}!</h1><div class="aspetta" aria-hidden="true"><i></i><i></i><i></i></div><div class="dice">Il tuo profilo aspetta la conferma del responsabile. Appena arriva entri da solo: puoi anche chiudere l’app.</div></div><div class="sotto3"><button type="button" class="b pieno largo" data-fai="profiloOra">Controlla ora</button><button type="button" class="b chiaro largo" data-fai="profiloPin">Ho già un PIN</button><button type="button" class="b chiaro largo" data-fai="profiloVia">Annulla la richiesta</button></div></main>`;
+  clearInterval(guardia); guardia = setInterval(() => vediProfilo(), 5000);
+}
+async function vediProfilo(tocco) {
+  if (D.token || !richiesta()) return clearInterval(guardia); if (document.hidden && !tocco) return; let s;
+  try { s = await controllaProfilo(); } catch (e) { if (tocco) avviso(e.message, { male: true }); return; }
+  if (s === 'attesa') { if (tocco) avviso('Ancora in attesa. Avvisa il responsabile.'); return; } clearInterval(guardia);
+  if (s === 'ok') { location.hash = '#oggi'; disegna(true); avviso('Benvenuto! Il tuo profilo è attivo.'); } else { messaggio = 'La richiesta non è stata accettata. Parla con il responsabile.'; porta('pin'); }
+}
+Object.assign(azioni, { profilo: () => richiesta() ? portaAttesa() : portaProfilo(), profiloPin: () => porta('pin'), profiloOra: () => vediProfilo(true), profiloVia: async () => { if (!await chiedi({ tit: 'Annulli la richiesta?', txt: 'Potrai farne un’altra quando vuoi.', si: 'Annulla la richiesta', no: 'Tienila', male: true })) return; clearInterval(guardia); await controllaProfilo(true); disegna(true); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !D.token && richiesta()) vediProfilo(); });
 document.addEventListener('keydown', e => { if (!D.token && porta.tasto && !e.ctrlKey && !e.metaKey) { if (/^\d$/.test(e.key)) porta.tasto(e.key); else if (e.key === 'Backspace') porta.tasto('x'); } });
 
 /* ---------- aggiornamenti automatici ---------- */

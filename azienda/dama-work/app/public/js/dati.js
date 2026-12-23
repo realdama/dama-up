@@ -1,9 +1,9 @@
 /* Dama Work: archivio sul telefono + sincronizzazione. Si scrive subito qui, poi parte verso il server. */
-const K = 'dw.dati', KC = 'dw.coda', KA = 'dw.accesso';
+const K = 'dw.dati', KC = 'dw.coda', KA = 'dw.accesso', KP = 'dw.profilo';
 const leggi = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 export const uid = () => { const b = crypto.getRandomValues(new Uint8Array(12)); return [...b].map(x => 'abcdefghijkmnpqrstuvwxyz23456789'[x & 31]).join(''); };
 const vuoto = () => ({ scheda: {}, turno: {}, timbro: {}, kg: {}, chat: {}, gruppo: {} });
-export const D = { ...vuoto(), seq: 0, epoca: '', ruolo: '', io: null, conPin: [], nomi: {}, stato: 'attesa', ultimo: 0, pieno: false, coda: [], token: '' };
+export const D = { ...vuoto(), seq: 0, epoca: '', ruolo: '', io: null, conPin: [], nomi: {}, richieste: [], stato: 'attesa', ultimo: 0, pieno: false, coda: [], token: '' };
 const ascoltatori = new Set(); export const quando = f => ascoltatori.add(f);
 const avvisa = m => { for (const f of ascoltatori) f(m); };
 
@@ -53,8 +53,8 @@ export async function sinc() {
     const attese = new Set(D.coda.map(c => c.tipo + '|' + c.id));
     for (const [tipo, id, val] of r.righe) { if (attese.has(tipo + '|' + id) || !D[tipo]) continue; if (JSON.stringify(D[tipo][id] ?? null) === JSON.stringify(val)) continue; mosso = true; if (val === null) delete D[tipo][id]; else D[tipo][id] = val; }
     if (r.da === 0) for (const c of D.coda) if (c.val === null) delete D[c.tipo][c.id]; else D[c.tipo][c.id] = c.val;
-    if (D.ruolo !== r.ruolo || D.io !== r.scheda || JSON.stringify([D.conPin, D.nomi]) !== JSON.stringify([r.conPin, r.nomi])) mosso = true;
-    Object.assign(D, { seq: r.seq, epoca: r.epoca, ruolo: r.ruolo, io: r.scheda, conPin: r.conPin, nomi: r.nomi, stato: 'ok', ultimo: Date.now() }); attesa = 0; salva();
+    if (D.ruolo !== r.ruolo || D.io !== r.scheda || JSON.stringify([D.conPin, D.nomi, D.richieste]) !== JSON.stringify([r.conPin, r.nomi, r.richieste || []])) mosso = true;
+    Object.assign(D, { seq: r.seq, epoca: r.epoca, ruolo: r.ruolo, io: r.scheda, conPin: r.conPin, nomi: r.nomi, richieste: r.richieste || [], stato: 'ok', ultimo: Date.now() }); attesa = 0; salva();
     if (r.rifiutati.length) { D.epoca = ''; ancora = true; avvisa({ rifiutati: r.rifiutati }); } // rilegge tutto dal server
     if (r.altro) ancora = true; avvisa(mosso ? 'dati' : 'stato'); avvisa({ versione: r.v });
     if (!flusso) ascolta();
@@ -78,10 +78,20 @@ const ferma = () => { flusso?.abort(); flusso = null; };
 document.addEventListener('visibilitychange', () => { if (document.hidden) ferma(); else sinc(); });
 addEventListener('online', () => sinc()); addEventListener('focus', () => sinc()); addEventListener('offline', () => { D.stato = 'offline'; avvisa('stato'); });
 
-export async function entra(pin, ricorda) {
-  const ua = navigator.userAgent, nome = (/iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Computer Windows' : 'Dispositivo') + (/CriOS|Chrome/.test(ua) ? ' · Chrome' : /Safari/.test(ua) ? ' · Safari' : /Firefox/.test(ua) ? ' · Firefox' : '');
-  D.token = ''; const r = await api('POST', '/api/entra', { pin, ricorda, nome }); Object.assign(D, vuoto(), { seq: 0, epoca: '', coda: [], token: r.token, ruolo: r.ruolo, io: r.scheda });
-  const a = JSON.stringify({ token: r.token }); try { (ricorda ? localStorage : sessionStorage).setItem(KA, a); } catch {} await sinc();
+const dispositivo = () => {
+  const ua = navigator.userAgent; return (/iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Computer Windows' : 'Dispositivo') + (/CriOS|Chrome/.test(ua) ? ' · Chrome' : /Safari/.test(ua) ? ' · Safari' : /Firefox/.test(ua) ? ' · Firefox' : '');
+};
+async function entrato(r, ricorda) {
+  Object.assign(D, vuoto(), { seq: 0, epoca: '', coda: [], token: r.token, ruolo: r.ruolo, io: r.scheda });
+  const a = JSON.stringify({ token: r.token }); try { (ricorda ? localStorage : sessionStorage).setItem(KA, a); localStorage.removeItem(KP); } catch {} await sinc();
 }
-export function esciQui(perche) { ferma(); clearTimeout(prossimo); clearTimeout(tSalva); Object.assign(D, vuoto(), { seq: 0, epoca: '', coda: [], token: '', ruolo: '', io: null, stato: 'attesa' }); for (const k of [K, KC, KA]) { localStorage.removeItem(k); sessionStorage.removeItem(k); } avvisa({ uscito: perche || '' }); }
+export async function entra(pin, ricorda) { D.token = ''; await entrato(await api('POST', '/api/entra', { pin, ricorda, nome: dispositivo() }), ricorda); }
+/* chi non ha un profilo: lo chiede da qui, il responsabile conferma, poi il telefono entra da solo */
+export const richiesta = () => leggi(KP, null);
+export async function chiediProfilo(nome, pin) { const r = await api('POST', '/api/profilo', { nome, pin, dove: dispositivo() }); try { localStorage.setItem(KP, JSON.stringify({ chiave: r.chiave, nome })); } catch {} }
+export async function controllaProfilo(annulla) {
+  const x = richiesta(); if (!x) return 'no'; const r = await api('POST', '/api/profilo/stato', { chiave: x.chiave, ...(annulla && { annulla: true }) }); if (r.stato === 'attesa') return r.stato;
+  if (r.stato === 'ok') await entrato(r, true); else try { localStorage.removeItem(KP); } catch {} return r.stato;
+}
+export function esciQui(perche) { ferma(); clearTimeout(prossimo); clearTimeout(tSalva); Object.assign(D, vuoto(), { seq: 0, epoca: '', coda: [], token: '', ruolo: '', io: null, richieste: [], stato: 'attesa' }); for (const k of [K, KC, KA]) { localStorage.removeItem(k); sessionStorage.removeItem(k); } avvisa({ uscito: perche || '' }); }
 export async function esci() { try { await api('POST', '/api/esci', {}); } catch {} esciQui(); }
