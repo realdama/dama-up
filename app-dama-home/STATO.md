@@ -40,7 +40,9 @@ Il deposito è pubblico: mai password, codici, chiavi o dati della casa in quest
 
 ## Colori più carichi (23/12/2026)
 
-- L'utente: colori troppo chiari. Nel tema chiaro lo sfondo è passato a `--fondo:#FFE2A0`, le schede a `#FFFCF5` e il viola dei pulsanti a `#7A4CEF`. Il tema notte non cambia.
+- L'utente: colori troppo chiari. Le schede sono passate a `#FFFCF5` e il viola dei pulsanti a `#7A4CEF`. Il tema notte non cambia.
+- 11.2: lo sfondo di giorno è il **cielo blu** della casetta (`--fondo:#55CDF5`), scelto fra quattro colori fotografati: i dispositivi accesi, gialli, si vedono subito e l'app non somiglia a Dama Work. Non tornare al giallo chiaro.
+- Le rifiniture 11.2 stanno in fondo a `app.css`: titoli bianchi con contorno, una tinta per ogni sezione di «Note e spesa», fascia dietro l'orologio quando si scorre (`body.scorsa`), file che sfumano sul bordo, tasto Parla piccolo nelle chat, stanze in due colonne sul computer.
 
 ## Regole da tenere
 

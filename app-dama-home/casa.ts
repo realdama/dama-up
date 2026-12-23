@@ -193,7 +193,7 @@ async function api(req: Request, url: URL, ip: string): Promise<Response> {
     if (una("SELECT 1 FROM utenti WHERE login=?", login)) throw new Errore("Questo nome utente è già usato: scegline un altro.");
     const pwh = await Bun.password.hash(pw), id = nuovoId();
     db.transaction(() => { fai("INSERT INTO utenti(id,login,nome,pw,ruolo,creato,visto,colore) VALUES(?,?,?,?,?,?,?,?)", id, login, nome, pwh, ruolo, Date.now(), Date.now(), COLORI[una<{ n: number }>("SELECT COUNT(*) n FROM utenti")!.n % COLORI.length]); fai("DELETE FROM inviti WHERE h=?", sha(k)); })();
-    evento("casa", `${nome} è entrato in Dama Home`); return json({ io: pubblico(una("SELECT * FROM utenti WHERE id=?", id)) }, 200, { "Set-Cookie": entra(id, req) });
+    evento("casa", `${nome} ora fa parte di Dama Home`); return json({ io: pubblico(una("SELECT * FROM utenti WHERE id=?", id)) }, 200, { "Set-Cookie": entra(id, req) });
   }
   const u = chi(req); if (!u) throw new Errore("Accedi di nuovo.", 401);
   if (via.startsWith("media/")) { const f = via.slice(6); if (!/^[a-f0-9]{32}\.(jpg|png|webp)$/.test(f) || !existsSync(join(MEDIA, f)) || (u.ruolo === "ospite" && una("SELECT 1 FROM messaggi WHERE foto=?", f))) return new Response("Non c'è", { status: 404, headers: SIC }); return new Response(Bun.file(join(MEDIA, f)), { headers: { ...SIC, "Cache-Control": "private, max-age=31536000, immutable" } }); }

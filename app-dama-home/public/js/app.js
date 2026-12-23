@@ -7,8 +7,9 @@ import * as R from "./persone.js?v=__BUILD__";
 import * as G from "./foglio.js?v=__BUILD__";
 
 /* ---- aspetto ---- */
-function aspetto() { const h = document.documentElement, t = mem.leggi("tema", "auto"); t === "auto" ? delete h.dataset.tema : (h.dataset.tema = t); h.dataset.lettere = mem.leggi("lettere", "normali"); const sc = t === "notte" || (t === "auto" && matchMedia("(prefers-color-scheme:dark)").matches); $('meta[name="theme-color"]').content = sc ? "#24165C" : "#FFE2A0"; }
+function aspetto() { const h = document.documentElement, t = mem.leggi("tema", "auto"); t === "auto" ? delete h.dataset.tema : (h.dataset.tema = t); h.dataset.lettere = mem.leggi("lettere", "normali"); const sc = t === "notte" || (t === "auto" && matchMedia("(prefers-color-scheme:dark)").matches); $('meta[name="theme-color"]').content = sc ? "#24165C" : "#55CDF5"; }
 aspetto(); matchMedia("(prefers-color-scheme:dark)").addEventListener("change", aspetto);
+const scorsa = () => document.body.classList.toggle("scorsa", scrollY > 6); addEventListener("scroll", scorsa, { passive: true });
 
 // iPhone: niente ingrandimenti per errore con due dita
 document.addEventListener("gesturestart", (x) => x.preventDefault());
@@ -34,7 +35,7 @@ export function disegna(forza) {
   v.className = p === "casa" ? "piena" : "";
   const so = $("#sopra"), quale = p === "chat" ? "casa" : p === "messaggi" && q ? q : ""; if (so.dataset.q !== quale) { so.dataset.q = quale; so.innerHTML = !quale ? "" : p === "chat" ? W.scrivi() : R.scriviPosta(q); }
   const nu = $("#nuovi"), k = R.daLeggere(); if (nu) { nu.hidden = !k; nu.textContent = k > 99 ? "99+" : k; }
-  muoviPolso(); if (G.foglio.tipo === "dispositivo") G.aggiornaDispositivo();
+  muoviPolso(); requestAnimationFrame(scorsa); if (G.foglio.tipo === "dispositivo") G.aggiornaDispositivo();
 }
 function vaiPagina() {
   const [p, q] = via(); if (!S.io) return mostraEntra();

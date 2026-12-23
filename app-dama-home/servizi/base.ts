@@ -7,7 +7,7 @@ import { createCipheriv, createDecipheriv, randomBytes, createHash } from "node:
 
 export const env = process.env as Record<string, string | undefined>;
 export const SU_RAILWAY = !!(env.RAILWAY_ENVIRONMENT_NAME || env.RAILWAY_PROJECT_ID);
-export const VERSIONE = "11.1";
+export const VERSIONE = "11.2";
 export const MIN = 60_000, ORA = 3600_000, GIORNO = 86400_000;
 
 // I dati di Dama Home stanno in una cartella loro: quelli di Dama Sea Trade restano dove sono, intatti.
