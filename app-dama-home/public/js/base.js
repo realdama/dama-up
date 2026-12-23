@@ -20,7 +20,7 @@ export async function api(via, corpo, opz = {}) {
   const j = await r.json().catch(() => ({}));
   if (r.ok) return j;
   const x = new Error(j.errore || "C'è stato un errore. Riprova."); x.codice = r.status; x.conferma = j.conferma;
-  if (r.status === 401 && S.io && !/entra|iscriviti/.test(via)) { S.io = null; for (const k of Object.keys(localStorage)) if (/^dh_(stato|chat|posta_)/.test(k)) localStorage.removeItem(k); dispatchEvent(new Event("fuori")); }
+  if (r.status === 401 && S.io && !/entra|iscriviti|insieme\/nuovo/.test(via)) { S.io = null; for (const k of Object.keys(localStorage)) if (/^dh_(stato|chat|posta_)/.test(k)) localStorage.removeItem(k); dispatchEvent(new Event("fuori")); }
   throw x;
 }
 let tAvviso;

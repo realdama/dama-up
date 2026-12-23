@@ -7,7 +7,7 @@ import { createCipheriv, createDecipheriv, randomBytes, createHash } from "node:
 
 export const env = process.env as Record<string, string | undefined>;
 export const SU_RAILWAY = !!(env.RAILWAY_ENVIRONMENT_NAME || env.RAILWAY_PROJECT_ID);
-export const VERSIONE = "11.2";
+export const VERSIONE = "11.3";
 export const MIN = 60_000, ORA = 3600_000, GIORNO = 86400_000;
 
 // I dati di Dama Home stanno in una cartella loro: quelli di Dama Sea Trade restano dove sono, intatti.
@@ -40,7 +40,7 @@ CREATE INDEX IF NOT EXISTS i_msg ON messaggi(stanza,id);
 CREATE INDEX IF NOT EXISTS i_ev ON eventi(ts); CREATE INDEX IF NOT EXISTS i_chat ON chat(uid,id);`);
 
 // colonne nate dopo la prima versione
-for (const [t, c] of [["utenti", "foto TEXT"], ["servizi", "privato INTEGER DEFAULT 0"], ["dispositivi", "di TEXT DEFAULT ''"], ["dispositivi", "privato INTEGER DEFAULT 0"], ["voci", "uid TEXT DEFAULT ''"], ["voci", "privata INTEGER DEFAULT 0"]]) try { db.exec(`ALTER TABLE ${t} ADD COLUMN ${c}`); } catch {}
+for (const [t, c] of [["utenti", "foto TEXT"], ["servizi", "privato INTEGER DEFAULT 0"], ["dispositivi", "di TEXT DEFAULT ''"], ["dispositivi", "privato INTEGER DEFAULT 0"], ["voci", "uid TEXT DEFAULT ''"], ["voci", "privata INTEGER DEFAULT 0"], ["sessioni", "vista INTEGER"], ["push", "h TEXT"]]) try { db.exec(`ALTER TABLE ${t} ADD COLUMN ${c}`); } catch {}
 /** Chi sta usando l'app in questo momento: serve per vedere anche i dispositivi solo suoi. */
 export const CHI = new AsyncLocalStorage<string>();
 export const FAMIGLIA = env.FAMIGLIA || "";                    // vuota per la famiglia principale

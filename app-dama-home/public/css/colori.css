@@ -1,0 +1,29 @@
+/* Colori a scelta (finestra Colori) e pulsanti di profilo e suoni. Qui si dice solo quale colore va dove: con i colori di serie l'aspetto è quello di app.css.
+   Se la persona sceglie altri colori, colori.js scrive questi stessi nomi su <html> e tutto li segue. */
+:root{--su-giallo:#1B1230;--su-cielo:#1B1230;--su-viola:#fff;--su-menu:var(--ink);--mic:var(--rosa);--su-mic:#fff}
+.modi button[aria-pressed=true],.scena i,.icona,.eti.am,.vuoto:not(.tondo)>.ic,.bot.pieno,.grande[aria-checked=true],.croce button:active,.telecom .sotto_ button,.fumo.io_,.scrivi button.inv,.ascolto .scoppio,.passaparola,#avvisi .suona{color:var(--su-giallo)}
+.modi button[data-m=notte][aria-pressed=true],.scelte button[aria-pressed=true],.filtri button[aria-pressed=true],.scelta input:checked+span{color:var(--su-viola)}
+.modi button[data-m=vacanza][aria-pressed=true],.gradi button{color:var(--su-cielo)}.gradi button:last-child{color:#1B1230}
+/* icone delle liste: quattro colori che si ripetono */
+.scena:nth-child(4n+2) i,.lista>:nth-child(4n+2)>.icona,.griglia>:nth-child(4n+2) a .icona,.griglia>a:nth-child(4n+2) .icona{color:var(--su-cielo)}.scena:nth-child(4n+3) i,.lista>:nth-child(4n+3)>.icona,.griglia>a:nth-child(4n+3) .icona{color:#fff}.scena:nth-child(4n+4) i,.lista>:nth-child(4n+4)>.icona,.griglia>a:nth-child(4n+4) .icona{color:#1B1230}
+.scena.va i{color:var(--su-viola)}
+/* un colore per ogni pagina: titolo e voce accesa nel menu; per Parla anche il microfono */
+#vista[data-v=casa] .testa h1{color:var(--t-casa,#fff)}#vista[data-v=dispositivi] .testa h1{color:var(--t-dispositivi,#fff)}#vista[data-v=chat] .testa h1{color:var(--t-chat,#fff)}#vista[data-v=messaggi] .testa h1{color:var(--t-messaggi,#fff)}#vista[data-v=gestione] .testa h1{color:var(--t-gestione,#fff)}#vista[data-v=altro] .testa h1{color:var(--t-altro,#fff)}
+#barra a[aria-current] .ic{background:var(--v,var(--giallo));color:var(--su-v,var(--su-menu))}
+#barra a[href="#casa"]{--v:var(--casa,var(--giallo));--su-v:var(--su-casa,var(--su-menu))}#barra a[href="#dispositivi"]{--v:var(--dispositivi,var(--giallo));--su-v:var(--su-dispositivi,var(--su-menu))}#barra a[href="#messaggi"]{--v:var(--messaggi,var(--giallo));--su-v:var(--su-messaggi,var(--su-menu))}#barra a[href="#gestione"]{--v:var(--gestione,var(--giallo));--su-v:var(--su-gestione,var(--su-menu))}#barra a[href="#altro"]{--v:var(--altro,var(--giallo));--su-v:var(--su-altro,var(--su-menu))}
+#barra .voce i{background:radial-gradient(#ffffff70 20%,transparent 23%) 0 0/9px 9px,var(--chat,var(--mic));color:var(--su-chat,var(--su-mic))}#barra .voce .ic,#barra .voce[aria-current] .ic{color:var(--su-chat,var(--su-mic));background:none}
+.scrivi button.mic{background:var(--chat,var(--mic));color:var(--su-chat,var(--su-mic))}
+/* dispositivi accesi */
+.pia{--su-t:var(--su-giallo)}.pia[data-t=luce]{--tinta:var(--luci,var(--giallo));--su-t:var(--su-luci,var(--su-giallo))}
+.pia[data-t=presa],.pia[data-t=interruttore]{--tinta:var(--prese,var(--prato));--su-t:var(--su-prese,#1B1230)}.pia[data-t=tv],.pia[data-t=altoparlante]{--tinta:var(--tv,#C6A7FF);--su-t:var(--su-tv,#1B1230)}
+.pia[data-t=riscaldamento],.pia[data-t=termostato]{--tinta:var(--caldo,var(--arancio));--su-t:var(--su-caldo,#1B1230)}.pia[data-t=tapparella]{--tinta:var(--tende,#FFB3D1);--su-t:var(--su-tende,#1B1230)}
+.pia.on.freddo{--tinta:#7FE0FF;--su-t:#1B1230}.pia.on,.pia.on small,.pia.on .tenue{color:var(--su-t)}
+/* note e spesa: ogni sezione il suo colore */
+.sezioni .pia{--tinta:var(--nota,#FFE14D);--su-t:var(--su-nota,#1B1230);color:var(--su-t)!important}.sezioni .pia small{color:var(--su-t)}
+.sezioni .pia:nth-child(2){--tinta:var(--spesa,#6FE8A4);--su-t:var(--su-spesa,#1B1230)}.sezioni .pia:nth-child(3){--tinta:var(--ricordo,#FF9DC2);--su-t:var(--su-ricordo,#1B1230)}.sezioni .pia:nth-child(4){--tinta:var(--faccenda,#FFB25E);--su-t:var(--su-faccenda,#1B1230)}.sezioni .pia:nth-child(5){--tinta:var(--scadenza,#C9AEFF);--su-t:var(--su-scadenza,#1B1230)}.sezioni .pia:nth-child(6){--tinta:var(--manutenzione,#5FE3D3);--su-t:var(--su-manutenzione,#1B1230)}.sezioni .pia:nth-child(7){--tinta:var(--bacheca,#FF9C8A);--su-t:var(--su-bacheca,#1B1230)}.sezioni .pia:nth-child(8){--tinta:var(--contatto,#C6EE5A);--su-t:var(--su-contatto,#1B1230)}
+/* profilo, suoni e menu */
+button.ins-av,button.ins-au{width:48px;height:48px;border:var(--bordo);box-shadow:var(--ombra2);transition:transform .1s,box-shadow .1s}button.ins-av:active,button.ins-au:active{transform:translate(2px,3px);box-shadow:none}
+button.ins-av b{font:400 1.45rem/1 Titoli}button.ins-au{color:#1B1230}button.ins-au[aria-pressed=false]{color:#4a5068}
+.tre_{display:grid;grid-template-columns:48px 48px;gap:10px;justify-content:end;align-self:start;flex:none;direction:rtl}.tre_>*{direction:ltr}.cielo .tondo{background:#fff;color:#1B1230}
+.entra .ins-piede{margin-top:18px}
+@media (max-width:400px){.cielo .testa h1{font-size:1.85rem}} /* telefoni stretti: il saluto resta su due righe */

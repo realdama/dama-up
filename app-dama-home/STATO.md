@@ -5,7 +5,7 @@ Gestione della casa di Dama (Manuel). Nata il 22/12/2026 al posto di Dama Sea Tr
 - **Online**: https://dama-home.up.railway.app
 - **Codice**: deposito `realdama/dama-up`, ramo `claude/dama-home`, cartella `app-dama-home/`. Il ramo contiene solo quest'app. Ogni push pubblica da solo.
 - **Server**: Railway, progetto `dama-sea-trade` (59f6c675-b80b-4e01-a674-a1681b6c2962), servizio `dama-home` (4b194025-7a32-4eb3-bcce-9b301dfaf1f6), Amsterdam, volume su `/data`. Dama Home usa solo `/data/dama-home/`; i vecchi dati di Sea Trade sono in `/data/dama.sqlite`.
-- **Variabili**: `CHIAVE_CASA` (32 byte esadecimali: cifra le chiavi dei servizi, se si perde vanno ricollegati), `CODICE_CASA_HASH` (sha256 del codice di attivazione del primo utente), `STATUS_KEY` (per `/api/resoconto?k=`).
+- **Variabili**: `CHIAVE_CASA` (32 byte esadecimali: cifra le chiavi dei servizi, se si perde vanno ricollegati), `CODICE_CASA_HASH` (sha256 del codice di attivazione del primo utente), `STATUS_KEY` (per `/api/resoconto?k=`), `RESET_EMAIL` (chi manda le istruzioni a chi ha dimenticato la password).
 
 Il deposito è pubblico: mai password, codici, chiavi o dati della casa in questi file.
 
@@ -28,6 +28,16 @@ Il deposito è pubblico: mai password, codici, chiavi o dati della casa in quest
 | `servizi/cartellino.ts` | `/api/centrale`: risponde alla Centrale delle app, che sta in Stelvio |
 | `servizi/prova.ts` | Casa di prova: dispositivi finti, sempre indicati come tali |
 | `public/js/casa.js` | La facciata: finestre accese = luci accese, cielo secondo l'ora |
+
+## Versione 11.3 (23/12/2026): profilo, colori, musica, password dimenticata
+
+- **Profilo**: si tocca l'avatar in alto a destra. Dentro ci sono foto, nome e colore, musica e suoni, Colori, telefoni collegati, cambio password, «È l'app vera?». Le finestre sono le stesse in tutte le app Dama: `public/js/insieme.js` e `public/js/colori.js` (non cambiarli solo qui), `public/js/avvio.js` li prepara prima della pagina e `public/js/profilo.js` li collega a Dama Home.
+- **Colori**: tavolozze pronte, colori propri, chiaro/scuro/automatico e un colore per ogni pagina, dispositivo acceso e riquadro. Ognuno ha i suoi (`colori:<uid>` in `meta`), il capofamiglia può darli a tutti (`colori:tutti`); vince la scelta più recente. Con i colori di partenza l'app è identica a prima. In `public/css/colori.css` ogni colore fisso di `app.css` diventa un ruolo.
+- **Musica e suoni**: accesi da soli, partono al primo tocco (iPhone non permette prima) e tacciono con il telefono in silenzioso, col microfono e durante le dirette. Il pulsante con l'altoparlante spegne tutto. `public/suoni/casa.m4a` è un brano originale, senza diritti di altri.
+- **Password dimenticata**: dalla pagina di accesso la persona scrive nome utente e la sua email. Il capofamiglia riceve la notifica, tocca «Crea le istruzioni» e trova l'email già scritta da mandare dalla sua posta (indirizzo nella variabile `RESET_EMAIL`). Il codice vale 2 giorni e una volta sola; nell'archivio resta solo l'impronta.
+- **Se resta fuori l'unico capofamiglia**: su Railway si mette `RIENTRO_HASH` = sha256 di un codice di 8 caratteri tra `A-Z` e `2-9` (senza trattino); quel codice vale 2 giorni in «Ho già il codice», una volta sola. Poi si toglie la variabile.
+- **Sicurezza**: password facili rifiutate, avviso quando entra un telefono nuovo, elenco dei telefoni con «Scollega», avviso prima di aprire siti esterni, indirizzo vero dell'app sempre in vista. Chi esce o viene scollegato non riceve più gli avvisi su quel telefono.
+- **Prove**: `bun prove/profilo.mjs` (server, 5 secondi). `prove/nuove.mjs` vuole un Python con `pychromecast`, `pyatv`, `androidtvremote2`: indicarlo in `PY`.
 
 ## Versione 11 (23/12/2026)
 

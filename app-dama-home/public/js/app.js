@@ -5,10 +5,12 @@ import * as W from "./viste.js?v=__BUILD__";
 import { vistaAccount, passiSkill, AC, servizio } from "./guide.js?v=__BUILD__";
 import * as R from "./persone.js?v=__BUILD__";
 import * as G from "./foglio.js?v=__BUILD__";
+import { Insieme, usa, segui, finestraAperta } from "./profilo.js?v=__BUILD__";
 
 /* ---- aspetto ---- */
-function aspetto() { const h = document.documentElement, t = mem.leggi("tema", "auto"); t === "auto" ? delete h.dataset.tema : (h.dataset.tema = t); h.dataset.lettere = mem.leggi("lettere", "normali"); const sc = t === "notte" || (t === "auto" && matchMedia("(prefers-color-scheme:dark)").matches); $('meta[name="theme-color"]').content = sc ? "#24165C" : "#55CDF5"; }
-aspetto(); matchMedia("(prefers-color-scheme:dark)").addEventListener("change", aspetto);
+// chiaro, scuro e colori stanno nella finestra Colori (avvio.js): qui solo la grandezza delle scritte
+function aspetto() { document.documentElement.dataset.lettere = mem.leggi("lettere", "normali"); }
+aspetto();
 const scorsa = () => document.body.classList.toggle("scorsa", scrollY > 6); addEventListener("scroll", scorsa, { passive: true });
 
 // iPhone: niente ingrandimenti per errore con due dita
@@ -18,6 +20,7 @@ document.addEventListener("gesturestart", (x) => x.preventDefault());
 const via = () => { const [a, ...b] = decodeURIComponent(location.hash.slice(1)).split("/"); return [a || "casa", b.join("/")]; };
 const PAG = { casa: vistaCasa, dispositivi: W.vistaDispositivi, stanza: W.vistaStanza, telecamere: W.vistaTelecamere, chat: W.vistaChat, gestione: W.vistaGestione, altro: W.vistaAltro, account: vistaAccount, scene: W.vistaScene, automazioni: W.vistaAutomazioni, memoria: W.vistaMemoria, famiglia: R.vistaFamiglia, messaggi: R.vistaMessaggi, profilo: R.vistaProfilo, famiglie: R.vistaFamiglie, energia: W.vistaEnergia, eventi: W.vistaEventi, siri: W.vistaSiri, impostazioni: W.vistaImpostazioni };
 const BARRE = { fam: [["casa", "house", "Casa"], ["dispositivi", "lightbulb", "Dispositivi"], ["chat", "mic", "Parla"], ["messaggi", "messages-square", "Chat"], ["gestione", "sticky-note", "Note"]], ospite: [["casa", "house", "Casa"], ["dispositivi", "lightbulb", "Dispositivi"], ["chat", "mic", "Parla"], ["telecamere", "telecamera", "Telecamere"], ["altro", "menu", "Menu"]] };
+const GRUPPO = { casa: "casa", stanza: "casa", dispositivi: "dispositivi", chat: "chat", messaggi: "messaggi", gestione: "gestione" }; // il colore della pagina, se ne hai scelto uno
 let pagina = "", ini = null, iniziali = null;
 function telaio() {
   const [p] = via(), BARRA = BARRE[S.io.ruolo === "ospite" ? "ospite" : "fam"], att = BARRA.some((b) => b[0] === p) ? p : p === "stanza" ? "casa" : "";
@@ -32,15 +35,16 @@ export function disegna(forza) {
   if (!forza && (S.trascina || (v.contains(attivo) && /INPUT|SELECT|TEXTAREA/.test(attivo.tagName)))) return;
   let h; try { h = f(q); } catch (x) { console.error(x); h = `<div class="vuoto">${ic("triangle-alert")}<b>Questa pagina ha un problema</b><p>Riprova tra poco.</p></div>`; }
   if (v._h !== h) { const ap = [...v.querySelectorAll("details")].map((d) => d.open), sk = $("#skill")?.innerHTML, sc = [...v.querySelectorAll(".scorri")].map((x) => x.scrollLeft); v._h = h; v.innerHTML = h; if (!forza) { v.querySelectorAll("details").forEach((d, i) => { if (ap[i] != null) d.open = ap[i]; }); if (sk && $("#skill")) $("#skill").innerHTML = sk; v.querySelectorAll(".scorri").forEach((x, i) => { x.scrollLeft = sc[i] || 0; }); } }
-  v.className = p === "casa" ? "piena" : "";
+  v.className = p === "casa" ? "piena" : ""; v.dataset.v = GRUPPO[p] || "altro";
   const so = $("#sopra"), quale = p === "chat" ? "casa" : p === "messaggi" && q ? q : ""; if (so.dataset.q !== quale) { so.dataset.q = quale; so.innerHTML = !quale ? "" : p === "chat" ? W.scrivi() : R.scriviPosta(q); }
   const nu = $("#nuovi"), k = R.daLeggere(); if (nu) { nu.hidden = !k; nu.textContent = k > 99 ? "99+" : k; }
-  muoviPolso(); requestAnimationFrame(scorsa); if (G.foglio.tipo === "dispositivo") G.aggiornaDispositivo();
+  muoviPolso(); requestAnimationFrame(scorsa); if (G.foglio.tipo === "dispositivo") G.aggiornaDispositivo(); Insieme.disegna();
 }
 function vaiPagina() {
   const [p, q] = via(); if (!S.io) return mostraEntra();
   if (p === "dispositivo") { history.replaceState(null, "", "#casa"); vaiPagina(); setTimeout(() => G.apriDispositivo(q), 60); return; }
   if (p === "invito") { history.replaceState(null, "", "#casa"); }
+  if (p === "dimenticati") { history.replaceState(null, "", "#casa"); vaiPagina(); if (S.io.ruolo === "capo") setTimeout(() => { Insieme.apri("richieste"); Insieme.aggiorna(); }, 60); return; } // dalla notifica «Accesso da ripristinare»
   const chiave = p + "/" + q, nuova = chiave !== pagina; pagina = chiave; if (nuova) G.chiudi(); telaio(); disegna(true); if (nuova) scrollTo(0, 0);
   if (p === "chat") caricaChat(); if (p === "messaggi" && q) posta(q, true); if (p === "famiglie") api("famiglie").then((d) => { R.FM.d = d; disegna(true); }).catch((x) => avviso(x.message, "no")); if (p === "energia") caricaEnergia(); if (p === "siri") api("siri-dati").then((d) => { W.SI.d = d; disegna(true); }).catch((x) => avviso(x.message, "no"));
 }
@@ -70,7 +74,7 @@ async function parla(testo, conferma) {
   S.pensa = false; disegna(true); fondo(); sincronizza(); mem.scrivi("chat", S.chat.slice(-30));
   if (r && mem.leggi("parla", false)) diAlta(r.testo); const a = r?.extra?.find((x) => x.subito); if (a) setTimeout(() => extra(a), 500);
 }
-function diAlta(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/•/g, "").replace(/°/g, " gradi")); u.lang = "it-IT"; const v = speechSynthesis.getVoices().filter((x) => x.lang.startsWith("it")); u.voice = v.find((x) => /premium|enhanced|siri|google/i.test(x.name)) || v[0] || null; speechSynthesis.speak(u); } catch {} }
+function diAlta(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/•/g, "").replace(/°/g, " gradi")); u.lang = "it-IT"; const v = speechSynthesis.getVoices().filter((x) => x.lang.startsWith("it")); u.voice = v.find((x) => /premium|enhanced|siri|google/i.test(x.name)) || v[0] || null; Insieme.musica.ferma(); u.onend = u.onerror = () => Insieme.musica.riparti(); speechSynthesis.speak(u); } catch {} }
 function extra(a, frase) { if (a.t === "vai") location.hash = a.a; else if (a.t === "dispositivo") G.apriDispositivo(a.id); else if (a.t === "conferma") parla(a.frase, true); else if (a.t === "comando") manda(a.id, a.k, a.v, true).then((ok) => ok && avviso("Fatto")); }
 /* ---- voce: riconoscimento del telefono dove c'è, altrimenti ascolta il server ---- */
 let orecchio = null, sordo = mem.leggi("sordo", false);
@@ -80,8 +84,8 @@ function ascolta() {
   if (R_ && !sordo && !(daSchermata && /iPhone|iPad/.test(navigator.userAgent) && server)) return ascoltaTelefono(R_, server);
   if (server) return ascoltaServer(); $(".scrivi input[name=t]")?.focus(); avviso("Usa il microfono della tastiera: tocca e parla.");
 }
-function schermoVoce(t) { let d = $("#ascolto"); if (!d) { d = document.createElement("div"); d.id = "ascolto"; d.className = "ascolto"; d.innerHTML = `<button class="scoppio" aria-label="Ho finito">${ic("mic")}</button><p role="status"></p><button class="bot" data-x>Annulla</button>`; document.body.append(d); d.querySelector(".scoppio").onclick = () => orecchio?.stop(); d.querySelector("[data-x]").onclick = () => { const o = orecchio; if (o) { o.annulla = true; o.stop(); } fineVoce(); }; } d.querySelector("p").textContent = t; return d; }
-const fineVoce = () => { $("#ascolto")?.remove(); orecchio = null; };
+function schermoVoce(t) { let d = $("#ascolto"); if (!d) { Insieme.microfono(true); d = document.createElement("div"); d.id = "ascolto"; d.className = "ascolto"; d.innerHTML = `<button class="scoppio" aria-label="Ho finito">${ic("mic")}</button><p role="status"></p><button class="bot" data-x>Annulla</button>`; document.body.append(d); d.querySelector(".scoppio").onclick = () => orecchio?.stop(); d.querySelector("[data-x]").onclick = () => { const o = orecchio; if (o) { o.annulla = true; o.stop(); } fineVoce(); }; } d.querySelector("p").textContent = t; return d; }
+const fineVoce = () => { $("#ascolto")?.remove(); orecchio = null; Insieme.microfono(false); };
 function detto(t) { const a = aperta(); if (!t.trim()) return; if (a) { const i = $(".scrivi input[name=t]"); i.value = t; return; } if (via()[0] !== "chat") location.hash = "chat"; setTimeout(() => parla(t), 60); }
 function ascoltaTelefono(R_, server) {
   const o = new R_(); let t = ""; o.lang = "it-IT"; o.interimResults = true; orecchio = o; schermoVoce("Ti ascolto"); vibra(12);
@@ -155,13 +159,13 @@ const A = {
   ruolo: async (b) => { if (await fai("persona", { id: b.dataset.id, ruolo: b.dataset.r }, "Salvato")) G.chiudi(); }, "persona-attiva": async (b) => { if (await fai("persona", { id: b.dataset.id, attivo: vero(b) }, "Salvato")) G.chiudi(); },
   energia: (b) => { W.EN.g = +b.dataset.g; W.EN.d = null; disegna(true); caricaEnergia(); },
   "siri-nuova": async () => { if (!confirm("La chiave di prima smette di funzionare. Continuo?")) return; const r = await fai("siri-nuova", {}, "Chiave nuova pronta"); if (r) { W.SI.d = r; disegna(true); } },
-  tema: (b) => { mem.scrivi("tema", b.dataset.v); aspetto(); disegna(true); }, lettere: (b) => { mem.scrivi("lettere", b.dataset.v); aspetto(); disegna(true); },
+  lettere: (b) => { mem.scrivi("lettere", b.dataset.v); aspetto(); disegna(true); },
   opzione: (b) => fai("opzioni", { [b.dataset.k]: vero(b) }), "ai-modello": (b) => fai("ai", { modello: b.dataset.v }, "Salvato"), "ai-togli": () => confirm("Scollego l'AI? La chat continua a comandare la casa.") && fai("ai", { togli: true }, "AI scollegata"),
   notifiche: (b) => notifiche(vero(b)), "push-prova": async () => { const r = await fai("push-prova", {}); if (r) avviso(r.inviate ? "Inviata: arriva tra un attimo" : "Non è partita: spegni e riaccendi gli avvisi", r.inviate ? "" : "no"); },
   posizione: (b) => { b.disabled = true; navigator.geolocation?.getCurrentPosition(async (p) => { await fai("casa", { lat: Math.round(p.coords.latitude * 1000) / 1000, lon: Math.round(p.coords.longitude * 1000) / 1000, citta: "La mia posizione" }, "Posizione salvata"); b.disabled = false; }, () => { b.disabled = false; avviso("Non ho il permesso di leggere la posizione. Scrivi la città.", "no"); }, { timeout: 12000 }); },
   citta: async (b) => { await fai("casa", { lat: +b.dataset.lat, lon: +b.dataset.lon, citta: b.dataset.n }, `Città: ${b.dataset.n}`); document.activeElement?.blur(); disegna(true); },
   "cambia-password": () => G.apri("Cambia password", `<form data-f="password"><label class="campo" style="margin-top:4px">Password attuale<input name="vecchia" type="password" autocomplete="current-password" required></label><label class="campo">Nuova password<small>Almeno 8 caratteri. Gli altri telefoni dovranno rientrare.</small><input name="nuova" type="password" autocomplete="new-password" minlength="8" required></label><button class="bot pieno largo" style="margin-top:18px">Cambia</button></form>`),
-  esci: async () => { if (!confirm("Esco da Dama Home su questo telefono?")) return; await api("esci", {}).catch(() => {}); S.io = null; S.stato = null; S.chat = []; chatPronta = false; for (const k of Object.keys(localStorage)) if (/^dh_(stato|chat|posta_)/.test(k)) localStorage.removeItem(k); chiudiCanale(); location.hash = ""; mostraEntra(); },
+  esci: async () => { if (!confirm("Esco da Dama Home su questo telefono?")) return; await api("esci", {}).catch(() => {}); S.io = null; S.stato = null; S.chat = []; chatPronta = false; for (const k of Object.keys(localStorage)) if (/^dh_(stato|chat|posta_)/.test(k)) localStorage.removeItem(k); chiudiCanale(); location.hash = ""; mostraEntra(); segui(); },
   "voce-alta": (b) => { const v = !mem.leggi("parla", false); mem.scrivi("parla", v); disegna(true); if (v) diAlta("Va bene, leggo le risposte."); else speechSynthesis?.cancel(); }, suggerisci: (b) => parla(b.dataset.t), extra: (b) => extra(S.chat[+b.dataset.i].extra[+b.dataset.j]), ascolta,
 };
 async function notifiche(on) {
@@ -194,7 +198,7 @@ const M = {
   async memoria(d, f) { if (!(d.testo || "").trim()) return; if (await fai("memoria", { testo: d.testo }, "Me lo ricordo")) { f.reset(); f.querySelector("input").blur(); disegna(true); } }, async ricordo(d) { if (await fai("memoria", { id: G.foglio.id, testo: d.testo }, "Salvato")) G.chiudi(); },
   async ai(d, f) { if (await fai("ai", { chiave: d.chiave }, "Claude è collegato", f.querySelector("button"))) { document.activeElement?.blur(); disegna(true); } }, async casa(d) { document.activeElement?.blur(); await fai("casa", d, "Salvato"); disegna(true); }, async password(d) { if (await fai("io", d, "Password cambiata")) G.chiudi(); },
 };
-async function accesso(v, d, f) { const p = f.querySelector(".errore"), b = f.querySelector("button"); b.disabled = true; p.hidden = true; try { await entrato(await api(v, d)); } catch (x) { p.textContent = x.message; p.hidden = false; b.disabled = false; } }
+async function accesso(v, d, f) { const p = f.querySelector(".errore"), b = f.querySelector("button"); b.disabled = true; p.hidden = true; try { await entrato(await api(v, { ...d, tel: Insieme.telefono })); } catch (x) { p.textContent = x.message; p.hidden = false; b.disabled = false; } }
 
 /* ---- ascolto ---- */
 document.addEventListener("click", (ev) => { if (ev.target === $("#foglio")) return G.chiudi(); const b = ev.target.closest("[data-a]"); if (b && !b.disabled) { const f = A[b.dataset.a]; if (f) { if (b.tagName !== "A") ev.preventDefault(); f(b, ev); } } });
@@ -213,16 +217,17 @@ document.addEventListener("change", (ev) => {
   if (t.closest("#ed") && t.tagName === "SELECT" && G.ED.leggi(t)) G.disegnaEditor();
 });
 document.addEventListener("focusout", () => setTimeout(() => disegna(), 250));
-$("#foglio").addEventListener("close", () => G.fermaVideo()); $("#foglio").addEventListener("cancel", () => G.chiudi());
+$("#foglio").addEventListener("close", () => { G.fermaVideo(); Insieme.musica.riparti(); }); $("#foglio").addEventListener("cancel", () => G.chiudi());
 addEventListener("campanello", (ev) => { vibra([200, 100, 200]); const d = avviso(`Suonano: ${ev.detail.nome}`, "suona", 20000); d.onclick = () => { d.remove(); G.apriDispositivo(ev.detail.campanello); }; });
 addEventListener("allarme", (ev) => { vibra([300, 100, 300]); const d = avviso(`${ev.detail.testo}: ${ev.detail.nome}`, "no"); d.onclick = () => { d.remove(); G.apriDispositivo(ev.detail.allarme); }; });
 
 /* ---- aggiornamenti: l'app si rinnova da sola, senza reinstallare ---- */
 let daRinnovare = false;
-async function rinnova() { if (document.activeElement?.matches?.("input,textarea,select") || $("#foglio").open || S.pensa || orecchio) { daRinnovare = true; return; } if (mem.leggi("rinnovo", 0) > Date.now() - 60000) return; mem.scrivi("rinnovo", Date.now()); try { const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); await new Promise((x) => setTimeout(x, 1500)); } catch {} location.reload(); }
+async function rinnova() { if (document.activeElement?.matches?.("input,textarea,select") || $("#foglio").open || S.pensa || orecchio || finestraAperta()) { daRinnovare = true; return; } if (mem.leggi("rinnovo", 0) > Date.now() - 60000) return; mem.scrivi("rinnovo", Date.now()); try { const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); await new Promise((x) => setTimeout(x, 1500)); } catch {} location.reload(); }
 addEventListener("nuova", rinnova); setInterval(() => { if (daRinnovare) { daRinnovare = false; rinnova(); } }, 8000); setInterval(() => { if (via()[0] === "casa") disegna(); }, 60000);
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(() => {}); navigator.serviceWorker.addEventListener("message", (m) => { if (m.data?.vai) { const h = m.data.vai.split("#")[1] || "casa"; if (location.hash === "#" + h) vaiPagina(); else location.hash = h; }; }); }
 
+usa({ esci: () => A.esci(), disegna: () => disegna(true) });
 (async () => {
   if (S.stato?.io) { S.io = S.stato.io; vaiPagina(); } // si apre subito con l'ultima situazione salvata
   await sincronizza(true);

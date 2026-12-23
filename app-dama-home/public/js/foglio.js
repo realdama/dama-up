@@ -69,6 +69,7 @@ let hls = null, giro = 0, tFine = 0;
 export function fermaVideo() { giro++; clearTimeout(tFine); hls?.destroy(); hls = null; const v = $("#video video"); if (v) { v.pause(); v.removeAttribute("src"); v.load(); } }
 const buio = (i, t, b = "") => { const q = $("#video"); if (q) q.innerHTML = `<div class="buio" style="padding-bottom:16px">${ic(i[0], i[1] || "")}${t}${b}</div>`; };
 export async function avviaVideo(d) {
+  window.Insieme?.musica.ferma(); // durante la diretta si sente la telecamera, non la musica
   const g = ++giro, q = $("#video"); if (!q) return;
   if (d.stato.privacy) return buio(["eye-off"], "La telecamera è in privacy.<br>Spegni la privacy qui sotto per vederla."); if (!d.online) return buio(["wifi-off"], "La telecamera è scollegata.");
   buio(["refresh-cw", "gira"], d.servizio === "cloudedge" ? "Sveglio la telecamera, ci vuole un po'." : "Apro la diretta.");

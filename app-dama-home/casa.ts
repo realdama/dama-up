@@ -10,21 +10,22 @@ import { cercaCitta, meteo, meteoOra } from "./meteo";
 import { codifica, daDirettiva, proprieta, scopri } from "./servizi/alexa";
 import { cartellino } from "./servizi/cartellino";
 import { ascolta, orecchio } from "./servizi/ascolta";
+import { apparecchio, coloriOk, insieme, passwordDebole } from "./insieme.mjs";
 
 const PUB = join(import.meta.dir, "public"), PORTA = Number(env.PORT || 3000), AVVIATO = Date.now();
 /* ---- file dell'app, con l'impronta della versione ---- */
 const elencoFile = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? elencoFile(join(d, f.name)) : [join(d, f.name)]));
 const FILE = new Map<string, { b: Buffer; gz: Buffer | null; e: string; t: string }>();
-const TIPO: Record<string, string> = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", json: "application/json; charset=utf-8", png: "image/png", svg: "image/svg+xml", woff2: "font/woff2", webp: "image/webp", txt: "text/plain; charset=utf-8", py: "text/x-python; charset=utf-8", webmanifest: "application/manifest+json", ico: "image/png", jpg: "image/jpeg" };
+const TIPO: Record<string, string> = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", json: "application/json; charset=utf-8", png: "image/png", svg: "image/svg+xml", woff2: "font/woff2", webp: "image/webp", txt: "text/plain; charset=utf-8", py: "text/x-python; charset=utf-8", webmanifest: "application/manifest+json", ico: "image/png", jpg: "image/jpeg", m4a: "audio/mp4" };
 const impronta = createHash("sha256");
 const lista = elencoFile(PUB).sort(); for (const f of lista) impronta.update(f.slice(PUB.length)).update(readFileSync(f));
-for (const f of ["casa.ts", "motore.ts", "cervello.ts", "servizi/ponte.ts", "servizi/homeassistant.ts", "servizi/ascolta.ts"]) impronta.update(readFileSync(join(import.meta.dir, f)));
+for (const f of ["casa.ts", "insieme.mjs", "motore.ts", "cervello.ts", "servizi/ponte.ts", "servizi/homeassistant.ts", "servizi/ascolta.ts"]) impronta.update(readFileSync(join(import.meta.dir, f)));
 const BUILD = impronta.digest("hex").slice(0, 12);
 for (const f of lista) { const est = f.split(".").pop()!; let b = readFileSync(f); if (["html", "js", "css", "webmanifest", "py"].includes(est) && !/hls/.test(f)) b = Buffer.from(b.toString("utf8").replaceAll("__BUILD__", BUILD).replaceAll("__VERSIONE__", VERSIONE).replaceAll("__INDIRIZZO__", M.origine()).replaceAll("__PREFISSO__", PREFISSO)); FILE.set(f.slice(PUB.length), { b, gz: /html|js|css|json|svg|webmanifest|txt/.test(est) ? Buffer.from(Bun.gzipSync(b as any, { level: 9 })) : null, e: `"${sha(b.toString("latin1")).slice(0, 16)}"`, t: TIPO[est] || "application/octet-stream" }); }
 
 const SIC: Record<string, string> = {
   "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex, nofollow", "Permissions-Policy": "geolocation=(self), microphone=(self), camera=()",
-  "Strict-Transport-Security": "max-age=31536000",
+  "Strict-Transport-Security": "max-age=31536000", "Cross-Origin-Opener-Policy": "same-origin",
   "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https:; media-src 'self' blob: https:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'",
 };
 const json = (o: any, s = 200, h: any = {}) => new Response(JSON.stringify(o), { status: s, headers: { ...SIC, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...h } });
@@ -46,19 +47,35 @@ const pubblico = (u: any): U => ({ id: u.id, nome: u.nome, login: u.login, ruolo
 const REC = new RegExp(`(?:^|;\\s*)${BISCOTTO}=([A-Za-z0-9_-]{30,80})`), cookie = (req: Request) => REC.exec(req.headers.get("cookie") || "")?.[1] || "";
 function chi(req: Request): U | null {
   const t = cookie(req); if (!t) return null;
-  const r = una("SELECT u.*, s.scade FROM sessioni s JOIN utenti u ON u.id=s.uid WHERE s.h=? AND s.scade>? AND u.attivo=1", sha(t), Date.now());
+  const r = una("SELECT u.*, s.scade, s.vista FROM sessioni s JOIN utenti u ON u.id=s.uid WHERE s.h=? AND s.scade>? AND u.attivo=1", sha(t), Date.now());
   if (!r) return null;
   if (Date.now() - (r.visto || 0) > 5 * MIN) fai("UPDATE utenti SET visto=? WHERE id=?", Date.now(), r.id);
+  if (Date.now() - (r.vista || 0) > 5 * MIN) fai("UPDATE sessioni SET vista=? WHERE h=?", Date.now(), sha(t));
   return pubblico(r);
 }
-function entra(uid: string, req: Request) {
+function entra(uid: string, req: Request, tel = "") {
   const t = nuovoId() + nuovoId() + nuovoId(), scade = Date.now() + 365 * GIORNO;
-  const ua = req.headers.get("user-agent") || ""; fai("INSERT INTO sessioni(h,uid,scade,creata,dove) VALUES(?,?,?,?,?)", sha(t), uid, scade, Date.now(), /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : /Mac/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows" : "Browser");
+  const dove = apparecchio(req.headers.get("user-agent") || ""); fai("INSERT INTO sessioni(h,uid,scade,creata,dove,vista) VALUES(?,?,?,?,?,?)", sha(t), uid, scade, Date.now(), dove, Date.now()); I.accesso(uid, sha(t), dove, tel);
   return `${BISCOTTO}=${t}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000${SU_RAILWAY ? "; Secure" : ""}`;
 }
 const pulisci = (s: string) => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 const ALF = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", codice = (n = 8) => Array.from({ length: n }, () => ALF[randomInt(ALF.length)]).join("");
 const primo = () => !una("SELECT 1 FROM utenti LIMIT 1");
+
+/* ---- parte comune delle app Dama: password dimenticata, telefoni collegati, avviso di accesso nuovo ---- */
+const passwordOk = (p: string, uid = "", ...nomi: string[]) => { const x = uid ? una("SELECT nome,login FROM utenti WHERE id=?", uid) : null; return p.length < 8 ? "La password deve avere almeno 8 caratteri." : p.length > 200 ? "La password è troppo lunga." : passwordDebole(p, x?.nome, x?.login, ...nomi) ? "Questa password è troppo facile da indovinare: scegline un'altra." : ""; };
+/** chiude un accesso: quel telefono esce subito e non riceve più avvisi */
+function chiudi(h: string) { fai("DELETE FROM sessioni WHERE h=?", h); fai("DELETE FROM push WHERE h=?", h); cambiato(); }
+const I = insieme({
+  db, email: FAMIGLIA ? "" : env.RESET_EMAIL, // nelle altre famiglie risponde il loro capofamiglia, dalla sua posta
+  trova: (x: string) => { const t = x.trim().toLowerCase(), l = tutte("SELECT id,login,nome FROM utenti WHERE attivo=1"), n = l.filter((u) => u.nome.toLowerCase() === t); return l.find((u) => u.login === t)?.id || (n.length === 1 ? n[0].id : ""); },
+  nome: (uid: string) => una("SELECT nome FROM utenti WHERE id=? AND attivo=1", uid)?.nome || "", utente: (uid: string) => una("SELECT login FROM utenti WHERE id=?", uid)?.login || "",
+  valido: (p: string, uid: string) => passwordOk(p, uid), imposta: async (uid: string, p: string) => { fai("UPDATE utenti SET pw=? WHERE id=?", await Bun.password.hash(p), uid); for (const s of tutte("SELECT h FROM sessioni WHERE uid=?", uid)) chiudi(s.h); },
+  sessioni: (uid: string) => tutte("SELECT h,dove,creata,vista FROM sessioni WHERE uid=? AND scade>?", uid, Date.now()).map((s) => ({ h: s.h, nome: s.dove, creata: s.creata, vista: s.vista || s.creata })), chiudi,
+  avvisa: async (t: string, x: string) => { for (const c of tutte("SELECT id FROM utenti WHERE ruolo='capo' AND attivo=1")) await M.notifica(t, x, { uid: c.id, url: "/#dimenticati", tag: "accesso" }); },
+  avvisaLui: (uid: string, t: string, x: string) => M.notifica(t, x, { uid, url: "/#profilo", tag: "accesso-nuovo" }),
+});
+{ const c = !FAMIGLIA && env.RIENTRO_HASH && una("SELECT id FROM utenti WHERE ruolo='capo' AND attivo=1 ORDER BY creato LIMIT 1"); if (c) I.emergenza(c.id, env.RIENTRO_HASH); } // solo se resta fuori il capofamiglia
 
 /* ---- fotografia completa dello stato: quello che l'app riceve ogni 10 secondi ---- */
 const stanzaCon = M.stanzaCon;
@@ -71,7 +88,7 @@ function tuttoLoStato(u: U) {
   const osp = u.ruolo === "ospite", capo = u.ruolo === "capo", s = sole() || sole(Date.now(), { lat: 41.9, lon: 12.5 });
   const VISTA = "(dev IS NULL OR dev NOT IN (SELECT id FROM dispositivi WHERE privato=1 AND di<>?)) AND (uid IS NULL OR uid=?)";
   return {
-    v: versioneDati(), ora: Date.now(), build: BUILD, versione: VERSIONE, io: u, casa: casa(), modo: modo(), modi: MODI, prova: meta("prova") === "1", fam: FAMIGLIA, gestore: !!env.GESTORE && capo, maxPersone: MAX_PERSONE, orecchio: orecchio(),
+    v: versioneDati(), ora: Date.now(), build: BUILD, versione: VERSIONE, io: u, colori: { mio: metaJ("colori:" + u.id, null), tutti: metaJ("colori:tutti", null) }, casa: casa(), modo: modo(), modi: MODI, prova: meta("prova") === "1", fam: FAMIGLIA, gestore: !!env.GESTORE && capo, maxPersone: MAX_PERSONE, orecchio: orecchio(),
     dispositivi: dispositivi(true).filter((d) => capo || d.di === u.id || !d.nascosto).map((d) => ({ ...d, foto: /telecamera|citofono/.test(d.tipo) ? M.etaFoto(d.id) : undefined, rif: undefined })),
     stanze: tutte("SELECT nome,piano FROM stanze ORDER BY ordine,nome"), scene: scene(), servizi: osp ? [] : M.elencoServizi(),
     regole: osp ? [] : regole(), voci: osp ? [] : tutte("SELECT * FROM voci WHERE (fatto=0 OR cambiata>?) AND (privata=0 OR uid=?) ORDER BY creata", Date.now() - 2 * GIORNO, u.id).map((v) => ({ ...J<any>(v.dati, {}), id: v.id, tipo: v.tipo, fatto: !!v.fatto, da: v.da, privata: !!v.privata, mia: v.uid === u.id })),
@@ -97,6 +114,7 @@ const V: Record<string, (c: C) => any> = {
   "POST messaggio-via": (c) => { const m = una("SELECT * FROM messaggi WHERE id=? AND uid=?", Number(c.b.id), c.u.id); if (!m) throw new Errore("Puoi eliminare solo i tuoi messaggi.", 403); viaMedia(m.foto); fai("UPDATE messaggi SET via=1, testo='', foto=NULL WHERE id=?", m.id); cambiato(); invia({ messaggio: m.stanza }); return { ok: true }; },
   "POST avatar": (c) => { const f = c.b.foto ? String(c.b.foto) : ""; if (f && (!/^[a-f0-9]{32}\.(jpg|png|webp)$/.test(f) || !existsSync(join(MEDIA, f)))) throw new Errore("Foto non valida."); viaMedia(una("SELECT foto FROM utenti WHERE id=?", c.u.id)?.foto); fai("UPDATE utenti SET foto=? WHERE id=?", f || null, c.u.id); cambiato(); return { ok: true, foto: f }; },
   "POST foto-famiglia": (c) => { capo(c); const f = String(c.b.foto || ""), v = casa(); if (f && (!/^[a-f0-9]{32}\.(jpg|png|webp)$/.test(f) || !existsSync(join(MEDIA, f)))) throw new Errore("Foto non valida."); viaMedia((v as any).foto); scrivi("casa", { ...v, foto: f }); cambiato(); return { ok: true }; },
+  "POST colori": (c) => { const v = coloriOk(c.b.colori), k = "colori:" + (c.b.tutti ? "tutti" : c.u.id); if (!v) throw new Errore("Colori non validi."); if (c.b.tutti) capo(c); if (v.q > (metaJ<any>(k, null)?.q || 0)) { scrivi(k, v); cambiato(); } return { ok: true }; },
   "POST apple": (c) => { const l = (Array.isArray(c.b.lista) ? c.b.lista : []).slice(0, 40).map((x: any) => ({ nome: String(x?.nome || "").trim().slice(0, 60), icona: String(x?.icona || "sparkles").replace(/[^a-z-]/g, "").slice(0, 30) })).filter((x: any) => x.nome); scrivi("apple:" + c.u.id, l); cambiato(); return { ok: true }; },
   /* ---- account: della casa o di una persona ---- */
   "POST condividi": (c) => { casaMia(c); const id = `${String(c.b.servizio)}~${c.u.id}`; if (!una("SELECT 1 FROM servizi WHERE id=?", id)) throw new Errore("Account non trovato.", 404); M.condividi(id, !!c.b.privato); return { ok: true }; },
@@ -150,14 +168,14 @@ const V: Record<string, (c: C) => any> = {
 
   "POST invito": (c) => { capo(c); if (quantePersone() >= MAX_PERSONE) throw new Errore(`In famiglia siete già ${MAX_PERSONE}: è il massimo.`, 409); const r = ["famiglia", "ospite", "capo"].includes(c.b.ruolo) ? c.b.ruolo : "famiglia", k = codice(); fai("INSERT INTO inviti(h,ruolo,scade,da) VALUES(?,?,?,?)", sha(k), r, Date.now() + 7 * GIORNO, c.u.nome); return { codice: k.slice(0, 4) + "-" + k.slice(4), link: `${M.origine()}/#invito/${k}`, ruolo: r }; },
   "POST persona": (c) => { capo(c); const p = una("SELECT * FROM utenti WHERE id=?", String(c.b.id)); if (!p) throw new Errore("Persona non trovata.", 404); if (p.id === c.u.id) throw new Errore("Non puoi cambiare te stesso da qui."); if (c.b.ruolo && ["capo", "famiglia", "ospite"].includes(c.b.ruolo)) fai("UPDATE utenti SET ruolo=? WHERE id=?", c.b.ruolo, p.id); if ("attivo" in c.b) { fai("UPDATE utenti SET attivo=? WHERE id=?", c.b.attivo ? 1 : 0, p.id); if (!c.b.attivo) { fai("DELETE FROM sessioni WHERE uid=?", p.id); fai("DELETE FROM push WHERE uid=?", p.id); } } cambiato(); return { ok: true }; },
-  "POST io": async (c) => { if (c.b.nome) fai("UPDATE utenti SET nome=? WHERE id=?", String(c.b.nome).trim().slice(0, 40), c.u.id); if (COLORI.includes(c.b.colore)) fai("UPDATE utenti SET colore=? WHERE id=?", c.b.colore, c.u.id); if (c.b.nuova) { freno("pw:" + c.u.id, 8); const r = una("SELECT pw FROM utenti WHERE id=?", c.u.id); if (!(await Bun.password.verify(String(c.b.vecchia || ""), r.pw))) throw new Errore("La password attuale non è giusta."); if (String(c.b.nuova).length < 8) throw new Errore("La nuova password deve avere almeno 8 caratteri."); fai("UPDATE utenti SET pw=? WHERE id=?", await Bun.password.hash(String(c.b.nuova)), c.u.id); fai("DELETE FROM sessioni WHERE uid=? AND h<>?", c.u.id, sha(cookie(c.req))); } cambiato(); return { ok: true }; },
+  "POST io": async (c) => { if (c.b.nome) fai("UPDATE utenti SET nome=? WHERE id=?", String(c.b.nome).trim().slice(0, 40), c.u.id); if (COLORI.includes(c.b.colore)) fai("UPDATE utenti SET colore=? WHERE id=?", c.b.colore, c.u.id); if (c.b.nuova) { freno("pw:" + c.u.id, 8); const r = una("SELECT pw FROM utenti WHERE id=?", c.u.id); if (!(await Bun.password.verify(String(c.b.vecchia || ""), r.pw))) throw new Errore("La password attuale non è giusta."); const no = passwordOk(String(c.b.nuova), c.u.id); if (no) throw new Errore(no); fai("UPDATE utenti SET pw=? WHERE id=?", await Bun.password.hash(String(c.b.nuova)), c.u.id); for (const s of tutte("SELECT h FROM sessioni WHERE uid=? AND h<>?", c.u.id, sha(cookie(c.req)))) chiudi(s.h); } cambiato(); return { ok: true }; },
   "GET siri-dati": (c) => ({ indirizzo: `${M.origine()}/api/siri`, chiave: siriDi(c.u.id) }),
   "POST siri-nuova": (c) => { fai("UPDATE utenti SET siri=? WHERE id=?", nuovoId() + nuovoId(), c.u.id); return { indirizzo: `${M.origine()}/api/siri`, chiave: siriDi(c.u.id) }; },
   "GET push": () => ({ chiave: M.chiaviPush().pub }),
-  "POST push": (c) => { const s = c.b.sub; if (c.b.togli) { fai("DELETE FROM push WHERE endpoint=?", String(c.b.endpoint || "")); cambiato(); return { ok: true }; } if (!/^https:\/\//.test(s?.endpoint || "") || !s.keys?.p256dh || !s.keys?.auth) throw new Errore("Notifiche non valide."); fai("INSERT INTO push(endpoint,uid,p256dh,auth,creata) VALUES(?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET uid=excluded.uid,p256dh=excluded.p256dh,auth=excluded.auth", s.endpoint, c.u.id, s.keys.p256dh, s.keys.auth, Date.now()); cambiato(); return { ok: true }; },
+  "POST push": (c) => { const s = c.b.sub; if (c.b.togli) { fai("DELETE FROM push WHERE endpoint=?", String(c.b.endpoint || "")); cambiato(); return { ok: true }; } if (!/^https:\/\//.test(s?.endpoint || "") || !s.keys?.p256dh || !s.keys?.auth) throw new Errore("Notifiche non valide."); const h = sha(cookie(c.req)); if (una("SELECT 1 FROM push WHERE endpoint=? AND uid=? AND h=? AND auth=?", s.endpoint, c.u.id, h, s.keys.auth)) return { ok: true }; fai("INSERT INTO push(endpoint,uid,p256dh,auth,creata,h) VALUES(?,?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET uid=excluded.uid,p256dh=excluded.p256dh,auth=excluded.auth,h=excluded.h", s.endpoint, c.u.id, s.keys.p256dh, s.keys.auth, Date.now(), h); cambiato(); return { ok: true }; },
   "POST push-prova": async (c) => ({ inviate: await M.notifica("Dama Home", "Le notifiche funzionano. Ti avviso io se succede qualcosa.", { uid: c.u.id }) }),
   "GET copia": (c) => { capo(c); const o = { app: "Dama Home", versione: VERSIONE, quando: new Date().toISOString(), casa: casa(), stanze: tutte("SELECT * FROM stanze"), dispositivi: dispositivi(true).map(({ stato, comandi, ...d }) => d), scene: scene(), automazioni: regole(), voci: tutte("SELECT * FROM voci").map((v) => ({ ...v, dati: J(v.dati, {}) })), memoria: tutte("SELECT * FROM memoria"), eventi: tutte("SELECT * FROM eventi ORDER BY id DESC LIMIT 2000") }; return new Response(JSON.stringify(o, null, 1), { headers: { ...SIC, "Content-Type": "application/json", "Content-Disposition": `attachment; filename="dama-home-${giornoRoma()}.json"` } }); },
-  "POST esci": (c) => { fai("DELETE FROM sessioni WHERE h=?", sha(cookie(c.req))); return json({ ok: true }, 200, { "Set-Cookie": `${BISCOTTO}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax` }); },
+  "POST esci": (c) => { chiudi(sha(cookie(c.req))); return json({ ok: true }, 200, { "Set-Cookie": `${BISCOTTO}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax` }); },
 };
 const siriDi = (uid: string) => { let s = una("SELECT siri FROM utenti WHERE id=?", uid)?.siri; if (!s) { s = nuovoId() + nuovoId(); fai("UPDATE utenti SET siri=? WHERE id=?", s, uid); } return s as string; };
 function voce(d: any) { const o: any = {}; for (const k of ["nome", "note", "categoria", "chi", "telefono", "quantita", "luogo", "colore", "per"]) if (k in d) o[k] = String(d[k] ?? "").trim().slice(0, k === "note" ? 4000 : k === "nome" ? 400 : 80); if ("ora" in d) o.ora = /^([01]\d|2[0-3]):[0-5]\d$/.test(d.ora || "") ? d.ora : undefined; if ("fissata" in d) o.fissata = !!d.fissata; if ("data" in d) o.data = /^\d{4}-\d\d-\d\d$/.test(d.data || "") ? d.data : undefined; if ("importo" in d) o.importo = d.importo === "" || d.importo == null ? undefined : Math.round(Number(String(d.importo).replace(",", ".")) * 100) / 100 || undefined; if ("ogni" in d) o.ogni = ["", "giorno", "settimana", "2settimane", "mese", "2mesi", "3mesi", "6mesi", "anno"].includes(d.ogni) ? d.ogni || undefined : undefined; if ("gruppo" in d) { const g = String(d.gruppo || "").trim(), x = /(?:https?:\/\/)?(chat\.whatsapp\.com\/(?:invite\/)?[A-Za-z0-9_-]{10,60})/i.exec(g); if (g && !x) throw new Errore("Incolla il link d'invito del gruppo WhatsApp."); o.gruppo = x ? "https://" + x[1] : undefined; } if (Array.isArray(d.turni)) o.turni = d.turni.map(String).slice(0, 10); if ("pagata" in d) o.pagata = !!d.pagata; return o; }
@@ -176,12 +194,17 @@ async function api(req: Request, url: URL, ip: string): Promise<Response> {
   if (POST && req.headers.get("x-dama") !== "1") throw new Errore("Richiesta non valida.", 403);
   if (POST && (via === "carica" || via === "ascolta")) return file(req, via, chi(req));
   const b = POST ? await req.json().catch(() => ({})) : {};
+  if (via === "insieme" || via.startsWith("insieme/")) {
+    const io = chi(req); let r: any;
+    try { r = await I.rispondi("/api/" + via, req.method, b, io && { uid: io.id, h: sha(cookie(req)), capo: io.ruolo === "capo" }, ip); } catch (e: any) { throw e.stato ? new Errore(e.message, e.stato) : e; }
+    if (r) return json(r); throw new Errore("Percorso non disponibile.", 404);
+  }
   if (via === "inizio") return json({ primo: primo(), nome: casa().nome, versione: VERSIONE, build: BUILD, io: chi(req) });
   if (POST && via === "entra") {
     const l = String(b.login || "").trim().toLowerCase(); freno("ip:" + ip, 40); freno("in:" + l, 10);
     const r = una("SELECT * FROM utenti WHERE login=? AND attivo=1", l), ok = await Bun.password.verify(String(b.password || ""), r?.pw || FINTA).catch(() => false);
     if (!r || !ok) throw new Errore("Nome utente o password non corretti.", 401);
-    azzera("in:" + l); return json({ io: pubblico(r) }, 200, { "Set-Cookie": entra(r.id, req) });
+    azzera("in:" + l); return json({ io: pubblico(r) }, 200, { "Set-Cookie": entra(r.id, req, b.tel) });
   }
   if (POST && via === "iscriviti") {
     freno("isc:" + ip, 15); freno("isc*", 200);
@@ -190,10 +213,11 @@ async function api(req: Request, url: URL, ip: string): Promise<Response> {
     let ruolo = "";
     if (primo()) { const h = env.CODICE_CASA_HASH || (SU_RAILWAY ? "" : sha("PROVA")); if (!h || sha(k) !== h) throw new Errore("Il codice di attivazione non è giusto.", 401); ruolo = "capo"; }
     else { if (quantePersone() >= MAX_PERSONE) throw new Errore(`In questa famiglia ci sono già ${MAX_PERSONE} persone.`, 409); const i = una("SELECT * FROM inviti WHERE h=? AND scade>?", sha(k), Date.now()); if (!i) throw new Errore("Questo codice di invito non è valido o è scaduto.", 401); ruolo = i.ruolo; }
+    const no = passwordOk(pw, "", nome, login); if (no) throw new Errore(no);
     if (una("SELECT 1 FROM utenti WHERE login=?", login)) throw new Errore("Questo nome utente è già usato: scegline un altro.");
     const pwh = await Bun.password.hash(pw), id = nuovoId();
     db.transaction(() => { fai("INSERT INTO utenti(id,login,nome,pw,ruolo,creato,visto,colore) VALUES(?,?,?,?,?,?,?,?)", id, login, nome, pwh, ruolo, Date.now(), Date.now(), COLORI[una<{ n: number }>("SELECT COUNT(*) n FROM utenti")!.n % COLORI.length]); fai("DELETE FROM inviti WHERE h=?", sha(k)); })();
-    evento("casa", `${nome} ora fa parte di Dama Home`); return json({ io: pubblico(una("SELECT * FROM utenti WHERE id=?", id)) }, 200, { "Set-Cookie": entra(id, req) });
+    evento("casa", `${nome} ora fa parte di Dama Home`); return json({ io: pubblico(una("SELECT * FROM utenti WHERE id=?", id)) }, 200, { "Set-Cookie": entra(id, req, b.tel) });
   }
   const u = chi(req); if (!u) throw new Errore("Accedi di nuovo.", 401);
   if (via.startsWith("media/")) { const f = via.slice(6); if (!/^[a-f0-9]{32}\.(jpg|png|webp)$/.test(f) || !existsSync(join(MEDIA, f)) || (u.ruolo === "ospite" && una("SELECT 1 FROM messaggi WHERE foto=?", f))) return new Response("Non c'è", { status: 404, headers: SIC }); return new Response(Bun.file(join(MEDIA, f)), { headers: { ...SIC, "Cache-Control": "private, max-age=31536000, immutable" } }); }
@@ -239,10 +263,10 @@ async function alexaVia(req: Request, url: URL, ip: string): Promise<Response> {
     let err = "";
     if (req.method === "POST") {
       freno("ax:" + ip, 12); const f = new URLSearchParams(await req.text()), r = una("SELECT * FROM utenti WHERE login=? AND attivo=1 AND ruolo<>'ospite'", (f.get("login") || "").trim().toLowerCase());
-      if (r && (await Bun.password.verify(f.get("password") || "", r.pw).catch(() => false))) { const c = nuovoId() + nuovoId(); fai("INSERT INTO alexa(h,tipo,uid,scade,dati) VALUES(?,'codice',?,?,?)", sha(c), r.id, Date.now() + 5 * MIN, q.get("redirect_uri")); return new Response(null, { status: 302, headers: { ...SIC, Location: `${q.get("redirect_uri")}${q.get("redirect_uri")!.includes("?") ? "&" : "?"}${new URLSearchParams({ state: q.get("state") || "", code: c })}` } }); }
+      if (r && (await Bun.password.verify(f.get("password") || "", r.pw).catch(() => false))) { const c = nuovoId() + nuovoId(); fai("INSERT INTO alexa(h,tipo,uid,scade,dati) VALUES(?,'codice',?,?,?)", sha(c), r.id, Date.now() + 5 * MIN, q.get("redirect_uri")); return new Response(null, { status: 302, headers: { ...SIC, "Cross-Origin-Opener-Policy": "unsafe-none", Location: `${q.get("redirect_uri")}${q.get("redirect_uri")!.includes("?") ? "&" : "?"}${new URLSearchParams({ state: q.get("state") || "", code: c })}` } }); }
       err = "<p class='errore'>Nome utente o password non corretti.</p>";
     }
-    return new Response(`<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Collega Alexa</title><link rel="stylesheet" href="/css/app.css?v=${BUILD}"><body class="foglio"><form class="foglio-in" method="post"><img src="/img/logo.svg" alt="" width="84" height="84"><h1>Collega Alexa</h1><p>Entra con il tuo accesso di Dama Home. Alexa potrà comandare i dispositivi e le scene.</p>${err}<label class="campo">Nome utente<input name="login" autocapitalize="none" autocomplete="username" required></label><label class="campo">Password<input name="password" type="password" autocomplete="current-password" required></label><button class="bot pieno">Permetti ad Alexa</button></form></body></html>`, { headers: { ...SIC, "Content-Security-Policy": SIC["Content-Security-Policy"].replace("form-action 'self'", "form-action 'self' https://layla.amazon.com https://pitangui.amazon.com https://alexa.amazon.co.jp"), "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+    return new Response(`<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Collega Alexa</title><link rel="stylesheet" href="/css/app.css?v=${BUILD}"><body class="foglio"><form class="foglio-in" method="post"><img src="/img/logo.svg" alt="" width="84" height="84"><h1>Collega Alexa</h1><p>Entra con il tuo accesso di Dama Home. Alexa potrà comandare i dispositivi e le scene.</p>${err}<label class="campo">Nome utente<input name="login" autocapitalize="none" autocomplete="username" required></label><label class="campo">Password<input name="password" type="password" autocomplete="current-password" required></label><button class="bot pieno">Permetti ad Alexa</button></form></body></html>`, { headers: { ...SIC, "Cross-Origin-Opener-Policy": "unsafe-none", "Content-Security-Policy": SIC["Content-Security-Policy"].replace("form-action 'self'", "form-action 'self' https://layla.amazon.com https://pitangui.amazon.com https://alexa.amazon.co.jp"), "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
   }
   if (url.pathname === "/alexa/token" && req.method === "POST") {
     freno("at:" + ip, 60); const f = new URLSearchParams(await req.text()), s = skill(), ba = Buffer.from((req.headers.get("authorization") || "").replace(/^Basic /i, ""), "base64").toString().split(":"), id = f.get("client_id") || ba[0], se = f.get("client_secret") || ba[1];
