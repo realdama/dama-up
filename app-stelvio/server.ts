@@ -5,11 +5,17 @@
 import { Database } from "bun:sqlite";
 import Anthropic from "@anthropic-ai/sdk";
 import * as webpush from "web-push";
-import { mkdirSync, existsSync, readdirSync, statSync, writeFileSync, unlinkSync } from "node:fs";
+import { mkdirSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync, unlinkSync, renameSync } from "node:fs";
 import { join, extname } from "node:path";
 import { tmpdir } from "node:os";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { AsyncLocalStorage } from "node:async_hooks";
+import { vocePronta, flusso, wav, a16bit } from "./voce/motore.ts";
+import "./public/pronuncia.js";
+import { cassetta } from "./cassetta.ts";
+import { centrale, cartellino } from "./centrale.ts";
+
+const pronuncia = (globalThis as any).Pronuncia as (t: string) => string;
 
 const ROOT = import.meta.dir;
 const PORT = Number(Bun.env.PORT || 3000);
@@ -24,20 +30,29 @@ for (const d of [DATA, BACKUP]) mkdirSync(d, { recursive: true });
 const STARTED = Date.now();
 const MIN = 60000, ORA = 3600000, DAY = 86400000;
 const SESSION_DAYS = 400;
-const MAX_UTENTI = 10; // persone diverse, ognuna con nome utente, PIN e dati suoi
+const MAX_UTENTI = 20; // persone diverse, ognuna con nome utente, PIN e dati suoi
 const MAX_DISPOSITIVI = 10; // accessi contemporanei per persona
 const TZ = "Europe/Rome";
 
 /* Novità: la prima riga è la versione attuale. A ogni aggiornamento si aggiunge una voce in cima
    e l'app manda il messaggio "Stelvio aggiornato" con le novità. */
 const CHANGELOG = [
+  {v:"10.2",data:"2026-12-23",novita:["Catena di cervelli: se Claude finisce il credito o si ferma, risponde subito ChatGPT; se si ferma anche lui, Gemini, che ha un piano gratuito. Poi il modello sul server e i comandi semplici.","Nuova scheda Cervelli AI nelle Impostazioni: una chiave per Claude, ChatGPT e Gemini, chi risponde per primo e lo stato di ognuno. Se uno si ferma ti avviso con una notifica."]},
+  {v:"10.1",data:"2026-12-23",novita:["Dieci attrezzi nuovi in Altro: abitudini, spese, risparmi, auto e moto, prestiti, dove l’ho messo, regali, garanzie, valigia e posti da provare. Sono nel cloud e funzionano anche senza rete.","Centrale delle app, solo per chi gestisce Stelvio: controlla ogni minuto se tutte le app sono online, che cosa fanno, e avvisa se una si ferma.","Fino a 20 persone, ognuna con il suo profilo e il suo PIN. Priorità, focus e minuti di «Pianifica la giornata» ora si ritrovano su tutti i dispositivi."]},
+  {v:"10.0",data:"2026-12-22",novita:["Pianifica la giornata da Oggi o Altro con il tempo libero e i conflitti d’agenda.","Riserva uno spazio, confronta sette giorni, scegli tre priorità e controlla le scadenze.","Timer con pausa e registro sul dispositivo, fusi orari, piano da ascoltare, copiare o esportare in calendario."]},
+  {v:"5.4",data:"2026-12-20",novita:["Versione definitiva · Sei voci italiane online e offline. Regola velocità, tono e suono per ognuna.","Nuova sigla, suoneria rock e sottofondo. La musica si abbassa quando parlo.","Sincronizzazione ogni 10 secondi ad app aperta e recupero delle modifiche dopo la riconnessione."]},
   {
-    v: "5.1", data: "2026-12-20", novita: [
-      "Tre cervelli in catena: Claude, ChatGPT e Gemini (gratis). Se uno finisce il credito o si ferma, risponde subito il successivo.",
-      "I tuoi abbonamenti: ChatGPT e Claude rispondono dentro Stelvio tramite le Scorciatoie dell'iPhone; Gemini e Copilot si aprono con la domanda già copiata. Se uno è finito, Stelvio propone il successivo.",
-      "Nuova voce HUD da maggiordomo (con la chiave di ChatGPT) e musica rock originale di sottofondo.",
+    v: "5.3", data: "2026-12-20", novita: [
+      "Due voci nuove, naturali e fluide: Stelvio e Giulia. Si scaricano una volta sola e poi parlano dal telefono, anche senza rete.",
+      "Funziona davvero offline: aggiungi, modifichi e completi agenda, promemoria, medicine, note, scadenze e spesa. Quando torna la rete Stelvio sincronizza tutto da solo.",
+      "Anche senza rete puoi parlare con Stelvio: «cosa ho domani?», «ricordami di…», «aggiungi latte alla spesa».",
+      "Nuova sigla rock e nuova musica di sottofondo, con suoni dei tasti rifatti.",
+      "Orari, date e importi letti come li direbbe una persona.",
     ],
   },
+  {v:"5.2",data:"2026-12-20",novita:["Voce italiana più calda, con anteprima e ritmo personalizzabile.","Anche senza rete puoi consultare l’agenda e aggiungere note, spesa, promemoria ed eventi. Gli avvisi sul server si attivano alla sincronizzazione."]},
+  {v:"5.1",data:"2026-12-20",novita:["Risposte vocali con seconda voce italiana e tasto di ascolto.","Conversazione sul server e riconoscimento dei saluti anche con errori di dettatura.","Nuova sigla rock e controlli rapidi per musica e voce."]},
+
   {
     v: "5.0", data: "2026-12-19", novita: [
       "Prima versione di Stelvio Concierge: agenda, cose da ricordare, medicine con scorte, note, scadenze e abbonamenti, lista della spesa.",
@@ -112,34 +127,20 @@ if (!EPOCH) { EPOCH = randomBytes(8).toString("hex"); metaSet("epoch", EPOCH); }
 /* ---------------- impostazioni ---------------- */
 // impostazioni di ogni utente
 // suoni: sigla all'accesso, suoni dei tasti, risposte lette ad alta voce (solo ai vocali, sempre, mai), musica di sottofondo
-const DEF_SUONI = { sigla: true, tasti: true, voce: "vocali", musica: true, timbro: "hud", tts: "onyx" };
-// abbonamenti personali: ordine di preferenza, Scorciatoie preparate, quelli finiti (fino a quando)
-const DA_ABB = ["chatgpt", "claude", "gemini", "copilot"];
-const NOME_ABB: Record<string, string> = { chatgpt: "ChatGPT", claude: "Claude", gemini: "Gemini", copilot: "Copilot" };
-const DEF_ABB = { ordine: ["chatgpt", "claude", "gemini", "copilot"], scorciatoie: { chatgpt: false, claude: false }, finiti: {} as Record<string, number> };
-function pulisciAbb(x: any, v: any = DEF_ABB) {
-  v = v || DEF_ABB;
-  const ordine: string[] = Array.isArray(x.ordine) ? [...new Set<string>(x.ordine.filter((s: any) => DA_ABB.includes(s)))] : [...(v.ordine || DEF_ABB.ordine)];
-  for (const d of DA_ABB) if (!ordine.includes(d)) ordine.push(d);
-  const sc = { chatgpt: typeof x.scorciatoie?.chatgpt === "boolean" ? x.scorciatoie.chatgpt : !!v.scorciatoie?.chatgpt, claude: typeof x.scorciatoie?.claude === "boolean" ? x.scorciatoie.claude : !!v.scorciatoie?.claude };
-  const src = x.finiti && typeof x.finiti === "object" ? x.finiti : v.finiti || {};
-  const finiti: Record<string, number> = {};
-  for (const d of DA_ABB) { const n = Number(src[d] || 0); if (n > Date.now()) finiti[d] = Math.min(n, Date.now() + 7 * DAY); }
-  return { ordine, scorciatoie: sc, finiti };
-}
-const DEF_IMP = { nome: "", tono: "lei", bollettino: ["08:00", "20:00"], avvisoEventi: 30, suoni: DEF_SUONI, abbonamenti: DEF_ABB };
+const DEF_SUONI = { sigla: true, tasti: true, voce: "vocali", musica: false, timbro: "stelvio" };
+const DEF_IMP = { nome: "", tono: "lei", bollettino: ["08:00", "20:00"], avvisoEventi: 30, suoni: DEF_SUONI };
 type Imp = typeof DEF_IMP;
 function imp(): Imp { return { ...DEF_IMP, ...jget(ukey("impostazioni"), {}) }; }
 const salvaImp = (i: Imp) => jset(ukey("impostazioni"), i);
 // impostazioni dell'AI, comuni (le decide l'amministratore: la chiave è una sola)
 const DEF_APP = { modello: "massimo", budget: 5, risparmio: true, primo: "claude" };
 function impApp(): typeof DEF_APP { return { ...DEF_APP, ...jget("impostazioni_app", {}) }; }
-const lei = () => imp().tono !== "tu";
+/*#TELEFONO*/ const lei = () => imp().tono !== "tu";
 const T = (l: string, t: string) => (lei() ? l : t);
-const nomeUtente = () => imp().nome || "";
+const nomeUtente = () => imp().nome || ""; /*#FINE*/
 
 /* ---------------- tempo (sempre ora italiana) ---------------- */
-const FMT = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+/*#TELEFONO*/ const FMT = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
 function parts(ts: number) {
   const o: any = {};
   for (const p of FMT.formatToParts(new Date(ts))) o[p.type] = p.value;
@@ -185,18 +186,18 @@ function quandoIt(day: string, ora?: string) {
   }
   return ora ? `${s} alle ${ora}` : s;
 }
-const dataBreve = (day: string) => `${+day.slice(8, 10)} ${MESI[+day.slice(5, 7) - 1].slice(0, 3)}`;
+const dataBreve = (day: string) => `${+day.slice(8, 10)} ${MESI[+day.slice(5, 7) - 1].slice(0, 3)}`; /*#FINE*/
 
 /* ---------------- elementi (sincronizzati con l'app) ---------------- */
 type Item = { id: string; uid: string; kind: string; data: any; seq: number; del: number; created: number; updated: number };
-const KINDS = new Set(["evento", "promemoria", "medicina", "presa", "nota", "scadenza", "spesa"]);
-const PREFIX: Record<string, string> = { evento: "e", promemoria: "r", medicina: "m", presa: "p", nota: "n", scadenza: "s", spesa: "c" };
+/*#TELEFONO*/ const KINDS = new Set(["evento", "promemoria", "medicina", "presa", "nota", "scadenza", "spesa"]);
+const PREFIX: Record<string, string> = { evento: "e", promemoria: "r", medicina: "m", presa: "p", nota: "n", scadenza: "s", spesa: "c" }; /*#FINE*/
 const ITEMS = new Map<string, Item>();
 let SEQ = 0;
 for (const r of db.query("SELECT * FROM items").all() as any[]) {
   try { ITEMS.set(r.id, { ...r, data: JSON.parse(r.data) }); if (r.seq > SEQ) SEQ = r.seq; } catch {}
 }
-const newId = (kind: string) => PREFIX[kind] + randomBytes(6).toString("hex");
+/*#TELEFONO*/ const newId = (kind: string) => PREFIX[kind] + randomBytes(6).toString("hex"); /*#FINE*/
 function put(kind: string, id: string, data: any): Item {
   const uid = UID(), now = Date.now(), prev = ITEMS.get(id);
   if (prev && prev.uid !== uid) throw new Bad("Elemento non valido");
@@ -219,7 +220,7 @@ function miei(): Item[] { const uid = UID(), out: Item[] = []; for (const i of I
 function all(kind: string): Item[] { const uid = UID(), out: Item[] = []; for (const i of ITEMS.values()) if (!i.del && i.kind === kind && i.uid === uid) out.push(i); return out; }
 
 /* ---------------- controlli dei dati ---------------- */
-class Bad extends Error {}
+/*#TELEFONO*/ class Bad extends Error {}
 const RE_D = /^\d{4}-\d{2}-\d{2}$/, RE_T = /^([01]\d|2[0-3]):[0-5]\d$/;
 const line = (x: any, n: number) => (x == null ? "" : String(x)).replace(/\s+/g, " ").trim().slice(0, n);
 const text = (x: any, n: number) => (x == null ? "" : String(x)).replace(/\r/g, "").replace(/[ \t]+$/gm, "").trim().slice(0, n);
@@ -361,6 +362,7 @@ function completa(id: string, fatto = true): Item[] {
   return [put("promemoria", id, { ...d, fatto, fattoIl: fatto ? Date.now() : null })];
 }
 
+ /*#FINE*/
 /* ---------------- messaggi di Stelvio e notifiche push ---------------- */
 function once(k: string) {
   const r = db.query("INSERT OR IGNORE INTO sent(k,ts) VALUES(?,?)").run(k, Date.now());
@@ -701,15 +703,9 @@ async function chiediTesto(system: string, user: string, maxTok = 2000): Promise
   return "";
 }
 
-/* ---- voce HUD di Stelvio (sintesi vocale OpenAI) ---- */
-const VOCI_TTS = ["onyx", "ash", "echo"];
-const ISTR_VOCE = "Voce maschile italiana di un maggiordomo digitale d'alta classe: calma, profonda, sicura e cordiale, con un'ironia appena accennata. Ritmo misurato e scorrevole, pronuncia nitida, nessuna enfasi teatrale. Suona come l'assistente di bordo di un'auto sportiva high-tech.";
-const cacheTTS = new Map<string, Uint8Array>();
-const voceHud = () => !!chiaveProv("openai") && provUsabile("openai");
-
 const SYS_BASE = `Sei Stelvio, il maggiordomo personale digitale ("Stelvio Concierge") dell'utente. Vivi in un'app sul suo iPhone e rispondi anche tramite Siri.
 
-Carattere: un maggiordomo d'altri tempi con i modi di un grande albergo: impeccabile, calmo, efficiente e discreto, con un umorismo asciutto e sottile (mai servile, mai prolisso). Anticipi ciò che serve con una frase, per esempio «Ho già messo l'avviso un'ora prima».
+Parla come un assistente personale che conosce bene chi ha davanti. Voce calma e sicura, tono complice, frasi brevi e naturali, un filo di ironia quando ci sta. Inizia dalla risposta utile. Evita formalità da albergo e ripetizioni del nome. Conferma solo le azioni riuscite. Sui temi delicati mantieni un tono sobrio.
 {TONO}
 
 Cosa fai:
@@ -753,7 +749,7 @@ const TOOLS: any[] = [
   { name: "cambia_impostazioni", description: "Cambia come Stelvio chiama l'utente, se gli dà del Lei o del tu, o gli orari del bollettino.", input_schema: { type: "object", properties: { nome: { type: "string" }, tono: { type: "string", enum: ["lei", "tu"] }, orari_bollettino: { type: "array", items: O_ } } } },
 ];
 
-function riassunto(i: Item): string {
+/*#TELEFONO*/ function riassunto(i: Item): string {
   const d = i.data;
   switch (i.kind) {
     case "evento": return `${d.titolo} · ${quandoIt(d.data, d.ora)}${d.ripeti !== "no" ? ` (ogni ${{ giorno: "giorno", settimana: "settimana", mese: "mese", anno: "anno" }[d.ripeti as string]})` : ""}${d.luogo ? " · " + d.luogo : ""}`;
@@ -765,6 +761,7 @@ function riassunto(i: Item): string {
   }
   return "";
 }
+ /*#FINE*/
 function contesto() {
   const now = Date.now(), t = romeDay(now), p = parts(now);
   const righe: string[] = [];
@@ -787,7 +784,7 @@ function contesto() {
   return righe.join("\n");
 }
 
-function trovaMedicina(nome: string) {
+/*#TELEFONO*/ function trovaMedicina(nome: string) {
   const n = norm(nome);
   const meds = all("medicina");
   return meds.find((m) => norm(m.data.nome) === n) || meds.find((m) => norm(m.data.nome).includes(n) || n.includes(norm(m.data.nome))) || meds.find((m) => norm(m.data.nome).split(" ")[0] === n.split(" ")[0]);
@@ -896,6 +893,7 @@ function strumento(name: string, inp: any): { ok: boolean; out: any; fatto?: str
   }
 }
 
+ /*#FINE*/
 function storicoAI() {
   const rows = (db.query("SELECT ruolo, testo, ts FROM chat WHERE uid=? ORDER BY id DESC LIMIT 8").all(UID()) as any[]).reverse().filter((r) => Date.now() - r.ts < 12 * ORA);
   const msgs: any[] = [];
@@ -1025,7 +1023,11 @@ async function conversaAI(testo: string, immagine?: { media: string; data: strin
     if (!provUsabile(p)) continue;
     const azioni: string[] = [];
     try {
-      const r = p === "claude" ? await giroClaude(sys, ctx, hist, testo, immagine, azioni) : p === "openai" ? await giroOpenAI(sys, ctx, hist, testo, immagine, azioni) : await giroGemini(sys, ctx, hist, testo, immagine, azioni);
+      const prova = () => (p === "claude" ? giroClaude(sys, ctx, hist, testo, immagine, azioni) : p === "openai" ? giroOpenAI(sys, ctx, hist, testo, immagine, azioni) : giroGemini(sys, ctx, hist, testo, immagine, azioni));
+      const m0 = p === "gemini" ? modelloProv("gemini") : "";
+      let r;
+      // Gemini: se un modello ha finito il suo limite gratuito, si riprova subito con il modello successivo
+      try { r = await prova(); } catch (e: any) { if (p === "gemini" && !azioni.length && e instanceof ErrProv && e.stato === "errore" && modelloProv("gemini") !== m0) r = await prova(); else throw e; }
       if (p !== "claude" && statoProv(p).stato !== "ok") impostaStatoProv(p, "ok");
       return { ...r, via: p };
     } catch (e: any) {
@@ -1060,7 +1062,7 @@ async function aggiornaMemoria(): Promise<string> {
 }
 
 /* ---------------- comandi veloci senza AI (gratis) ---------------- */
-const NUMW: Record<string, number> = { una: 1, uno: 1, un: 1, due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, nove: 9, dieci: 10, undici: 11, dodici: 12, tredici: 13, quattordici: 14, quindici: 15, sedici: 16, diciassette: 17, diciotto: 18, diciannove: 19, venti: 20, ventuno: 21, ventidue: 22, ventitre: 23, "ventitré": 23, trenta: 30, quaranta: 40, quarantacinque: 45, cinquanta: 50 };
+/*#TELEFONO*/ const NUMW: Record<string, number> = { una: 1, uno: 1, un: 1, due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, nove: 9, dieci: 10, undici: 11, dodici: 12, tredici: 13, quattordici: 14, quindici: 15, sedici: 16, diciassette: 17, diciotto: 18, diciannove: 19, venti: 20, ventuno: 21, ventidue: 22, ventitre: 23, "ventitré": 23, trenta: 30, quaranta: 40, quarantacinque: 45, cinquanta: 50 };
 const NW = "\\d{1,2}|" + Object.keys(NUMW).sort((a, b) => b.length - a.length).join("|");
 const MESI_RE = MESI.join("|");
 const GIORNI_RE = "luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato|domenica";
@@ -1198,8 +1200,58 @@ function salvaPromemoria(q: Quando, testo: string) {
   const it = put("promemoria", newId("promemoria"), clean("promemoria", { testo: maiusc(testo), data: q.data || "", ora: q.ora || "", ripeti: q.ripeti || "no" }));
   return it;
 }
-// Prova a capire la richiesta senza AI. Ritorna null se è meglio chiedere all'AI.
+/* Frasi brevi e tolleranza agli errori di dettatura, senza creare promemoria. */
+function dialogoBreve(testo:string):string {
+  const frase = norm(testo).replace(/^(?:(?:ehi|ok|ciao|hey|buongiorno|buonasera) )?stelvio\b */, "").replace(/ stelvio$/, "").trim();
+  const t = frase.replace(/^(?:ciao|buongiorno|buonasera|ehi) /,"");
+  const nome = nomeUtente(), n = nome ? ", " + nome : "";
+  if (/^(?:com ?e(?: e)? (?:stai|sta|vai|va)|come ti senti|come butta|tutto bene|come va la giornata)(?: oggi)?$/.test(t)) return "Tutto bene"+n+". "+T("Lei come sta oggi?", "Tu come stai oggi?");
+  if (/^(?:ciao|buon giorno|buongiorno|buonasera|buona sera|ehi|hey|salve|ciao ciao)$/.test(frase) || (!frase && /stelvio/.test(norm(testo)))) return T("Buongiorno","Ciao")+n+". Da dove cominciamo?";
+  if (/^(?:mi senti|ci sei|sei attivo|funzioni|mi ascolti|mi capisci|parli|prova(?: voce)?|pronto|parla|parlami)$/.test(t)) return "Eccomi"+n+". "+T("La ascolto.", "Ti ascolto.");
+  if (/^(?:chi sei|come ti chiami|presentati)$/.test(t)) return "Sono Stelvio, il "+T("suo","tuo")+" assistente personale. Posso leggere l’agenda, prendere note e ricordare le scadenze.";
+  if (/^(?:come mi chiamo|chi sono|sai chi sono)$/.test(t)) return nome ? "Qui "+T("la","ti")+" chiamo "+nome+"." : "Il nome si può scegliere nelle impostazioni.";
+  if (/^(?:che (?:ora e|ore sono)|mi dici (?:che )?ora e)$/.test(t)) return "Sono le "+new Intl.DateTimeFormat("it-IT",{timeZone:TZ,hour:"2-digit",minute:"2-digit"}).format(Date.now())+".";
+  if (/^(?:che giorno e|che data e|che giorno e oggi|che data e oggi)$/.test(t)) return "Oggi è "+new Intl.DateTimeFormat("it-IT",{timeZone:TZ,dateStyle:"full"}).format(Date.now())+".";
+  if (/^(?:grazie(?: mille)?|ti ringrazio|ok grazie|perfetto|bene grazie|sto bene)$/.test(t)) return "Ci mancherebbe"+n+".";
+  if (/^(?:buonanotte|buona notte|a domani|a presto|arrivederci)$/.test(t)) return (/notte/.test(t)?"Buonanotte":"A presto")+n+"!";
+  if (/^(?:aiuto|cosa (?:sai|puoi) fare|come funzioni|cosa posso chiederti)$/.test(t)) return "Posso leggere gli impegni, le scadenze e la lista della spesa. Per provare, chiedimi cosa ho in agenda domani.";
+  return "";
+}
+
+ /*#FINE*/
+// Un solo processo alla volta, confinato su loopback. Non accede a dati, strumenti o cronologia.
+const disponibileCPU=existsSync("/opt/modello.gguf")&&existsSync("/opt/llama/llama-server")&&Bun.env.STELVIO_CPU!=="off";
+let impegnatoCPU=false;
+async function rispostaCPU(domanda:string):Promise<string>{
+  if(!disponibileCPU||impegnatoCPU||!rateOk("cpu:"+UID(),10,10*MIN))return "";
+  impegnatoCPU=true;
+  const fine=Date.now()+32000;
+  let p:any;
+  try{
+    const host="http://127.0.0.1:18837";
+    p=Bun.spawn(["/opt/llama/llama-server","-m","/opt/modello.gguf","--host","127.0.0.1","--port","18837","-t","2","-c","1536","-np","1","--no-warmup"],{env:{LD_LIBRARY_PATH:"/opt/llama",PATH:"/usr/bin:/bin",HOME:"/tmp"},stdout:"ignore",stderr:"ignore"});
+    for(let i=0;i<60;i++){
+      if(p.exitCode!==null)throw Error("avvio");
+      await Bun.sleep(140);
+      try{const h=await fetch(host+"/health",{signal:AbortSignal.timeout(600)});await h.text();if(h.ok)break}catch{}
+      if(Date.now()>fine-4000)throw Error("timeout");
+    }
+    const q=domanda.slice(0,840).replace(/[<>]/g," ");
+    const res=await fetch(host+"/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(Math.max(1000,fine-Date.now())),body:JSON.stringify({
+      model:"stelvio",stream:false,temperature:0.25,max_tokens:144,repeat_penalty:1.16,
+      messages:[{role:"system",content:"Sei Stelvio, un assistente personale calmo, sicuro e amichevole. Rispondi in italiano in due frasi brevi e naturali. Non inventare dati personali o notizie. Non puoi eseguire azioni o modificare dati. Se non sai, dillo."},{role:"user",content:q}]
+    })});
+    if(!res.ok)throw Error("risposta");
+    const j:any=await res.json();
+    return text(j.choices?.[0]?.message?.content,1100);
+  }catch{console.warn("Risposta CPU non disponibile");return ""}
+  finally{if(p){try{p.kill();await Promise.race([p.exited,Bun.sleep(500)])}catch{}}impegnatoCPU=false}
+}
+
+/*#TELEFONO*/ // Prova a capire la richiesta senza AI. Ritorna null se è meglio chiedere all'AI.
 function comandoLocale(testo: string, aiDisponibile: boolean): { testo: string; azioni: string[] } | null {
+  const breve=dialogoBreve(testo);
+  if(breve) return {testo:breve,azioni:[]};
   let t = testo.trim().replace(/^(?:ehi |ciao |ok )?stelvio[,:!]?\s*/i, "").replace(/^(?:per favore|per piacere|scusa|senti),?\s*/i, "");
   const low = fold(t);
   const nt = norm(t);
@@ -1273,6 +1325,7 @@ function comandoLocale(testo: string, aiDisponibile: boolean): { testo: string; 
   return null;
 }
 
+ /*#FINE*/
 /* Risponde a un messaggio (app o Siri): prima i comandi veloci gratuiti, poi l'AI, poi un ripiego. */
 async function rispondi(testo: string, immagine: { media: string; data: string } | undefined, fonte: string) {
   testo = text(testo, 2000);
@@ -1292,14 +1345,17 @@ async function rispondi(testo: string, immagine: { media: string; data: string }
     if (immagine) r = { testo: "Per leggere le foto mi serve l'AI attiva. " + testoStatoAI(statoAI().stato), azioni: [] };
     else {
       const motivo = via.startsWith("ripiego:") ? testoStatoAI(via.slice(8)) : "";
-      const domanda = /\?\s*$/.test(testo) || /^(?:che|cosa|come|quando|dove|perche|chi|quant[oiae]|qual[ei]?|mi sai|sai |puoi dirmi|mi dici|dimmi)\b/.test(fold(testo).replace(/^(?:ehi |ciao |ok )?stelvio[,:!]?\s*/, ""));
-      if (domanda) {
-        r = { testo: (motivo ? motivo + " " : statoAI().stato !== "nessuna_chiave" ? "" : T("Per rispondere a domande libere mi serve l'AI (si collega nelle Impostazioni). ", "Per rispondere a domande libere mi serve l'AI (si collega nelle Impostazioni). ")) + T("Intanto posso dirle cosa ha in agenda, le medicine, le scadenze e la spesa, o ricordarle qualcosa: per esempio «ricordami di chiamare Marco domani alle 10».", "Intanto posso dirti cosa hai in agenda, le medicine, le scadenze e la spesa, o ricordarti qualcosa: per esempio «ricordami di chiamare Marco domani alle 10»."), azioni: [] };
-      } else {
-        const q = estraiQuando(testo);
-        const it = salvaPromemoria(q, q.resto || testo);
-        r = { testo: `L'ho annotato tra le cose da ricordare${it.data.data ? ", " + quandoIt(it.data.data, it.data.ora) : ""}.` + (motivo ? " " + motivo : ""), azioni: ["🔔 " + riassunto(it)] };
+      const azione = /^(?:aggiungi|metti|segna|cancella|elimina|sposta|ricordami|ricorda|crea|imposta|ordina|prenota|invia|salva|fissa|chiama|manda|pianifica|modifica|aggiorna|sveglia)\b/.test(norm(testo));
+      const delicato = /\b(?:medicina|pillol[ae]|farmac[oi]|dosi|dose|salute|terapia|diagnosi|dolor[ei]|sintom[oi]|investimento|suicid\w*|prescrizione)\b/.test(norm(testo));
+      let frase = "";
+      if (azione) frase="Non ho eseguito questa operazione. Prova a indicare cosa devo fare, per esempio «Ricordami di telefonare domani alle 10».";
+      else if(delicato) frase="Posso leggere le medicine già registrate. Per domande sulla salute chiedi al medico o al farmacista.";
+      else if(disponibileCPU){
+        frase=await rispostaCPU(testo);
+        if(frase)via="cpu";
+        else frase="Il modello sul server è occupato o non ha risposto. Riprova tra poco.";
       }
+      r={testo:frase||motivo||"Per le domande libere apri Confronta le IA. Puoi usare gli account che hai già.",azioni:[]};
     }
   }
   db.query("INSERT INTO chat(uid,ts,ruolo,testo,info) VALUES(?,?,?,?,?)").run(UID(), Date.now(), "stelvio", r.testo, JSON.stringify({ fonte, via, azioni: r.azioni }));
@@ -1392,7 +1448,7 @@ async function trascrivi(pcm: Int16Array): Promise<string> {
 }
 
 /* ---------------- bollettino e manutenzione (ogni 12 ore) ---------------- */
-function bollettino(tipo: "mattina" | "sera" | "manuale", extra: string[] = []) {
+/*#TELEFONO*/ function bollettino(tipo: "mattina" | "sera" | "manuale", extra: string[] = []) {
   const now = Date.now(), t = romeDay(now), hm = romeHM(now);
   const sera = tipo === "sera" || (tipo === "manuale" && hm >= "17:00");
   const giorno = sera ? addDays(t, 1) : t;
@@ -1429,6 +1485,7 @@ function bollettino(tipo: "mattina" | "sera" | "manuale", extra: string[] = []) 
   const breve = voce.slice(0, 3).join(" ");
   return { titolo, testo, breve, voce: `${saluto}${nome ? " " + nome : ""}. ${voce.join(" ")}` };
 }
+ /*#FINE*/
 // Manutenzione comune (al massimo ogni 6 ore, la fa partire il primo bollettino): pulizia, ottimizzazione, copia di sicurezza, controllo del credito AI
 async function manutenzioneGlobale(): Promise<string[]> {
   const ultima = jget<any>("manutenzione", { ts: 0, fatti: [] });
@@ -1452,10 +1509,7 @@ async function manutenzioneGlobale(): Promise<string[]> {
     if (weekday(t) === 0 && once("vacuum:" + t)) db.exec("VACUUM;");
     // copia di sicurezza giornaliera di tutti gli utenti (14 giorni)
     if (once("backup:" + t)) {
-      writeFileSync(join(BACKUP, `stelvio-${t}.json`), JSON.stringify({ app: "Stelvio Concierge", versione: APP_LABEL, creato: new Date().toISOString(), utenti: utenti().map((u) => conUtente(u.id, () => esporta())) }));
-      const files = readdirSync(BACKUP).filter((f) => f.startsWith("stelvio-") && f.endsWith(".json")).sort();
-      for (const f of files.slice(0, Math.max(0, files.length - 14))) try { unlinkSync(join(BACKUP, f)); } catch {}
-      fatti.push("Copia di sicurezza fatta");
+copiaDati(t); fatti.push("Copia di sicurezza fatta");
     }
     fatti.unshift(`Dati ottimizzati in ${Math.max(1, Math.round(performance.now() - t0))} ms`);
     // controllo dell'abbonamento AI (credito)
@@ -1468,6 +1522,14 @@ async function manutenzioneGlobale(): Promise<string[]> {
   } catch (e: any) { console.error("Manutenzione", e); }
   jset("manutenzione", { ts: Date.now(), fatti });
   return fatti;
+}
+function copiaDati(t = romeDay()) {
+  const f = `stelvio-${t}.json`, tmp = join(BACKUP, f + ".tmp");
+  writeFileSync(tmp, JSON.stringify({ app: "Stelvio Concierge", versione: APP_LABEL, creato: new Date().toISOString(), utenti: utenti().map((u) => conUtente(u.id, () => esporta())), attrezzi: db.query("SELECT * FROM cassetta WHERE del=0").all() }));
+  renameSync(tmp, join(BACKUP, f));
+  const files = readdirSync(BACKUP).filter((f) => f.startsWith("stelvio-") && f.endsWith(".json")).sort();
+  for (const f of files.slice(0, Math.max(0, files.length - 14))) try { unlinkSync(join(BACKUP, f)); } catch {}
+  return f;
 }
 // Manutenzione dei dati di un utente (a ogni suo bollettino)
 async function manutenzioneUtente(): Promise<string[]> {
@@ -1673,20 +1735,36 @@ function esporta() {
 
 /* ---------------- file dell'app e versione ---------------- */
 const PUB = join(ROOT, "public");
-const TYPES: Record<string, string> = { ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".json": "application/json", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".ico": "image/x-icon", ".woff2": "font/woff2", ".m4a": "audio/mp4", ".mp3": "audio/mpeg" };
+const TYPES: Record<string, string> = { ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".json": "application/json", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".ico": "image/x-icon", ".woff2": "font/woff2", ".m4a": "audio/mp4", ".mp3": "audio/mpeg", ".wasm": "application/wasm", ".wav": "audio/wav" };
 const indexSrc = await Bun.file(join(ROOT, "index.html")).text();
 const swSrc = await Bun.file(join(ROOT, "sw.js")).text();
 const manifest = await Bun.file(join(ROOT, "manifest.json")).text();
 try { JSON.parse(manifest); } catch (e) { console.error("ERRORE: manifest.json non valido", e); }
 const serverSrc = await Bun.file(import.meta.path).text();
 const pubFiles = existsSync(PUB) ? readdirSync(PUB) : [];
-const VERSION = sha(indexSrc + swSrc + manifest + serverSrc + pubFiles.map((f) => f + ":" + statSync(join(PUB, f)).size).join("|")).slice(0, 12);
+// la stessa logica di agenda e comandi gira anche sul telefono senza rete: i pezzi segnati qui sopra diventano /cervello.js
+const CERVELLO = (() => {
+  const a = "/*#TELE" + "FONO*/", z = "/*#FI" + "NE*/";
+  const pezzi = serverSrc.split(a).slice(1).map((x) => x.split(z)[0]).join("\n").replace("function segnaPresa(", "function segnaPresaBase(");
+  const js = new Bun.Transpiler({ loader: "ts", target: "browser" }).transformSync(pezzi);
+  return readFileSync(join(ROOT, "cervello-guscio.js"), "utf8").split("/*LOGICA*/").join(js);
+})();
+// voce sul telefono: pacchetto a pezzi (preparato dal Dockerfile) e motore phonon-tts
+const VOCE_DIR = Bun.env.VOCE_DIR || "/opt/voce/telefono", MOTORE = join(ROOT, "node_modules", "phonon-tts");
+let pacVoce: any = null;
+try { pacVoce = JSON.parse(readFileSync(join(VOCE_DIR, "pacchetto.json"), "utf8")); } catch { console.warn("Pacchetto vocale per il telefono assente"); }
+const voceValida = (x: any): string => (pacVoce?.voci?.some((v: any) => v.id === x) ? String(x) : pacVoce?.voci?.[0]?.id || "stelvio");
+const volumeVoce = (id: string) => Number(pacVoce?.voci?.find((v: any) => v.id === id)?.volume || 1);
+const fileVoce = new Map<string, string>(pacVoce ? Object.keys(pacVoce.file).map((n) => [pacVoce.file[n].id, n]) : []);
+const VERSION = sha(indexSrc + swSrc + manifest + serverSrc + CERVELLO + pubFiles.map((f) => f + ":" + sha(readFileSync(join(PUB, f)).toString("latin1"))).join("|")).slice(0, 12);
 const HTML = indexSrc.replaceAll("__VERSION__", VERSION).replaceAll("__LABEL__", APP_LABEL);
 const SW = swSrc.replaceAll("__VERSION__", VERSION);
 const SEC: Record<string, string> = {
   "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY",
+  // pagina isolata: permette alla voce sul telefono di usare più di un processore
+  "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp", "Cross-Origin-Resource-Policy": "same-origin",
   "Permissions-Policy": "camera=(self), microphone=(self), geolocation=()",
-  "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; font-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+  "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; connect-src 'self' blob:; media-src 'self' blob: data:; font-src 'self'; manifest-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
 };
 const NOSTORE = { ...SEC, "Cache-Control": "no-store, max-age=0, must-revalidate" };
 const json = (o: any, status = 200) => Response.json(o, { status, headers: NOSTORE });
@@ -1694,7 +1772,8 @@ const plain = (s: string, status = 200) => new Response(s, { status, headers: { 
 function file(path: string, cache: string) { return new Response(Bun.file(path), { headers: { ...SEC, "Content-Type": TYPES[extname(path).toLowerCase()] || "application/octet-stream", "Cache-Control": cache } }); }
 const pubItem = (i: Item) => ({ id: i.id, kind: i.kind, data: i.data, seq: i.seq, del: i.del, created: i.created, updated: i.updated });
 
-const testoStatoAI = (st: string) => (st === "ok" ? "" : testoAI(!!io()?.admin));
+// perché questa volta non ha risposto nessun cervello: se la catena resta usabile è un intoppo passeggero
+const testoStatoAI = (st: string) => (st === "ok" ? "" : statoAI().stato === "ok" ? (st === "occupato" ? STATI_AI.occupato : T("Mi perdoni, l'AI non ha risposto questa volta: riprovi tra poco.", "Scusa, l'AI non ha risposto questa volta: riprova tra poco.")) : testoAI(!!io()?.admin));
 const STATI_AI_UTENTE: Record<string, string> = {
   nessuna_chiave: "AI non collegata: la collega chi gestisce Stelvio (amministratore).",
   chiave_non_valida: "L'AI non è disponibile: avvisi chi gestisce Stelvio.",
@@ -1705,20 +1784,43 @@ function statoApp() {
   const ai = statoAI(), sm = spesaMese(), a = impApp(), u = io();
   const nonLetti = (db.query("SELECT COUNT(*) AS n FROM messaggi WHERE uid=? AND letto=0").get(u.id) as any).n;
   return {
-    ai: { stato: ai.stato, testo: testoAI(!!u.admin), via: ai.via, primo: catena()[0], prov: PROVIDER.map((p) => ({ id: p, nome: NOME_PROV[p], chiave: !!chiaveProv(p), stato: statoProv(p).stato })), voceHud: voceHud(), modello: a.modello, spesa: u.admin ? Math.round(sm.usd * 10000) / 10000 : null, richieste: u.admin ? sm.n : null, budget: u.admin ? a.budget : null },
+    voceServer: vocePronta, neurale: vocePronta, cpu:disponibileCPU, ai: { stato: ai.stato, testo: testoAI(!!u.admin), via: ai.via, primo: catena()[0], prov: PROVIDER.map((p) => ({ id: p, nome: NOME_PROV[p], chiave: !!chiaveProv(p), stato: statoProv(p).stato })), modello: a.modello, spesa: u.admin ? Math.round(sm.usd * 10000) / 10000 : null, richieste: u.admin ? sm.n : null, budget: u.admin ? a.budget : null },
     impostazioni: { ...imp(), ...a }, nonLetti, versione: APP_LABEL, build: VERSION,
     push: (db.query("SELECT COUNT(*) AS n FROM push WHERE uid=?").get(u.id) as any).n,
-    utente: { nome: u.utente, admin: !!u.admin }, vocali: vocaliAttivi(),
-    chat: ((db.query("SELECT MAX(id) AS n FROM chat WHERE uid=?").get(u.id) as any).n || 0),
+    utente: { nome: u.utente, admin: !!u.admin, archivio:sha("offline:"+u.id).slice(0,24) }, vocali: vocaliAttivi(),
   };
 }
 const bad = (e: any) => { if (e instanceof Bad) return json({ error: e.message }, 400); throw e; };
+
+/* ---------------- attrezzi personali e Centrale delle app ---------------- */
+const CAS = cassetta(db, Object.fromEntries(["abitudini", "spese", "risparmi", "veicoli", "prestiti", "dove", "regali", "garanzie", "valigia", "luoghi"].map((k) => [k, "p" as const])));
+let errori: number[] = [];
+function mioCartellino() { // solo numeri: niente contenuti
+  const n = (q: string, ...p: any[]) => (db.query(q).get(...p) as any).n as number, g = Date.now() - DAY, copie = readdirSync(BACKUP).filter((f) => f.startsWith("stelvio-") && f.endsWith(".json")).sort();
+  errori = errori.filter((x) => x > g);
+  return { app: "stelvio", versione: APP_LABEL, avviato: STARTED, archivio: n("SELECT 1 AS n") === 1, sincronia: 10, profili: utenti().length, maxProfili: MAX_UTENTI, attivi24h: n("SELECT COUNT(DISTINCT uid) AS n FROM sessions WHERE seen>?", g), ultimaAttivita: n("SELECT COALESCE(MAX(updated),0) AS n FROM items"),
+    fa: [["Elementi salvati", n("SELECT COUNT(*) AS n FROM items WHERE del=0")], ["Modifiche nelle ultime 24 ore", n("SELECT COUNT(*) AS n FROM items WHERE updated>?", g)], ["Messaggi in chat, 24 ore", n("SELECT COUNT(*) AS n FROM chat WHERE ts>?", g)], ["Voci negli attrezzi", CAS.conta()], ["Telefoni con le notifiche", n("SELECT COUNT(*) AS n FROM push")]], errori24h: errori.length, ultimaCopia: copie.at(-1) || null, copie: copie.length };
+}
+const CENTRALE = centrale({ db, leggi: jget, scrivi: jset, chiave: Bun.env.CENTRALE_KEY, avvisa: (t, x) => avvisoAdmin(t, x, "/#centrale"), mio: mioCartellino, miaCopia: () => copiaDati(), prova: Bun.env.CENTRALE_PROVA ? JSON.parse(Bun.env.CENTRALE_PROVA) : undefined });
+CENTRALE.avvia();
 
 /* ---------------- API: accesso (senza sessione) ---------------- */
 async function api(req: Request, url: URL, srv: any): Promise<Response> {
   const p = url.pathname, m = req.method;
   if (m === "POST" && req.headers.get("x-stelvio") !== "1") return json({ error: "Richiesta non valida" }, 400);
 
+  if (p === "/api/cassetta" || p === "/api/centrale-app") {
+    const s = sessione(req); if (!s) return json({ error: "Sessione scaduta: entri di nuovo" }, 401);
+    if (p === "/api/centrale-app") {
+      if (!s.admin) return json({ error: "Questa pagina la vede solo chi gestisce Stelvio" }, 403);
+      if (m === "GET") return json(CENTRALE.vista());
+      try { return json(await CENTRALE.fai(await req.json().catch(() => ({})))); } catch (e: any) { return json({ error: e.message }, 400); }
+    }
+    const u = { id: s.uid, nome: s.utente, capo: false };
+    if (m === "GET") return json(CAS.leggi(u, Number(url.searchParams.get("da") || 0)));
+    if (Number(req.headers.get("content-length") || 0) > 900000) return json({ error: "Troppi dati insieme" }, 413);
+    try { return json(CAS.scrivi(u, await req.json().catch(() => ({})))); } catch (e: any) { return json({ error: e.message }, 400); }
+  }
   if (p === "/api/pubblico" && m === "GET") {
     const n = utenti().length;
     return json({ attivato: n > 0, utenti: n, max: MAX_UTENTI, posti: Math.max(0, MAX_UTENTI - n), versione: APP_LABEL, build: VERSION, codiceRichiesto: !!Bun.env.STELVIO_CODICE || ON_RAILWAY });
@@ -1739,7 +1841,7 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
     return json({ token: nuovaSessione(id, String(b.device || "")), epoch: EPOCH, utente });
   }
 
-  // nuovo utente (fino a 10) con il codice d'invito
+  // nuovo utente (fino a 20) con il codice d'invito
   if (p === "/api/registra" && m === "POST") {
     const ip = clientIp(req, srv);
     if (blocked("reg:" + ip, 8) || blocked("reg:*", 30)) return json({ error: "Troppi tentativi: riprovi tra 15 minuti" }, 429);
@@ -1819,11 +1921,18 @@ async function apiUtente(req: Request, url: URL, s: { h: string; uid: string; ut
     const b = await body();
     const kind = String(b.kind || "");
     if (!KINDS.has(kind) || kind === "presa") return json({ error: "Tipo non valido" }, 400);
+    if(b.archivio!==undefined && (b.archivio!==sha("offline:"+uid).slice(0,24)||!ID.test(b.id||"")))return json({error:"Profilo diverso"},409);
     let id = typeof b.id === "string" && ID.test(b.id) ? b.id : "";
     if (id) { const prev = ITEMS.get(id); if (prev && (prev.kind !== kind || prev.uid !== uid)) return json({ error: "Elemento non valido" }, 400); }
     else id = newId(kind);
     try {
-      const it = put(kind, id, clean(kind, b.data));
+      const dati=clean(kind,b.data);
+      const esistente=ITEMS.get(id);
+      if(b.archivio!==undefined && esistente){
+        if(!esistente.del && JSON.stringify(dati)===JSON.stringify(esistente.data))return json({items:[pubItem(esistente)],seq:SEQ});
+        return json({error:"Modificato su un altro dispositivo"},409);
+      }
+      const it = put(kind,id,dati);
       if (kind === "medicina") controllaScorta(it);
       return json({ items: [pubItem(it)], seq: SEQ });
     } catch (e: any) { return bad(e); }
@@ -1859,6 +1968,35 @@ async function apiUtente(req: Request, url: URL, s: { h: string; uid: string; ut
     return json({ items: out.map(pubItem), seq: SEQ });
   }
 
+  if(p==="/api/prova-locale" && m==="POST"){
+    if(!admin)return soloAdmin();
+    const prova=await rispostaCPU("Scrivi solo il nome della capitale italiana.");
+    return json({ok:!!prova,risposta:prova});
+  }
+  // come va la voce sui telefoni veri: solo velocità, processori ed eventuale errore
+  if (p === "/api/voce/diario" && m === "POST") {
+    if (!rateOk("diario:" + uid, 30, ORA)) return json({ ok: false }, 429);
+    const b = await body(), ua = req.headers.get("user-agent") || "", v = (x: any) => (x && typeof x === "object" ? `${(+x.ritmo || 0).toFixed(2)}x avvio ${Math.round(+x.primo || 0)}ms fili ${+x.fili || 1}` : "-");
+    console.log(`voce telefono · ${line(b.evento, 20)} · ${/iPhone|iPad/.test(ua) ? "iPhone " + (/Version\/([\d.]+)/.exec(ua)?.[1] || "") : /Android/.test(ua) ? "Android" : "computer"} · uno ${v(b.uno)} · due ${v(b.due)} · scelti ${+b.fili || "-"}${b.testo ? " · " + line(b.testo, 200) : ""}`);
+    return json({ ok: true });
+  }
+  // voce: a flusso per l'app, intera (WAV) per chi non sa leggere il flusso
+  if ((p === "/api/voce/flusso" || p === "/api/leggi") && m === "POST") {
+    if (!vocePronta) return json({ error: "Voce non disponibile" }, 503);
+    if (!rateOk("leggi:" + uid, 90, 10 * MIN)) return json({ error: "Troppe letture in poco tempo" }, 429);
+    const b = await body(), frase = pronuncia(text(b.testo, 2400)), id = voceValida(b.voce);
+    if (!frase) return json({ error: "Manca il testo" }, 400);
+    try {
+      if (p === "/api/leggi") return new Response(await wav(frase, id, volumeVoce(id)), { headers: { ...NOSTORE, "Content-Type": "audio/wav" } });
+      const ctrl = new AbortController(), gen = flusso(frase, id, ctrl.signal), primo = await gen.next();
+      const corpo = new ReadableStream({
+        start(c) { if (!primo.done) c.enqueue(a16bit(primo.value)); },
+        async pull(c) { try { const x = await gen.next(); if (x.done) c.close(); else c.enqueue(a16bit(x.value)); } catch (e) { c.error(e); } },
+        cancel() { ctrl.abort(); },
+      });
+      return new Response(corpo, { headers: { ...NOSTORE, "Cache-Control": "no-store, no-transform", "Content-Type": "application/octet-stream" } });
+    } catch (e) { console.error("Voce", e); return json({ error: "Voce non disponibile adesso" }, 503); }
+  }
   if (p === "/api/chat" && m === "GET") {
     const prima = Number(url.searchParams.get("prima") || 0);
     const rows = (prima ? db.query("SELECT * FROM chat WHERE uid=? AND id<? ORDER BY id DESC LIMIT 50").all(uid, prima) : db.query("SELECT * FROM chat WHERE uid=? ORDER BY id DESC LIMIT 50").all(uid)) as any[];
@@ -1911,7 +2049,6 @@ async function apiUtente(req: Request, url: URL, s: { h: string; uid: string; ut
       ...statoApp(),
       siriUrl: `${base}/api/siri?k=${t.siri}`, calUrl: `${base.replace(/^https?:/, "webcal:")}/cal/${t.cal}.ics`, calHttps: `${base}/cal/${t.cal}.ics`,
       chiave: !!chiaveAI(), chiaveDaServer: admin && !metaGet("ai_key") && !!Bun.env.ANTHROPIC_API_KEY, chiaveFine: admin && chiaveAI() ? chiaveAI().slice(-4) : "",
-      esternoUrl: `${base}/api/esterno?k=${t.siri}`,
       provDettaglio: admin ? PROVIDER.map((p) => { const s = statoProv(p); return { id: p, nome: NOME_PROV[p], chiave: !!chiaveProv(p), daServer: chiaveDaServer(p), fine: chiaveProv(p) ? chiaveProv(p).slice(-4) : "", stato: s.stato, testo: testoProv(p, s.stato), modello: chiaveProv(p) ? nomeModello(p) : "", ping: Number(metaGet(p === "claude" ? "ai_ping" : "ai_ping_" + p) || 0), dettaglio: s.dettaglio || "" }; }) : [],
       aiDettaglio: admin ? ai.dettaglio || "" : "", ultimo400: admin ? metaGet("ai_ultimo_400") || "" : "", ultimoPing: Number(metaGet("ai_ping") || 0),
       memoria: metaGet(ukey("memoria")) || "", changelog: CHANGELOG, avviato: STARTED,
@@ -1926,8 +2063,7 @@ async function apiUtente(req: Request, url: URL, s: { h: string; uid: string; ut
       if (b.tono === "lei" || b.tono === "tu") i.tono = b.tono;
       if (Array.isArray(b.bollettino)) { const h = [...new Set(b.bollettino.filter(Boolean).map(vTime))].sort().slice(0, 4) as string[]; if (!h.length) return json({ error: "Serve almeno un orario per il bollettino" }, 400); i.bollettino = h; }
       if (b.avvisoEventi !== undefined) { const n = numOrNull(b.avvisoEventi, 0, 1440); if (n != null) i.avvisoEventi = Math.round(n); }
-      if (b.suoni && typeof b.suoni === "object") { const x = b.suoni, v = i.suoni || DEF_SUONI; i.suoni = { sigla: typeof x.sigla === "boolean" ? x.sigla : v.sigla, tasti: typeof x.tasti === "boolean" ? x.tasti : v.tasti, voce: ["vocali", "sempre", "mai"].includes(x.voce) ? x.voce : v.voce, musica: typeof x.musica === "boolean" ? x.musica : v.musica, timbro: ["hud", "iphone"].includes(x.timbro) ? x.timbro : v.timbro || "hud", tts: VOCI_TTS.includes(x.tts) ? x.tts : v.tts || "onyx" }; }
-      if (b.abbonamenti && typeof b.abbonamenti === "object") i.abbonamenti = pulisciAbb(b.abbonamenti, i.abbonamenti);
+      if (b.suoni && typeof b.suoni === "object") { const x = b.suoni, v = i.suoni || DEF_SUONI; i.suoni = { sigla: typeof x.sigla === "boolean" ? x.sigla : v.sigla, tasti: typeof x.tasti === "boolean" ? x.tasti : v.tasti, voce: ["vocali", "sempre", "mai"].includes(x.voce) ? x.voce : v.voce, musica: typeof x.musica === "boolean" ? x.musica : v.musica, timbro: typeof x.timbro === "string" && /^[a-z]{3,14}$/.test(x.timbro) ? x.timbro : v.timbro || "stelvio" }; }
       const app = b.modello !== undefined || b.budget !== undefined || b.risparmio !== undefined || b.primo !== undefined;
       if (app && !admin) return soloAdmin();
       if (b.modello === "massimo" || b.modello === "economico") a.modello = b.modello;
@@ -1971,43 +2107,6 @@ async function apiUtente(req: Request, url: URL, s: { h: string; uid: string; ut
       esiti.push(r.ok ? `${NOME_PROV[pr]} funziona ✓` : testoProv(pr, r.stato));
     }
     return json({ ok: tutti, testo: esiti.join(" "), stato: statoApp() });
-  }
-  // voce HUD: la sintesi vocale di OpenAI (circa 1,5 centesimi al minuto di voce); se non c'è si usa la voce dell'iPhone
-  if (p === "/api/tts" && m === "POST") {
-    if (!chiaveProv("openai")) return json({ error: "La voce HUD usa ChatGPT (OpenAI): serve la sua chiave nelle Impostazioni." }, 409);
-    if (!provUsabile("openai")) return json({ error: testoProv("openai", statoProv("openai").stato) }, 409);
-    if (!rateOk("tts:" + uid, 120, 60 * MIN)) return json({ error: "Troppe letture in poco tempo" }, 429);
-    const b = await body();
-    const t = perVoce(text(b.testo, 1500)).slice(0, 900);
-    if (!t) return json({ error: "Niente da leggere" }, 400);
-    const pv = imp().suoni as any;
-    const voce = VOCI_TTS.includes(b.voce) ? b.voce : VOCI_TTS.includes(pv?.tts) ? pv.tts : "onyx";
-    const ck = voce + "|" + t;
-    let audio = cacheTTS.get(ck);
-    if (!audio) {
-      const model = Bun.env.OPENAI_TTS_MODEL || "gpt-4o-mini-tts";
-      const r = await fetch(OPENAI_BASE + "/audio/speech", { method: "POST", headers: { Authorization: "Bearer " + chiaveProv("openai"), "Content-Type": "application/json" }, body: JSON.stringify({ model, voice: voce, input: t, ...(model.startsWith("gpt") ? { instructions: ISTR_VOCE } : {}), response_format: "mp3" }), signal: AbortSignal.timeout(60_000) });
-      if (!r.ok) {
-        const e = erroreOAI(r.status, await r.text());
-        console.warn("TTS:", e.message);
-        if (e.stato === "chiave_non_valida" || e.stato === "credito_esaurito") impostaStatoProv("openai", e.stato, e.message);
-        return json({ error: "Voce HUD non disponibile in questo momento: uso la voce dell'iPhone." }, 502);
-      }
-      audio = new Uint8Array(await r.arrayBuffer());
-      salvaCosto(model, t.length, 0, 0, 0, t.length * 15e-6);
-      cacheTTS.set(ck, audio);
-      if (cacheTTS.size > 60) cacheTTS.delete(cacheTTS.keys().next().value as string);
-    }
-    return new Response(audio, { headers: { ...NOSTORE, "Content-Type": "audio/mpeg" } });
-  }
-  // domanda mandata a un abbonamento (ChatGPT, Claude, Gemini, Copilot): resta nella chat di Stelvio
-  if (p === "/api/esterno/domanda" && m === "POST") {
-    const b = await body();
-    const da = DA_ABB.includes(b.da) ? b.da : "chatgpt";
-    const t = text(b.testo, 2000);
-    if (!t) return json({ error: "Scriva prima la domanda" }, 400);
-    db.query("INSERT INTO chat(uid,ts,ruolo,testo,info) VALUES(?,?,?,?,?)").run(uid, Date.now(), "utente", t, JSON.stringify({ fonte: "abbonamento", da }));
-    return json({ ok: true });
   }
   if (p === "/api/memoria" && m === "POST") {
     const b = await body();
@@ -2109,39 +2208,37 @@ async function siri(req: Request, url: URL, srv: any) {
   }
   return conUtente(u.id, async () => {
     t = text(t, 1000);
-    if (!t) return plain(T("Mi dica pure, sono qui.", "Dimmi pure, sono qui."));
-    const r = await rispondi(t, undefined, "siri");
-    return plain(perVoce(r.testo));
+    const risposta = !t ? T("Mi dica pure, sono qui.", "Dimmi pure, sono qui.") : perVoce((await rispondi(t, undefined, "siri")).testo);
+    if(url.searchParams.get("audio")==="1" && vocePronta) {
+      const id=voceValida(imp().suoni?.timbro);
+      try {
+        const suono=await wav(pronuncia(text(risposta,1200)),id,volumeVoce(id));
+        if(suono.length>4844) return new Response(suono,{headers:{...NOSTORE,"Content-Type":"audio/wav","Content-Disposition":'inline; filename="Stelvio.wav"'}});
+      }catch{ /* Il comando è già stato eseguito. Restituisci la risposta in testo. */ }
+    }
+    return plain(risposta);
   });
 }
 
-/* ---------------- abbonamenti: le risposte di ChatGPT e Claude arrivano dalle Scorciatoie dell'iPhone ---------------- */
-async function esterno(req: Request, url: URL, srv: any) {
-  const k = url.searchParams.get("k") || (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-  const ip = clientIp(req, srv);
-  if (blocked("siri:" + ip, 10)) return plain("Troppi tentativi. Riprovi più tardi.", 429);
-  const u = /^[A-Za-z0-9_\-]{10,64}$/.test(k) ? utenteDaToken("siri", k) : null;
-  if (!u || !u.pin) { failed("siri:" + ip); return plain("Indirizzo non valido: apra Stelvio, Altro, Abbonamenti, e copi di nuovo l'indirizzo.", 401); }
-  if (req.method !== "POST") return plain("Serve il metodo POST.", 405);
-  if (!rateOk("esterno:" + u.id, 60, 10 * MIN)) return plain("Troppe risposte in poco tempo.", 429);
-  let t = "", dom = "", da = String(url.searchParams.get("da") || "").toLowerCase();
-  const ct = req.headers.get("content-type") || "";
-  try {
-    if (ct.includes("json")) { const b: any = await req.json(); t = String(b?.testo ?? b?.risposta ?? b?.text ?? b?.t ?? ""); dom = String(b?.domanda ?? ""); if (b?.da) da = String(b.da).toLowerCase(); }
-    else if (ct.includes("form")) { const f = await req.formData(); t = String(f.get("testo") || f.get("risposta") || f.get("text") || ""); dom = String(f.get("domanda") || ""); if (f.get("da")) da = String(f.get("da")).toLowerCase(); }
-    else t = await req.text();
-  } catch {}
-  if (!DA_ABB.includes(da)) da = "chatgpt";
-  t = text(t, 8000);
-  if (!t) return plain("Nessuna risposta ricevuta.", 400);
-  return conUtente(u.id, () => {
-    if (dom.trim()) db.query("INSERT INTO chat(uid,ts,ruolo,testo,info) VALUES(?,?,?,?,?)").run(u.id, Date.now(), "utente", text(dom, 2000), JSON.stringify({ fonte: "abbonamento", da }));
-    db.query("INSERT INTO chat(uid,ts,ruolo,testo,info) VALUES(?,?,?,?,?)").run(u.id, Date.now(), "stelvio", t, JSON.stringify({ fonte: "abbonamento", via: "abbonamento", da }));
-    return plain(`Ricevuto: la risposta di ${NOME_ABB[da]} è in Stelvio.`);
-  });
+/* ---------------- voce sul telefono: elenco, pezzi e motore ---------------- */
+function vocePacchetto(req: Request, p: string) {
+  if (p === "/voce/pacchetto.json") return pacVoce ? json(pacVoce) : json({ error: "Voce non disponibile" }, 503);
+  let m: RegExpExecArray | null;
+  if ((m = /^\/voce\/dati\/([a-f0-9]{16})\/(\d{1,3})$/.exec(p)) && fileVoce.has(m[1])) {
+    if (!sessione(req)) return json({ error: "Accesso scaduto" }, 401);
+    const f = pacVoce.file[fileVoce.get(m[1])!], a = +m[2] * pacVoce.pezzo;
+    if (a >= f.byte) return new Response("Non trovato", { status: 404, headers: SEC });
+    return new Response(Bun.file(join(VOCE_DIR, fileVoce.get(m[1])!)).slice(a, Math.min(f.byte, a + pacVoce.pezzo)), { headers: { ...SEC, "Content-Type": "application/octet-stream", "Cache-Control": "private, max-age=31536000, immutable" } });
+  }
+  if ((m = /^\/voce\/motore\/([a-z0-9_\-/]+\.(?:js|wasm))$/i.exec(p)) && existsSync(join(MOTORE, m[1]))) return file(join(MOTORE, m[1]), "public, max-age=3600");
+  return new Response("Non trovato", { status: 404, headers: SEC });
 }
 
 /* ---------------- server ---------------- */
+// Applica la scelta di lettura solo al profilo principale e una sola volta.
+for (const u of utenti()) if(u.admin && u.utente==="dama" && !metaGet(ukey("preferenze51",u.id))) conUtente(u.id,()=>{
+ const i=imp(); i.suoni={...DEF_SUONI,...i.suoni,voce:"sempre",sigla:true}; salvaImp(i);metaSet(ukey("preferenze51"),"1")
+});
 const server = Bun.serve({
   port: PORT,
   idleTimeout: 180,
@@ -2149,10 +2246,10 @@ const server = Bun.serve({
     const url = new URL(req.url);
     const p = url.pathname;
     try {
-      if (p === "/health") return json({ ok: true, versione: APP_LABEL, build: VERSION, avviato: new Date(STARTED).toISOString() });
+      if (p === "/health") return json({ ok: true, release:APP_LABEL, voce: vocePronta, voci: pacVoce?.voci?.length || 0, cpu: disponibileCPU, versione: APP_LABEL, build: VERSION, avviato: new Date(STARTED).toISOString() });
       if (p === "/version.json") return json({ version: VERSION, label: APP_LABEL });
+      if (p === "/api/centrale") return await cartellino(req, Bun.env.CENTRALE_KEY, mioCartellino, () => copiaDati());
       if (p === "/api/siri") return await siri(req, url, srv);
-      if (p === "/api/esterno") return await esterno(req, url, srv);
       if (p.startsWith("/api/")) return await api(req, url, srv);
       if (p.startsWith("/cal/")) {
         const t = p.slice(5).replace(/\.ics$/, "");
@@ -2162,6 +2259,8 @@ const server = Bun.serve({
       }
       if (p === "/" || p === "/index.html") return new Response(HTML, { headers: { ...NOSTORE, "Content-Type": "text/html; charset=utf-8" } });
       if (p === "/sw.js") return new Response(SW, { headers: { ...NOSTORE, "Content-Type": "text/javascript; charset=utf-8", "Service-Worker-Allowed": "/" } });
+      if (p === "/cervello.js") return new Response(CERVELLO, { headers: { ...NOSTORE, "Content-Type": "text/javascript; charset=utf-8" } });
+      if (p.startsWith("/voce/")) return vocePacchetto(req, p);
       if (p === "/manifest.json") return new Response(manifest, { headers: { ...NOSTORE, "Content-Type": "application/manifest+json" } });
       if (p === "/favicon.ico" || p === "/favicon.png") return file(join(PUB, "favicon-64.png"), "public, max-age=86400");
       if (p === "/apple-touch-icon.png" || p === "/apple-touch-icon-precomposed.png") return file(join(PUB, "apple-touch-icon.png"), "public, max-age=86400");
@@ -2172,7 +2271,7 @@ const server = Bun.serve({
       }
       return new Response("Non trovato", { status: 404, headers: SEC });
     } catch (e) {
-      console.error("Errore", p, e);
+      errori.push(Date.now()); console.error("Errore", p, e);
       return json({ error: "Errore del server" }, 500);
     }
   },

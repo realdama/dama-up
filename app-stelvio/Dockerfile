@@ -22,14 +22,35 @@ RUN mkdir -p /opt/whisper && cd /opt/whisper \
  && printf '%s\n' "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb  ggml-small-q5_1.bin" \
       "29940d98d42b91fbd05ce489f3ecf7c72f0a42f027e4875919a28fb4c04ea2cf  ggml-silero-v5.1.2.bin" | sha256sum -c -
 
-# 2) app
-FROM oven/bun:1-slim
+# CPU locale: nessun provider esterno in esecuzione.
+FROM python:3.13-trixie AS modello
+RUN curl --retry 2 -fsSL -o /modello.gguf https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf \
+ && echo "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db  /modello.gguf" | sha256sum -c -
+FROM ghcr.io/ggml-org/llama.cpp:server@sha256:1643806f19c11bb7fbc84716d09ca3a7ee66b39b944e53d05e84e7e8d04340c6 AS motore
+FROM oven/bun:1-slim AS bunbin
+# Voci che girano sul telefono: pesi ufficiali Kyutai Pocket TTS italiano (CC-BY-4.0), controllati con sha256 e compressi a 8 bit.
+FROM python:3.13-slim AS vocitel
+RUN pip install --no-cache-dir --only-binary=:all: numpy==2.5.5 gguf==0.19.0
+WORKDIR /v
+COPY voce/ ./
+RUN python prepara.py /voce
+FROM motore AS runtime
+USER root
+ENTRYPOINT []
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates libatomic1 && rm -rf /var/lib/apt/lists/*
+COPY --from=vocitel /voce/ /opt/voce/telefono/
+COPY --from=bunbin /usr/local/bin/bun /usr/local/bin/bun
+RUN ln -s /app /opt/llama
+RUN LD_LIBRARY_PATH=/opt/llama /opt/llama/llama-server --version
+COPY --from=modello /modello.gguf /opt/modello.gguf
 COPY --from=whisper /w/build/bin/whisper-cli /usr/local/bin/whisper-cli
 COPY --from=whisper /opt/whisper /opt/whisper
-WORKDIR /app
+WORKDIR /srv/stelvio
 COPY package.json bun.lock ./
 RUN bun install --production --frozen-lockfile
 COPY . .
 ENV NODE_ENV=production
+# prova vera della voce durante la costruzione: se non parla, la versione non esce
+RUN bun voce/prova.ts
 EXPOSE 3000
 CMD ["bun", "server.ts"]

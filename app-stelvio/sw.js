@@ -1,10 +1,15 @@
 // Stelvio Concierge — service worker. La versione cambia a ogni aggiornamento: l'app si aggiorna da sola.
 const V = "__VERSION__";
 const C = "stelvio-" + V;
-const CORE = ["/", "/manifest.json", "/public/owl-512.webp", "/public/avatar-128.webp", "/public/panorama.webp", "/public/orbitron-500.woff2", "/public/orbitron-700.woff2", "/public/rajdhani-600.woff2", "/public/rajdhani-700.woff2", "/public/sigla.m4a", "/public/icon-192.png", "/public/apple-touch-icon.png"];
+const CORE = ["/", "/manifest.json", "/public/owl-512.webp", "/public/avatar-128.webp", "/public/panorama.webp", "/public/orbitron-500.woff2", "/public/orbitron-700.woff2", "/public/rajdhani-600.woff2", "/public/rajdhani-700.woff2", "/public/icon-192.png", "/public/apple-touch-icon.png",
+  ...["/public/piano10.js", "/public/cassetta.js", "/public/attrezzi.js", "/public/pronuncia.js", "/public/voce.js", "/public/suoni.js", "/cervello.js", "/public/st-tasti.wav", "/public/st-sigla.m4a", "/public/st-sottofondo.m4a", "/public/stelvio-suoneria.m4a", ...["stelvio","giulia","giovanni","alba","leone","elena"].map(id=>"/public/prova-"+id+".wav")].map((x) => x + "?v=" + V)];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(C).then((c) => c.addAll(CORE)).catch(() => {}).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(C).then(async c=>{
+    await c.add(new Request("/",{cache:"reload"}));
+    await Promise.allSettled(CORE.slice(1).map(path=>c.add(new Request(path,{cache:"reload"}))));
+    return self.skipWaiting()
+  }));
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("stelvio-") && k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
@@ -16,17 +21,32 @@ self.addEventListener("fetch", (e) => {
   if (u.origin !== location.origin) return;
   const p = u.pathname;
   if (p.startsWith("/api/") || p.startsWith("/cal/") || p === "/version.json" || p === "/sw.js" || p === "/health") return;
-  if (r.mode === "navigate") {
+  // motore della voce: scaricato una volta con le voci, poi sempre dal telefono
+  if (p.startsWith("/voce/motore/")) {
+    e.respondWith(caches.open("voce-stelvio-1").then(async (c) => (await c.match(p)) || fetch(r)));
+    return;
+  }
+  if (r.mode === "navigate" && (p === "/" || p === "/index.html")) {
     e.respondWith(
-      fetch(r, { cache: "no-store" })
-        .then((res) => { if (res.ok) { const cp = res.clone(); caches.open(C).then((c) => c.put("/", cp)); } return res; })
-        .catch(() => caches.match("/").then((x) => x || new Response("Sei offline: riapri Stelvio quando torna la rete.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } })))
+      (async () => {
+        const salvata = () => caches.match("/");
+        const rete = fetch(r, { cache: "no-store" }).then(async (res) => {
+          if (res.status >= 500) return (await salvata()) || res;
+          if (res.ok) try { await (await caches.open(C)).put("/", res.clone()); } catch {}
+          return res;
+        });
+        // campo debole: dopo tre secondi si apre la copia sul telefono, poi l'app si aggiorna da sola
+        const attesa = new Promise((ok) => setTimeout(async () => { const x = await salvata(); if (x) ok(x); }, 3000));
+        try { return await Promise.race([rete, attesa]); }
+        catch { return (await salvata()) || new Response("Sei senza rete: riapri Stelvio quando torna.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }); }
+      })()
     );
     return;
   }
-  if (p.startsWith("/public/") || p === "/manifest.json" || p === "/apple-touch-icon.png" || p === "/favicon.png") {
+  if (p.startsWith("/public/") || p === "/cervello.js" || p === "/manifest.json" || p === "/apple-touch-icon.png" || p === "/favicon.png") {
     e.respondWith(caches.open(C).then(async (c) => {
       const hit = await c.match(r);
+      if (hit && u.searchParams.has("v")) return hit; // file con la versione nel nome: non cambiano mai
       const net = fetch(r).then((res) => { if (res.ok) c.put(r, res.clone()); return res; }).catch(() => hit);
       return hit || net;
     }));
