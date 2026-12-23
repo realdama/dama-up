@@ -7,7 +7,7 @@ import * as R from "./persone.js?v=__BUILD__";
 import * as G from "./foglio.js?v=__BUILD__";
 
 /* ---- aspetto ---- */
-function aspetto() { const h = document.documentElement, t = mem.leggi("tema", "auto"); t === "auto" ? delete h.dataset.tema : (h.dataset.tema = t); h.dataset.lettere = mem.leggi("lettere", "normali"); const sc = t === "notte" || (t === "auto" && matchMedia("(prefers-color-scheme:dark)").matches); $('meta[name="theme-color"]').content = sc ? "#24165C" : "#FFF1CC"; }
+function aspetto() { const h = document.documentElement, t = mem.leggi("tema", "auto"); t === "auto" ? delete h.dataset.tema : (h.dataset.tema = t); h.dataset.lettere = mem.leggi("lettere", "normali"); const sc = t === "notte" || (t === "auto" && matchMedia("(prefers-color-scheme:dark)").matches); $('meta[name="theme-color"]').content = sc ? "#24165C" : "#FFE2A0"; }
 aspetto(); matchMedia("(prefers-color-scheme:dark)").addEventListener("change", aspetto);
 
 // iPhone: niente ingrandimenti per errore con due dita

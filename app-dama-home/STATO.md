@@ -38,6 +38,10 @@ Il deposito è pubblico: mai password, codici, chiavi o dati della casa in quest
 
 - Contatti (11.1): ogni voce può avere un numero (WhatsApp e Chiama) e il link d'invito di un gruppo (`gruppo`, solo `chat.whatsapp.com`). Li vede tutta la famiglia, non gli ospiti.
 
+## Colori più carichi (23/12/2026)
+
+- L'utente: colori troppo chiari. Nel tema chiaro lo sfondo è passato a `--fondo:#FFE2A0`, le schede a `#FFFCF5` e il viola dei pulsanti a `#7A4CEF`. Il tema notte non cambia.
+
 ## Regole da tenere
 
 - L'app si aggiorna ogni 10 secondi, più il canale dal vivo. I servizi esterni hanno un tetto mensile di richieste (Tuya 26.000, Imou 30.000, SmartThings 100.000): `passo()` in `servizi/base.ts` rallenta da solo. Non togliere quel freno.

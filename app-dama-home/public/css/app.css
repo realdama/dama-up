@@ -2,8 +2,8 @@
 @font-face{font-family:Testo;src:url(/font/testo.woff2) format("woff2");font-weight:400 800;font-display:swap}
 /* Dama Home, stile pop: contorni d'inchiostro, colori pieni, ombre dure, puntini da stampa */
 :root{
-  --ink:#1B1230;--fondo:#FFF1CC;--punti:#FFDE94;--carta:#FFFFFF;--carta2:#FFF6DF;--riga:#1B12302b;--testo:#1B1230;--tenue:#5D5474;
-  --giallo:#FFD23F;--rosa:#FF4D6D;--cielo:#2EC4F1;--prato:#3DDC84;--viola:#8A5CF6;--arancio:#FF8A3D;
+  --ink:#1B1230;--fondo:#FFE2A0;--punti:#F7C968;--carta:#FFFCF5;--carta2:#FFEDC4;--riga:#1B12302b;--testo:#1B1230;--tenue:#5D5474;
+  --giallo:#FFD23F;--rosa:#FF4D6D;--cielo:#2EC4F1;--prato:#3DDC84;--viola:#7A4CEF;--arancio:#FF8A3D;
   --acceso:#FFD23F;--acceso-t:#8A3D00;--acceso-f:#FFE99B;--verde:#6D3BEB;--verde-f:#E5DAFF;--rosso:#C4123A;--rosso-f:#FFD3DB;--su-verde:#fff;
   --ombra:4px 4px 0 var(--ink);--ombra2:2px 3px 0 var(--ink);--bordo:2.6px solid var(--ink);--r:22px;--r2:16px;
   --su:env(safe-area-inset-top,0px);--giu:env(safe-area-inset-bottom,0px);--barra:calc(74px + var(--giu));
