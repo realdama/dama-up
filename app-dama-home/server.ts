@@ -1,9 +1,12 @@
 // Dama Home · porta d'ingresso. Ogni famiglia ha il suo server (casa.ts) e il suo archivio, separati dagli altri: qui si smista e basta.
 import { Database } from "bun:sqlite";
-import { createHash, randomInt } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as webpush from "web-push";
+import { gruppo } from "./gruppo.mjs";
+import { TESTI } from "./gruppo-testi.mjs";
+import { indirizzo, scudo } from "./scudo.mjs";
 const env = process.env as Record<string, string | undefined>, PORTA = Number(env.PORT || 3000), SU_RAILWAY = !!(env.RAILWAY_ENVIRONMENT_NAME || env.RAILWAY_PROJECT_ID);
 const RADICE = env.DATA_DIR || (existsSync("/data") ? "/data" : join(import.meta.dir, ".dati"));
 if (SU_RAILWAY && !env.DATA_DIR && !existsSync("/data")) { console.error("Manca il volume /data: non parto per non perdere i dati."); process.exit(1); }
@@ -16,15 +19,55 @@ const salva = () => { writeFileSync(ELENCO + ".tmp", JSON.stringify(dati, null, 
 // una chiave sola per le notifiche: sullo stesso telefono possono convivere più famiglie
 if (!dati.vapid) { try { const f = join(RADICE, "dama-home", "home.sqlite"); if (existsSync(f)) { const db = new Database(f, { readonly: true }), v = JSON.parse((db.query("SELECT v FROM meta WHERE k='vapid'").get() as any)?.v || "null"); db.close(); if (v?.pub) dati.vapid = v; } } catch {} if (!dati.vapid) { const k = webpush.generateVAPIDKeys(); dati.vapid = { pub: k.publicKey, priv: k.privateKey }; } salva(); }
 
+/* ---- scudo contro gli attacchi (Dama Shield): sta qui davanti, prima di tutte le case ---- */
+const GIORNO = 86400_000, cartella = (id: string) => (id ? join(RADICE, "famiglie", id) : RADICE), archivi = new Map<string, Database>();
+const uguali = (a: string, b?: string) => !!b && b.length >= 20 && timingSafeEqual(createHash("sha256").update(a).digest(), createHash("sha256").update(b).digest());
+/** di quale famiglia è la richiesta: lo dice la strada /f/<id>/, oppure il biscotto «casa» */
+const famDi = (via: string, biscotti: string) => { const m = /^\/f\/([a-z0-9]{4,10})(?:\/|$)/.exec(via), id = m ? m[1] : /(?:^|;\s*)casa=([a-z0-9]{4,10})/.exec(biscotti)?.[1] || ""; return id === "casa" || (!m && !case_.has(id)) ? "" : id; };
+/** l'archivio di una casa, solo da leggere */
+function archivio(id: string) { let d = archivi.get(id); if (!d) { const f = join(cartella(id), "dama-home", "home.sqlite"); if (!existsSync(f)) return null; d = new Database(f, { readonly: true }); d.exec("PRAGMA busy_timeout=300"); archivi.set(id, d); } return d; }
+const chiudiArchivio = (id: string) => { try { archivi.get(id)?.close(); } catch {} archivi.delete(id); };
+const rx = (s: string) => new RegExp("^(?:/f/[a-z0-9]{4,10})?" + s);
+const SCUDO = scudo({
+  nome: "Dama Home", api: rx("/(api|ponte|alexa|ganci)/"), flussi: rx("/api/flusso$"), pesanti: rx("/(api/(entra|iscriviti|elimina|io|insieme(/.*)?)|alexa/entra)$"),
+  corpi: [[rx("/api/(carica|ascolta)$"), 9_100_000], [rx("/(ponte|ganci)/"), 310_000], [/./, 400_000]],
+  gettone: (leggi: (n: string) => string | null, via: string) => {
+    if (/^\/api\/(gruppo|centrale)$/.test(via)) return "k:" + (leggi("authorization") || "").replace(/^Bearer\s+/i, "").slice(0, 200);
+    const b = leggi("cookie") || "", id = famDi(via, b), t = new RegExp(`(?:^|;\\s*)dh${id ? "_" + id : ""}=([A-Za-z0-9_-]{30,80})`).exec(b)?.[1]; return t ? `${id}:${t}` : "";
+  },
+  persona: (g: string) => {
+    if (g.startsWith("k:")) return uguali(g.slice(2), env.GRUPPO_KEY) ? "gruppo" : uguali(g.slice(2), env.CENTRALE_KEY) ? "centrale" : null;
+    const i = g.indexOf(":"), id = g.slice(0, i); try { const r: any = archivio(id)?.query("SELECT s.uid FROM sessioni s JOIN utenti u ON u.id=s.uid WHERE s.h=? AND s.scade>? AND u.attivo=1").get(sha(g.slice(i + 1)), Date.now()); return r ? id + "/" + r.uid : null; } catch { chiudiArchivio(id); return null; }
+  },
+});
+
+/* ---- Dama Group: segnalazioni, persone bloccate, permesso per l'AI, avvisi e dati della società. Un archivio solo, che le case leggono e basta ---- */
+const FILE_GRUPPO = join(RADICE, "gruppo.sqlite"), COPIE_GRUPPO = join(RADICE, "gruppo-copie"), CESTINO = join(RADICE, "cestino"), SEGRETO = randomBytes(24).toString("hex");
+const dbg = new Database(FILE_GRUPPO, { create: true }); dbg.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=5000");
+const SIC = { "X-Frame-Options": "DENY", "Strict-Transport-Security": "max-age=31536000", "Cross-Origin-Opener-Policy": "same-origin", "Permissions-Policy": "geolocation=(), microphone=(), camera=()" };
+const G = gruppo({ app: "home", nome: "Dama Home", db: dbg, chiave: env.GRUPPO_KEY || "", cartella: RADICE, archivi: [FILE_GRUPPO, join(RADICE, "dama-home", "home.sqlite")], scudo: SCUDO, testi: TESTI, dati: cartellino, copia, riavvia: () => ferma(1),
+  novita: () => { for (const id of case_.keys()) dentro(id, "novita", {}); }, avvisaLui: async (uid: string, titolo: string, testo: string) => { for (const id of case_.keys()) if ((await dentro(id, "avviso", { uid, titolo, testo }))?.trovato) return; } });
+/** parla con una casa dalla porta di servizio: da fuori non ci si arriva */
+async function dentro(id: string, cosa: string, corpo?: any): Promise<any> { const c = case_.get(id); if (!c || !(await c.pronta)) return null; return fetch(`http://127.0.0.1:${c.porta}/interno/${cosa}`, { method: corpo ? "POST" : "GET", headers: { "x-interno": SEGRETO }, body: corpo && JSON.stringify(corpo), signal: AbortSignal.timeout(60_000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null); }
+async function cartellino() {
+  const c = await dentro("", "cartellino"); if (!c) throw new Error("La casa principale non risponde"); const s = SCUDO.conto(), n = dati.famiglie.filter((f) => !f.ferma).length;
+  return { ...c, fa: [...c.fa, ...(n ? [["Altre famiglie", n]] : []), ["Richieste sospette fermate, 24 ore", s.fermate]], accessiNo24h: s.accessiNo24h, bloccati24h: s.bloccati24h, scudo: s };
+}
+const oggi = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome" }).format(Date.now());
+function copiaGruppo(adesso = false) { mkdirSync(COPIE_GRUPPO, { recursive: true }); const f = join(COPIE_GRUPPO, `gruppo-${oggi()}.sqlite`); if (adesso && existsSync(f)) unlinkSync(f); if (!existsSync(f)) dbg.exec(`VACUUM INTO '${f.replaceAll("'", "''")}'`); const l = readdirSync(COPIE_GRUPPO).filter((x) => /^gruppo-.*\.sqlite$/.test(x)).sort(); while (l.length > 14) unlinkSync(join(COPIE_GRUPPO, l.shift()!)); }
+async function copia() { copiaGruppo(true); let ultima = null; for (const id of case_.keys()) { const r = await dentro(id, "copia", {}); if (!id) ultima = r?.copia || null; } if (!ultima) throw new Error("La copia non è riuscita"); return ultima; }
+/** le copie di Dama Group e il cestino delle case eliminate: ogni sei ore, al massimo due settimane indietro */
+function pulizie() { try { copiaGruppo(); if (existsSync(CESTINO)) for (const x of readdirSync(CESTINO)) if (Number(x.split("-").pop()) < Date.now() - 14 * GIORNO) rmSync(join(CESTINO, x), { recursive: true, force: true }); } catch (e: any) { console.error("pulizie", String(e?.message || e).slice(0, 160)); } }
+
 /* ---- un processo per famiglia ---- */
 type Casa = { porta: number; proc: any; chiusa: boolean; giri: number; pronta: Promise<boolean> };
 const case_ = new Map<string, Casa>(); let spengo = false;
 const portaLibera = () => { const s = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: () => new Response("") }), p = s.port!; s.stop(true); return p; };
 function accendi(id: string, fam?: Fam): Casa {
   const vecchia = case_.get(id), c: Casa = { porta: portaLibera(), proc: null, chiusa: false, giri: vecchia?.giri || 0, pronta: Promise.resolve(false) };
-  const e: Record<string, string | undefined> = { ...env, PORT: String(c.porta), INDIRIZZO_RETE: "127.0.0.1", VAPID_PUB: dati.vapid!.pub, VAPID_PRIV: dati.vapid!.priv };
+  const e: Record<string, string | undefined> = { ...env, PORT: String(c.porta), INDIRIZZO_RETE: "127.0.0.1", INTERNO: SEGRETO, GRUPPO_DB: FILE_GRUPPO, VAPID_PUB: dati.vapid!.pub, VAPID_PRIV: dati.vapid!.priv };
   if (fam) { Object.assign(e, { FAMIGLIA: id, NOME_CASA: fam.nome, DATA_DIR: join(RADICE, "famiglie", id), CODICE_CASA_HASH: fam.codice, CHIAVE_CASA: env.CHIAVE_CASA ? sha(env.CHIAVE_CASA + ":" + id) : undefined }); delete e.GESTORE; delete e.STATUS_KEY; delete e.CENTRALE_KEY; mkdirSync(e.DATA_DIR!, { recursive: true }); }
-  else e.GESTORE = "1";
+  else e.GESTORE = "1"; delete e.GRUPPO_KEY;
   for (const k of Object.keys(e)) if (e[k] === undefined) delete e[k];
   const nato = Date.now(); c.proc = Bun.spawn([process.execPath, join(import.meta.dir, "casa.ts")], { cwd: import.meta.dir, env: e as any, stdin: "ignore", stdout: "inherit", stderr: "inherit" });
   c.proc.exited.then((cod: number) => { if (spengo || c.chiusa || case_.get(id) !== c) return; c.giri = Date.now() - nato > 60_000 ? 0 : c.giri + 1; console.error(`La casa «${fam?.nome || "principale"}» si è fermata (${cod}): riparte.`); setTimeout(() => { if (case_.get(id) === c && !spengo) accendi(id, fam); }, Math.min(30_000, 700 * 2 ** c.giri)); });
@@ -36,10 +79,10 @@ accendi("");
 for (const f of dati.famiglie) if (!f.ferma) accendi(f.id, f);
 
 const json = (o: any, s = 200, h: any = {}) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...h } });
-async function manda(req: Request, id: string, via: string): Promise<Response> {
+async function manda(req: Request, id: string, via: string, ip: string): Promise<Response> {
   const c = case_.get(id); if (!c) return json({ errore: "Questa famiglia non è attiva." }, 404);
-  if (!(await c.pronta)) { const d = case_.get(id); if (!d || d === c || !(await d.pronta)) return json({ errore: "La casa si sta accendendo: riprova tra qualche secondo." }, 503); return manda(req, id, via); }
-  const h = new Headers(req.headers); h.delete("host"); h.delete("connection");
+  if (!(await c.pronta)) { const d = case_.get(id); if (!d || d === c || !(await d.pronta)) return json({ errore: "La casa si sta accendendo: riprova tra qualche secondo." }, 503); return manda(req, id, via, ip); }
+  const h = new Headers(req.headers); for (const k of ["host", "connection", "x-forwarded-for", "x-interno"]) h.delete(k); h.set("x-real-ip", ip);
   try {
     const r = await fetch(`http://127.0.0.1:${c.porta}${via}`, { method: req.method, headers: h, body: req.method === "GET" || req.method === "HEAD" ? undefined : req.body, redirect: "manual", signal: req.signal, decompress: false, timeout: false, duplex: "half" } as any);
     const o = new Headers(r.headers); o.delete("connection"); o.delete("transfer-encoding"); return new Response(r.body, { status: r.status, headers: o });
@@ -67,20 +110,42 @@ async function famiglie(req: Request): Promise<Response> {
   return json({ errore: "Azione non prevista." }, 400);
 }
 const biscotto = (v: string, eta: number) => `casa=${v}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${eta}${SU_RAILWAY ? "; Secure" : ""}`;
+
+/* ---- una persona elimina il suo account: la casa cancella i suoi dati; se era l'ultima di casa, va nel cestino la casa intera ---- */
+async function elimina(req: Request, id: string, ip: string): Promise<Response> {
+  const io = (await interno(id, "/api/inizio", req.headers.get("cookie") || ""))?.io, r = await manda(req, id, "/api/elimina", ip); if (r.status !== 200 || !io) return r;
+  const j: any = await r.clone().json().catch(() => ({})), via = [io.id]; if (j.casa) { try { via.push(...(archivio(id)?.query("SELECT id FROM utenti").all() as any[]).map((x) => x.id)); } catch {} await buttaCasa(id); }
+  for (const uid of new Set(via)) G.dimentica(uid); return r;
+}
+async function buttaCasa(id: string) {
+  const c = case_.get(id); spegni(id); if (c) await Promise.race([c.proc.exited, Bun.sleep(5000)]); chiudiArchivio(id); mkdirSync(CESTINO, { recursive: true });
+  const qui = id ? cartella(id) : join(RADICE, "dama-home"); if (existsSync(qui)) renameSync(qui, join(CESTINO, `${id || "casa"}-${Date.now()}`));
+  if (id) { dati.famiglie = dati.famiglie.filter((f) => f.id !== id); salva(); } else await accendi("").pronta; console.log(`Una casa è stata eliminata da chi ci abitava (${id || "principale"}): resta nel cestino due settimane.`);
+}
+
+/** Dama Group: qui serve sapere chi è entrato, e lo dice la sua casa */
+async function diGruppo(req: Request, p: string, id: string, ip: string) {
+  let chi = null; if (p.startsWith("/api/gruppo/")) { const i = await interno(id, "/api/inizio", req.headers.get("cookie") || ""); if (!i) return json({ errore: "La casa si sta accendendo: riprova tra qualche secondo." }, 503); chi = i.io && { uid: i.io.id, nome: i.io.nome }; }
+  return G.bun(req, { chi, ip, sec: SIC });
+}
 Bun.serve({
   port: PORTA, hostname: "0.0.0.0", idleTimeout: 255, maxRequestBodySize: 10_000_000,
-  async fetch(req) {
-    const u = new URL(req.url), m = /^\/f\/([a-z0-9]{4,10})(\/.*)?$/.exec(u.pathname);
-    if (m) {
-      const id = m[1], casa = id === "casa"; if (!casa && !case_.has(id)) return new Response("Questa famiglia non esiste più.", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
-      if (!m[2] || m[2] === "/") return new Response(null, { status: 302, headers: { Location: "/", "Set-Cookie": biscotto(casa ? "" : id, casa ? 0 : 31536000), "Cache-Control": "no-store" } });
-      return manda(req, casa ? "" : id, m[2] + u.search);
+  fetch: SCUDO.bun(async (req: Request, srv: any) => {
+    const u = new URL(req.url), m = /^\/f\/([a-z0-9]{4,10})(\/.*)?$/.exec(u.pathname), p = m ? m[2] || "/" : u.pathname, id = famDi(u.pathname, req.headers.get("cookie") || ""), ip = indirizzo((n: string) => req.headers.get(n), srv.requestIP(req)?.address);
+    if (m && id && !case_.has(id)) return new Response("Questa famiglia non esiste più.", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    if (m && p === "/") return new Response(null, { status: 302, headers: { Location: "/", "Set-Cookie": biscotto(id, id ? 31536000 : 0), "Cache-Control": "no-store" } });
+    if (p.startsWith("/interno/")) return json({ errore: "Non trovato" }, 404);
+    if (!m && G.mia(p)) { const r = await diGruppo(req, p, id, ip); if (r) return r; }
+    if (p === "/api/elimina" && req.method === "POST") return elimina(req, id, ip);
+    if (!m && p === "/api/famiglie") return famiglie(req);
+    if (/^\/(health|version\.json|api\/centrale|api\/resoconto)$/.test(p) && !m) { // questi parlano sempre della prima casa
+      const r = await manda(req, "", p + u.search, ip); if (p !== "/api/centrale" || req.method !== "GET" || r.status !== 200) return r;
+      const c = SCUDO.conto(), j: any = await r.json(); return json({ ...j, ...(j.fa ? { fa: [...j.fa, ["Richieste sospette fermate, 24 ore", c.fermate]] } : {}), accessiNo24h: c.accessiNo24h, bloccati24h: c.bloccati24h, scudo: c });
     }
-    if (u.pathname === "/api/famiglie") return famiglie(req);
-    const id = /(?:^|;\s*)casa=([a-z0-9]{4,10})/.exec(req.headers.get("cookie") || "")?.[1] || "";
-    const fuori = /^\/(health|version\.json|api\/centrale|api\/resoconto)$/.test(u.pathname); // questi parlano sempre della prima casa
-    return manda(req, !fuori && case_.has(id) ? id : "", u.pathname + u.search);
-  },
+    return manda(req, id, p + u.search, ip);
+  }),
 });
-for (const s of ["SIGTERM", "SIGINT"] as const) process.on(s, async () => { spengo = true; for (const c of case_.values()) try { c.proc.kill("SIGTERM"); } catch {} await Promise.race([Promise.all([...case_.values()].map((c) => c.proc.exited)), Bun.sleep(4000)]); process.exit(0); });
+pulizie(); setInterval(pulizie, 6 * 3600_000);
+async function ferma(codice: number) { if (spengo) return; spengo = true; for (const c of case_.values()) try { c.proc.kill("SIGTERM"); } catch {} await Promise.race([Promise.all([...case_.values()].map((c) => c.proc.exited)), Bun.sleep(4000)]); try { dbg.exec("PRAGMA wal_checkpoint(TRUNCATE)"); dbg.close(); } catch {} process.exit(codice); }
+for (const s of ["SIGTERM", "SIGINT"] as const) process.on(s, () => ferma(0));
 console.log(`Dama Home · porta :${PORTA} · famiglie ${dati.famiglie.length + 1}`);

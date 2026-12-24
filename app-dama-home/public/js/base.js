@@ -87,7 +87,7 @@ export async function sincronizza(forza) {
 export function apriCanale() {
   if (canale || !S.io || !window.EventSource) return;
   canale = new EventSource("/api/flusso");
-  canale.onmessage = (m) => { try { const d = JSON.parse(m.data); if (d.v && d.v !== S.stato?.v) sincronizza(); if (d.messaggio) dispatchEvent(new CustomEvent("messaggio", { detail: d.messaggio })); if (d.campanello) dispatchEvent(new CustomEvent("campanello", { detail: d })); if (d.allarme) dispatchEvent(new CustomEvent("allarme", { detail: d })); } catch {} };
+  canale.onmessage = (m) => { try { const d = JSON.parse(m.data); if (d.v && d.v !== S.stato?.v) sincronizza(); if (d.gruppo) window.Gruppo?.aggiorna(); if (d.messaggio) dispatchEvent(new CustomEvent("messaggio", { detail: d.messaggio })); if (d.campanello) dispatchEvent(new CustomEvent("campanello", { detail: d })); if (d.allarme) dispatchEvent(new CustomEvent("allarme", { detail: d })); } catch {} };
   canale.onerror = () => { if (canale?.readyState === 2) { canale = null; setTimeout(apriCanale, 15000); } };
 }
 export function chiudiCanale() { canale?.close(); canale = null; clearTimeout(timer); }

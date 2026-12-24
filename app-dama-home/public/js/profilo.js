@@ -36,4 +36,4 @@ export function segui() {
   if (S.stato.colori && qui > 1 && qui > Math.max(mio?.q || 0, tutti?.q || 0) && mandati !== qui) { mandati = qui; manda(Colori.valore).catch(() => { mandati = 0; }); }
 }
 addEventListener("stato", segui); addEventListener("fuori", () => setTimeout(segui));
-export const finestraAperta = () => ["colori-dama", "insieme-dama"].some((k) => document.getElementById(k)?.shadowRoot.querySelector("dialog[open]"));
+export const finestraAperta = () => ["colori-dama", "insieme-dama", "gruppo-dama"].some((k) => document.getElementById(k)?.shadowRoot.querySelector("dialog[open]"));

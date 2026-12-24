@@ -1,6 +1,6 @@
 // Dama Home · copia dell'app sul telefono e notifiche. La versione cambia a ogni aggiornamento.
 const V = "__BUILD__", C = "dama-home-" + V;
-const BASE = ["/", "/css/app.css?v=" + V, "/css/colori.css?v=" + V, ...["colori", "insieme", "avvio", "profilo", "app", "base", "icone", "casa", "viste", "foglio", "guide", "persone"].map((x) => `/js/${x}.js?v=${V}`), "/font/titoli.woff2", "/font/testo.woff2", "/img/logo.svg", "/img/icona-192.png"];
+const BASE = ["/", "/css/app.css?v=" + V, "/css/colori.css?v=" + V, ...["colori", "insieme", "avvio", "profilo", "app", "base", "icone", "casa", "viste", "foglio", "guide", "persone", "societa"].map((x) => `/js/${x}.js?v=${V}`), "/gruppo.js?v=" + V, "/gruppo.svg", "/font/titoli.woff2", "/font/testo.woff2", "/img/logo.svg", "/img/icona-192.png"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(C).then((c) => c.addAll(BASE.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith("dama-home-") && x !== C).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {

@@ -9,6 +9,7 @@ import { comandiST, creaAppST, descriviST, paginaPermesso, scambia, SmartThings 
 import { CloudEdge, descriviCE } from "./servizi/cloudedge";
 import { annuncia, routine } from "./servizi/alexa";
 import { descriviPonte, Ponte } from "./servizi/ponte";
+import { haBloccato } from "./servizi/gruppo";
 import { comandiHA, descriviHA, HomeAssistant, indirizzoHA } from "./servizi/homeassistant";
 import { dispositiviProva, comandaProva, battitoProva } from "./servizi/prova";
 import type { Disp } from "./servizi/tipi";
@@ -391,7 +392,7 @@ export function mandaMessaggio(u: { id: string; nome: string }, a: string, testo
   if (a !== "tutti" && !una("SELECT 1 FROM utenti WHERE id=? AND attivo=1 AND ruolo<>'ospite'", a)) throw new Errore("Persona non trovata.", 404);
   const st = a === "tutti" ? a : stanzaCon(u.id, a), i = Number(fai("INSERT INTO messaggi(stanza,uid,ts,testo,foto) VALUES(?,?,?,?,?)", st, u.id, Date.now(), testo, foto).lastInsertRowid);
   fai("INSERT INTO letti VALUES(?,?,?) ON CONFLICT(uid,stanza) DO UPDATE SET fino=excluded.fino", u.id, st, i); cambiato(); invia({ messaggio: st });
-  for (const x of a === "tutti" ? tutte("SELECT id FROM utenti WHERE id<>? AND attivo=1 AND ruolo<>'ospite'", u.id) : [{ id: a }]) notifica(a === "tutti" ? `${u.nome} · Famiglia` : u.nome, testo || "Ha mandato una foto", { uid: x.id, url: "/#messaggi/" + (a === "tutti" ? "tutti" : u.id), tag: "msg-" + st }).catch(() => {});
+  for (const x of a === "tutti" ? tutte("SELECT id FROM utenti WHERE id<>? AND attivo=1 AND ruolo<>'ospite'", u.id) : [{ id: a }]) if (!haBloccato(x.id, u.id)) notifica(a === "tutti" ? `${u.nome} · Famiglia` : u.nome, testo || "Ha mandato una foto", { uid: x.id, url: "/#messaggi/" + (a === "tutti" ? "tutti" : u.id), tag: "msg-" + st }).catch(() => {});
   return i;
 }
 

@@ -2,7 +2,7 @@
 import { join, normalize } from "node:path";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync } from "node:fs";
 import { createHash, randomInt } from "node:crypto";
-import { base, cambiato, CHI, cifraturaPronta, FAMIGLIA, invia, PREFISSO, consumo, DATI, db, env, Errore, evento, fai, flusso, GIORNO, giornoRoma, guarda, J, meta, metaJ, MIN, nuovoId, qualcunoGuarda, scrivi, sha, SU_RAILWAY, tutte, una, VERSIONE, versioneDati, decifra, ORA } from "./servizi/base";
+import { base, cambiato, CHI, cifraturaPronta, dono, FAMIGLIA, invia, PREFISSO, consumo, DATI, db, env, Errore, evento, fai, flusso, GIORNO, giornoRoma, guarda, J, meta, metaJ, MIN, minuti, nuovoId, oraRoma, qualcunoGuarda, scrivi, sha, SU_RAILWAY, tutte, una, VERSIONE, versioneDati, decifra, ORA } from "./servizi/base";
 import * as M from "./motore";
 import { alexaDice, avvia, avviaScena, cambiaModo, casa, collega, comanda, datiServizio, dispositivi, dispositivo, modo, MODI, regole, scene, sole } from "./motore";
 import { aggiungiVoce, collegaAI, riassunto, rispondi, salvaRegola, statoAI } from "./cervello";
@@ -11,6 +11,7 @@ import { codifica, daDirettiva, proprieta, scopri } from "./servizi/alexa";
 import { cartellino } from "./servizi/cartellino";
 import { ascolta, orecchio } from "./servizi/ascolta";
 import { apparecchio, coloriOk, insieme, passwordDebole } from "./insieme.mjs";
+import { bloccatiDi, haBloccato, permessoAI } from "./servizi/gruppo";
 
 const PUB = join(import.meta.dir, "public"), PORTA = Number(env.PORT || 3000), AVVIATO = Date.now();
 /* ---- file dell'app, con l'impronta della versione ---- */
@@ -19,7 +20,7 @@ const FILE = new Map<string, { b: Buffer; gz: Buffer | null; e: string; t: strin
 const TIPO: Record<string, string> = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", json: "application/json; charset=utf-8", png: "image/png", svg: "image/svg+xml", woff2: "font/woff2", webp: "image/webp", txt: "text/plain; charset=utf-8", py: "text/x-python; charset=utf-8", webmanifest: "application/manifest+json", ico: "image/png", jpg: "image/jpeg", m4a: "audio/mp4" };
 const impronta = createHash("sha256");
 const lista = elencoFile(PUB).sort(); for (const f of lista) impronta.update(f.slice(PUB.length)).update(readFileSync(f));
-for (const f of ["casa.ts", "insieme.mjs", "motore.ts", "cervello.ts", "servizi/ponte.ts", "servizi/homeassistant.ts", "servizi/ascolta.ts"]) impronta.update(readFileSync(join(import.meta.dir, f)));
+for (const f of ["casa.ts", "insieme.mjs", "motore.ts", "cervello.ts", "servizi/ponte.ts", "servizi/homeassistant.ts", "servizi/ascolta.ts", "servizi/gruppo.ts", "gruppo.js", "gruppo.svg", "gruppo.mjs", "gruppo-testi.mjs"]) impronta.update(readFileSync(join(import.meta.dir, f)));
 const BUILD = impronta.digest("hex").slice(0, 12);
 for (const f of lista) { const est = f.split(".").pop()!; let b = readFileSync(f); if (["html", "js", "css", "webmanifest", "py"].includes(est) && !/hls/.test(f)) b = Buffer.from(b.toString("utf8").replaceAll("__BUILD__", BUILD).replaceAll("__VERSIONE__", VERSIONE).replaceAll("__INDIRIZZO__", M.origine()).replaceAll("__PREFISSO__", PREFISSO)); FILE.set(f.slice(PUB.length), { b, gz: /html|js|css|json|svg|webmanifest|txt/.test(est) ? Buffer.from(Bun.gzipSync(b as any, { level: 9 })) : null, e: `"${sha(b.toString("latin1")).slice(0, 16)}"`, t: TIPO[est] || "application/octet-stream" }); }
 
@@ -53,6 +54,8 @@ function chi(req: Request): U | null {
   if (Date.now() - (r.vista || 0) > 5 * MIN) fai("UPDATE sessioni SET vista=? WHERE h=?", Date.now(), sha(t));
   return pubblico(r);
 }
+/** un telefono da cui questa persona è già entrata ha il suo conto dei tentativi */
+const telefonoNoto = (login: string, tel: any) => { const t = /^[a-z0-9]{8,40}$/i.test(String(tel || "")) ? sha(String(tel)).slice(0, 24) : ""; return t && una("SELECT 1 FROM in_telefoni t JOIN utenti u ON u.id=t.uid WHERE u.login=? AND t.tel=?", login, t) ? ":" + t : ""; };
 function entra(uid: string, req: Request, tel = "") {
   const t = nuovoId() + nuovoId() + nuovoId(), scade = Date.now() + 365 * GIORNO;
   const dove = apparecchio(req.headers.get("user-agent") || ""); fai("INSERT INTO sessioni(h,uid,scade,creata,dove,vista) VALUES(?,?,?,?,?,?)", sha(t), uid, scade, Date.now(), dove, Date.now()); I.accesso(uid, sha(t), dove, tel);
@@ -79,19 +82,20 @@ const I = insieme({
 
 /* ---- fotografia completa dello stato: quello che l'app riceve ogni 10 secondi ---- */
 const stanzaCon = M.stanzaCon;
+const senzaBloccati = (uid: string) => { const p = bloccatiDi(uid); return { p, q: p.length ? ` AND uid NOT IN (${p.map(() => "?").join(",")})` : "" }; };
 function chatDi(u: U) { // per ogni conversazione: ultimo messaggio e quanti da leggere
-  const letti = Object.fromEntries(tutte("SELECT stanza,fino FROM letti WHERE uid=?", u.id).map((r) => [r.stanza, r.fino]));
-  const una_ = (stanza: string) => { const l = una("SELECT id,uid,ts,testo,foto FROM messaggi WHERE stanza=? ORDER BY id DESC LIMIT 1", stanza); return { nuovi: una<{ n: number }>("SELECT COUNT(*) n FROM messaggi WHERE stanza=? AND id>? AND uid<>? AND via=0", stanza, letti[stanza] || 0, u.id)!.n, ts: l?.ts || 0, da: l?.uid || "", testo: l ? (l.testo || (l.foto ? "Foto" : "Messaggio eliminato")).slice(0, 80) : "" }; };
+  const letti = Object.fromEntries(tutte("SELECT stanza,fino FROM letti WHERE uid=?", u.id).map((r) => [r.stanza, r.fino])), via = senzaBloccati(u.id);
+  const una_ = (stanza: string) => { const l = una("SELECT id,uid,ts,testo,foto FROM messaggi WHERE stanza=?" + via.q + " ORDER BY id DESC LIMIT 1", stanza, ...via.p); return { nuovi: una<{ n: number }>("SELECT COUNT(*) n FROM messaggi WHERE stanza=? AND id>? AND uid<>? AND via=0" + via.q, stanza, letti[stanza] || 0, u.id, ...via.p)!.n, ts: l?.ts || 0, da: l?.uid || "", testo: l ? (l.testo || (l.foto ? "Foto" : "Messaggio eliminato")).slice(0, 80) : "" }; };
   return Object.fromEntries([["tutti", una_("tutti")], ...tutte("SELECT id FROM utenti WHERE id<>? AND attivo=1 AND ruolo<>'ospite'", u.id).map((x) => [x.id, una_(stanzaCon(u.id, x.id))])]);
 }
 function tuttoLoStato(u: U) {
   const osp = u.ruolo === "ospite", capo = u.ruolo === "capo", s = sole() || sole(Date.now(), { lat: 41.9, lon: 12.5 });
-  const VISTA = "(dev IS NULL OR dev NOT IN (SELECT id FROM dispositivi WHERE privato=1 AND di<>?)) AND (uid IS NULL OR uid=?)";
+  const bloccati = new Set(bloccatiDi(u.id)), VISTA = "(dev IS NULL OR dev NOT IN (SELECT id FROM dispositivi WHERE privato=1 AND di<>?)) AND (uid IS NULL OR uid=?)";
   return {
     v: versioneDati(), ora: Date.now(), build: BUILD, versione: VERSIONE, io: u, colori: { mio: metaJ("colori:" + u.id, null), tutti: metaJ("colori:tutti", null) }, casa: casa(), modo: modo(), modi: MODI, prova: meta("prova") === "1", fam: FAMIGLIA, gestore: !!env.GESTORE && capo, maxPersone: MAX_PERSONE, orecchio: orecchio(),
     dispositivi: dispositivi(true).filter((d) => capo || d.di === u.id || !d.nascosto).map((d) => ({ ...d, foto: /telecamera|citofono/.test(d.tipo) ? M.etaFoto(d.id) : undefined, rif: undefined })),
     stanze: tutte("SELECT nome,piano FROM stanze ORDER BY ordine,nome"), scene: scene(), servizi: osp ? [] : M.elencoServizi(),
-    regole: osp ? [] : regole(), voci: osp ? [] : tutte("SELECT * FROM voci WHERE (fatto=0 OR cambiata>?) AND (privata=0 OR uid=?) ORDER BY creata", Date.now() - 2 * GIORNO, u.id).map((v) => ({ ...J<any>(v.dati, {}), id: v.id, tipo: v.tipo, fatto: !!v.fatto, da: v.da, privata: !!v.privata, mia: v.uid === u.id })),
+    regole: osp ? [] : regole(), voci: osp ? [] : tutte("SELECT * FROM voci WHERE (fatto=0 OR cambiata>?) AND (privata=0 OR uid=?) ORDER BY creata", Date.now() - 2 * GIORNO, u.id).filter((v) => v.tipo !== "bacheca" || !bloccati.has(v.uid)).map((v) => ({ ...J<any>(v.dati, {}), ...(v.tipo === "bacheca" ? { uid: v.uid } : {}), id: v.id, tipo: v.tipo, fatto: !!v.fatto, da: v.da, privata: !!v.privata, mia: v.uid === u.id })),
     memoria: osp ? [] : tutte("SELECT * FROM memoria ORDER BY fissata DESC, ts DESC LIMIT 300"), eventi: tutte(`SELECT * FROM eventi WHERE ${osp ? "tipo IN ('comando','scena') AND " : ""}${VISTA} ORDER BY id DESC LIMIT 80`, u.id, u.id),
     famiglia: osp ? [] : tutte("SELECT id,nome,login,ruolo,colore,visto,attivo,foto FROM utenti ORDER BY creato"), chat: osp ? {} : chatDi(u), apple: metaJ("apple:" + u.id, []), sole: s, meteo: meteoOra(), ai: statoAI(), opzioni: metaJ("opzioni", {}), sceneModo: metaJ("scene_modo", {}),
     modoDa: Number(meta("modo_da", "0")), pushAttive: una<{ n: number }>("SELECT COUNT(*) n FROM push WHERE uid=?", u.id)!.n,
@@ -106,8 +110,8 @@ const conto = (c: C) => { const b = c.b.servizio === "klarstein" ? "smartlife" :
 const puoCollegare = (c: C) => { if (c.b.mio) { casaMia(c); if (c.b.servizio === "alexa") throw new Errore("Alexa si collega per tutta la casa: chiedilo al capofamiglia."); } else capo(c); };
 const V: Record<string, (c: C) => any> = {
   /* ---- chat di famiglia ---- */
-  "GET messaggi": (c) => { casaMia(c); const a = c.url.searchParams.get("a") || "tutti", st = a === "tutti" ? a : stanzaCon(c.u.id, a), prima = Number(c.url.searchParams.get("prima")) || 1e15;
-    const l = tutte("SELECT * FROM (SELECT * FROM messaggi WHERE stanza=? AND id<? ORDER BY id DESC LIMIT 60) ORDER BY id", st, prima); const alt = a === "tutti" ? [] : tutte("SELECT fino FROM letti WHERE stanza=? AND uid=?", st, a);
+  "GET messaggi": (c) => { casaMia(c); const a = c.url.searchParams.get("a") || "tutti", st = a === "tutti" ? a : stanzaCon(c.u.id, a), prima = Number(c.url.searchParams.get("prima")) || 1e15, via = senzaBloccati(c.u.id);
+    const l = tutte("SELECT * FROM (SELECT * FROM messaggi WHERE stanza=? AND id<?" + via.q + " ORDER BY id DESC LIMIT 60) ORDER BY id", st, prima, ...via.p); const alt = a === "tutti" ? [] : tutte("SELECT fino FROM letti WHERE stanza=? AND uid=?", st, a);
     return { a, messaggi: l.map((m) => ({ id: m.id, da: m.uid, ts: m.ts, testo: m.via ? "" : m.testo, foto: m.via ? "" : m.foto || "", via: !!m.via })), letto: alt[0]?.fino || 0, altri: l.length === 60 }; },
   "POST messaggio": (c) => { casaMia(c); freno("msg:" + c.u.id, 200); const a = String(c.b.a || "tutti"), testo = String(c.b.testo || "").trim().slice(0, 3000), foto = /^[a-f0-9]{32}\.(jpg|png|webp)$/.test(c.b.foto || "") && existsSync(join(MEDIA, c.b.foto)) ? c.b.foto : null; return { id: M.mandaMessaggio(c.u, a, testo, foto) }; },
   "POST letto": (c) => { casaMia(c); const a = String(c.b.a || "tutti"), st = a === "tutti" ? a : stanzaCon(c.u.id, a), i = Number(c.b.fino) || 0, v = una("SELECT fino FROM letti WHERE uid=? AND stanza=?", c.u.id, st)?.fino || 0; if (i > v) { fai("INSERT INTO letti VALUES(?,?,?) ON CONFLICT(uid,stanza) DO UPDATE SET fino=excluded.fino", c.u.id, st, i); cambiato(); } return { ok: true }; },
@@ -140,7 +144,7 @@ const V: Record<string, (c: C) => any> = {
       if ("privata" in c.b && v.uid === c.u.id) fai("UPDATE voci SET privata=? WHERE id=?", c.b.privata ? 1 : 0, id);
       if (fatto && d.ogni && ["faccenda", "scadenza", "manutenzione", "ricordo"].includes(v.tipo)) { d.ultima = giornoRoma(); d.data = prossima(d.data || giornoRoma(), d.ogni); if (Array.isArray(d.turni) && d.turni.length > 1) { const i = d.turni.indexOf(d.chi); d.chi = d.turni[(i + 1) % d.turni.length]; } fai("UPDATE voci SET dati=?,cambiata=? WHERE id=?", JSON.stringify(d), Date.now(), id); evento("casa", `Fatto: ${d.nome}`, `Da ${c.u.nome}. Prossima volta: ${d.data.split("-").reverse().join("/")}`); return { ok: true, prossima: d.data }; }
       fai("UPDATE voci SET dati=?,fatto=?,cambiata=? WHERE id=?", JSON.stringify(d), fatto == null ? v.fatto : fatto ? 1 : 0, Date.now(), id); if (fatto && !["spesa", "ricordo", "nota"].includes(v.tipo)) evento("casa", `Fatto: ${d.nome}`, `Da ${c.u.nome}`); cambiato(); return { ok: true }; }
-    if (!T.includes(tipo)) throw new Errore("Tipo non valido."); const d = voce(c.b.dati || {}); if (!d.nome) { if (tipo === "nota" && d.note) d.nome = d.note.split("\n")[0].slice(0, 60); else throw new Errore("Scrivi il nome."); } const n = aggiungiVoce(tipo, d, c.u.nome); fai("UPDATE voci SET uid=?, privata=? WHERE id=?", c.u.id, c.b.privata ? 1 : 0, (n as any).id || n); if (tipo === "bacheca") for (const x of tutte("SELECT id FROM utenti WHERE attivo=1 AND ruolo<>'ospite' AND id<>?", c.u.id)) M.notifica(`Messaggio di ${c.u.nome}`, d.nome, { uid: x.id, url: "/#gestione/bacheca" }); return { ok: true, id: n }; },
+    if (!T.includes(tipo)) throw new Errore("Tipo non valido."); const d = voce(c.b.dati || {}); if (!d.nome) { if (tipo === "nota" && d.note) d.nome = d.note.split("\n")[0].slice(0, 60); else throw new Errore("Scrivi il nome."); } const n = aggiungiVoce(tipo, d, c.u.nome); fai("UPDATE voci SET uid=?, privata=? WHERE id=?", c.u.id, c.b.privata ? 1 : 0, (n as any).id || n); if (tipo === "bacheca") for (const x of tutte("SELECT id FROM utenti WHERE attivo=1 AND ruolo<>'ospite' AND id<>?", c.u.id)) if (!haBloccato(x.id, c.u.id)) M.notifica(`Messaggio di ${c.u.nome}`, d.nome, { uid: x.id, url: "/#gestione/bacheca" }); return { ok: true, id: n }; },
   "POST spesa-pulisci": (c) => { casaMia(c); fai("DELETE FROM voci WHERE tipo='spesa' AND fatto=1"); cambiato(); return { ok: true }; },
 
   "POST scena-salva": (c) => { casaMia(c); const s = c.b; if (s.elimina) { fai("DELETE FROM scene WHERE id=?", s.id); cambiato(); return { ok: true }; } const v = s.id && una("SELECT * FROM scene WHERE id=?", s.id); if (v && "preferita" in s && Object.keys(s).length === 2) { fai("UPDATE scene SET preferita=? WHERE id=?", s.preferita ? 1 : 0, s.id); cambiato(); return { ok: true }; } if (!String(s.nome || "").trim()) throw new Errore("Dai un nome alla scena."); if (!s.azioni?.length) throw new Errore("Aggiungi almeno una cosa da fare."); if (M.soloMiei(s.azioni)) throw new Errore("I dispositivi solo tuoi non entrano nelle scene di casa: prima condividili con la famiglia."); const id = v ? s.id : nuovoId(); fai("INSERT INTO scene(id,nome,icona,azioni,origine,preferita,ordine) VALUES(?,?,?,?,'',1,40) ON CONFLICT(id) DO UPDATE SET nome=excluded.nome,icona=excluded.icona,azioni=excluded.azioni,preferita=1", id, String(s.nome).trim().slice(0, 40), String(s.icona || "scena").slice(0, 20), JSON.stringify(s.azioni.slice(0, 40))); cambiato(); return { ok: true, id }; },
@@ -148,7 +152,7 @@ const V: Record<string, (c: C) => any> = {
   "POST memoria": (c) => { casaMia(c); if (c.b.elimina) fai("DELETE FROM memoria WHERE id=?", c.b.id); else if (c.b.id) fai("UPDATE memoria SET testo=COALESCE(?,testo), fissata=COALESCE(?,fissata) WHERE id=?", c.b.testo ? String(c.b.testo).slice(0, 500) : null, c.b.fissata == null ? null : c.b.fissata ? 1 : 0, c.b.id); else { if (!String(c.b.testo || "").trim()) throw new Errore("Scrivi cosa devo ricordare."); fai("INSERT INTO memoria(id,testo,da,ts) VALUES(?,?,?,?)", nuovoId(), String(c.b.testo).trim().slice(0, 500), c.u.nome, Date.now()); } cambiato(); return { ok: true }; },
 
   "GET chat": (c) => ({ chat: tutte("SELECT * FROM (SELECT * FROM chat WHERE uid=? ORDER BY id DESC LIMIT 80) ORDER BY id", c.u.id).map((r) => ({ ...r, extra: J(r.extra, null) })) }),
-  "POST chat": async (c) => { const t = String(c.b.testo || "").trim().slice(0, 1500); if (!t) throw new Errore("Scrivi qualcosa."); freno("chat:" + c.u.id, 80); const storia = tutte("SELECT chi,testo FROM (SELECT * FROM chat WHERE uid=? ORDER BY id DESC LIMIT 10) ORDER BY id", c.u.id); if (!c.b.conferma) fai("INSERT INTO chat(uid,ts,chi,testo) VALUES(?,?,'io',?)", c.u.id, Date.now(), t); const r = await rispondi(t, c.u, { conferma: !!c.b.conferma, storia }); const i = fai("INSERT INTO chat(uid,ts,chi,testo,extra) VALUES(?,?,'casa',?,?)", c.u.id, Date.now(), r.testo, r.azioni?.length ? JSON.stringify(r.azioni) : null); return { risposta: { id: Number(i.lastInsertRowid), chi: "casa", ts: Date.now(), testo: r.testo, extra: r.azioni || null } }; },
+  "POST chat": async (c) => { const t = String(c.b.testo || "").trim().slice(0, 1500); if (!t) throw new Errore("Scrivi qualcosa."); freno("chat:" + c.u.id, 80); const storia = tutte("SELECT chi,testo FROM (SELECT * FROM chat WHERE uid=? ORDER BY id DESC LIMIT 10) ORDER BY id", c.u.id); if (!c.b.conferma && !c.b.ripeti) fai("INSERT INTO chat(uid,ts,chi,testo) VALUES(?,?,'io',?)", c.u.id, Date.now(), t); const r = await rispondi(t, c.u, { conferma: !!c.b.conferma, storia, ai: permessoAI(c.u.id) }); const i = fai("INSERT INTO chat(uid,ts,chi,testo,extra) VALUES(?,?,'casa',?,?)", c.u.id, Date.now(), r.testo, r.azioni?.length ? JSON.stringify(r.azioni) : null); return { risposta: { id: Number(i.lastInsertRowid), chi: "casa", ts: Date.now(), testo: r.testo, extra: r.azioni || null } }; },
   "POST chat-pulisci": (c) => { fai("DELETE FROM chat WHERE uid=?", c.u.id); return { ok: true }; },
   "POST ai": async (c) => { capo(c); freno("ai:" + c.u.id, 15); await collegaAI(c.b); return { ok: true }; },
 
@@ -169,6 +173,12 @@ const V: Record<string, (c: C) => any> = {
   "POST invito": (c) => { capo(c); if (quantePersone() >= MAX_PERSONE) throw new Errore(`In famiglia siete già ${MAX_PERSONE}: è il massimo.`, 409); const r = ["famiglia", "ospite", "capo"].includes(c.b.ruolo) ? c.b.ruolo : "famiglia", k = codice(); fai("INSERT INTO inviti(h,ruolo,scade,da) VALUES(?,?,?,?)", sha(k), r, Date.now() + 7 * GIORNO, c.u.nome); return { codice: k.slice(0, 4) + "-" + k.slice(4), link: `${M.origine()}/#invito/${k}`, ruolo: r }; },
   "POST persona": (c) => { capo(c); const p = una("SELECT * FROM utenti WHERE id=?", String(c.b.id)); if (!p) throw new Errore("Persona non trovata.", 404); if (p.id === c.u.id) throw new Errore("Non puoi cambiare te stesso da qui."); if (c.b.ruolo && ["capo", "famiglia", "ospite"].includes(c.b.ruolo)) fai("UPDATE utenti SET ruolo=? WHERE id=?", c.b.ruolo, p.id); if ("attivo" in c.b) { fai("UPDATE utenti SET attivo=? WHERE id=?", c.b.attivo ? 1 : 0, p.id); if (!c.b.attivo) { fai("DELETE FROM sessioni WHERE uid=?", p.id); fai("DELETE FROM push WHERE uid=?", p.id); } } cambiato(); return { ok: true }; },
   "POST io": async (c) => { if (c.b.nome) fai("UPDATE utenti SET nome=? WHERE id=?", String(c.b.nome).trim().slice(0, 40), c.u.id); if (COLORI.includes(c.b.colore)) fai("UPDATE utenti SET colore=? WHERE id=?", c.b.colore, c.u.id); if (c.b.nuova) { freno("pw:" + c.u.id, 8); const r = una("SELECT pw FROM utenti WHERE id=?", c.u.id); if (!(await Bun.password.verify(String(c.b.vecchia || ""), r.pw))) throw new Errore("La password attuale non è giusta."); const no = passwordOk(String(c.b.nuova), c.u.id); if (no) throw new Errore(no); fai("UPDATE utenti SET pw=? WHERE id=?", await Bun.password.hash(String(c.b.nuova)), c.u.id); for (const s of tutte("SELECT h FROM sessioni WHERE uid=? AND h<>?", c.u.id, sha(cookie(c.req)))) chiudi(s.h); } cambiato(); return { ok: true }; },
+  "POST elimina": async (c) => { // le notifiche, i telefoni, i messaggi, le foto, le note e gli account personali se ne vanno subito
+    freno("pw:" + c.u.id, 8); if (!(await Bun.password.verify(String(c.b.password || ""), una("SELECT pw FROM utenti WHERE id=?", c.u.id).pw).catch(() => false))) throw new Errore("La password non è giusta.");
+    const altri = tutte("SELECT id,ruolo FROM utenti WHERE attivo=1 AND id<>? AND ruolo<>'ospite' ORDER BY creato", c.u.id), esce = { "Set-Cookie": `${BISCOTTO}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax` };
+    if (!altri.length && c.u.ruolo !== "ospite") return json({ ok: true, casa: true }, 200, esce); // era l'ultima persona di casa: la porta d'ingresso cancella la casa intera
+    await dimenticaPersona(c.u); if (c.u.ruolo === "capo" && !altri.some((x) => x.ruolo === "capo")) { fai("UPDATE utenti SET ruolo='capo' WHERE id=?", altri[0].id); M.notifica("Ora sei capofamiglia", "Chi lo era prima ha eliminato il suo account.", { uid: altri[0].id, url: "/#famiglia" }).catch(() => {}); }
+    evento("casa", "Una persona ha eliminato il suo account"); cambiato(); return json({ ok: true }, 200, esce); },
   "GET siri-dati": (c) => ({ indirizzo: `${M.origine()}/api/siri`, chiave: siriDi(c.u.id) }),
   "POST siri-nuova": (c) => { fai("UPDATE utenti SET siri=? WHERE id=?", nuovoId() + nuovoId(), c.u.id); return { indirizzo: `${M.origine()}/api/siri`, chiave: siriDi(c.u.id) }; },
   "GET push": () => ({ chiave: M.chiaviPush().pub }),
@@ -177,6 +187,21 @@ const V: Record<string, (c: C) => any> = {
   "GET copia": (c) => { capo(c); const o = { app: "Dama Home", versione: VERSIONE, quando: new Date().toISOString(), casa: casa(), stanze: tutte("SELECT * FROM stanze"), dispositivi: dispositivi(true).map(({ stato, comandi, ...d }) => d), scene: scene(), automazioni: regole(), voci: tutte("SELECT * FROM voci").map((v) => ({ ...v, dati: J(v.dati, {}) })), memoria: tutte("SELECT * FROM memoria"), eventi: tutte("SELECT * FROM eventi ORDER BY id DESC LIMIT 2000") }; return new Response(JSON.stringify(o, null, 1), { headers: { ...SIC, "Content-Type": "application/json", "Content-Disposition": `attachment; filename="dama-home-${giornoRoma()}.json"` } }); },
   "POST esci": (c) => { chiudi(sha(cookie(c.req))); return json({ ok: true }, 200, { "Set-Cookie": `${BISCOTTO}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax` }); },
 };
+/** Toglie dalla casa tutto quello che è di una persona. Le cose comuni (spesa, faccende, scadenze, contatti, ricordi) restano, senza il suo nome. */
+async function dimenticaPersona(u: U) {
+  for (const s of tutte("SELECT id FROM servizi")) if (dono(s.id) === u.id) await M.spegniServizio(s.id).catch(() => {});
+  const stanze = tutte("SELECT DISTINCT stanza FROM messaggi").map((r) => r.stanza as string).filter((s) => s.split("+").includes(u.id)), foto = [una("SELECT foto FROM utenti WHERE id=?", u.id)?.foto, ...tutte("SELECT foto FROM messaggi WHERE foto IS NOT NULL AND uid=?", u.id).map((r) => r.foto), ...stanze.flatMap((s) => tutte("SELECT foto FROM messaggi WHERE foto IS NOT NULL AND stanza=?", s).map((r) => r.foto))];
+  const omonimo = !!una("SELECT 1 FROM utenti WHERE nome=? AND id<>?", u.nome, u.id), nome = new RegExp(`(?<![\\p{L}\\p{N}])${u.nome.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "gu");
+  db.transaction(() => {
+    fai("DELETE FROM messaggi WHERE uid=?", u.id); for (const s of stanze) { fai("DELETE FROM messaggi WHERE stanza=?", s); fai("DELETE FROM letti WHERE stanza=?", s); }
+    for (const t of ["sessioni", "push", "letti", "chat", "alexa", "eventi"]) fai(`DELETE FROM ${t} WHERE uid=?`, u.id); for (const k of ["colori:", "apple:"]) fai("DELETE FROM meta WHERE k=?", k + u.id);
+    fai("DELETE FROM voci WHERE uid=? AND (privata=1 OR tipo IN ('nota','bacheca','ricordo'))", u.id); fai("UPDATE voci SET da='', uid='' WHERE uid=?", u.id);
+    for (const v of tutte("SELECT id,da,dati FROM voci")) { const d = J<any>(v.dati, {}), prima = JSON.stringify(d); if (d.per === u.id) { fai("DELETE FROM voci WHERE id=?", v.id); continue; } if (!omonimo) { if (d.chi === u.nome) delete d.chi; if (Array.isArray(d.turni)) { d.turni = d.turni.filter((x: string) => x !== u.nome); if (d.turni.length < 2) delete d.turni; } if (v.da === u.nome) fai("UPDATE voci SET da='' WHERE id=?", v.id); } const dopo = JSON.stringify(d); if (dopo !== prima) fai("UPDATE voci SET dati=? WHERE id=?", dopo, v.id); }
+    if (!omonimo) { fai("UPDATE memoria SET da='' WHERE da=?", u.nome); fai("DELETE FROM inviti WHERE da=?", u.nome); for (const e of tutte("SELECT id,titolo,testo FROM eventi WHERE instr(titolo,?) OR instr(testo,?)", u.nome, u.nome)) fai("UPDATE eventi SET titolo=?, testo=? WHERE id=?", e.titolo.replace(nome, "una persona"), e.testo.replace(nome, "una persona"), e.id); }
+    fai("DELETE FROM utenti WHERE id=?", u.id);
+  })();
+  I.dimentica(u.id); for (const f of foto) viaMedia(f); invia({ messaggio: "tutti" });
+}
 const siriDi = (uid: string) => { let s = una("SELECT siri FROM utenti WHERE id=?", uid)?.siri; if (!s) { s = nuovoId() + nuovoId(); fai("UPDATE utenti SET siri=? WHERE id=?", s, uid); } return s as string; };
 function voce(d: any) { const o: any = {}; for (const k of ["nome", "note", "categoria", "chi", "telefono", "quantita", "luogo", "colore", "per"]) if (k in d) o[k] = String(d[k] ?? "").trim().slice(0, k === "note" ? 4000 : k === "nome" ? 400 : 80); if ("ora" in d) o.ora = /^([01]\d|2[0-3]):[0-5]\d$/.test(d.ora || "") ? d.ora : undefined; if ("fissata" in d) o.fissata = !!d.fissata; if ("data" in d) o.data = /^\d{4}-\d\d-\d\d$/.test(d.data || "") ? d.data : undefined; if ("importo" in d) o.importo = d.importo === "" || d.importo == null ? undefined : Math.round(Number(String(d.importo).replace(",", ".")) * 100) / 100 || undefined; if ("ogni" in d) o.ogni = ["", "giorno", "settimana", "2settimane", "mese", "2mesi", "3mesi", "6mesi", "anno"].includes(d.ogni) ? d.ogni || undefined : undefined; if ("gruppo" in d) { const g = String(d.gruppo || "").trim(), x = /(?:https?:\/\/)?(chat\.whatsapp\.com\/(?:invite\/)?[A-Za-z0-9_-]{10,60})/i.exec(g); if (g && !x) throw new Errore("Incolla il link d'invito del gruppo WhatsApp."); o.gruppo = x ? "https://" + x[1] : undefined; } if (Array.isArray(d.turni)) o.turni = d.turni.map(String).slice(0, 10); if ("pagata" in d) o.pagata = !!d.pagata; return o; }
 function prossima(da: string, ogni: string) {
@@ -201,10 +226,10 @@ async function api(req: Request, url: URL, ip: string): Promise<Response> {
   }
   if (via === "inizio") return json({ primo: primo(), nome: casa().nome, versione: VERSIONE, build: BUILD, io: chi(req) });
   if (POST && via === "entra") {
-    const l = String(b.login || "").trim().toLowerCase(); freno("ip:" + ip, 40); freno("in:" + l, 10);
+    const l = String(b.login || "").trim().toLowerCase(), k = "in:" + l + telefonoNoto(l, b.tel); freno("ip:" + ip, 40); freno(k, 10); // chi insiste con le password di un altro non lo chiude fuori dai suoi telefoni
     const r = una("SELECT * FROM utenti WHERE login=? AND attivo=1", l), ok = await Bun.password.verify(String(b.password || ""), r?.pw || FINTA).catch(() => false);
     if (!r || !ok) throw new Errore("Nome utente o password non corretti.", 401);
-    azzera("in:" + l); return json({ io: pubblico(r) }, 200, { "Set-Cookie": entra(r.id, req, b.tel) });
+    azzera(k); return json({ io: pubblico(r) }, 200, { "Set-Cookie": entra(r.id, req, b.tel) });
   }
   if (POST && via === "iscriviti") {
     freno("isc:" + ip, 15); freno("isc*", 200);
@@ -251,7 +276,7 @@ async function siri(req: Request, url: URL, ip: string) {
   const r = k.length > 15 ? una("SELECT * FROM utenti WHERE siri=? AND attivo=1", k) : null;
   if (!r) { freno("siri-no:" + ip, 12); return T("La chiave di Siri non è giusta. Apri Dama Home, impostazioni, Siri, e copiala di nuovo.", 401); }
   const frase = String(b.testo || b.frase || "").trim().slice(0, 500); if (!frase) return T("Dimmi pure.");
-  return T((await CHI.run(r.id, () => rispondi(frase, pubblico(r)))).testo.replace(/^• /gm, ""));
+  return T((await CHI.run(r.id, () => rispondi(frase, pubblico(r), { ai: permessoAI(r.id), siri: true }))).testo.replace(/^• /gm, ""));
 }
 
 /* ---- Alexa: skill Smart Home privata, con accesso OAuth ---- */
@@ -315,6 +340,24 @@ function mioCartellino() { // per la Centrale delle app dentro Stelvio: solo num
     fa: [["Dispositivi collegati", n("SELECT COUNT(*) n FROM dispositivi WHERE servizio<>'prova' AND online=1")], ["Dispositivi spenti o scollegati", n("SELECT COUNT(*) n FROM dispositivi WHERE servizio<>'prova' AND online=0")], ["Account collegati", n("SELECT COUNT(*) n FROM servizi WHERE stato<>'attesa'")], ["Automazioni attive", n("SELECT COUNT(*) n FROM regole WHERE attiva=1")], ["Cose successe in casa, 24 ore", n("SELECT COUNT(*) n FROM eventi WHERE ts>?", g)], ["Messaggi in famiglia, 24 ore", n("SELECT COUNT(*) n FROM messaggi WHERE ts>?", g)]], errori24h: errori.length, ultimaCopia: l.at(-1) || null, copie: l.length };
 }
 let errori: number[] = [];
+/** La porta di servizio: la apre solo la porta d'ingresso (server.ts), con un segreto che cambia a ogni avvio. */
+async function servizio(req: Request, cosa: string) {
+  const s = env.INTERNO || ""; if (s.length < 20 || req.headers.get("x-interno") !== s) throw new Errore("Non trovato", 404); const b: any = req.method === "POST" ? await req.json().catch(() => ({})) : {};
+  if (cosa === "cartellino") return json({ ...mioCartellino(), ...oggiQui() });
+  if (cosa === "copia") return json({ copia: M.copia(true) });
+  if (cosa === "novita") { invia({ gruppo: 1 }); return json({ ok: true }); }
+  if (cosa === "avviso") { const c = una("SELECT 1 FROM utenti WHERE id=? AND attivo=1", String(b.uid || "")); if (c) M.notifica(String(b.titolo || "Dama Group"), String(b.testo || ""), { uid: String(b.uid), url: "/#altro", tag: "gruppo" }).catch(() => {}); return json({ trovato: !!c }); }
+  throw new Errore("Non trovato", 404);
+}
+/** per l'app Dama Group: la giornata in numeri e quello che aspetta qualcuno. Mai nomi, mai cose private. */
+function oggiQui() {
+  const n = (q: string, ...a: any[]) => Number(una<{ n: number }>(q, ...a)?.n || 0), g = giornoRoma(), da = Date.now() - (minuti(oraRoma()) + 1) * MIN; // dalla mezzanotte
+  const v = tutte("SELECT tipo,dati FROM voci WHERE fatto=0 AND privata=0").map((r) => ({ t: r.tipo, d: J<any>(r.dati, {}).data || "" })), acc = dispositivi(true).filter((d) => d.servizio !== "prova" && d.online && d.stato?.acceso === true).length;
+  return {
+    oggi: [["Dispositivi accesi adesso", acc], ["Cose successe oggi", n("SELECT COUNT(*) n FROM eventi WHERE ts>?", da)], ["Messaggi in famiglia oggi", n("SELECT COUNT(*) n FROM messaggi WHERE ts>? AND via=0", da)], ["Da comprare", v.filter((x) => x.t === "spesa").length], ["Da fare oggi", v.filter((x) => x.t !== "spesa" && x.d === g).length]],
+    fare: [["Account da controllare", n("SELECT COUNT(*) n FROM servizi WHERE stato='errore'"), "/#account"], ["Dispositivi scollegati", n("SELECT COUNT(*) n FROM dispositivi WHERE servizio<>'prova' AND online=0 AND nascosto=0"), "/#dispositivi"], ["Cose in ritardo", v.filter((x) => x.d && x.d < g).length, "/#gestione"], ["Password da ripristinare", n("SELECT COUNT(*) n FROM in_richieste WHERE email<>'' AND codice=''"), "/#dimenticati"]].filter((x) => x[1]),
+  };
+}
 
 /* ================= avvio ================= */
 const STATO_KEY = env.STATUS_KEY || "";
@@ -324,6 +367,7 @@ const server = Bun.serve({
     const url = new URL(req.url), p = url.pathname, ip = (req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for") || srv.requestIP(req)?.address || "?").split(",")[0].trim();
     try {
       if (p === "/health") return json({ ok: true, app: "Dama Home", versione: VERSIONE, build: BUILD, archivio: !!una("SELECT 1"), sincronia: 10 });
+      if (p.startsWith("/interno/")) return await servizio(req, p.slice(9));
       if (p === "/api/centrale") return await cartellino(req, env.CENTRALE_KEY, mioCartellino, () => M.copia(true));
       if (p.startsWith("/ponte/")) { srv.timeout(req, 60); return await ponte(req, p, ip); }
       if (p === "/version.json") return json({ version: BUILD, label: VERSIONE });
@@ -332,7 +376,6 @@ const server = Bun.serve({
       if (p.startsWith("/alexa/")) return await alexaVia(req, url, ip);
       if (p.startsWith("/ganci/imou/") && req.method === "POST") { const ok = M.gancioImou(p.slice(12), await req.json().catch(() => ({}))); return new Response(ok ? "ok" : "no", { status: ok ? 200 : 404 }); }
       if (p === "/ganci/smartthings") { const q = url.searchParams; if (q.get("error") || !q.get("code")) return pagina("Collegamento annullato", "Samsung non ha dato il permesso. Puoi riprovare quando vuoi dalla pagina degli account.", "/#account", 400); await M.ritornoST(q.get("code")!, q.get("state") || ""); return pagina("SmartThings è collegato", "Adesso trovi i tuoi dispositivi Samsung insieme a tutti gli altri.", "/#account"); }
-      if (p === "/privacy") return pagina("Privacy", "Dama Home è un'app privata della famiglia. Usa i tuoi account solo per mostrare e comandare i tuoi dispositivi. Le chiavi sono cifrate e nessun dato viene venduto o ceduto.");
       if (req.method !== "GET" && req.method !== "HEAD") throw new Errore("Metodo non previsto.", 405);
       const f = FILE.get(p === "/" ? "/index.html" : normalize(p === "/favicon.ico" ? "/img/favicon.png" : /^\/apple-touch-icon(-precomposed)?\.png$/.test(p) ? "/img/apple-touch-icon.png" : p));
       if (!f) return p.includes(".") ? new Response("Non trovato", { status: 404, headers: SIC }) : new Response(null, { status: 302, headers: { Location: "/" } });

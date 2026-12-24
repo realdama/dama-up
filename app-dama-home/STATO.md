@@ -5,7 +5,7 @@ Gestione della casa di Dama (Manuel). Nata il 22/12/2026 al posto di Dama Sea Tr
 - **Online**: https://dama-home.up.railway.app
 - **Codice**: deposito `realdama/dama-up`, ramo `claude/dama-home`, cartella `app-dama-home/`. Il ramo contiene solo quest'app. Ogni push pubblica da solo.
 - **Server**: Railway, progetto `dama-sea-trade` (59f6c675-b80b-4e01-a674-a1681b6c2962), servizio `dama-home` (4b194025-7a32-4eb3-bcce-9b301dfaf1f6), Amsterdam, volume su `/data`. Dama Home usa solo `/data/dama-home/`; i vecchi dati di Sea Trade sono in `/data/dama.sqlite`.
-- **Variabili**: `CHIAVE_CASA` (32 byte esadecimali: cifra le chiavi dei servizi, se si perde vanno ricollegati), `CODICE_CASA_HASH` (sha256 del codice di attivazione del primo utente), `STATUS_KEY` (per `/api/resoconto?k=`), `RESET_EMAIL` (chi manda le istruzioni a chi ha dimenticato la password).
+- **Variabili**: `CHIAVE_CASA` (32 byte esadecimali: cifra le chiavi dei servizi, se si perde vanno ricollegati), `CODICE_CASA_HASH` (sha256 del codice di attivazione del primo utente), `STATUS_KEY` (per `/api/resoconto?k=`), `RESET_EMAIL` (chi manda le istruzioni a chi ha dimenticato la password), `GRUPPO_KEY` (la stessa di Dama Group: senza, l'app non si collega).
 
 Il deposito è pubblico: mai password, codici, chiavi o dati della casa in questi file.
 
@@ -28,6 +28,17 @@ Il deposito è pubblico: mai password, codici, chiavi o dati della casa in quest
 | `servizi/cartellino.ts` | `/api/centrale`: risponde alla Centrale delle app, che sta in Stelvio |
 | `servizi/prova.ts` | Casa di prova: dispositivi finti, sempre indicati come tali |
 | `public/js/casa.js` | La facciata: finestre accese = luci accese, cielo secondo l'ora |
+
+## Versione 11.4 (24/12/2026): Dama Group, scudo, segnala e blocca, elimina account
+
+- **Di proprietà di Dama Group**: riga con lo stemma in fondo al menu, nelle impostazioni e nella pagina di accesso. Si apre una finestra con privacy, condizioni, assistenza, parole offensive, permesso per l'AI ed eliminazione dell'account. Le finestre sono le stesse in tutte le app: `gruppo.js`, `gruppo.mjs`, `gruppo.svg` e `scudo.mjs` (**non cambiarli solo qui**, l'originale sta con Dama Group sul ramo `claude/bold-edison-21n6ps`). I testi veri di quest'app stanno in `gruppo-testi.mjs`: se l'app raccoglie un dato nuovo, va scritto lì.
+- **Scudo** (`scudo.mjs`, davanti a tutto in `server.ts`): ferma chi manda troppe richieste, chi prova tante password, i corpi troppo grandi e le connessioni lente. Dopo password sbagliate da un altro telefono, chi ha già usato l'app entra lo stesso dal suo. Un attacco enorme lo ferma l'ospitante: su Railway c'è «Under Attack Mode» nel servizio.
+- **Chat e bacheca**: si tocca il messaggio di un altro per copiarlo, segnalarlo o bloccare la persona. Chi è bloccato non lo sa; i suoi messaggi, le sue note e i suoi avvisi non si vedono più. Le segnalazioni arrivano in Dama Group. Le parolacce diventano asterischi (si può spegnere).
+- **AI solo con il permesso**: Claude riceve qualcosa solo dopo il sì della persona, che si può togliere quando si vuole. I comandi di casa funzionano comunque, sul server.
+- **Elimina il mio account**: in «Il tuo accesso». Se resta qualcuno, il più anziano diventa capofamiglia; se la persona è sola, si cancella tutta la casa. Una casa cancellata resta 14 giorni in `cestino/`, poi sparisce. Password sbagliata = errore 400 (non 401, che farebbe uscire il telefono).
+- **Dama Group**: `GET /api/gruppo` con la chiave dà solo numeri. `POST` serve per copia, riavvio, avviso a tutti, dati della società e risposte alle segnalazioni. Le case sono processi separati: la porta d'ingresso parla con loro solo dall'interno (`/interno/*`, da fuori è 404).
+- **Per il controllo di Apple**: come prova si può creare una seconda famiglia «Casa demo» con la casa di prova accesa (dispositivi finti, indicati come tali) e dare a Apple quell'accesso. I nomi di altre marche servono solo a dire con che cosa si collega l'app.
+- **Prove**: `bun prove/gruppo.mjs` (78 controlli: segnalazioni, blocchi, permesso AI, eliminazione, scudo, Dama Group).
 
 ## Versione 11.3 (23/12/2026): profilo, colori, musica, password dimenticata
 

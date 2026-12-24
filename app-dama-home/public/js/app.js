@@ -6,6 +6,7 @@ import { vistaAccount, passiSkill, AC, servizio } from "./guide.js?v=__BUILD__";
 import * as R from "./persone.js?v=__BUILD__";
 import * as G from "./foglio.js?v=__BUILD__";
 import { Insieme, usa, segui, finestraAperta } from "./profilo.js?v=__BUILD__";
+import { Gruppo, usaGruppo } from "./societa.js?v=__BUILD__";
 
 /* ---- aspetto ---- */
 // chiaro, scuro e colori stanno nella finestra Colori (avvio.js): qui solo la grandezza delle scritte
@@ -68,14 +69,14 @@ addEventListener("stato", () => { const a = aperta(); if (a && S.stato.chat?.[a]
 let chatPronta = false;
 const fondo = () => requestAnimationFrame(() => scrollTo({ top: document.body.scrollHeight }));
 async function caricaChat() { if (chatPronta) return fondo(); try { S.chat = (await api("chat")).chat; chatPronta = true; mem.scrivi("chat", S.chat.slice(-30)); } catch { S.chat = mem.leggi("chat", []); } disegna(true); fondo(); }
-async function parla(testo, conferma) {
-  testo = testo.trim(); if (!testo || S.pensa) return; if (!conferma) S.chat.push({ chi: "io", testo, ts: Date.now() }); S.pensa = true; disegna(true); fondo();
-  let r; try { r = (await api("chat", { testo, conferma }, { tempo: 90000 })).risposta; S.chat.push(r); } catch (x) { S.chat.push({ chi: "casa", testo: x.message, ts: Date.now() }); }
+async function parla(testo, conferma, ripeti) { // ripeti: la domanda è già in chat, mancava solo il permesso
+  testo = testo.trim(); if (!testo || S.pensa) return; if (!conferma && !ripeti) S.chat.push({ chi: "io", testo, ts: Date.now() }); S.pensa = true; disegna(true); fondo();
+  let r; try { r = (await api("chat", { testo, conferma, ripeti }, { tempo: 90000 })).risposta; S.chat.push(r); } catch (x) { S.chat.push({ chi: "casa", testo: x.message, ts: Date.now() }); }
   S.pensa = false; disegna(true); fondo(); sincronizza(); mem.scrivi("chat", S.chat.slice(-30));
   if (r && mem.leggi("parla", false)) diAlta(r.testo); const a = r?.extra?.find((x) => x.subito); if (a) setTimeout(() => extra(a), 500);
 }
 function diAlta(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/•/g, "").replace(/°/g, " gradi")); u.lang = "it-IT"; const v = speechSynthesis.getVoices().filter((x) => x.lang.startsWith("it")); u.voice = v.find((x) => /premium|enhanced|siri|google/i.test(x.name)) || v[0] || null; Insieme.musica.ferma(); u.onend = u.onerror = () => Insieme.musica.riparti(); speechSynthesis.speak(u); } catch {} }
-function extra(a, frase) { if (a.t === "vai") location.hash = a.a; else if (a.t === "dispositivo") G.apriDispositivo(a.id); else if (a.t === "conferma") parla(a.frase, true); else if (a.t === "comando") manda(a.id, a.k, a.v, true).then((ok) => ok && avviso("Fatto")); }
+function extra(a, frase) { if (a.t === "vai") location.hash = a.a; else if (a.t === "dispositivo") G.apriDispositivo(a.id); else if (a.t === "conferma") parla(a.frase, true); else if (a.t === "permesso") Gruppo.permesso().then((si) => si && parla(a.frase, false, true)); else if (a.t === "comando") manda(a.id, a.k, a.v, true).then((ok) => ok && avviso("Fatto")); }
 /* ---- voce: riconoscimento del telefono dove c'è, altrimenti ascolta il server ---- */
 let orecchio = null, sordo = mem.leggi("sordo", false);
 const daSchermata = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
@@ -143,7 +144,7 @@ const A = {
   invita: async (b) => { const r = await fai("invito", { ruolo: b.dataset.r }); if (r) R.invitoPronto(r, r.ruolo === "ospite" ? "Invito per un ospite" : "Invito per la famiglia"); },
   "manda-invito": async (b) => { const t = `Entra in Dama Home: ${b.dataset.l}\nCodice: ${b.dataset.c}`; try { navigator.share ? await navigator.share({ text: t }) : (await navigator.clipboard.writeText(t), avviso("Invito copiato")); } catch {} },
   persona: (b) => R.apriPersona(b.dataset.id),
-  "foto-grande": (b, ev) => { ev.stopPropagation(); G.apri("Foto", `<img src="/api/media/${e(b.dataset.f)}" alt="" style="width:100%;border-radius:20px;border:3px solid var(--ink)">${R.P.l?.some((m) => m.foto === b.dataset.f && m.da === S.io.id) ? `<button class="bot rosso largo" style="margin-top:14px" data-a="messaggio-via" data-id="${R.P.l.find((m) => m.foto === b.dataset.f).id}">${ic("trash-2")}Elimina per tutti</button>` : ""}`); },
+  "foto-grande": (b, ev) => { ev.stopPropagation(); G.apri("Foto", `<img src="/api/media/${e(b.dataset.f)}" alt="" style="width:100%;border-radius:20px;border:3px solid var(--ink)">${R.P.l?.some((m) => m.foto === b.dataset.f && m.da === S.io.id) ? `<button class="bot rosso largo" style="margin-top:14px" data-a="messaggio-via" data-id="${R.P.l.find((m) => m.foto === b.dataset.f).id}">${ic("trash-2")}Elimina per tutti</button>` : b.dataset.chi ? `<button type="button" class="bot largo" style="margin-top:14px" data-gruppo="messaggio" data-chi="${e(b.dataset.chi)}" data-nome="${e(b.dataset.nome)}" data-cosa="${e(b.dataset.quando)}" data-vocale>${ic("info")}Segnala o blocca</button>` : ""}`); },
   "messaggio-mio": (b) => { const m = R.P.l?.find((x) => String(x.id) === b.dataset.id); if (m) G.apri("Il tuo messaggio", `<p class="fumetto" style="margin-top:12px">${e(m.testo || "Foto")}</p><div class="pulsanti">${m.testo ? `<button class="bot" data-a="copia" data-t="${e(m.testo)}">${ic("copy")}Copia</button>` : ""}<button class="bot rosso" data-a="messaggio-via" data-id="${m.id}">${ic("trash-2")}Elimina per tutti</button></div>`); },
   "messaggio-via": async (b) => { if (await fai("messaggio-via", { id: +b.dataset.id }, "Eliminato")) { G.chiudi(); posta(aperta()); } },
   "posta-prima": async (b) => { b.disabled = true; const h = document.body.scrollHeight; await R.caricaPosta(aperta(), R.P.l[0].id); disegna(true); scrollTo(0, scrollY + document.body.scrollHeight - h); },
@@ -165,9 +166,11 @@ const A = {
   posizione: (b) => { b.disabled = true; navigator.geolocation?.getCurrentPosition(async (p) => { await fai("casa", { lat: Math.round(p.coords.latitude * 1000) / 1000, lon: Math.round(p.coords.longitude * 1000) / 1000, citta: "La mia posizione" }, "Posizione salvata"); b.disabled = false; }, () => { b.disabled = false; avviso("Non ho il permesso di leggere la posizione. Scrivi la città.", "no"); }, { timeout: 12000 }); },
   citta: async (b) => { await fai("casa", { lat: +b.dataset.lat, lon: +b.dataset.lon, citta: b.dataset.n }, `Città: ${b.dataset.n}`); document.activeElement?.blur(); disegna(true); },
   "cambia-password": () => G.apri("Cambia password", `<form data-f="password"><label class="campo" style="margin-top:4px">Password attuale<input name="vecchia" type="password" autocomplete="current-password" required></label><label class="campo">Nuova password<small>Almeno 8 caratteri. Gli altri telefoni dovranno rientrare.</small><input name="nuova" type="password" autocomplete="new-password" minlength="8" required></label><button class="bot pieno largo" style="margin-top:18px">Cambia</button></form>`),
-  esci: async () => { if (!confirm("Esco da Dama Home su questo telefono?")) return; await api("esci", {}).catch(() => {}); S.io = null; S.stato = null; S.chat = []; chatPronta = false; for (const k of Object.keys(localStorage)) if (/^dh_(stato|chat|posta_)/.test(k)) localStorage.removeItem(k); chiudiCanale(); location.hash = ""; mostraEntra(); segui(); },
+  esci: async () => { if (!confirm("Esco da Dama Home su questo telefono?")) return; await api("esci", {}).catch(() => {}); fuori(); },
   "voce-alta": (b) => { const v = !mem.leggi("parla", false); mem.scrivi("parla", v); disegna(true); if (v) diAlta("Va bene, leggo le risposte."); else speechSynthesis?.cancel(); }, suggerisci: (b) => parla(b.dataset.t), extra: (b) => extra(S.chat[+b.dataset.i].extra[+b.dataset.j]), ascolta,
 };
+/** questo telefono dimentica la casa e torna all'entrata */
+function fuori() { S.io = null; S.stato = null; S.chat = []; ini = null; chatPronta = false; for (const k of Object.keys(localStorage)) if (/^dh_(stato|chat|posta_)/.test(k)) localStorage.removeItem(k); chiudiCanale(); G.chiudi(); location.hash = ""; mostraEntra(); segui(); }
 async function notifiche(on) {
   try {
     const r = await navigator.serviceWorker.ready;
@@ -228,6 +231,7 @@ addEventListener("nuova", rinnova); setInterval(() => { if (daRinnovare) { daRin
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(() => {}); navigator.serviceWorker.addEventListener("message", (m) => { if (m.data?.vai) { const h = m.data.vai.split("#")[1] || "casa"; if (location.hash === "#" + h) vaiPagina(); else location.hash = h; }; }); }
 
 usa({ esci: () => A.esci(), disegna: () => disegna(true) });
+usaGruppo({ fuori, disegna: () => { disegna(true); if (!S.io) return; sincronizza(true); const a = aperta(); if (a) posta(a); } }); // dopo «blocca» o «sblocca» la chat si rilegge
 (async () => {
   if (S.stato?.io) { S.io = S.stato.io; vaiPagina(); } // si apre subito con l'ultima situazione salvata
   await sincronizza(true);

@@ -1,5 +1,6 @@
 // Dama Home · la facciata della casa e la prima pagina
 import { S, e, n, ic, ava, coda, visibili, eTele, frase, dataB, giorno, ora, disp, NOMI_TIPO, mem } from "./base.js?v=__BUILD__";
+import { Gruppo } from "./societa.js?v=__BUILD__";
 export const ICONA_MODO = { casa: "house", notte: "moon", fuori: "footprints", vacanza: "plane" };
 const NOME_MODO = { casa: "In casa", notte: "Notte", fuori: "Fuori", vacanza: "Vacanza" };
 
@@ -117,7 +118,7 @@ export function vistaCasa() {
   ${s.prova ? `<div class="nota riga"><span class="sp">Questa è una <b>casa di prova</b>, con dispositivi finti. Collega i tuoi account per vedere i tuoi.</span><a class="bot min pieno" href="#account">Collega</a></div>` : ""}
   ${rotti.map((r) => `<a class="nota r riga" href="#account/${r.id}" style="text-decoration:none;margin-top:12px">${ic("triangle-alert")}<span class="sp"><b>${e(r.nome)}</b>: ${e(r.messaggio)}</span></a>`).join("")}
   ${!l.length ? `<div class="box centro" style="margin-top:4px"><h2>Portiamo dentro la tua casa</h2><p class="tenue" style="margin:8px 0 18px">Luci, termo, stufa, telecamere, Fire Stick, Chromecast, Apple TV e Alexa. Oppure guarda prima come funziona con una casa di prova.</p><a class="bot pieno largo" href="#account">${ic("link")}Collega i dispositivi</a>${osp ? "" : `<button class="bot largo" style="margin-top:10px" data-a="prova" data-v="1">${ic("sparkles")}Apri la casa di prova</button>`}</div>` : ""}
-  ${bach ? `<a class="nota v riga" href="#gestione/bacheca" style="text-decoration:none;margin-top:12px">${ic("megaphone")}<span class="sp"><b>${e(bach.da)}:</b> ${e(bach.nome)}</span></a>` : ""}
+  ${bach ? `<a class="nota v riga" href="#gestione/bacheca" style="text-decoration:none;margin-top:12px">${ic("megaphone")}<span class="sp"><b>${e(bach.da || "Bacheca")}:</b> ${e(Gruppo.pulito(bach.nome))}</span></a>` : ""}
   ${note.length ? `<div style="margin-top:18px">${foglietti(note.slice(0, 4), 3)}</div>` : ""}
   ${s.apple?.length ? `<div class="titoletto"><h2>I miei comandi iPhone</h2><a href="#account/apple">Modifica</a></div><div class="scorri">${s.apple.map((x) => `<a class="scena" style="color:inherit;text-decoration:none" href="shortcuts://run-shortcut?name=${encodeURIComponent(x.nome)}"><i>${ic(x.icona || "apple")}</i>${e(x.nome)}</a>`).join("")}</div>` : ""}
   ${sc.length ? `<div class="titoletto"><h2>Scene</h2>${osp ? "" : '<a href="#scene">Modifica</a>'}</div><div class="scorri">${sc.map((x) => `<button class="scena" data-a="scena" data-id="${e(x.id)}"><i>${ic(ICONE_SCENA[x.icona] || "sparkles")}</i>${e(x.nome)}</button>`).join("")}</div>` : ""}

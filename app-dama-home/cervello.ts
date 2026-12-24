@@ -296,10 +296,12 @@ export function salvaRegola(r: any) {
   cambiato(); return id;
 }
 /** Punto d'ingresso unico: chat, voce, Siri. */
-export async function rispondi(frase: string, u: U, o: { conferma?: boolean; storia?: any[] } = {}): Promise<Risposta> {
+export async function rispondi(frase: string, u: U, o: { conferma?: boolean; storia?: any[]; ai?: boolean; siri?: boolean } = {}): Promise<Risposta> {
   let r: Risposta;
   try { r = await capisci(frase, u, o.conferma); } catch (e: any) { if (e instanceof Errore) return { testo: e.message, capito: true }; throw e; }
   if (r.capito) return r;
+  // a Claude non arriva niente finché la persona non ha dato il suo permesso
+  if (statoAI().collegata && !o.ai) return { capito: true, ...(o.siri ? { testo: "Per rispondere mi serve l'AI. Apri Dama Home, fai la domanda nella chat e scegli se dare il permesso." } : { testo: "Per rispondere a questa devo chiedere a Claude, l'AI di Anthropic. Prima serve il tuo permesso.", azioni: [{ t: "permesso", n: "Leggi e scegli", frase }] }) };
   const c = await conClaude(frase, u, o.storia || []);
   if (c.capito) return c;
   return { testo: statoAI().collegata ? "Non ho capito bene. Puoi dirlo in un altro modo?" : "Questa non l'ho capita. Io comando la casa, la spesa, le scadenze e la memoria: scrivi «cosa sai fare» per gli esempi. Per parlare di tutto, collega l'AI nelle impostazioni.", capito: false };
