@@ -182,7 +182,7 @@ export function base(cfg: Config) {
     const m = req.method;
     if (via === "/health") return json({ ok: true });
     if (via === "/version.json") return json({ versione: cfg.versione, app: cfg.nome, proprietario: "Dama Group" });
-    if (via === "/api/centrale") return cartellino(req, cfg.centraleKey, () => ({ app: cfg.nome, versione: cfg.versione, profili: nUtenti(), sessioni: uno<{ n: number }>("SELECT COUNT(*) AS n FROM sessioni WHERE scade>?", Date.now())!.n, avvisi7g: uno<{ n: number }>("SELECT COUNT(*) AS n FROM avvisi WHERE quando>?", Date.now() - 7 * GIORNO)!.n, anomalie7g: uno<{ n: number }>("SELECT COUNT(*) AS n FROM registro WHERE azione LIKE 'anomalia:%' AND quando>?", Date.now() - 7 * GIORNO)!.n, ...(cfg.numeri?.() || {}) }), copia);
+    if (via === "/api/centrale") return cartellino(req, cfg.centraleKey, () => ({ app: cfg.nome, versione: cfg.versione, profili: nUtenti(), sessioni: uno<{ n: number }>("SELECT COUNT(*) AS n FROM sessioni WHERE scade>?", Date.now())!.n, avvisi7g: uno<{ n: number }>("SELECT COUNT(*) AS n FROM avvisi WHERE quando>?", Date.now() - 7 * GIORNO)!.n, anomalie7g: uno<{ n: number }>("SELECT COUNT(*) AS n FROM registro WHERE azione LIKE 'anomalia:%' AND quando>?", Date.now() - 7 * GIORNO)!.n, errori: erroriRecenti(), ...(cfg.numeri?.() || {}) }), copia);
     const leggiFoto = I.leggiFoto(via); if (leggiFoto && m === "GET") { if (!chi(req)) return json({ errore: "Entra per vedere la foto" }, 401); return new Response(leggiFoto, { headers: { ...SICURE, "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=31536000, immutable" } }); }
     if (!via.startsWith("/api/")) return null;
     if (!stessaOrigine(req)) return json({ errore: "Richiesta non permessa" }, 403);
@@ -270,9 +270,19 @@ export function base(cfg: Config) {
   return { db, uno, tutti, fai, conf, metti, json, corpo, chi, serveChi, serveCapo, comuni, statico, freno, ipDi, avvisa, avvisaCapi, registra, anomalia, utente, copia, SICURE, Errore, vista, insieme: I };
 }
 
+/** ultimi errori imprevisti del server, per la pagina Anomalie della Centrale: senza dati personali (via senza codici, niente email né numeri) */
+const ERRORI: { quando: number; dove: string; cosa: string; n: number }[] = [];
+export function segnaErrore(dove: string, e: any) {
+  const via = dove.split("?")[0].split("/").map((p) => (p.length >= 12 || /\d{3,}/.test(p) ? ":id" : p)).join("/").slice(0, 80);
+  const cosa = String(e?.name ? `${e.name}: ${e.message}` : e).replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "…").replace(/\d{3,}/g, "…").replace(/(['"]).*?\1/g, "…").slice(0, 120);
+  const x = ERRORI.find((y) => y.dove === via && y.cosa === cosa);
+  if (x) { x.n++; x.quando = Date.now(); } else { ERRORI.push({ quando: Date.now(), dove: via, cosa, n: 1 }); if (ERRORI.length > 40) ERRORI.shift(); }
+}
+export const erroriRecenti = () => ERRORI.filter((x) => x.quando > Date.now() - GIORNO).sort((a, b) => b.quando - a.quando).slice(0, 5).map((x) => ({ ...x }));
+
 /** gestisce gli errori lanciati con no(): sempre una risposta chiara, mai i dettagli interni */
-export function sbaglio(e: any, json: (o: unknown, s?: number) => Response) {
+export function sbaglio(e: any, json: (o: unknown, s?: number) => Response, dove = "?") {
   if (e instanceof Errore) return json({ errore: e.message }, e.stato);
   if (e && typeof e.stato === "number") return json({ errore: String(e.message || "Errore") }, e.stato);
-  console.error(e); return json({ errore: "Qualcosa non è andato: riprova tra poco" }, 500);
+  console.error(e); segnaErrore(dove, e); return json({ errore: "Qualcosa non è andato: riprova tra poco" }, 500);
 }

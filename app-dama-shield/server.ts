@@ -150,7 +150,7 @@ Bun.serve({
       const pesante = via.startsWith("/api/");
       const f = B.freno(req, ip, pesante); if (f) return f;
       return (await shield(req, via, ip)) || (await B.comuni(req, via, ip)) || B.statico(req, via) || (via.startsWith("/api/") ? json({ errore: "Non trovato" }, 404) : B.statico(req, "/index.html")!);
-    } catch (e) { return sbaglio(e, json); }
+    } catch (e) { return sbaglio(e, json, new URL(req.url).pathname); }
   },
   error(e) { console.error(e); return new Response("Errore", { status: 500 }); },
 });

@@ -286,7 +286,7 @@ Bun.serve({
     try {
       const f = B.freno(req, ip, via.startsWith("/api/")); if (f) return f;
       return (await B.comuni(req, via, ip)) || (await sync(req, via)) || (await allegati(req, via)) || B.statico(req, via) || (via.startsWith("/api/") || via.startsWith("/allegati/") ? json({ errore: "Non trovato" }, 404) : B.statico(req, "/index.html")!);
-    } catch (e) { return sbaglio(e, json); }
+    } catch (e) { return sbaglio(e, json, new URL(req.url).pathname); }
   },
   error(e) { console.error(e); return new Response("Errore", { status: 500 }); },
 });

@@ -138,5 +138,5 @@ test("foto e firme: si caricano solo immagini vere e si vedono solo da dentro", 
 test("la Centrale vede solo numeri, con la chiave", async () => {
   expect((await fetch(BASE + "/api/centrale")).status).toBe(404);
   const j = await (await fetch(BASE + "/api/centrale", { headers: { Authorization: "Bearer chiave-centrale-di-prova-1234567890" } })).json();
-  expect(j.ok).toBe(true); expect(j.profili).toBe(3); expect(j.doc_giro).toBe(2); expect(j.turni_aperti).toBe(2); expect(JSON.stringify(j)).not.toContain("Rizzo");
+  expect(j.ok).toBe(true); expect(Array.isArray(j.errori)).toBe(true); expect(j.profili).toBe(3); expect(j.doc_giro).toBe(2); expect(j.turni_aperti).toBe(2); expect(JSON.stringify(j)).not.toContain("Rizzo");
 });
