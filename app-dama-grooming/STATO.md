@@ -32,6 +32,7 @@ in tempo reale su tutti i dispositivi. È l'unica versione vera dell'app.
 - `STATUS_KEY`: chiave per `/api/stato` (la legge l'attività pianificata del report).
 
 - `CENTRALE_KEY`: chiave comune a tutte le app, per la Centrale delle app dentro Stelvio (`/api/centrale`: solo numeri, copia, riavvio).
+- `GRUPPO_KEY`: chiave comune, per l'app Dama Group (`/api/gruppo`: solo numeri, avvisi, segnalazioni, dati della società). Senza chiave risponde 404.
 
 ## Cosa c'è
 - Dalla 10.1 (23/12/2026): «Attrezzi del salone», dieci funzioni in comune (`cassetta.ts`, `public/cassetta.js`, `public/attrezzi.js`, tabella `cassetta`);
@@ -202,3 +203,18 @@ L'hash si crea con `bun -e 'console.log(await Bun.password.hash("111111"))'`. Po
 ## Vocali 10.5 (24/12/2026)
 
 Messaggi vocali in chat: `vocali.mjs` (server) e `vocali.js` (telefono), uguali in Zampa, Alfanauti e Dama Work. File in `DATA_DIR/vocali`, fuori dalle copie di sicurezza; li sente solo chi è entrato. Quelli dei messaggi eliminati spariscono dopo un giorno.
+
+## Versione 10.6 (24/12/2026): Dama Group, sicurezza, requisiti App Store
+- **Scudo** (`scudo.mjs`, uguale in tutte le app): limiti per indirizzo, per persona e per tutta l'app, corpi troppo grandi, collegamenti sempre aperti, indirizzi da
+  curiosi. Non si cambia solo qui: l'originale è lo stesso di `app-dama-group/`. Le raffiche enormi le ferma l'hosting, non l'app.
+- **Accesso**: 8 PIN sbagliati in 15 minuti dallo stesso indirizzo, 20 sullo stesso profilo, 60 al giorno sullo stesso profilo. Un telefono da cui si è già entrati
+  ha un biscotto (`dz_tel`, tabella `telefoni`) e un conto tutto suo: chi insiste da fuori non lascia fuori la persona vera.
+- **Pagina**: script firmati (CSP con impronte calcolate all'avvio), caratteri dentro l'app (`public/caratteri.css`), HSTS, pagina mandata già compressa.
+- **Dama Group** (`gruppo.mjs`, `gruppo.js`, `gruppo.svg`, uguali in tutte le app; testi in `gruppo-testi.mjs`): «App di proprietà di Dama Group» all'accesso, in Altro e in
+  Personalizza; `/privacy`, `/condizioni`, `/assistenza`; segnalazioni con risposta; persone bloccate; parole offensive coperte; avvisi mandati da Dama Group.
+- **Chat**: ognuno scrive a nome suo e cancella solo i suoi messaggi; chi amministra può togliere un messaggio di altri. La foto e il vocale di un messaggio eliminato
+  spariscono dopo un giorno.
+- **Elimina il mio account** (Personalizza, Il tuo profilo): con il PIN. Via profilo, foto, messaggi, vocali, inviti, segnalazioni; il lavoro del salone resta. Se era l'unico
+  amministratore, lo diventa chi è nel team da più tempo; l'ultima persona rimasta non può farlo da sola (scrive a Dama Group).
+- Menu Altro e chat rifatti per i telefoni stretti (320-430 px); i numeri grandi si stringono da soli.
+- Prove: `bun prove/gruppo.mjs` (80). La versione che si legge nell'app è `RELEASE` in `server.ts`: si cambia solo lì.

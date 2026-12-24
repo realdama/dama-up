@@ -203,7 +203,8 @@ html:not(#_) button.dm-music{background:none;border:2.5px solid #ffffff59;color:
  html:not(#_) .more.open a{background:var(--piano);border:3px solid var(--k);border-radius:15px;padding:9px 10px;min-height:64px;box-shadow:2px 3px 0 var(--k);line-height:1.12}html:not(#_) .more.open a.on{background:var(--sole);color:var(--su-sole)}
  html:not(#_) .more .tic{width:42px;height:42px;border-radius:13px}html:not(#_) .more .tic svg.i{width:25px;height:25px}
  html:not(#_) .more a:last-child:nth-child(odd){grid-column:1/-1}
- html:not(#_) .chatbox{height:calc(100dvh - 404px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:230px;max-height:none}
+ html:not(#_) .chatwrap{height:calc(100dvh - 186px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:350px}html:not(#_) .chatwrap>*{flex:none}html:not(#_) .chatbox{flex:1 1 0;height:auto;min-height:0;max-height:none}
+ html:not(#_) .chathead{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}html:not(#_) .chathead>*{flex:none}html:not(#_) .chathead .sp{flex:1}html:not(#_) .chathead .btnlike{position:sticky;right:0;z-index:1;box-shadow:2px 3px 0 var(--k),-14px 0 12px 6px var(--piano2)}
  .scorc{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 }
 @media(max-width:700px){
@@ -242,3 +243,7 @@ html:not(#_) .lg-err{color:#0b1020;background:#ffd0d6;border:2.5px solid #04081a
 .row:has(>.avopt){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch}.row>.avopt{min-width:0;align-content:start}.row>.avopt>:first-child{width:min(58px,100%);height:auto;aspect-ratio:1;box-sizing:border-box;object-fit:cover}.row>.avopt small{text-align:center}
 .row>.dotc{width:auto;height:auto;max-width:38px;flex:1 1 0;aspect-ratio:1}.row:has(>.dotc){gap:clamp(6px,1.9vw,12px);flex-wrap:nowrap}.row>b.grow{flex:1;min-width:0}
 @media print{html:not(#_) :is(.mhead,.mob,aside::after){display:none!important}}
+/* menu Altro sui telefoni stretti: nessuna parola esce dal suo riquadro */
+@media(max-width:430px){html:not(#_) .more.open{padding:10px;gap:8px}html:not(#_) .more.open a{padding:8px 7px;gap:7px;font-size:15px}html:not(#_) .more .tic{width:36px;height:36px}}
+@media(max-width:389px){html:not(#_) .more.open a{flex-direction:column;justify-content:center;gap:5px;min-height:76px;text-align:center}}
+html:not(#_) .chathead .ft{margin-left:6px}@media(max-width:360px){html:not(#_) .chathead .ft{display:none}html:not(#_) .chathead .btnlike{font-size:20px;min-width:48px;justify-content:center}}

@@ -20,8 +20,7 @@
 <meta property="og:image" content="https://app-production-4073aa21.up.railway.app/public/zampa-icon-512.png?v=pet19">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:ital,wght@0,500;0,700;1,700;1,800&family=Barlow:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/public/caratteri.css?v=__VERSION__">
 <style>
 :root{color-scheme:dark;--bg:#080809;--panel:#151517;--panel2:#202023;--ink:#fff;--mute:#cfc7bd;--line:#3a332c;
 --vi:#ff9a3d;--vib:#ff7a12;--vi2:#2e1b0b;--gold:#ffc83d;--ok:#3ddc97;--bad:#ff5d73;--nav:#050505;--k:#000;
@@ -217,7 +216,7 @@ body.locked{overflow:hidden}
 .pcard b{font:italic 800 26px "Barlow Semi Condensed"}.pcard small{color:var(--mute);font-weight:700}
 .lg-err{color:#ff8a99;font-weight:700;min-height:1.4em;margin:0}
 .lg-back{justify-self:start;color:var(--mute)}
-.lg-v{color:var(--mute);font-size:14px;margin-top:10px}
+.lg-v{color:var(--mute);font-size:14px;margin-top:10px}.lg-gr{color:#fff;margin:-4px auto 0}.more-gr{grid-column:1/-1}
 .pindots{display:flex;gap:14px;margin:10px 0 2px}.pindots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--vi);display:block}.pindots i.on{background:var(--vi);box-shadow:0 0 12px var(--vi)}
 .pindots.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
 .pinpad{display:grid;grid-template-columns:repeat(3,76px);gap:14px;justify-content:center}
@@ -494,6 +493,7 @@ schede:[{n:'Colore delle schede',voci:[['toelettatura','Toelettatura',r=>r.main]
 {n:'Colore delle taglie',voci:[['mini','Mini','#ff8cc3'],['piccola','Piccola','#ffa14a'],['media','Media','#4fe08f'],['grande','Grande','#86a6ff'],['gigante','Gigante','#ffd84a'],['gatto','Gatto','#c79dff']]}]})</script>
 <script src="/public/rubrica.js?v=__VERSION__"></script>
 <script src="/public/vocali.js?v=__VERSION__"></script>
+<script src="/gruppo.js?v=__VERSION__"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -666,6 +666,7 @@ let es=null,esStarting=false,esRetry=0;
 async function startEvents(){if(!navigator.onLine||es||esStarting||!AUTH.token||!('EventSource'in window))return;esStarting=true;
  try{await rpc('/api/evcookie',{});if(es)return;es=new EventSource('/api/events');
   es.onmessage=e=>{esRetry=0;if(+e.data>CL.seq)syncSoon(60)};
+  es.addEventListener('gruppo',()=>Gruppo.aggiorna());
   es.addEventListener('manutenzione',()=>{if(!document.hidden)syncSoon(100)});
   es.onerror=()=>{if(es&&es.readyState===2){es.close();es=null;setTimeout(startEvents,Math.min(60000,4000*(++esRetry)))}}}
  catch(e){}finally{esStarting=false}}
@@ -735,7 +736,7 @@ function newVersion(v){
 }
 function busyUI(){
  const ae=document.activeElement;
- return $('#dlg').open||UI.dirty||!!$('#chatT')?.value?.trim()||!!LOGIN.pin?.length||
+ return $('#dlg').open||!!$('#gruppo-dama')?.shadowRoot.querySelector('dialog[open]')||UI.dirty||!!$('#chatT')?.value?.trim()||!!LOGIN.pin?.length||
    (ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&ae.value&&ae.id!=='cerca')
 }
 async function tryReload(force){
@@ -767,14 +768,14 @@ async function showLogin(){const L=$('#login');L.hidden=false;document.body.clas
  try{const j=await rpc('/api/pubblico');LOGIN.profili=j.profili||[];LOGIN.marchio=j.marchio||{}}catch(e){LOGIN.profili=CL.profili;LOGIN.err=navigator.onLine?'Server non raggiungibile: riprova tra poco':'Sei offline: per entrare serve la rete'}
  paintLogin()}
 function paintLogin(){const L=$('#login'),m=LOGIN.marchio||{},logo='/public/zampa-logo.webp?v=dz21';
- if(LOGIN.step==='who'){L.innerHTML=`<div class="lg-home"><div class="lg-identity"><img class="lg-logo" fetchpriority="high" decoding="async" src="${esc(logo)}" alt="Dama Zampa"></div><div class="lg-access"><h1 class="lg-t"><img src="${logoS()}" width="900" height="324" alt="Dama Zampa"></h1><p class="lg-s">Grooming · Addestramento professionale</p><h2 class="lg-q">Scegli il tuo profilo</h2><div class="lg-who">${LOGIN.profili.map(p=>`<button class="pcard" data-lu="${esc(p.id)}" style="--uc:${esc(p.colore||'var(--vi)')}">${uavP(p,'xl')}<b>${esc(p.nome)}</b><small>${p.ruolo==='admin'?'Amministratore':'Operatore'}</small></button>`).join('')||'<p class="mute">Nessun profilo disponibile.</p>'}</div>${LOGIN.err?`<p class="lg-err">${esc(LOGIN.err)}</p><button class="sm" data-lretry>Riprova</button>`:''}<button type="button" class="dm-music" data-dm-play title="Passo deciso · rock" aria-label="Riproduci Passo deciso"><span class="dm-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="dm-title">Rock</span></button><div class="lg-links"><button type="button" class="sm" data-linvito>Ho un codice d’invito</button><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">Condividi app</button>${dgContact("WhatsApp ufficiale")}</div><p class="lg-v">Area riservata al team · Accesso con PIN</p></div></div>`;return}
+ if(LOGIN.step==='who'){L.innerHTML=`<div class="lg-home"><div class="lg-identity"><img class="lg-logo" fetchpriority="high" decoding="async" src="${esc(logo)}" alt="Dama Zampa"></div><div class="lg-access"><h1 class="lg-t"><img src="${logoS()}" width="900" height="324" alt="Dama Zampa"></h1><p class="lg-s">Grooming e addestramento professionale</p><h2 class="lg-q">Scegli il tuo profilo</h2><div class="lg-who">${LOGIN.profili.map(p=>`<button class="pcard" data-lu="${esc(p.id)}" style="--uc:${esc(p.colore||'var(--vi)')}">${uavP(p,'xl')}<b>${esc(p.nome)}</b><small>${p.ruolo==='admin'?'Amministratore':'Operatore'}</small></button>`).join('')||'<p class="mute">Nessun profilo disponibile.</p>'}</div>${LOGIN.err?`<p class="lg-err">${esc(LOGIN.err)}</p><button class="sm" data-lretry>Riprova</button>`:''}<button type="button" class="dm-music" data-dm-play title="Passo deciso · rock" aria-label="Riproduci Passo deciso"><span class="dm-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="dm-title">Rock</span></button><div class="lg-links"><button type="button" class="sm" data-linvito>Ho un codice d’invito</button><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">Condividi app</button>${dgContact("WhatsApp ufficiale")}</div><p class="lg-v">Area riservata al team: si entra con il PIN</p>${Gruppo.riga('lg-gr')}</div></div>`;return}
  if(LOGIN.step==='invito'){L.innerHTML=`<form class="lg-in" id="invF"><button type="button" class="g sm lg-back" data-lback>‹ Indietro</button><h2 class="lg-q">Crea il tuo profilo</h2><p class="lg-s">Usa il codice che ti ha mandato chi gestisce Dama Zampa.</p><label style="width:100%;text-align:left">Codice d’invito<input name="codice" required maxlength="12" autocapitalize="characters" autocomplete="off" value="${esc(LOGIN.codice||'')}"></label><label style="width:100%;text-align:left">Il tuo nome<input name="nome" required maxlength="40" autocomplete="given-name" value="${esc(LOGIN.nome||'')}"></label><label style="width:100%;text-align:left">Scegli un PIN di 6 cifre<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="new-password"></label><p class="lg-err ${LOGIN.err?'':'zitto'}" role="alert">${LOGIN.err?esc(LOGIN.err):'&nbsp;'}</p><button class="p" ${LOGIN.busy?'disabled':''}>Entra</button></form>`;return}
  const p=LOGIN.user;
  L.innerHTML=`<div class="lg-in"><button class="g sm lg-back" data-lback>‹ Cambia profilo</button>${uavP(p,'xl')}<h2 class="lg-q">Ciao ${esc(p.nome)}!</h2><p class="lg-s">Inserisci il tuo PIN di 6 cifre</p><div class="pindots ${LOGIN.err?'shake':''}" aria-label="${LOGIN.pin.length} cifre su 6">${[0,1,2,3,4,5].map(i=>`<i class="${i<LOGIN.pin.length?'on':''}"></i>`).join('')}</div><p class="lg-err ${LOGIN.err?'':'zitto'}" role="alert">${LOGIN.err?esc(LOGIN.err):'&nbsp;'}</p><div class="pinpad">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k===''?'<span></span>':`<button data-pk="${k}" ${LOGIN.busy?'disabled':''} aria-label="${k==='⌫'?'Cancella':k}">${k}</button>`).join('')}</div></div>`}
 function pinKey(v){if(LOGIN.busy)return;if(v==='⌫')LOGIN.pin=LOGIN.pin.slice(0,-1);else if(LOGIN.pin.length<6)LOGIN.pin+=v;LOGIN.err='';paintLogin();if(LOGIN.pin.length===6)doLogin()}
 async function entraInvito(f){const r=Object.fromEntries(new FormData(f));LOGIN.codice=r.codice;LOGIN.nome=r.nome;LOGIN.busy=true;paintLogin();
  try{const j=await rpc('/api/registra',{...r,device:devName()});AUTH.token=j.token;AUTH.user=j.user;try{localStorage.setItem('dg.token',j.token);localStorage.setItem('dg.user',JSON.stringify(j.user))}catch(e){}
-  LOGIN.busy=false;LOGIN.codice='';const L=$('#login');L.hidden=true;L.innerHTML='';document.body.classList.remove('locked');history.replaceState(null,'',location.pathname);toast('Benvenuto, '+j.user.nome+'!');start()}
+  LOGIN.busy=false;LOGIN.codice='';const L=$('#login');L.hidden=true;L.innerHTML='';document.body.classList.remove('locked');history.replaceState(null,'',location.pathname);toast('Benvenuto, '+j.user.nome+'!');start();Gruppo.aggiorna()}
  catch(e){LOGIN.busy=false;LOGIN.err=e.message;paintLogin()}}
 document.addEventListener('submit',e=>{if(e.target.id==='invF'){e.preventDefault();e.stopImmediatePropagation();entraInvito(e.target)}},true);
 async function invitaPersona(){const r=await form('Invita una persona',[{k:'ruolo',n:'Cosa può fare',t:'sel',o:[['operatore','Operatore: lavora nell’app'],['admin','Amministratore: gestisce anche il team']]}],{});if(!r)return;
@@ -783,7 +784,7 @@ async function invitaPersona(){const r=await form('Invita una persona',[{k:'ruol
 async function doLogin(){LOGIN.busy=true;paintLogin();
  try{const r=await rpc('/api/login',{user:LOGIN.user.id,pin:LOGIN.pin,device:devName()});
   AUTH.token=r.token;AUTH.user=r.user;try{localStorage.setItem('dg.token',r.token);localStorage.setItem('dg.user',JSON.stringify(r.user))}catch(e){}
-  LOGIN.busy=false;LOGIN.pin='';const L=$('#login');L.hidden=true;L.innerHTML='';document.body.classList.remove('locked');toast('Ciao '+r.user.nome+'! 🐾');start()}
+  LOGIN.busy=false;LOGIN.pin='';const L=$('#login');L.hidden=true;L.innerHTML='';document.body.classList.remove('locked');toast('Ciao '+r.user.nome+'! 🐾');start();Gruppo.aggiorna()}
  catch(e){LOGIN.busy=false;LOGIN.pin='';LOGIN.err=e.message||'PIN non corretto';paintLogin();try{navigator.vibrate&&navigator.vibrate(120)}catch(x){}}}
 function devName(){const u=navigator.userAgent;return(/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'PC':'Browser')+(matchMedia('(display-mode: standalone)').matches?' · app':'')}
 async function esci(scaduta){try{if(!scaduta&&AUTH.token)await rpc('/api/logout',{})}catch(e){}
@@ -798,24 +799,25 @@ function migraLocale(){try{if(localStorage.getItem('dg.migrato'))return;const ra
  localStorage.setItem('dg.migrato','1');if(n){toast('Ho portato nel cloud '+n+' dati che erano solo su questo dispositivo');scheduleRender()}}catch(e){}}
 
 /* ---------- chat interna del team ---------- */
-const chatMsgs=()=>all('chat').filter(m=>m&&m.ts).sort((a,b)=>a.ts.localeCompare(b.ts));
+const chatMsgs=()=>{const no=Gruppo.bloccati();return all('chat').filter(m=>m&&m.ts&&!no.includes(m.da)).sort((a,b)=>a.ts.localeCompare(b.ts))};
+
 const lettoDa=id=>(get('letture',id)||{}).chat||'';
-const nonLetti=()=>{if(!me())return 0;const l=lettoDa(me());return all('chat').filter(m=>m.da!==me()&&(m.ts||'')>l).length};
+const nonLetti=()=>{if(!me())return 0;const l=lettoDa(me()),no=Gruppo.bloccati();return all('chat').filter(m=>m.da!==me()&&(m.ts||'')>l&&!no.includes(m.da)).length};
 function segnaLetti(){if(document.hidden||view()!=='chat'||!me())return;const m=chatMsgs();if(!m.length)return;const last=m[m.length-1].ts;if(lettoDa(me())>=last)return;const cur=get('letture',me())||{};save('letture',{...cur,id:me(),chat:last},{silent:true});updBadge()}
 function updBadge(){const n=nonLetti();try{if(navigator.setAppBadge){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}document.querySelectorAll('[data-bdg=chat]').forEach(b=>{b.textContent=n>99?'99+':n;b.hidden=!n});document.title=(n?'('+n+') ':'')+(cfg().nomeAttivita||'Dama Zampa')}
 const linkify=s=>s.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
 function chatHtml(){const l=chatMsgs();if(!l.length)return`<div class="empty" style="margin:auto 0">Nessun messaggio. Scrivi al team: arriva subito su tutti i dispositivi.</div>`;
  const others=CL.profili.filter(p=>p.id!==me());let out='',day='';
- for(const m of l){const d=dKey(new Date(m.ts));if(d!==day){day=d;out+=`<div class="cday"><span>${d===today()?'Oggi':d===addD(today(),-1)?'Ieri':fmtD(d)}</span></div>`}
+ for(const m0 of l){const m=m0.da===me()?m0:{...m0,testo:Gruppo.pulito(m0.testo||'')},d=dKey(new Date(m.ts));if(d!==day){day=d;out+=`<div class="cday"><span>${d===today()?'Oggi':d===addD(today(),-1)?'Ieri':fmtD(d)}</span></div>`}
   const mine=m.da===me(),p=prof(m.da),t=new Date(m.ts).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
   const letto=mine&&others.some(o=>lettoDa(o.id)>=m.ts);
   const body=(m.foto?`<a href="${esc(m.foto)}" target="_blank" rel="noopener"><img class="cimg" src="${esc(m.foto)}" alt="Foto" loading="lazy"></a>`:'')+(m.vocale&&window.Vocali?Vocali.html(m.vocale,!mine):m.testo?`<div class="ctxt">${linkify(esc(m.testo))}</div>`:'')+(mine&&m.testo&&!m.vocale?`<details style="margin-top:5px"><summary>Inoltra su WhatsApp</summary><div class="row">${dgStaff('Dama Zampa interno',m.testo)}</div></details>`:'');
-  out+=`<div class="cmsg ${mine?'me':''}">${mine?'':uav(m.da,'s')}<div class="bub">${mine?'':`<b class="cwho" style="--uc:${esc((p&&p.colore)||'var(--vi)')}">${esc(p?p.nome:'')}</b>`}${body}<span class="cmeta">${t}${mine?(letto?' · ✓✓ letto':' · ✓ inviato'):''}${mine?`<button class="g cdel" data-a="chatDel" data-id="${esc(m.id)}" aria-label="Elimina messaggio">×</button>`:''}</span></div></div>`}
+  out+=`<div class="cmsg ${mine?'me':''}">${mine?'':uav(m.da,'s')}<div class="bub" ${mine?'':`role="button" tabindex="0" data-gruppo="messaggio" data-id="${esc(m.id)}" data-chi="${esc(m.da)}" data-nome="${esc(p?p.nome:'')}" data-cosa="${esc(m0.testo||'Foto')}"${m0.testo&&!m0.vocale?'':' data-vocale'}`}>${mine?'':`<b class="cwho" style="--uc:${esc((p&&p.colore)||'var(--vi)')}">${esc(p?p.nome:'')}</b>`}${body}<span class="cmeta">${t}${mine?(letto?' ✓✓ letto':' ✓ inviato'):''}${mine?`<button class="g cdel" data-a="chatDel" data-id="${esc(m.id)}" aria-label="Elimina messaggio">×</button>`:''}</span></div></div>`}
  return out}
 function paintChat(){const b=$('#chatList');if(!b)return;const near=b.scrollHeight-b.scrollTop-b.clientHeight<160;b.innerHTML=chatHtml();if(near)b.scrollTop=b.scrollHeight;segnaLetti()}
 function inviaMsg(o){if(!me())return;save('chat',{da:me(),ts:new Date(Date.now()+CL.skew).toISOString(),...o},{silent:true});const b=$('#chatList');if(b){b.innerHTML=chatHtml();b.scrollTop=b.scrollHeight}segnaLetti()}
 if(window.Vocali)Vocali.inizia({testa:()=>({Authorization:'Bearer '+AUTH.token}),invia:({testo,...vocale})=>inviaMsg({testo,vocale})});
-function avvisaMsg(list){const m=list[list.length-1],p=prof(m.da),txt=(p?p.nome+': ':'')+(m.testo||'📷 Foto');updBadge();
+function avvisaMsg(list){list=list.filter(m=>!Gruppo.bloccati().includes(m.da));if(!list.length)return;const m=list[list.length-1],p=prof(m.da),txt=(p?p.nome+': ':'')+(Gruppo.pulito(m.testo||'')||'📷 Foto');updBadge();
  if(view()==='chat'&&!document.hidden)return;
  toast('💬 '+txt.slice(0,90));try{navigator.vibrate&&navigator.vibrate([70,50,70])}catch(e){}
  if(document.hidden&&'Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification('Chat '+(cfg().nomeAttivita||'Dama Zampa'),{body:txt.slice(0,140),icon:'/public/zampa-icon-192.png?v=pet19',badge:'/public/zampa-badge.png?v=dz2',tag:'dg-chat',renotify:true})).catch(()=>{})}
@@ -999,7 +1001,7 @@ function navHtml(){const v=view(),n=nonLetti(),bd=k=>k==='chat'?`<span class="bd
  $('#nav').innerHTML=VIEWS.map(([k,nn])=>`<a href="#${k}" class="${k===v?'on':''}">${tic(k)}<span>${nn}</span>${bd(k)}</a>`).join('');
  const main=['oggi','agenda','cassa','chat'];
  $('#mob').innerHTML=main.map(k=>`<a href="#${k}" class="${k===v?'on':''}">${ic(k)}${VIEWS.find(x=>x[0]===k)[1]}${bd(k)}</a>`).join('')+`<a href="#" id="mbtn" class="${main.includes(v)?'':'on'}">${ic('altro')}Altro</a>`;
- $('#more').innerHTML=VIEWS.filter(x=>!main.includes(x[0])).map(([k,nn])=>`<a href="#${k}" class="${k===v?'on':''}">${tic(k)}${nn}</a>`).join('')+`<a href="#" data-a="colori">${tic('colori','sole')}Colori</a><a href="#" data-a="esci">${tic('esci','agenda')}Esci</a>`;
+ $('#more').innerHTML=VIEWS.filter(x=>!main.includes(x[0])).map(([k,nn])=>`<a href="#${k}" class="${k===v?'on':''}">${tic(k)}${nn}</a>`).join('')+`<a href="#" data-a="colori">${tic('colori','sole')}Colori</a><a href="#" data-a="esci">${tic('esci','agenda')}Esci</a>${Gruppo.riga('more-gr')}`;
  const io=prof(me()),mc=$('#mecard');if(mc)mc.innerHTML=io?`${uav(me(),'m')}<div class="grow"><b>${esc(io.nome)}</b><small><span class="cdot" data-cloud="${CL.state}" title="${esc(cloudTxt())}"></span> <span data-cloudtxt>${esc(cloudShort())}</span></small></div><button class="g sm" data-a="esci" title="Esci" aria-label="Esci">${ic('esci')}</button>`:'';
  const bl=$('#brandlogo');if(bl&&bl.getAttribute('src')!==logoG())bl.setAttribute('src',logoG())}
 function mhead(){return`<div class="mhead"><img src="/public/zampa-icon-192.png?v=pet19" alt=""><img class="mscritta" src="${logoS()}" width="900" height="324" alt="Dama Zampa"><span class="sp"></span><button type="button" class="dm-music" data-dm-play title="Passo deciso · rock" aria-label="Riproduci Passo deciso"><span class="dm-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="dm-title">Rock</span></button><button class="uchip" data-a="go" data-v="impostazioni" aria-label="Il tuo profilo e le impostazioni"><span class="cdot" data-cloud="${CL.state}"></span>${uav(me(),'s')}</button></div>`}
@@ -1218,7 +1220,7 @@ V.ordini=()=>{const l=all('ordini');const gr=['da ordinare','ordinato','arrivato
  `${scortaBox()}<div class="grid">${gr.map((g,i)=>{const x=l.filter(o=>(o.stato||'da ordinare')===g);return`<div class="kcol" style="--c:${['#ff9daa','var(--sole)','#5fe8bb'][i]}"><h3>${g[0].toUpperCase()+g.slice(1)} <span class="tag">${x.length}</span></h3><div class="list">${x.map(o=>`<div class="item"><div class="grow"><b>${esc(o.nome)}</b><span class="mute">${esc([o.qta&&'Qtà '+o.qta,o.fornitore,o.costo&&eur(o.costo)].filter(Boolean).join(' · '))}</span></div>${g!=='arrivato'?`<button class="sm" data-a="avanza" data-id="${o.id}">${g==='da ordinare'?'Ordinato':'Arrivato'}</button>`:''}<button class="sm g" data-a="editOrd" data-id="${o.id}">Modifica</button><div class="row">${dgOrderLinks(o)}</div></div>`).join('')||'<p class="mute">Niente qui.</p>'}</div></div>`}).join('')}</div><div class="sec">${dgStaffCard()}${dgOfficialCard()}</div>`};
 
 V.chat=()=>{const others=CL.profili.filter(p=>p.id!==me());
- return mhead()+`<div class="chatwrap card"><div class="chathead">${others.map(p=>`<div class="who">${uav(p.id,'m')}<div><b>${esc(p.nome)}</b><small data-pres="${esc(p.id)}" class="${online(p.id)?'on':''}">${presTxt(p.id)}</small></div></div>`).join('')||'<b>Chat del team</b>'}<span class="sp"></span><label class="btnlike sm" title="Invia una foto">📷 Foto<input type="file" accept="image/*" id="chatFoto" hidden></label></div>
+ return mhead()+`<div class="chatwrap card"><div class="chathead">${others.map(p=>`<div class="who">${uav(p.id,'m')}<div><b>${esc(p.nome)}</b><small data-pres="${esc(p.id)}" class="${online(p.id)?'on':''}">${presTxt(p.id)}</small></div></div>`).join('')||'<b>Chat del team</b>'}<span class="sp"></span><label class="btnlike sm" title="Invia una foto">📷<span class="ft">Foto</span><input type="file" accept="image/*" id="chatFoto" aria-label="Invia una foto" hidden></label></div>
  <div class="chatbox" id="chatList" aria-live="polite">${chatHtml()}</div>
  <div class="quick">${['👍','Ok, ci penso io','Arrivo','Chiamami','Fatto ✅','Cliente in arrivo 🐶'].map(q=>`<button class="sm" data-a="chatQ" data-t="${esc(q)}">${esc(q)}</button>`).join('')}</div>
  <form id="chatF" class="chatin"><textarea id="chatT" rows="1" placeholder="Scrivi al team…" maxlength="2000" aria-label="Messaggio"></textarea><button class="p" aria-label="Invia">➤</button>${window.Vocali?Vocali.tasto('p'):''}</form></div><div class="sec"><div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:12px">Avvisa su WhatsApp</h3><div class="row">${dgContact("Ufficiale · 352 030 6782")}${dgStaff("Dama Zampa interno","Hai un nuovo messaggio nella chat del team.")}</div></div>${healthPanel()}</div>`};
@@ -1296,7 +1298,7 @@ V.impostazioni=()=>{const c=cfg(),io=prof(me())||AUTH.user||{};
  <p class="mute" style="margin:16px 0 6px">Il tuo colore (chat e profilo)</p><div class="row">${COLORI.map(x=>`<button class="dotc ${io.colore===x?'on':''}" style="--uc:${x}" data-a="setCol" data-v="${x}" aria-label="Colore ${x}"></button>`).join('')}</div>
  <form id="nomeF" class="row" style="margin-top:16px;align-items:end"><label style="flex:1 1 200px">Nome visualizzato<input name="nome" value="${esc(io.nome||'')}" maxlength="40" autocomplete="off"></label><button class="sm">Salva nome</button></form>
  <form id="pinF" class="f2" style="margin-top:16px"><label>PIN attuale<input name="vecchio" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="current-password" required></label><label>Nuovo PIN (6 cifre)<input name="nuovo" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required></label><label>Ripeti il nuovo PIN<input name="nuovo2" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required></label><div style="align-self:end"><button class="sm">Cambia PIN</button></div></form>
- <div class="row" style="margin-top:16px"><button class="d" data-a="esci">Esci da questo dispositivo</button></div></div>
+ <div class="row" style="margin-top:16px"><button class="d" data-a="esci">Esci da questo dispositivo</button><button type="button" class="g d" data-gruppo="elimina">Elimina il mio account</button></div></div>
 
  <div class="card"><h3>Colori</h3><p class="mute" style="margin:6px 0 0">Chiaro o scuro, otto stili pronti, i colori che vuoi tu e un colore per ogni scheda e per ogni taglia.</p><div class="anteprima" aria-hidden="true">${['main','sole','addestramento','agenda','chat','animali'].map(k=>`<i style="--c:var(--${k})"></i>`).join('')}</div><button class="p" data-a="colori">Scegli i colori</button>
  <h3 style="margin-top:22px">Loghi</h3><div class="loghi">${[['logoZampa','Dama Zampa',logoG(),'Logo ufficiale'],['pet','Icona app','/public/zampa-icon-512.png?v=pet19','Cane e gatto'],['stemmaAdd','Addestramento',logoT(),'Pastore tedesco e fischietto'],['stemmaToe','Toelettatura',logoC(),'Gatto e tosatrice'],['scritta','Scritta',logoS(),'Solo il nome'],['paw','Notifiche','/public/zampa-badge.png?v=dz2','Zampa monocromatica']].map(([k,n,u,d])=>`<div class="logo-b"><img src="${esc(u)}" loading="lazy" decoding="async" alt="${n}"><b>${n}</b><small>${d}</small><a href="${esc(u)}" download="Dama-Zampa-${k}.${u.includes('.webp')?'webp':'png'}" aria-label="Scarica ${n}">Scarica</a></div>`).join('')}</div></div>
@@ -1313,13 +1315,13 @@ V.impostazioni=()=>{const c=cfg(),io=prof(me())||AUTH.user||{};
 
  <div class="card"><h3>App e dati</h3><div class="mini" style="margin-top:8px">
  <div class="it"><span class="cdot" data-cloud="${CL.state}"></span><div class="grow"><b>Cloud</b><small><span data-cloudtxt>${esc(cloudShort())}</span>${CL.last?' · ultimo controllo '+ago(CL.last+CL.skew):''} · in tempo reale, con verifica periodica</small></div><button class="sm" data-a="syncOra">Aggiorna ora</button></div>
- <div class="it"><div class="grow"><b>Dama Zampa 10.5</b><small>${APP_VERSION} · gli aggiornamenti si applicano quando hai finito di lavorare</small></div><button class="sm" data-a="checkUpd">Controlla</button></div>
+ <div class="it"><div class="grow"><b>Dama Zampa __RELEASE__</b><small>${APP_VERSION} · gli aggiornamenti si applicano quando hai finito di lavorare</small></div><button class="sm" data-a="checkUpd">Controlla</button></div>
  <div class="it"><div class="grow"><b>Notifiche della chat</b><small>${esc(notifTxt())}</small></div>${'Notification'in window&&Notification.permission==='default'?'<button class="sm" data-a="notif">Attiva</button>':''}</div>
  <div class="it"><div class="grow"><b>Condividi app</b><small>Invia il link su WhatsApp, senza dati o PIN.</small></div><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">↗ Condividi su WhatsApp</button></div>
- <div class="it"><div class="grow"><b>App sul telefono</b><small>${esc(installTxt())}</small></div>${UI.bip?'<button class="sm" data-a="install">Installa</button>':''}</div>
+ ${Gruppo.negozio?'':`<div class="it"><div class="grow"><b>App sul telefono</b><small>${esc(installTxt())}</small></div>${UI.bip?'<button class="sm" data-a="install">Installa</button>':''}</div>`}
  </div><div class="row" style="margin-top:12px"><button data-a="backup">Scarica backup</button><label class="btnlike">Ripristina backup<input type="file" accept="application/json,.json" id="restoreFile" hidden></label><button data-a="demo">Dati di esempio</button><button class="d" data-a="delDemo">Elimina esempi</button></div>
  <p class="mute" style="margin:12px 0 0;font-size:14px">Il server fa anche una copia di sicurezza automatica ogni giorno (ultimi 14 giorni).</p></div>
- </div><div class="sec">${healthPanel()}</div>`};
+ </div><div class="sec">${healthPanel()}</div><p style="text-align:center;margin:26px 0 6px">${Gruppo.riga()}</p>`};
 /* ---------- moduli ---------- */
 function pcBtn(a,sel){return`<button type="button" class="pc ${(a?a.id:'')===(sel||'')?'on':''}" data-pid="${a?a.id:''}" data-s="${esc(a?[a.nome,a.razza,a.proprietario,a.tel].join(' ').toLowerCase():'occasionale')}" style="--c:${colAn(a)}">${avatar(a)}<span>${esc(a?a.nome:'Occasionale')}<small>${esc(a?[a.razza||(a.specie==='gatto'?'Gatto':'Cane'),a.proprietario].filter(Boolean).join(' · '):'senza scheda')}</small></span></button>`}
 function pickerHtml(f,v){const l=all('animali').sort((a,b)=>a.nome.localeCompare(b.nome));
@@ -1467,12 +1469,15 @@ function allineaCal(k,x){const r=e=>e.getBoundingClientRect(),w=$('.calbox.scrol
  const on=s&&s.querySelector('.on');if(on)s.scrollLeft+=r(on).left-r(s).left-(r(s).width-r(on).width)/2}
 /* sul telefono lo scontrino è più in basso del listino: una barra dice quanto c'è dentro e ci porta */
 function barraScontrino(){const b=$('.vaisc'),t=$('.ticket');if(b&&t&&'IntersectionObserver'in window)new IntersectionObserver(l=>{b.hidden=l[l.length-1].isIntersecting},{rootMargin:'0px 0px -150px'}).observe(t)}
+// i numeri grandi dei riquadri si stringono da soli: una cifra lunga non esce mai dal bordo
+function numeriInteri(){for(const b of document.querySelectorAll('#main .kpi b')){b.style.fontSize='';const w=b.clientWidth,q=b.scrollWidth;if(w&&q>w)b.style.fontSize=Math.max(17,Math.floor(parseFloat(getComputedStyle(b).fontSize)*w/q-.5))+'px'}}
+document.fonts?.ready.then(numeriInteri);window.addEventListener('resize',numeriInteri);
 function render(){applyTheme();navHtml();const v=view();UI.dirty=false;
  if(!$('#razze')){const dl=document.createElement('datalist');dl.id='razze';dl.innerHTML=TAGLIE.flatMap(t=>t.r).map(r=>`<option value="${esc(r)}">`).join('');document.body.appendChild(dl)}
  const foc=document.activeElement&&document.activeElement.id;const sel=foc&&document.activeElement.selectionStart;
  const cal=$('.calbox.scroll'),calK=cal&&cal.dataset.k,calX=cal?cal.scrollLeft:0;
  $('#main').innerHTML=v==='animali'&&UI.profilo?V.profilo(UI.profilo):V[v]();
- allineaCal(calK,calX);if(v==='cassa')barraScontrino();
+ numeriInteri();allineaCal(calK,calX);if(v==='cassa')barraScontrino();
  if(v==='listino'&&ratesTab(UI.lt))prepareSheet($('#rateCanvas'),UI.lt);
  if(foc&&document.getElementById(foc)){const e=document.getElementById(foc);e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}
  if(v==='chat'){const b=$('#chatList');if(b)b.scrollTop=b.scrollHeight;segnaLetti()}
@@ -1480,7 +1485,7 @@ function render(){applyTheme();navHtml();const v=view();UI.dirty=false;
 /* ---------- eventi ---------- */
 document.addEventListener('click',async e=>{const pc=e.target.closest('#cassaPick .pc');if(pc){UI.ticket.animale=pc.dataset.pid;render();return}const b=e.target.closest('[data-a]');
  if(e.target.closest('#mbtn')){e.preventDefault();$('#more').classList.toggle('open');return}
- if(e.target.closest('#more a'))$('#more').classList.remove('open');
+ if(e.target.closest('#more :is(a,button)'))$('#more').classList.remove('open');
  if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;const a=b.dataset.a,id=b.dataset.id,T=UI.ticket;
  const H={
  go:()=>{UI.profilo=null;$('#more').classList.remove('open');if(view()===b.dataset.v)render();else location.hash=b.dataset.v},
@@ -1579,7 +1584,7 @@ function extraActions(b,a,id){const T=UI.ticket;const X={
  logoReset:()=>{save('config',{...cfg(),id:'cfg',[b.dataset.v]:''});toast('Logo originale ripristinato')},
  setAv:()=>aggiornaProfilo({avatar:b.dataset.v}),setCol:()=>aggiornaProfilo({colore:b.dataset.v}),
  addUtente:()=>addUtente(),invita:()=>invitaPersona(),pinAltro:()=>pinAltro(id),
- delUtente:async()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Conferma';return}try{const j=await rpc('/api/utenti',{azione:'elimina',id});CL.profili=j.profili;mirror();render();toast('Profilo eliminato')}catch(e){toast(e.message)}},
+ delUtente:async()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Conferma';toast('Si cancellano anche foto e messaggi di '+(prof(id)?.nome||'questa persona')+'. Tocca di nuovo per confermare.');return}try{const j=await rpc('/api/utenti',{azione:'elimina',id});CL.profili=j.profili;mirror();render();toast('Profilo eliminato')}catch(e){toast(e.message)}},
  esci:()=>{$('#more').classList.remove('open');esci()},
  syncOra:async()=>{await syncNow();toast(CL.state==='ok'?'Tutto aggiornato':cloudTxt());render()},
  checkUpd:async()=>{const ok=await checkVersion(true);if(!ok)toast('Verifica non riuscita. Controlla la rete e riprova.');else if(!newVer)toast('Versione aggiornata · '+APP_VERSION)},
@@ -1646,6 +1651,16 @@ function boot(){try{const u=JSON.parse(sessionStorage.getItem('dg.ui')||'null');
  lastWake=Date.now();checkVersion();
  if(AUTH.token)start();else showLogin()}
 Colori.collega({squadra:{puo:()=>prof(me())?.ruolo==='admin'||AUTH.user?.ruolo==='admin',testo:'Dai questi colori a tutto il team',fatto:'Fatto: arrivano a tutto il team',salva:v=>save('config',{...cfg(),id:'cfg',tema:'zampa',colori:v},{silent:true})}}).segui();
+// Dama Group: di chi è l'app, privacy, condizioni, segnalazioni, persone bloccate, elimina account (gruppo.js, uguale in tutte le app)
+Gruppo.prepara({app:'zampa',nome:'Dama Zampa',versione:'__RELEASE__',segreto:'PIN',copie:'due settimane',chat:true,
+ io:()=>AUTH.token&&AUTH.user?{id:AUTH.user.id,nome:AUTH.user.nome}:null,persone:()=>CL.profili.filter(p=>p.id!==me()).map(p=>({id:p.id,nome:p.nome})),
+ api:(metodo,via,corpo)=>rpc(via,metodo==='POST'?corpo||{}:undefined),dove:()=>location.hash.slice(0,40)||'#oggi',dice:toast,cambiato:()=>{paintChat();navHtml();updBadge()},
+ eliminaTesto(){const altri=CL.profili.filter(p=>p.id!==me()),dopo=prof(me())?.ruolo==='admin'&&altri.length&&!altri.some(p=>p.ruolo==='admin')?altri[0].nome:'';
+  return 'Il tuo profilo, il PIN, la foto, i messaggi e i vocali nella chat vengono cancellati subito. Animali, appuntamenti, schede e incassi restano al salone; negli incassi resta scritto l’operatore, perché serve ai conti.'+(dopo?' Sei l’unico amministratore: dopo di te lo diventa '+dopo+'.':'')+' Non si può tornare indietro.'},
+ elimina:pin=>rpc('/api/elimina',{pin}),puoTogliere:()=>prof(me())?.ruolo==='admin',togli:async d=>{del('chat',d.id);paintChat();updBadge()},
+ eliminato(){AUTH.token='';AUTH.user=null;healthLog=[];stopEvents();clearTimeout(mirT);CL.pending=[];COLL.forEach(c=>S[c]={});window.caches?.delete('dg-media');localStorage.clear();sessionStorage.clear();location.replace('/')},
+ font:'Barlow',titolo:'Bangers',titoloPeso:'400',titoloSpazio:'.03em',
+ stile:{fondo:'var(--fondo)',piano:'var(--piano)',testo:'var(--testo)',testo2:'var(--testo2)',bordo:'var(--k)',filo:'3px',link:'var(--main-t)',rosso:'var(--rosso)'}});
 window.salone10={AUTH,CL,go:v=>{location.hash=v}};window.turnoDama10={me,cfg,appOf,operatori,animaleNome,editApp};
 boot();
 }

@@ -1,0 +1,11 @@
+/* Caratteri Barlow, Barlow Semi Condensed e Kaushan Script (licenza SIL Open Font 1.1): stanno nell'app, così nessun dato va ad altri siti */
+@font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(/public/barlow-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url(/public/barlow-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(/public/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:700;font-display:swap;src:url(/public/barlow-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:800;font-display:swap;src:url(/public/barlow-800.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-style:normal;font-weight:500;font-display:swap;src:url(/public/barlow-sc-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(/public/barlow-sc-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-style:italic;font-weight:700;font-display:swap;src:url(/public/barlow-sc-700i.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-style:italic;font-weight:800;font-display:swap;src:url(/public/barlow-sc-800i.woff2) format("woff2")}
+@font-face{font-family:"Kaushan Script";font-style:normal;font-weight:400;font-display:swap;src:url(/public/kaushan.woff2) format("woff2")}
