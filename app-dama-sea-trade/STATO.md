@@ -22,6 +22,8 @@ Il deposito è pubblico: qui mai PIN, chiavi, nomi, numeri di telefono o dati di
 - iPhone: campi di almeno 16 punti (niente zoom), testata sotto l'orologio (`--sopra`), menu sopra la barra di casa (`--sotto`).
 
 ## Railway
+- Online dal 24/12/2026 su https://dama-sea-trade.up.railway.app: progetto e servizio «dama-seatrade» (Europa), volume su `/data`, ramo `claude/fervent-meitner-wyuynl`, cartella `app-dama-sea-trade`. Ogni push su quel ramo che tocca la cartella pubblica l'app.
+- `/health` è aperta e dà solo numeri (errori, copie, archivio): la legge la Centrale di Stelvio, senza chiavi.
 Servizio con cartella `app-dama-sea-trade`, avvio `node server.js`, controllo `/health`, volume montato su `/data`.
 Variabili: `DATA_DIR=/data`, `DAMA_PIN_HASH` (sha256 del primo PIN del responsabile), `STATUS_KEY`, `CENTRALE_KEY`, `GRUPPO_KEY`, `RESET_EMAIL`.
 `/api/stato` e `/api/centrale` danno solo numeri, mai dati personali.

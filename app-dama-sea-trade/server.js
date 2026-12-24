@@ -332,7 +332,7 @@ function preparaGruppo(S, GG, T) {
 
 async function gestisci(req, res) {
   const u = new URL(req.url, 'http://x'), p = u.pathname;
-  if (p === '/health') return json(res, { ok: q('SELECT 1 x').get().x === 1, v: VERSIONE, versione: RELEASE });
+  if (p === '/health') { const ok = q('SELECT 1 x').get().x === 1; return json(res, { ok, app: 'Dama Sea Trade', release: RELEASE, versione: VERSIONE, avviato: new Date(Date.now() - process.uptime() * 1000).toISOString(), archivio: ok, errori24h: errori.filter(t => t > Date.now() - G).length, copie: copie().length, ultimaCopia: ultimaCopia() }); } // solo numeri: serve alla Centrale di Stelvio
   if (SC.node(req, res)) return; // troppe richieste: ha già risposto lo scudo
   if (p === '/api/versione') return json(res, { v: VERSIONE });
   if (p === '/api/stato') return process.env.STATUS_KEY && uguale(sha(u.searchParams.get('k') || ''), sha(process.env.STATUS_KEY)) ? json(res, stato()) : json(res, { errore: 'Chiave non valida.' }, 403);
