@@ -1,6 +1,6 @@
 {
-  "name": "DesiLog",
-  "short_name": "DesiLog",
+  "name": "DamaLog Logistics",
+  "short_name": "DamaLog",
   "description": "La logistica di Dama Group: turni, tempi di guida, giri, consegne con firma e foto, mezzi e scadenze. Anche senza rete.",
   "id": "/",
   "start_url": "/?app=1#turno",

@@ -2,9 +2,9 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>DesiLog</title>
-<meta name="description" content="DesiLog di Dama Group: la logistica dei camion. Turni con inizio e fine, tempi di guida e pause, giri con clienti e fornitori, consegne con firma e foto, mezzi, scadenze, rifornimenti e temperature. Funziona anche senza rete.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>DamaLog Logistics</title>
+<meta name="description" content="DamaLog Logistics di Dama Group: la logistica dei camion. Turni con inizio e fine, tempi di guida e pause, giri con clienti e fornitori, consegne con firma e foto, mezzi, scadenze, rifornimenti e temperature. Funziona anche senza rete.">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -13,20 +13,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="DesiLog">
+<meta name="apple-mobile-web-app-title" content="DamaLog">
 <link rel="preload" href="/font/titolo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/app.css?v=1.0.0">
-<script src="/js/colori.js?v=1.0.0"></script>
-<script src="/js/avvio.js?v=1.0.0"></script>
+<link rel="stylesheet" href="/css/app.css?v=1.1.0">
+<script src="/js/colori.js?v=1.1.0"></script>
+<script src="/js/avvio.js?v=1.1.0"></script>
 </head>
 <body>
 <header class="cima">
-  <a class="marchio" href="#turno" aria-label="DesiLog, schermata principale"><img src="/img/icona-192.png" alt="" width="42" height="42"><div><b>Desi<span>Log</span></b><small><i class="rete" id="rete" aria-hidden="true"></i><span id="rete-t">Dama Group</span></small></div></a>
+  <a class="marchio" href="#turno" aria-label="DamaLog Logistics, schermata principale"><img src="/img/icona-192.png" alt="" width="42" height="42"><div><b>Dama<span>Log</span></b><small><i class="rete" id="rete" aria-hidden="true"></i><span id="rete-t">Logistics</span></small></div></a>
   <button type="button" class="tondo" id="avvisi-tasto" aria-label="Avvisi" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><i class="pallino" hidden></i></button>
   <button type="button" class="tondo" id="io-tasto" aria-label="Il tuo profilo"><b>?</b></button>
 </header>
 <main id="pagina" tabindex="-1">
-  <noscript><div class="carta">Per usare DesiLog attiva JavaScript.</div></noscript>
+  <noscript><div class="carta">Per usare DamaLog attiva JavaScript.</div></noscript>
+  <div class="carta lime" id="casa-nuova" hidden></div>
   <section class="vista" id="v-turno" aria-labelledby="t-turno"></section>
   <section class="vista" id="v-giri" aria-labelledby="t-giri"></section>
   <section class="vista" id="v-giro" aria-labelledby="t-giro"></section>
@@ -54,7 +55,7 @@
 </main>
 <button type="button" class="fab" id="fab" aria-label="Aggiungi" hidden><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <nav class="sotto-barra" aria-label="Sezioni" hidden><div class="tabs" id="tabs"></div></nav>
-<script src="/js/insieme.js?v=1.0.0"></script>
-<script type="module" src="/js/app.js?v=1.0.0"></script>
+<script src="/js/insieme.js?v=1.1.0"></script>
+<script type="module" src="/js/app.js?v=1.1.0"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { base, id, riga, testo, sbaglio } from "./base.ts";
 import { analizza, analizzaLink, DAMA } from "./public/js/motore.js";
 
-const VERSIONE = "1.0.0";
+const VERSIONE = "1.0.1";
 const DATI = process.env.DATA_DIR || "/data";
 if (!process.env.DATA_DIR && !existsSync("/data") && process.env.NODE_ENV === "production") { console.error("Manca il volume /data: senza, i dati sparirebbero. Il server non parte."); process.exit(1); }
 const CENTRALE = process.env.CENTRALE_KEY || "";

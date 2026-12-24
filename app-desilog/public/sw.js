@@ -1,6 +1,6 @@
-/* DesiLog · funziona anche senza rete (i dati stanno nel telefono e partono quando torna la rete); mostra le notifiche */
-const CACHE = "desilog-1.0.0";
-const V = "?v=1.0.0";
+/* DamaLog · funziona anche senza rete (i dati stanno nel telefono e partono quando torna la rete); mostra le notifiche */
+const CACHE = "damalog-1.1.0";
+const V = "?v=1.1.0";
 const GUSCIO = ["/", "/css/app.css" + V, "/js/colori.js" + V, "/js/avvio.js" + V, "/js/insieme.js" + V, "/js/app.js" + V, "/js/base.js", "/js/tempi.js", "/js/voci.js", "/js/v-turno.js", "/js/v-giri.js", "/js/v-anag.js", "/js/v-registri.js", "/js/motore.js",
   "/font/titolo.woff2", "/img/logo.svg", "/img/icona-192.png", "/img/shield.svg", "/manifest.webmanifest", "/privacy.html"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(GUSCIO)).then(() => self.skipWaiting())); });
@@ -12,8 +12,8 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(caches.match(r).then((c) => { const rete = fetch(r).then((x) => { if (x.ok) { const y = x.clone(); caches.open(CACHE).then((k) => k.put(r, y)); } return x; }).catch(() => c); return c || rete; }));
 });
 self.addEventListener("push", (e) => {
-  let d = {}; try { d = e.data.json(); } catch { d = { titolo: "DesiLog", testo: e.data?.text() || "" }; }
-  e.waitUntil(self.registration.showNotification(d.titolo || "DesiLog", { body: d.testo || "", icon: "/img/icona-192.png", badge: "/img/badge-96.png", data: { link: d.link || "/" }, tag: "desilog-" + (d.link || "").replace(/[^a-z0-9]/gi, "").slice(0, 40), renotify: true }));
+  let d = {}; try { d = e.data.json(); } catch { d = { titolo: "DamaLog", testo: e.data?.text() || "" }; }
+  e.waitUntil(self.registration.showNotification(d.titolo || "DamaLog", { body: d.testo || "", icon: "/img/icona-192.png", badge: "/img/badge-96.png", data: { link: d.link || "/" }, tag: "damalog-" + (d.link || "").replace(/[^a-z0-9]/gi, "").slice(0, 40), renotify: true }));
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close(); const dove = new URL(e.notification.data?.link || "/", location.origin).href;

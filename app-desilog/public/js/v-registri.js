@@ -1,4 +1,4 @@
-/* DesiLog · i registri: rifornimenti, spese, temperature (catena del freddo), controlli dei mezzi, problemi, bacheca,
+/* DamaLog · i registri: rifornimenti, spese, temperature (catena del freddo), controlli dei mezzi, problemi, bacheca,
    piano dei turni, richieste di ferie e permessi, riepilogo con i numeri ed esportazione in Excel. */
 import { $, e, st, capo, ic, lista, doc, metti, togli, oggiG, spostaG, gData, dataBella, dataCorta, oraHM, euro, leggiEuro, centIn, kmF, apriFoglio, chiudiFoglio, campo, sel, inp, area, opz, mezziOpz, mezzoNome, datiDi, brindisi, vai, nomeDi, persone, kmAttuali, imgA, campoFoto, fotoDa, dovesono, mappaPos, leggiNum, numIn, quando, dtLocale, daDtLocale } from "./base.js";
 import { SPESE, CARBURANTI, PAGAMENTI, VOCI, PROBLEMI, RICHIESTE, PIANO } from "./voci.js";
@@ -29,7 +29,7 @@ export function foglioRif(id, mezzo) {
     <div class="due-c">${campo("Data", inp("data", d.data, 'type="date" required'))}${campo("Mezzo", sel("mezzo", mezziOpz(), d.mezzo))}</div>
     <div class="scelte">${["gasolio", "adblue", "benzina", "gnl", "elettrico", "altro"].map((k) => `<button type="button" data-tipo="${k}" aria-pressed="${d.tipo === k}">${CARBURANTI[k]}</button>`).join("")}</div>
     <div class="due-c">${campo("Litri", inp("litri", numIn(d.litri || ""), 'inputmode="decimal" placeholder="0"'))}${campo("Importo (€)", inp("importo", centIn(d.importo), 'inputmode="decimal" placeholder="0,00"'))}</div>
-    ${campo("Km sul contachilometri", inp("km", d.km || "", 'inputmode="numeric" maxlength="8"'), "Con i km e il pieno, DesiLog calcola i consumi")}
+    ${campo("Km sul contachilometri", inp("km", d.km || "", 'inputmode="numeric" maxlength="8"'), "Con i km e il pieno, DamaLog calcola i consumi")}
     <label class="interruttore">Pieno<small>Serbatoio riempito fino in cima</small><input type="checkbox" name="pieno" ${d.pieno ? "checked" : ""}></label>
     <div class="due-c">${campo("Dove", inp("luogo", d.luogo, 'maxlength="60" placeholder="Es. Q8 A29 Alcamo"'))}${campo("Pagato con", sel("pagamento", opz(PAGAMENTI), d.pagamento))}</div>
     ${campoFoto(d.foto, 2, "Foto dello scontrino")}
@@ -268,7 +268,7 @@ export function vistaRiepilogo() {
 export function vistaEsporta() {
   $("#v-esporta").innerHTML = `<h1 id="t-esporta"><em>Esporta</em></h1><p class="sotto">File CSV che si aprono con Excel, Numbers o Google Fogli. ${capo() ? "Contengono i dati di tutta la squadra." : "Contengono i tuoi dati."}</p>
   <div class="menu">${[["turni", "orologio", "Turni e ore", "Inizio, fine, guida, pause, km: anche per le buste paga e Dama Work"], ["giri", "rotta", "Giri e consegne", "Tappe con esito, ora, chi ha firmato, incassi"], ["rifornimenti", "pompa", "Rifornimenti", "Litri, importi, km, pieni"], ["spese", "scontrino", "Spese", "Pedaggi, parcheggi, lavaggi, traghetti"], ["temperature", "termometro", "Temperature", "Registro della catena del freddo"], ["clienti", "clienti", "Clienti e fornitori", "L’anagrafica completa"]].map(([k, i, t, s]) => `<button class="menu-voce" type="button" data-csv="${k}"><span class="ic">${ic(i)}</span><span>${t}<small>${s}</small></span><span class="freccia">${ic("scarica", 20)}</span></button>`).join("")}</div>
-  <div class="carta" style="margin-top:14px"><h3>Copia di tutti i dati</h3><p class="piccolo">Un file con tutto quello che vedi in DesiLog. I dati sono già al sicuro nel cloud di Dama Group con una copia ogni giorno: questa è in più, per te.</p><button class="b" type="button" data-json>${ic("scarica", 20)} Scarica la copia</button></div>`;
+  <div class="carta" style="margin-top:14px"><h3>Copia di tutti i dati</h3><p class="piccolo">Un file con tutto quello che vedi in DamaLog. I dati sono già al sicuro nel cloud di Dama Group con una copia ogni giorno: questa è in più, per te.</p><button class="b" type="button" data-json>${ic("scarica", 20)} Scarica la copia</button></div>`;
 }
 function scarica(nome, testo, tipo) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([testo], { type: tipo })); a.download = nome; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
 const q = (s) => `"${String(s ?? "").replace(/"/g, '""')}"`, num = (n, dec = 2) => (n === null || n === undefined || n === "" ? "" : String(Math.round(n * 10 ** dec) / 10 ** dec).replace(".", ","));
@@ -282,7 +282,7 @@ function csv(k) {
   if (k === "temperature") { testa = ["Data e ora", "Mezzo", "°C", "Minima", "Massima", "Fuori limite", "Persona", "Nota"]; righe = lista("temperatura").sort((a, b) => a.dati.ora - b.dati.ora).map((x) => { const m = datiDi(x.dati.mezzo); return [dt(x.dati.ora), mezzoNome(x.dati.mezzo), num(x.dati.gradi, 1), m ? num(m.tmin, 1) : "", m ? num(m.tmax, 1) : "", fuori(x) ? "SÌ" : "", nomeDi(x.autore), x.dati.nota]; }); }
   if (k === "clienti") { testa = ["Nome", "Tipo", "Indirizzo", "CAP", "Città", "Provincia", "Telefono", "Email", "Referente", "Orari", "P. IVA", "Note"]; righe = lista("cliente").sort((a, b) => a.dati.nome.localeCompare(b.dati.nome)).map((x) => { const c = x.dati; return [c.nome, c.tipo, c.indirizzo, c.cap, c.citta, c.provincia, c.telefono, c.email, c.referente, c.orari, c.piva, c.note]; }); }
   const testo = [testa.map(q).join(";"), ...righe.map((r) => r.map((x) => (typeof x === "number" ? String(x) : /^-?\d+(,\d+)?$/.test(String(x)) ? x : q(x))).join(";"))].join("\r\n");
-  scarica(`desilog-${k}-${oggiG()}.csv`, "\ufeff" + testo, "text/csv;charset=utf-8"); brindisi(`${righe.length} righe esportate`);
+  scarica(`damalog-${k}-${oggiG()}.csv`, "\ufeff" + testo, "text/csv;charset=utf-8"); brindisi(`${righe.length} righe esportate`);
 }
 
 /* ================= tocchi ================= */
@@ -302,6 +302,6 @@ document.addEventListener("click", (x) => {
   else if ((b = t("[data-rich]"))) foglioRich(b.dataset.rich);
   else if (t("[data-nuova-rich]")) foglioRich(null);
   else if ((b = t("[data-csv]"))) csv(b.dataset.csv);
-  else if (t("[data-json]")) scarica(`desilog-copia-${oggiG()}.json`, JSON.stringify({ app: "DesiLog", proprietario: "Dama Group", creato: new Date().toISOString(), dati: ["cliente", "mezzo", "giro", "esito", "turno", "piano", "richiesta", "rifornimento", "spesa", "controllo", "problema", "temperatura", "bacheca"].flatMap((k) => lista(k)) }, null, 1), "application/json");
+  else if (t("[data-json]")) scarica(`damalog-copia-${oggiG()}.json`, JSON.stringify({ app: "DamaLog", proprietario: "Dama Group", creato: new Date().toISOString(), dati: ["cliente", "mezzo", "giro", "esito", "turno", "piano", "richiesta", "rifornimento", "spesa", "controllo", "problema", "temperatura", "bacheca"].flatMap((k) => lista(k)) }, null, 1), "application/json");
 });
 export { foglioTemp, foglioContr, foglioProb, foglioBach, foglioPiano, foglioRich };

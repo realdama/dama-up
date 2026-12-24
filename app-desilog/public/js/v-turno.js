@@ -1,4 +1,4 @@
-/* DesiLog · TURNO: inizio e fine come in Dama Work, stati del cronotachigrafo (guida, altro lavoro, pausa, disponibilità),
+/* DamaLog · TURNO: inizio e fine come in Dama Work, stati del cronotachigrafo (guida, altro lavoro, pausa, disponibilità),
    pausa dopo 4 h 30, guida del giorno, della settimana e di due settimane, riposo. Più lo storico dei turni. */
 import { $, e, st, capo, ic, lista, doc, metti, togli, oraHM, gData, oggiG, dataBella, dataCorta, orologio, kmF, dtLocale, daDtLocale, apriFoglio, chiudiFoglio, campo, sel, inp, area, mezziOpz, kmAttuali, mezzoNome, brindisi, vai, dovesono, nomeDi, persone, datiDi } from "./base.js";
 import { conta, pezzi, guidaTra, inizioSettimana, durata, LIMITI, STATI, MIN, ORA } from "./tempi.js";
@@ -71,7 +71,7 @@ export function vistaTurno() {
   const passati = turniDi(me).filter((x) => x.dati.fine).slice(0, 5);
   h += `<h2>Ultimi turni</h2>${passati.length ? `<div class="elenco">${passati.map(rigaTurno).join("")}</div>` : `<p class="vuoto">${ic("orologio", 30)}Qui vedrai i tuoi turni.</p>`}
   <div class="riga" style="margin-top:12px"><a class="b" href="#turni">${ic("lista", 20)} Tutti i turni</a><button class="b fantasma" type="button" data-manuale>${ic("piu", 20)} Turno dimenticato</button></div>
-  <p class="piccolo" style="margin-top:14px">I tempi seguono il Regolamento (CE) 561/2006. DesiLog aiuta a organizzarsi: non sostituisce il cronotachigrafo.</p>`;
+  <p class="piccolo" style="margin-top:14px">I tempi seguono il Regolamento (CE) 561/2006. DamaLog aiuta a organizzarsi: non sostituisce il cronotachigrafo.</p>`;
   v.innerHTML = h;
 }
 function giorniLunghi(turni, ora) {

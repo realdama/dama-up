@@ -1,4 +1,4 @@
-/* DesiLog: la logistica, un'app di Dama Group. Mezzi, giri con tappe da clienti e fornitori, turni con inizio e fine,
+/* DamaLog: la logistica, un'app di Dama Group. Mezzi, giri con tappe da clienti e fornitori, turni con inizio e fine,
    tempi di guida e pause, rifornimenti, spese, controlli dei mezzi, temperature del vano frigo, piano dei turni, ferie, bacheca.
    Ogni cosa è un «documento» con un numero di sequenza: il telefono chiede solo quello che è cambiato e lavora anche senza rete.
    Chi gestisce vede e modifica tutto. Ogni autista ha il suo profilo, non amministratore: vede i dati comuni (clienti,
@@ -11,7 +11,7 @@ import { conta, durata, LIMITI, STATI } from "./public/js/tempi.js";
 import { SCADENZE, VOCI, MOTIVI, PROBLEMI, RICHIESTE, PIANO, SPESE, CARBURANTI, PAGAMENTI, TIPI_MEZZO, TIPI_TAPPA, TIPI_CLIENTE } from "./public/js/voci.js";
 
 process.env.TZ ||= "Europe/Rome";
-const VERSIONE = "1.0.0";
+const VERSIONE = "1.1.0";
 const DATI = process.env.DATA_DIR || "/data";
 if (!process.env.DATA_DIR && !existsSync("/data") && process.env.NODE_ENV === "production") { console.error("Manca il volume /data: senza, i dati sparirebbero. Il server non parte."); process.exit(1); }
 const SHIELD = process.env.SHIELD_URL || "https://dama-shield.up.railway.app";
@@ -19,17 +19,17 @@ const CHIAVE_SHIELD = process.env.SHIELD_KEY || process.env.CENTRALE_KEY || "";
 const MIN = 60_000, ORA = 60 * MIN, GIORNO = 24 * ORA, ROMA = "Europe/Rome";
 
 const B = base({
-  app: "desilog", nome: "DesiLog", versione: VERSIONE, dataDir: DATI, pubblico: join(import.meta.dir, "public"), cookie: "dl_s", maxProfili: 80,
+  app: "desilog", nome: "DamaLog", versione: VERSIONE, dataDir: DATI, pubblico: join(import.meta.dir, "public"), cookie: "dl_s", maxProfili: 80,
   csp: `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' ${SHIELD}; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; upgrade-insecure-requests`,
   permessi: "camera=(self), microphone=(), geolocation=(self), payment=(), usb=(), interest-cohort=()",
-  attivazioneHash: process.env.ATTIVAZIONE_HASH, email: process.env.RESET_EMAIL, centraleKey: process.env.CENTRALE_KEY, vapidMail: "mailto:desilog@damagroup.app",
+  attivazioneHash: process.env.ATTIVAZIONE_HASH, email: process.env.RESET_EMAIL, centraleKey: process.env.CENTRALE_KEY, vapidMail: "mailto:damalog@damagroup.app",
   numeri: () => ({
     ...Object.fromEntries(B.tutti<{ tipo: string; n: number }>("SELECT tipo, COUNT(*) AS n FROM doc WHERE via=0 GROUP BY tipo").map((r) => ["doc_" + r.tipo, r.n])),
     turni_aperti: B.uno<{ n: number }>("SELECT COUNT(*) AS n FROM doc WHERE tipo='turno' AND via=0 AND json_extract(dati,'$.fine')=0")!.n,
     allegati: B.uno<{ n: number }>("SELECT COUNT(*) AS n FROM allegati")!.n,
     allegati_mb: Math.round((B.uno<{ b: number }>("SELECT COALESCE(SUM(byte),0) AS b FROM allegati")!.b / 1048576) * 10) / 10,
   }),
-  anomalia: (tipo, dettagli, livello) => { if (!CHIAVE_SHIELD) return; fetch(SHIELD + "/api/shield/anomalia", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + CHIAVE_SHIELD }, body: JSON.stringify({ app: "DesiLog", tipo, dettagli, livello }), signal: AbortSignal.timeout(6000) }).catch(() => {}); },
+  anomalia: (tipo, dettagli, livello) => { if (!CHIAVE_SHIELD) return; fetch(SHIELD + "/api/shield/anomalia", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + CHIAVE_SHIELD }, body: JSON.stringify({ app: "DamaLog", tipo, dettagli, livello }), signal: AbortSignal.timeout(6000) }).catch(() => {}); },
 });
 const { db, uno, tutti, fai, json } = B;
 db.exec("CREATE TABLE IF NOT EXISTS doc(id TEXT PRIMARY KEY, tipo TEXT NOT NULL, autore TEXT NOT NULL, per TEXT NOT NULL DEFAULT '', dati TEXT NOT NULL, agg INTEGER NOT NULL, seq INTEGER NOT NULL, via INTEGER NOT NULL DEFAULT 0)");
@@ -279,8 +279,8 @@ async function sync(req: Request, via: string): Promise<Response | null> {
   return json({ seq: SEQ, rifiutati });
 }
 
-Bun.serve({
-  port: Number(process.env.PORT || 3000), maxRequestBodySize: 1_200_000, idleTimeout: 30,
+const servi = (hostname: string) => Bun.serve({
+  port: Number(process.env.PORT || 3000), hostname, maxRequestBodySize: 1_200_000, idleTimeout: 30,
   async fetch(req, server) {
     const via = new URL(req.url).pathname, ip = B.ipDi(req, server);
     try {
@@ -290,4 +290,5 @@ Bun.serve({
   },
   error(e) { console.error(e); return new Response("Errore", { status: 500 }); },
 });
-console.log(`DesiLog ${VERSIONE} pronta · dati in ${DATI}${process.env.ATTIVAZIONE_HASH ? "" : " · manca ATTIVAZIONE_HASH: il primo profilo non si può creare"}`);
+try { servi("::"); } catch { servi("0.0.0.0"); } // «::» risponde anche dalla rete privata di Railway, da dove arriva porta.ts
+console.log(`DamaLog ${VERSIONE} pronta · dati in ${DATI}${process.env.ATTIVAZIONE_HASH ? "" : " · manca ATTIVAZIONE_HASH: il primo profilo non si può creare"}`);

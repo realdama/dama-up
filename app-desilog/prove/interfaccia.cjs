@@ -1,4 +1,4 @@
-// Prova dell'interfaccia di DesiLog come su un iPhone: chi gestisce (mezzi, clienti, giro, invito) e un autista
+// Prova dell'interfaccia di DamaLog come su un iPhone: chi gestisce (mezzi, clienti, giro, invito) e un autista
 // (turno, guida, consegna con firma, problema, rifornimento senza rete, fine turno). node prove/interfaccia.cjs <cartella foto> <porta>
 const { chromium } = require('playwright'); const D = process.argv[2], BASE = 'http://localhost:' + (process.argv[3] || 3111);
 const IPHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, acceptDownloads: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1' };
