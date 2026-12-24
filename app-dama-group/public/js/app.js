@@ -4,7 +4,7 @@ import { ic } from "./disegni.js?v=__VERSIONE__";
 import * as V from "./viste.js?v=__VERSIONE__";
 import { qrcode } from "./qr.js?v=__VERSIONE__";
 
-const { Insieme, Colori, Gruppo } = window, $ = (s, q = document) => q.querySelector(s), MIA = "__VERSIONE__", vista = $("#vista"), foglio = $("#foglio");
+const { Insieme, Colori, Gruppo, DamaSocial } = window, $ = (s, q = document) => q.querySelector(s), MIA = "__VERSIONE__", vista = $("#vista"), foglio = $("#foglio");
 const FIDATI = []; let collegato = false, flusso = null, nuova = "", ultimo = 0, aspetta = null, porta = null, primoGiro = true;
 
 /* ---- piccole cose ---- */
@@ -19,7 +19,7 @@ const elencoLink = () => [...D.dati.app.map((a) => `${a.nome}\n${a.url}/`), `Dam
 
 /* ---- pagina ---- */
 const dove = () => { const [p, q] = decodeURIComponent(location.hash.replace(/^#\/?/, "")).split("/"); return [p || "scacchiera", q || ""]; };
-const PAGINE = { scacchiera: () => V.scacchiera(), app: (q) => V.unApp(q), avvisi: () => V.avvisi(), segnalazioni: () => V.segnalazioni(), numeri: () => V.numeri(), gruppo: () => V.gruppo(), notifiche: () => V.notifiche(), societa: () => V.societa(), annuncio: (q) => V.annuncio(q), persone: () => V.persone(), link: () => V.link(), marchio: () => V.marchio(), store: (q) => V.store(q), sicurezza: () => V.sicurezza() };
+const PAGINE = { social: (q) => { if (q) { history.replaceState(null, "", "#social"); DamaSocial.apri(q); } return V.social(); }, scacchiera: () => V.scacchiera(), app: (q) => V.unApp(q), avvisi: () => V.avvisi(), segnalazioni: () => V.segnalazioni(), numeri: () => V.numeri(), gruppo: () => V.gruppo(), notifiche: () => V.notifiche(), societa: () => V.societa(), annuncio: (q) => V.annuncio(q), persone: () => V.persone(), link: () => V.link(), marchio: () => V.marchio(), store: (q) => V.store(q), sicurezza: () => V.sicurezza() };
 const SOTTO = { app: "scacchiera", segnalazioni: "avvisi", notifiche: "gruppo", societa: "gruppo", annuncio: "gruppo", persone: "gruppo", link: "gruppo", marchio: "gruppo", store: "gruppo", sicurezza: "gruppo" };
 let mostrata = "";
 /** ridisegna solo i blocchi cambiati e non tocca quello in cui si sta scrivendo */
@@ -30,12 +30,12 @@ function metti(blocchi, via) {
 }
 function disegna() {
   if (!D.dati) return porta && metti(V.entra(porta), "entra:" + JSON.stringify(porta)); let [p, q] = dove(); if (!PAGINE[p] || (p === "segnalazioni" && D.dati.io.ruolo === "ospite") || (p === "annuncio" && D.dati.io.ruolo === "ospite")) { p = "scacchiera"; q = ""; }
-  metti(PAGINE[p](q), p + "/" + q); testata(SOTTO[p] || p); if (["app", "numeri"].includes(p)) storie(); if (p === "segnalazioni") leggiSegn(); if (p === "avvisi") passate();
+  metti(PAGINE[p](q), p + "/" + (p === "social" ? "" : q)); testata(SOTTO[p] || p); if (["app", "numeri"].includes(p)) storie(); if (p === "segnalazioni") leggiSegn(); if (p === "avvisi") passate();
 }
 let testaH = "", menuH = "";
 function testata(sez) {
   const h = `<div class="testa"><a class="marchio" href="#" aria-label="Dama Group, scacchiera"><img src="/img/marchio/riga-piccola-per-fondo-blu.svg" alt="Dama Group" width="250" height="40"></a><button type="button" class="tondo" data-controlla aria-label="Controlla adesso tutte le app">${ic("giro", 24)}</button><button type="button" class="tondo ins-av" data-insieme="profilo" aria-label="Profilo"></button></div>`; if (h !== testaH) { testaH = h; $("#alto").innerHTML = h; Insieme.disegna(); }
-  const n = D.dati.anomalie.filter((x) => x.livello >= 2 && !x.vista).length, m = `<div>${[["scacchiera", "scacchi", "Scacchiera", "#"], ["avvisi", "campana", "Avvisi", "#avvisi", n], ["numeri", "numeri", "Numeri", "#numeri"], ["gruppo", "corona", "Gruppo", "#gruppo"]].map(([k, i, t, u, x]) => `<a href="${u}"${k === sez ? ' aria-current="page"' : ""}>${ic(i, 26)}${t}${x ? `<i aria-label="${x} da guardare">${x}</i>` : ""}</a>`).join("")}</div>`; if (m !== menuH) { menuH = m; const b = $("#barra"); b.innerHTML = m; b.hidden = false; }
+  const n = D.dati.anomalie.filter((x) => x.livello >= 2 && !x.vista).length, m = `<div>${[["scacchiera", "scacchi", "Scacchiera", "#"], ["avvisi", "campana", "Avvisi", "#avvisi", n], ["social", "social", "Social", "#social", D.dati.social?.ritardo], ["numeri", "numeri", "Numeri", "#numeri"], ["gruppo", "corona", "Gruppo", "#gruppo"]].map(([k, i, t, u, x]) => `<a href="${u}"${k === sez ? ' aria-current="page"' : ""}>${ic(i, 26)}${t}${x ? `<i aria-label="${x} da guardare">${x}</i>` : ""}</a>`).join("")}</div>`; if (m !== menuH) { menuH = m; const b = $("#barra"); b.innerHTML = m; b.hidden = false; }
   if ("setAppBadge" in navigator) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
 }
 
@@ -53,9 +53,9 @@ async function storie() { if (Date.now() - storieTs < 10 * 6e4) return; storieTs
 async function passate() { if (Date.now() - passTs < 5 * 6e4) return; passTs = Date.now(); try { D.passate = (await api("GET", "/api/passate")).anomalie; disegna(); } catch { passTs = 0; } }
 function ascolta() { flusso?.close(); if (!window.EventSource) return; flusso = new EventSource("/api/flusso"); flusso.onmessage = (x) => { if (Number(x.data) === D.dati?.v) return; clearTimeout(aspetta); aspetta = setTimeout(leggi, 250); }; flusso.addEventListener("ciao", (x) => { if (x.data !== MIA) { nuova = x.data; aggiornaApp(); } }); }
 /** l'app nuova si carica da sola, ma non mentre si scrive o c'è una finestra aperta */
-function aggiornaApp() { if (!nuova || foglio.open || document.querySelector("dialog[open]") || document.activeElement?.matches("input,textarea,select") || memo.get("ricaricata") === nuova) return; memo.set("ricaricata", nuova); navigator.serviceWorker?.getRegistration().then((r) => r?.update()).catch(() => {}).finally(() => setTimeout(() => location.reload(), 700)); }
+function aggiornaApp() { if (!nuova || foglio.open || document.querySelector("dialog[open],[data-aperto]") || document.activeElement?.matches("input,textarea,select") || memo.get("ricaricata") === nuova) return; memo.set("ricaricata", nuova); navigator.serviceWorker?.getRegistration().then((r) => r?.update()).catch(() => {}).finally(() => setTimeout(() => location.reload(), 700)); }
 async function fuori() {
-  collegato = false; flusso?.close(); flusso = null; D.dati = D.storie = D.segn = D.passate = null; storieTs = segnTs = passTs = 0; memo.set("dati", null); testaH = menuH = ""; $("#alto").replaceChildren(); $("#barra").hidden = true;
+  collegato = false; DamaSocial.esci(); flusso?.close(); flusso = null; D.dati = D.storie = D.segn = D.passate = null; storieTs = segnTs = passTs = 0; memo.set("dati", null); testaH = menuH = ""; $("#alto").replaceChildren(); $("#barra").hidden = true;
   const h = location.hash, a = /^#attiva=([\w-]{8,80})/.exec(h)?.[1], i = /^#invito=([\w-]{16,60})/.exec(h)?.[1]; if (a) porta = { attiva: a }; else if (i) { porta = { invito: i }; try { const r = await api("POST", "/api/invito", { codice: i, guarda: true }); porta.nome = r.nome; } catch (x) { porta = {}; history.replaceState(null, "", "/"); avviso(x.message, true); } } else { porta = {}; try { const r = await api("GET", "/api/io"); if (r.io) return leggi(); porta = r.nuova ? { nuova: true } : {}; } catch {} } disegna();
 }
 
@@ -77,6 +77,10 @@ const FOGLI = {
   invita: () => apriFoglio("Invita una persona", `<form data-form="invita"><label class="campo">Nome<input type="text" name="nome" maxlength="40" required></label><fieldset><legend>Che cosa può fare</legend><div class="scelte">${Object.entries({ ospite: "Guarda e basta", socio: "Gestisce le app", capo: "Responsabile, come te" }).map(([k, t]) => `<label><input type="radio" name="ruolo" value="${k}"${k === "ospite" ? " checked" : ""}><span>${t}</span></label>`).join("")}</div></fieldset><button class="b l">Crea il link d’invito</button><p class="er" role="alert"></p></form>`),
   persona(b) { const p = D.dati.persone.find((x) => x.id === b.dataset.id); if (!p) return; apriFoglio(e(p.nome), `<p>Adesso: ${RUOLI[p.ruolo].toLowerCase()}. Che cosa può fare?</p>${Object.entries(RUOLI).filter(([k]) => k !== p.ruolo).map(([k, t]) => `<button type="button" class="b l w" data-ruolo="${k}" data-id="${e(p.id)}">${t}</button>`).join("")}<button type="button" class="b l r" data-toglipersona="${e(p.id)}">Togli da Dama Group</button>`); },
 };
+
+/* ---- social ---- */
+DamaSocial.avvia({ chi: () => D.dati?.io?.id || "", avviso, marchi: [["Dama Reservèe", "🦐", "#2BE8FF"], ["Dama Zampa", "🐾", "#FF6D00"], ["Alfanauti Club", "🏁", "#FF4F8B"], ["Dama Group", "👑", "#FFD21F"], ["Dama Work", "📦", "#35D07F"]],
+  async chiedi(metodo, via, corpo) { const b = corpo instanceof Blob, r = await fetch("/api/social" + via, { method: metodo, credentials: "same-origin", headers: corpo == null ? {} : { "Content-Type": b ? corpo.type : "application/json" }, body: corpo == null ? undefined : b ? corpo : JSON.stringify(corpo), signal: AbortSignal.timeout?.(b ? 90000 : 20000) }); if (r.status === 401) fuori(); return r; } });
 
 /* ---- notifiche ---- */
 const byte = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));

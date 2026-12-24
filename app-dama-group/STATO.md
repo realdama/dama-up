@@ -17,6 +17,8 @@ Il deposito è pubblico: mai codici, chiavi, PIN, nomi di persone o variabili in
 - **Avvisi**: anomalie aperte e chiuse, cose da fare dentro le app, segnalazioni di chi le usa, con la risposta che torna nell'app.
 - **Numeri**: 30 giorni, un grafico per app. **Gruppo**: dati della società (arrivano in tutte le app), persone e inviti, link e QR,
   marchio, App Store, sicurezza. Si possono aggiungere fino a 15 altri siti da controllare.
+- **Social** (dalla 1.2): calendario dei post, bozze e idee, profili con i numeri scritti a mano, risposte pronte, foto, Analisi (giorno, ora e social che rendono di più, post senza numeri); all'ora scelta arriva
+  l'avviso, si copia il testo e si apre il social. Non pubblica da sola: servirebbero le chiavi ufficiali di ogni social.
 - Ruoli: responsabile (tutto), gestisce le app, guarda e basta. Resta sempre almeno un responsabile.
 
 ## Come parla con le altre app
@@ -28,6 +30,9 @@ Il deposito è pubblico: mai codici, chiavi, PIN, nomi di persone o variabili in
   `data-nome`, `data-cosa`), parole offensive coperte (`Gruppo.pulito`), persone bloccate (`Gruppo.bloccati`), permesso prima di usare l'AI
   (`Gruppo.permesso`). Sul server `G.bloccati(uid)`, `G.consenso(uid, "ai")`, `G.dimentica(uid)` quando uno elimina il profilo.
 - Ogni app aggiunge i suoi testi veri per privacy, condizioni e assistenza (`gruppo-testi.mjs`): si aggiornano quando cambia che cosa fa l'app.
+- Social: `social.ts` (server) e `public/js/social.js` (pagina `<dama-social>`) sono uguali in Dama Group e in Stelvio; se si cambiano, vanno
+  ricopiati. Le due app si collegano con un codice usa e getta creato qui (Social, in fondo): niente chiavi da mettere su Railway. Poi si
+  scambiano le modifiche ogni minuto e subito dopo ogni salvataggio; vince l'ultima modifica.
 - Per aggiungere un'app: una riga in `APP` di `centro.ts`, l'icona in `public/img/app/`, le sue voci in `store.ts`, `GRUPPO_KEY` nel suo servizio.
 
 ## Variabili su Railway (solo i nomi)
@@ -41,5 +46,5 @@ primo responsabile, vale una volta; cambiandolo si rimette il PIN a un responsab
 - Pagine senza codice esterno (CSP stretta), HSTS, niente incorniciature. Copia del database ogni giorno, si tengono le ultime 14.
 
 ## Prove
-- `bun prove/server.mjs`: 94 controlli in circa 20 secondi, accende da sé cinque app finte (`prove/finte.mjs`).
+- `bun prove/server.mjs`: 101 controlli in circa 20 secondi, accende da sé cinque app finte (`prove/finte.mjs`). `bun prove/social.mjs`: 46, senza rete.
 - A occhio: telefono 390, 375 e 320, tablet 820, computer 1280, chiaro e scuro, senza rete, con un'app ferma.

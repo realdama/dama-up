@@ -3,6 +3,7 @@ const T = {
   scacchi: '<path d="M4 4h16v16H4zM12 4v16M4 12h16"/><path d="M4 4h8v8H4zM12 12h8v8h-8z" fill="currentColor"/>',
   campana: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.500a2.200 2.200 0 0 0 4 0"/>',
   numeri: '<path d="M4 20h16"/><path d="M7 20v-7M12 20V5M17 20v-10" stroke-width="3.400"/>',
+  social: '<path d="M4 10v4h3l8 4.500v-13L7 10z"/><path d="M8 14.500V19h3v-3M18.500 9a4 4 0 0 1 0 6"/>',
   corona: '<path d="M4 8l3.500 4L12 5l4.500 7L20 8l-1.700 10H5.700z"/><path d="M6 21h12"/>',
   su: '<path d="m5 12.500 4.500 4.500L19 7.500"/>', x: '<path d="m6 6 12 12M18 6 6 18"/>', avanti: '<path d="m9 5 7 7-7 7"/>', indietro: '<path d="m15 5-7 7 7 7"/>', piu: '<path d="M12 5v14M5 12h14"/>',
   attento: '<path d="M12 4 21 19.500H3z"/><path d="M12 10v4.500M12 17v.01"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.01"/>',

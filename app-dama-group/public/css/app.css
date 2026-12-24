@@ -50,7 +50,7 @@ main:focus, h1:focus, h2:focus { outline: 0; }
 #alto .ins-av { background: var(--main); color: var(--su-main); overflow: visible; }
 .ins-av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 #barra { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; background: var(--barra); color: var(--su-barra2); padding: 8px max(8px, env(safe-area-inset-right, 0px)) calc(var(--basso) + 6px) max(8px, env(safe-area-inset-left, 0px)); border-top: var(--filo) solid var(--k); }
-#barra div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; max-width: 560px; margin: auto; }
+#barra div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; max-width: 560px; margin: auto; }
 #barra a { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 2px 4px; min-height: 52px; border-radius: 14px; color: inherit; text-decoration: none; font-weight: 700; font-size: 15px; line-height: 1.2; }
 #barra a[aria-current] { background: var(--main); color: var(--su-main); }
 #barra i { position: absolute; top: 2px; left: calc(50% + 7px); min-width: 21px; height: 21px; padding: 0 5px; border-radius: 99px; background: var(--allerta); color: var(--inchiostro); font: 800 14px/21px var(--corpo); text-align: center; }
@@ -230,3 +230,7 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
 }
 @media (prefers-reduced-motion: reduce) { .b.gira .ic { animation-duration: 3s; } }
 @keyframes gira { to { transform: rotate(360deg); } }
+
+/* Social: la pagina è la stessa di Stelvio, con i colori di qui */
+dama-social { --so-testo: var(--testo); --so-tenue: var(--testo2); --so-carta: var(--piano); --so-carta2: var(--piano3); --so-accento: var(--main); --so-su: var(--su-main); --so-secondo: var(--sole-b); --so-su-secondo: var(--su-sole); --so-bordo: var(--k); --so-fondo: var(--fondo); --so-riga: var(--piano3); --so-forte: var(--sole-t); --so-ombra: var(--ombra); --so-verde: var(--verde); --so-rosso: var(--rosso); --so-font: var(--corpo); --so-titolo: var(--titolo); --so-titolo-peso: 400; }
+@media (max-width: 374px) { #barra { padding-left: 4px; padding-right: 4px; } #barra div { gap: 2px; } #barra a { font-size: 13px; padding-left: 0; padding-right: 0; } }

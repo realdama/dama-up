@@ -129,9 +129,10 @@ export function gruppo() {
     `<p style="text-align:center">${window.Gruppo.riga()}<br><small style="font-size:16px;color:var(--testo2)">Versione ${e(d.release)}</small></p>`,
   ];
 }
+export const social = () => [rete() + `<div class="tit"><h1 tabindex="-1">Social</h1></div>`, "<dama-social></dama-social>"];
 export function notifiche() {
-  const d = D.dati, a = d.io.pref.avvisi || {}, l = (k, t, s) => `<label class="leva"><span>${t}<small>${s}</small></span><input type="checkbox" role="switch" data-avviso="${k}"${a[k] === false ? "" : " checked"}></label>`;
-  return [rete() + seconda("Avvisi sul telefono"), d.notifiche ? `<div class="lista">${l("gravi", "Un’app si ferma", "E quando torna online")}${l("altre", "Qualcosa da guardare", "Copie vecchie, spazio, errori, attacchi")}${l("segnalazioni", "Nuova segnalazione", "Quando qualcuno scrive da un’app")}${l("mattina", "Il riassunto del mattino", "Alle 8:30, in una riga")}</div><div class="fila" style="margin-top:18px"><button type="button" class="b" data-pushprova>Manda una prova</button><button type="button" class="b w" data-pushvia>Spegni su questo telefono</button></div>` : invitoAvvisi(true)];
+  const d = D.dati, a = { social: !(d.io.ruolo === "capo" && d.social.collegata), ...d.io.pref.avvisi }, l = (k, t, s) => `<label class="leva"><span>${t}<small>${s}</small></span><input type="checkbox" role="switch" data-avviso="${k}"${a[k] === false ? "" : " checked"}></label>`;
+  return [rete() + seconda("Avvisi sul telefono"), d.notifiche ? `<div class="lista">${l("gravi", "Un’app si ferma", "E quando torna online")}${l("altre", "Qualcosa da guardare", "Copie vecchie, spazio, errori, attacchi")}${l("segnalazioni", "Nuova segnalazione", "Quando qualcuno scrive da un’app")}${l("social", "Post da pubblicare", d.io.ruolo === "capo" && d.social.collegata ? "All’ora giusta. A te li manda già Stelvio" : "All’ora che hai scelto")}${l("mattina", "Il riassunto del mattino", "Alle 8:30, in una riga")}</div><div class="fila" style="margin-top:18px"><button type="button" class="b" data-pushprova>Manda una prova</button><button type="button" class="b w" data-pushvia>Spegni su questo telefono</button></div>` : invitoAvvisi(true)];
 }
 export function societa() {
   const s = D.dati.societa || {}, c = (n, t, x = "", tipo = "text", altro = "") => `<label class="campo">${t}${x ? ` <small>${x}</small>` : ""}<input type="${tipo}" name="${n}" value="${e(s[n] || "")}" maxlength="160" ${capo() ? "" : "disabled"} ${altro}></label>`;
