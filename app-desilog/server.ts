@@ -11,7 +11,7 @@ import { conta, durata, LIMITI, STATI } from "./public/js/tempi.js";
 import { SCADENZE, VOCI, MOTIVI, PROBLEMI, RICHIESTE, PIANO, SPESE, CARBURANTI, PAGAMENTI, TIPI_MEZZO, TIPI_TAPPA, TIPI_CLIENTE } from "./public/js/voci.js";
 
 process.env.TZ ||= "Europe/Rome";
-const VERSIONE = "1.1.0";
+const VERSIONE = "1.1.1";
 const DATI = process.env.DATA_DIR || "/data";
 if (!process.env.DATA_DIR && !existsSync("/data") && process.env.NODE_ENV === "production") { console.error("Manca il volume /data: senza, i dati sparirebbero. Il server non parte."); process.exit(1); }
 const SHIELD = process.env.SHIELD_URL || "https://dama-shield.up.railway.app";

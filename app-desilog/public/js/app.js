@@ -6,7 +6,7 @@ import { vistaClienti, vistaMezzi, vistaMezzo, foglioCliente, foglioMezzo } from
 import { vistaRifornimenti, vistaSpese, vistaTemperature, vistaControlli, vistaProblemi, vistaBacheca, vistaPiano, vistaRichieste, vistaRiepilogo, vistaEsporta, foglioRif, foglioSpesa, foglioTemp, foglioPiano } from "./v-registri.js";
 import { analizza } from "./motore.js";
 
-const SORELLE = ["dama-shield.up.railway.app", "dama-group.up.railway.app", "app-production-4073aa21.up.railway.app", "dama-home.up.railway.app", "dama-work-production.up.railway.app", "stelvio-production.up.railway.app", "alfanauti-club.up.railway.app"];
+const SORELLE = [HOST, VECCHIO, "dama-shield.up.railway.app", "dama-group.up.railway.app", "app-production-4073aa21.up.railway.app", "dama-home.up.railway.app", "dama-work-production.up.railway.app", "stelvio-production.up.railway.app", "alfanauti-club.up.railway.app"];
 const DAMA_WORK = "https://dama-work-production.up.railway.app";
 const salvaIo = () => { try { if (st.io) localStorage.setItem("desilog.io", JSON.stringify(st.io)); else localStorage.removeItem("desilog.io"); localStorage.setItem("desilog.profili", JSON.stringify(st.profili)); } catch {} };
 const leggiIo = () => { try { st.io = JSON.parse(localStorage.getItem("desilog.io") || "null"); st.profili = JSON.parse(localStorage.getItem("desilog.profili") || "[]"); } catch {} };

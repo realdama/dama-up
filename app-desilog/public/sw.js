@@ -1,6 +1,6 @@
 /* DamaLog · funziona anche senza rete (i dati stanno nel telefono e partono quando torna la rete); mostra le notifiche */
-const CACHE = "damalog-1.1.0";
-const V = "?v=1.1.0";
+const CACHE = "damalog-1.1.1";
+const V = "?v=1.1.1";
 const GUSCIO = ["/", "/css/app.css" + V, "/js/colori.js" + V, "/js/avvio.js" + V, "/js/insieme.js" + V, "/js/app.js" + V, "/js/base.js", "/js/tempi.js", "/js/voci.js", "/js/v-turno.js", "/js/v-giri.js", "/js/v-anag.js", "/js/v-registri.js", "/js/motore.js",
   "/font/titolo.woff2", "/img/logo.svg", "/img/icona-192.png", "/img/shield.svg", "/manifest.webmanifest", "/privacy.html"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(GUSCIO)).then(() => self.skipWaiting())); });
