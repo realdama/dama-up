@@ -24,6 +24,9 @@ Il deposito è pubblico: mai codici, chiavi, PIN, nomi di persone o variabili in
   che si vede). Se si cambiano, vanno ricopiati in tutte: la versione buona è questa cartella.
 - `GET /api/gruppo` con `Authorization: Bearer GRUPPO_KEY` dà numeri, salute, scudo e segnalazioni; `POST` esegue copia, riavvia, società,
   avviso, scudo, risposta. Se un'app non è collegata si guarda solo `/health`.
+- `gruppo.js` dà anche, uguali in tutte le app: messaggio altrui da copiare, segnalare o bloccare (`data-gruppo="messaggio"` con `data-chi`,
+  `data-nome`, `data-cosa`), parole offensive coperte (`Gruppo.pulito`), persone bloccate (`Gruppo.bloccati`), permesso prima di usare l'AI
+  (`Gruppo.permesso`). Sul server `G.bloccati(uid)`, `G.consenso(uid, "ai")`, `G.dimentica(uid)` quando uno elimina il profilo.
 - Ogni app aggiunge i suoi testi veri per privacy, condizioni e assistenza (`gruppo-testi.mjs`): si aggiornano quando cambia che cosa fa l'app.
 - Per aggiungere un'app: una riga in `APP` di `centro.ts`, l'icona in `public/img/app/`, le sue voci in `store.ts`, `GRUPPO_KEY` nel suo servizio.
 

@@ -1,6 +1,6 @@
 /* Dama Group dentro ogni app, lato server: lo stesso file in tutte le app (va con Bun e con Node).
    - Per l'app Dama Group, con la chiave GRUPPO_KEY: salute, numeri, copie, riavvio, dati della società, avvisi a tutti, scudo, segnalazioni.
-   - Per chi usa l'app: dati della società, avviso, «Segnala un problema» e le risposte.
+   - Per chi usa l'app: dati della società, avviso, «Segnala un problema» e le risposte, persone bloccate, permesso per l'AI.
    - Tre pagine pubbliche, uguali a quelle dentro l'app: /privacy, /condizioni, /assistenza.
    Le tabelle iniziano tutte per gr_. Le segnalazioni restano nell'archivio di questa app: Dama Group le legge quando servono. */
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
@@ -36,6 +36,8 @@ export function gruppo(c) {
   const { db } = c, uno = (q, ...a) => db.prepare(q).get(...a) ?? null, tutti = (q, ...a) => db.prepare(q).all(...a), fai = (q, ...a) => db.prepare(q).run(...a), T = c.testi || {};
   db.exec("CREATE TABLE IF NOT EXISTS gr_meta(k TEXT PRIMARY KEY, v TEXT NOT NULL)");
   db.exec("CREATE TABLE IF NOT EXISTS gr_segnalazioni(id TEXT PRIMARY KEY, uid TEXT NOT NULL DEFAULT '', nome TEXT NOT NULL DEFAULT '', tipo TEXT NOT NULL, testo TEXT NOT NULL, contatto TEXT NOT NULL DEFAULT '', dove TEXT NOT NULL DEFAULT '', cosa TEXT NOT NULL DEFAULT '', quando INTEGER NOT NULL, chiusa INTEGER NOT NULL DEFAULT 0, risposta TEXT NOT NULL DEFAULT '', risposto INTEGER NOT NULL DEFAULT 0, letta INTEGER NOT NULL DEFAULT 0)");
+  db.exec("CREATE TABLE IF NOT EXISTS gr_bloccati(uid TEXT NOT NULL, chi TEXT NOT NULL, quando INTEGER NOT NULL, PRIMARY KEY(uid, chi))");
+  db.exec("CREATE TABLE IF NOT EXISTS gr_consensi(uid TEXT NOT NULL, cosa TEXT NOT NULL, quando INTEGER NOT NULL, PRIMARY KEY(uid, cosa))");
   const leggi = (k, d) => { const r = uno("SELECT v FROM gr_meta WHERE k=?", k); if (!r) return d; try { return JSON.parse(r.v); } catch { return d; } };
   const scrivi = (k, v) => fai("INSERT INTO gr_meta(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", k, JSON.stringify(v));
   const forte = leggi("scudo", 0); if (forte > Date.now()) c.scudo?.forte?.(forte);
@@ -46,6 +48,11 @@ export function gruppo(c) {
   const avviso = () => { const a = leggi("avviso", null); return a && a.fino > Date.now() ? a : null; };
   const pubblica = () => { const s = societa(); return Object.fromEntries(Object.keys(CAMPI).map((k) => [k, s[k] || ""])); };
   const mia = (r) => ({ id: r.id, tipo: r.tipo, testo: r.testo, quando: r.quando, chiusa: !!r.chiusa, risposta: r.risposta, risposto: r.risposto, letta: !!r.letta });
+
+  /** chi ha bloccato uid: i messaggi di quelle persone non gli si mostrano e non gli mandano avvisi */
+  const bloccati = (uid) => tutti("SELECT chi FROM gr_bloccati WHERE uid=?", String(uid)).map((r) => r.chi);
+  /** uid ha detto sì a questa cosa? (per esempio "ai": mandare quello che scrive a un servizio di intelligenza artificiale) */
+  const consenso = (uid, cosa) => !!uno("SELECT 1 AS n FROM gr_consensi WHERE uid=? AND cosa=?", String(uid), String(cosa));
 
   function salute() {
     const o = { memoria: mega(process.memoryUsage().rss), accesa: Date.now() - AVVIO };
@@ -141,9 +148,13 @@ ${T.attenzione?.length ? `<h2>Da sapere</h2>${elenco(T.attenzione)}` : ""}
         return json(await stato());
       }
       const p2 = via.slice(12);
-      if (get && p2 === "mio") return json({ societa: pubblica(), avviso: q.chi ? avviso() : null, mie: q.chi ? tutti("SELECT * FROM gr_segnalazioni WHERE uid=? ORDER BY quando DESC LIMIT 20", String(q.chi.uid)).map(mia) : [] });
+      if (get && p2 === "mio") return json({ societa: pubblica(), avviso: q.chi ? avviso() : null, bloccati: q.chi ? bloccati(q.chi.uid) : [], consensi: q.chi ? tutti("SELECT cosa FROM gr_consensi WHERE uid=?", String(q.chi.uid)).map((r) => r.cosa) : [], mie: q.chi ? tutti("SELECT * FROM gr_segnalazioni WHERE uid=? ORDER BY quando DESC LIMIT 20", String(q.chi.uid)).map(mia) : [] });
       if (metodo === "POST" && !/^application\/json\b/i.test(q.testa("content-type") || "")) no("Richiesta non valida", 415);
       if (metodo === "POST" && p2 === "segnala") return json(segnala(await dati(), q.chi, q.ip));
+      if (metodo === "POST" && (p2 === "blocca" || p2 === "consenso")) { // una persona da non vedere più, oppure un permesso dato o tolto
+        if (!q.chi) no("Entra per continuare", 401); const b = await dati(), io = String(q.chi.uid), k = riga(p2 === "blocca" ? b.chi : b.cosa, 80); if (!k || (p2 === "blocca" && k === io)) no("Richiesta non valida"); const [t, c2] = p2 === "blocca" ? ["gr_bloccati", "chi"] : ["gr_consensi", "cosa"];
+        if (b.si) { if (uno(`SELECT COUNT(*) AS n FROM ${t} WHERE uid=?`, io).n >= 200) no("L’elenco è pieno"); fai(`INSERT INTO ${t}(uid,${c2},quando) VALUES(?,?,?) ON CONFLICT DO NOTHING`, io, k, Date.now()); } else fai(`DELETE FROM ${t} WHERE uid=? AND ${c2}=?`, io, k); return json({ ok: true });
+      }
       if (metodo === "POST" && p2 === "letta") { if (!q.chi) no("Entra per continuare", 401); fai("UPDATE gr_segnalazioni SET letta=1 WHERE uid=? AND id=?", String(q.chi.uid), String((await dati()).id || "")); return json({ ok: true }); }
       no("Non trovato", 404);
     } catch (x) { if (!x?.stato) console.error("gruppo", x); const t = x?.stato ? x.message : "Errore del server"; return json({ errore: t, error: t }, x?.stato || 500); }
@@ -152,9 +163,9 @@ ${T.attenzione?.length ? `<h2>Da sapere</h2>${elenco(T.attenzione)}` : ""}
   const MIE = /^\/(api\/gruppo(\/|$)|gruppo\.(js|svg)$|privacy$|condizioni$|assistenza$)/, limite = 40_000;
   return {
     /** la via è di questo file? Così l'app chiede chi è entrato solo quando serve */
-    mia: (via) => MIE.test(via), rispondi, segnala, avviso, societa: pubblica, TIPI,
+    mia: (via) => MIE.test(via), rispondi, segnala, avviso, societa: pubblica, TIPI, bloccati, consenso,
     /** quando una persona elimina il suo account: le sue segnalazioni restano senza nome */
-    dimentica: (uid) => { fai("DELETE FROM gr_segnalazioni WHERE uid=? AND chiusa>0", String(uid)); fai("UPDATE gr_segnalazioni SET uid='', nome='' WHERE uid=?", String(uid)); },
+    dimentica: (uid) => { fai("DELETE FROM gr_segnalazioni WHERE uid=? AND chiusa>0", String(uid)); fai("UPDATE gr_segnalazioni SET uid='', nome='' WHERE uid=?", String(uid)); fai("DELETE FROM gr_consensi WHERE uid=?", String(uid)); fai("DELETE FROM gr_bloccati WHERE uid=? OR chi=?", String(uid), String(uid)); },
     /** Per Bun: una Response, o null. o = { chi, ip, sec: intestazioni di sicurezza dell'app } */
     async bun(req, o = {}) {
       const u = new URL(req.url); if (!MIE.test(u.pathname)) return null;

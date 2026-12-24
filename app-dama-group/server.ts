@@ -11,7 +11,7 @@ import { gruppo } from "./gruppo.mjs";
 import { indirizzo, scudo } from "./scudo.mjs";
 import { STORE } from "./store.ts";
 
-const RELEASE = "1.0", ROOT = import.meta.dir, PUB = join(ROOT, "public"), env = Bun.env, PORT = Number(env.PORT || 3000);
+const RELEASE = "1.1", ROOT = import.meta.dir, PUB = join(ROOT, "public"), env = Bun.env, PORT = Number(env.PORT || 3000);
 const ON_RAILWAY = !!(env.RAILWAY_ENVIRONMENT_NAME || env.RAILWAY_PROJECT_ID);
 if (ON_RAILWAY && !env.DATA_DIR && !existsSync("/data")) { console.error("ERRORE: manca il volume /data. Senza volume i dati sparirebbero a ogni aggiornamento: mi fermo."); process.exit(1); }
 const DATA = env.DATA_DIR || (existsSync("/data") ? "/data" : join(ROOT, ".data")), COPIE = join(DATA, "copie"), FILE = join(DATA, "gruppo.sqlite"); for (const d of [DATA, COPIE]) mkdirSync(d, { recursive: true });
