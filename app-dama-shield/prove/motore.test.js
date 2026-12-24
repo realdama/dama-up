@@ -10,7 +10,7 @@ describe("link veri", () => {
     "https://www.repubblica.it/cronaca/", "https://www.google.com/search?q=tonno+rosso", "https://www.agenziaentrate.gov.it/portale/", "https://www.inps.it/it/it.html",
     "https://www.brt.it/it/tracking", "https://dama-home.up.railway.app/", "www.ilfattoalimentare.it", "https://www.unicredit.it", "https://www.paypal.com/it/home"])
     test(u, () => expect(analizzaLink(u).livello).toBe("sicuro"));
-  test("app Dama riconosciuta", () => expect(analizzaLink("https://dama-wallet.up.railway.app/").dama).toBe("Dama Wallet"));
+  test("app Dama riconosciuta", () => expect(analizzaLink("https://desilog.up.railway.app/").dama).toBe("DesiLog"));
   test("dominio ufficiale", () => expect(analizzaLink("https://login.poste.it/").ufficiale).toBe("Poste Italiane"));
 });
 

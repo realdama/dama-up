@@ -69,7 +69,7 @@ const MARCHI = [
 ];
 /* le app vere di Dama Group: chi le usa deve poterle riconoscere al volo */
 export const DAMA = {
-  "dama-shield.up.railway.app": "Dama Shield", "dama-wallet.up.railway.app": "Dama Wallet", "app-production-4073aa21.up.railway.app": "Dama Zampa",
+  "dama-shield.up.railway.app": "Dama Shield", "desilog.up.railway.app": "DesiLog", "app-production-4073aa21.up.railway.app": "Dama Zampa",
   "dama-home.up.railway.app": "Dama Home", "dama-work-production.up.railway.app": "Dama Work", "stelvio-production.up.railway.app": "Stelvio",
   "alfanauti-club.up.railway.app": "Alfanauti", "app-dama-production.up.railway.app": "Le app di Dama",
 };

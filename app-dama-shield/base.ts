@@ -1,4 +1,4 @@
-/* Base comune di Dama Wallet e Dama Shield (lo stesso file nelle due app).
+/* Base comune di DesiLog e Dama Shield (lo stesso file nelle due app).
    Sicurezza (freni contro gli attacchi, intestazioni, controlli sulle richieste), profili con PIN, inviti,
    sessioni sicure nel cookie, notifiche (in app e push), file dell'app, copie di sicurezza, cartellino per la Centrale.
    Proprietà di Dama Group. */

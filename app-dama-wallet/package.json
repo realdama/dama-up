@@ -1,7 +1,0 @@
-{
-  "name": "dama-wallet",
-  "private": true,
-  "type": "module",
-  "scripts": { "start": "bun server.ts", "prova": "bun test prove/" },
-  "dependencies": { "web-push": "3.6.7" }
-}
