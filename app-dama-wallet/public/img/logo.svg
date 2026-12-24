@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Dama Wallet">
+  <!-- ombra dura -->
+  <rect x="86" y="182" width="364" height="270" rx="50" fill="#0b1020"/>
+  <!-- carte che spuntano -->
+  <g stroke="#0b1020" stroke-width="16" stroke-linejoin="round">
+    <rect x="96" y="96" width="250" height="150" rx="22" fill="#ffc83d" transform="rotate(-9 221 171)"/>
+    <rect x="150" y="112" width="250" height="150" rx="22" fill="#e9fff3" transform="rotate(5 275 187)"/>
+  </g>
+  <path d="M120 150 330 116" stroke="#0b1020" stroke-width="14" stroke-linecap="round" transform="rotate(-9 221 171)"/>
+  <rect x="178" y="168" width="70" height="44" rx="10" fill="#ffc83d" stroke="#0b1020" stroke-width="10" transform="rotate(5 275 187)"/>
+  <!-- portafoglio -->
+  <rect x="70" y="166" width="364" height="270" rx="50" fill="#16a34a" stroke="#0b1020" stroke-width="20"/>
+  <path d="M96 214c40 18 120 26 210 18" fill="none" stroke="#5ee39a" stroke-width="14" stroke-linecap="round" opacity=".9"/>
+  <g fill="#ffffff" opacity=".18"><circle cx="128" cy="300" r="8"/><circle cx="160" cy="336" r="8"/><circle cx="124" cy="372" r="8"/><circle cx="192" cy="372" r="8"/><circle cx="160" cy="404" r="8"/></g>
+  <!-- chiusura con bottone d'oro -->
+  <rect x="318" y="250" width="148" height="110" rx="32" fill="#0f7a39" stroke="#0b1020" stroke-width="18"/>
+  <circle cx="374" cy="305" r="26" fill="#ffc83d" stroke="#0b1020" stroke-width="12"/>
+  <!-- moneta che salta -->
+  <circle cx="392" cy="112" r="66" fill="#0b1020"/>
+  <circle cx="382" cy="102" r="66" fill="#ffc83d" stroke="#0b1020" stroke-width="18"/>
+  <circle cx="382" cy="102" r="44" fill="none" stroke="#e3a400" stroke-width="8"/>
+  <path d="M404 78a34 34 0 1 0 0 48" fill="none" stroke="#0b1020" stroke-width="14" stroke-linecap="round"/>
+  <path d="M348 94h48M348 112h44" stroke="#0b1020" stroke-width="11" stroke-linecap="round"/>
+  <!-- luccichii -->
+  <path d="M286 52l8 20 20 8-20 8-8 20-8-20-20-8 20-8z" fill="#ffffff" stroke="#0b1020" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M470 196l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" fill="#ffc83d" stroke="#0b1020" stroke-width="6" stroke-linejoin="round"/>
+</svg>

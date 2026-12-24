@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Dama Shield">
+  <defs>
+    <clipPath id="s"><path d="M256 44 438 108v128c0 118-76 196-182 236C150 432 74 354 74 236V108Z"/></clipPath>
+    <linearGradient id="lu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <!-- ombra dura -->
+  <path d="M270 62 452 126v128c0 118-76 196-182 236C164 450 88 372 88 254V126Z" fill="#0b1020"/>
+  <g clip-path="url(#s)">
+    <rect width="512" height="512" fill="#2350ff"/>
+    <path d="M256 0H512V512H256Z" fill="#2bd9ff"/>
+    <path d="M256 0 512 300V512H380L256 360Z" fill="#14c6f0" opacity=".55"/>
+    <g fill="#ffffff" opacity=".16"><circle cx="120" cy="150" r="7"/><circle cx="150" cy="190" r="7"/><circle cx="110" cy="230" r="7"/><circle cx="140" cy="270" r="7"/><circle cx="170" cy="150" r="7"/><circle cx="100" cy="310" r="7"/></g>
+    <path d="M74 44H438V200C330 160 190 170 74 230Z" fill="url(#lu)"/>
+  </g>
+  <path d="M256 44 438 108v128c0 118-76 196-182 236C150 432 74 354 74 236V108Z" fill="none" stroke="#0b1020" stroke-width="22" stroke-linejoin="round"/>
+  <path d="M256 82 404 134v104c0 96-60 160-148 196C168 398 108 334 108 238V134Z" fill="none" stroke="#ffffff" stroke-width="9" stroke-linejoin="round" opacity=".85"/>
+  <!-- spunta -->
+  <path d="M166 262 230 324 352 190" fill="none" stroke="#0b1020" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M166 262 230 324 352 190" fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- lampo giallo -->
+  <path d="M392 30 352 112h40l-30 74 82-104h-44l30-52Z" fill="#ffd43b" stroke="#0b1020" stroke-width="12" stroke-linejoin="round"/>
+</svg>

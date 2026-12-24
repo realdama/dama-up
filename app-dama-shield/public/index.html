@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dama Shield</title>
+<meta name="description" content="Dama Shield di Dama Group: controlla link, messaggi, numeri e IBAN prima di fidarti. Riconosce truffe e phishing.">
+<meta name="theme-color" content="#0b1433">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dama Shield">
+<link rel="preload" href="/font/fumetto.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/app.css?v=1.0.0">
+<script src="/js/colori.js?v=1.0.0"></script>
+<script src="/js/avvio.js?v=1.0.0"></script>
+</head>
+<body>
+<header class="cima">
+  <a class="marchio" href="#controlla" aria-label="Dama Shield, schermata principale"><img src="/img/logo.svg" alt="" width="42" height="42"><div><b>Dama <span>Shield</span></b><small>Dama Group</small></div></a>
+  <button type="button" class="tondo" id="avvisi-tasto" aria-label="Avvisi" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><i class="pallino" hidden></i></button>
+  <button type="button" class="tondo" id="io-tasto" aria-label="Il tuo profilo"><b>?</b></button>
+</header>
+<main id="pagina" tabindex="-1">
+  <noscript><div class="carta">Per usare Dama Shield attiva JavaScript.</div></noscript>
+  <section class="vista" id="v-controlla" aria-labelledby="t-controlla"></section>
+  <section class="vista" id="v-password" aria-labelledby="t-password"></section>
+  <section class="vista" id="v-qr" aria-labelledby="t-qr"></section>
+  <section class="vista" id="v-segnala" aria-labelledby="t-segnala"></section>
+  <section class="vista" id="v-altro" aria-labelledby="t-altro"></section>
+  <section class="vista" id="v-sicurezza" aria-labelledby="t-sicurezza"></section>
+  <section class="vista" id="v-allerta" aria-labelledby="t-allerta"></section>
+  <section class="vista" id="v-app" aria-labelledby="t-app"></section>
+  <section class="vista" id="v-gestione" aria-labelledby="t-gestione"></section>
+  <section class="vista" id="v-entra" aria-labelledby="t-entra"></section>
+  <section class="vista" id="v-avvisi" aria-labelledby="t-avvisi"></section>
+  <section class="vista" id="v-installa" aria-labelledby="t-installa"></section>
+</main>
+<nav class="sotto-barra" aria-label="Sezioni"><div class="tabs" id="tabs"></div></nav>
+<script src="/js/insieme.js?v=1.0.0"></script>
+<script type="module" src="/js/app.js?v=1.0.0"></script>
+</body>
+</html>
