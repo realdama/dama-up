@@ -43,3 +43,7 @@ Altro → Gruppo WhatsApp. Il responsabile copia i messaggi del gruppo (o scegli
 ## Stile pop cartoon
 Sta in `app/public/pop.css`, sopra `stile.css`, con versione chiara e scura; titoli in Bangers (`font/fumetto.woff2`, licenza OFL). Per toglierlo basta levare il collegamento da `index.html`. I file stampati (PDF, Word) non cambiano.
 Rifiniture del 23/12 in coda a `pop.css`: la chat parte dall'alto e il campo di scrittura non copre i messaggi, le file che scorrono sfumano sul bordo, feste e giorni degli altri mesi si leggono. La tavolozza (giallo e nero da cantiere) piace all'utente: non cambiarla.
+
+## Vocali (24/12/2026)
+
+Messaggi vocali in chat: `vocali.mjs` (server) e `vocali.js` (telefono), uguali in Zampa, Alfanauti e Dama Work. File in `DATA_DIR/vocali`, fuori dalle copie di sicurezza; li sente solo chi è entrato. Quelli dei messaggi eliminati spariscono dopo un giorno.

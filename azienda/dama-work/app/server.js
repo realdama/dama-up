@@ -30,6 +30,7 @@ const nuovaSeq = () => +meta('seq', +meta('seq') + 1);
 const log = (...a) => console.log(new Date().toISOString().slice(0, 19), ...a);
 
 /* ---------- regole di validità ---------- */
+let Voc, VOC; // messaggi vocali della chat (vocali.mjs è lo stesso in tutte le app Dama)
 let C, A; // calcoli condivisi con l'app: ore (calcoli.js) e aste (aste.js)
 const ID = /^[A-Za-z0-9_-]{1,64}$/, testo = (v, n) => typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').slice(0, n) : '', int = (v, a, b, d) => Number.isInteger(v) && v >= a && v <= b ? v : d;
 const TIPI = ['scheda', 'turno', 'timbro', 'kg', 'chat', 'gruppo', 'persona', 'accesso', 'ittico'];
@@ -64,7 +65,7 @@ const pulisci = {
   // chi vede la sezione Ittico: lo decide il responsabile, persona per persona (id = la sua scheda)
   accesso(v) { return ID.test(v.scheda || '') ? { scheda: v.scheda, ittico: v.ittico === true } : null; },
   ittico(v) { return A.pulisci(v); }, // aste, mercati, richieste, contatti, prezzi: le regole sono in public/js/aste.js
-  chat(v) { const t = testo(v.testo, 1000).trim(); return t && ID.test(v.scheda || '') ? { scheda: v.scheda, testo: t, ts: int(v.ts, 1e12, 1e13, Date.now()) } : null; },
+  chat(v) { const t = testo(v.testo, 1000).trim(), vocale = Voc.pulito(v.vocale); return t && ID.test(v.scheda || '') ? { scheda: v.scheda, testo: t, ts: int(v.ts, 1e12, 1e13, Date.now()), ...(vocale && { vocale }) } : null; },
   // gruppo WhatsApp: "link" lo vedono tutti, "nomi" (chi è chi nel gruppo) solo il responsabile
   gruppo(v) { if (v.mappa && typeof v.mappa === 'object') return { mappa: Object.fromEntries(Object.entries(v.mappa).filter(([k, x]) => k && k.length <= 60 && ID.test(x)).slice(-200).map(([k, x]) => [testo(k, 60), x])) }; return { nome: testo(v.nome, 40).trim(), link: /^https:\/\/chat\.whatsapp\.com\/(?:invite\/)?[A-Za-z0-9_-]{8,60}$/.test(v.link || '') ? v.link : '' }; }
 };
@@ -222,7 +223,7 @@ const VERSIONE = sha([...FILES].sort(([a], [b]) => a < b ? -1 : 1).map(([k, f]) 
 for (const k of ['/index.html', '/sw.js']) { const f = FILES.get(k); if (f) f.b = Buffer.from(f.b.toString().replaceAll('__VERSIONE__', VERSIONE).replaceAll('__FILE__', JSON.stringify([...FILES.keys()].filter(x => !/^\/(sw\.js|index\.html|lib\/|img\/(logo|icona-(512|masch))|.*\.txt)/.test(x))))); }
 for (const f of FILES.values()) { f.e = '"' + sha(f.b).slice(0, 20) + '"'; if (/text|javascript|json|svg/.test(f.t)) { f.br = zlib.brotliCompressSync(f.b, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }); f.gz = zlib.gzipSync(f.b); } }
 const SICURO = { 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex, nofollow', 'Cross-Origin-Opener-Policy': 'same-origin', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Strict-Transport-Security': 'max-age=31536000', 'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=()',
-  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net blob:; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net https://tessdata.projectnaptha.com data: blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" };
+  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net blob:; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net https://tessdata.projectnaptha.com data: blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" };
 function invia(req, res, f, stato = 200) {
   const h = { ...SICURO, 'Content-Type': f.t, ETag: f.e, 'Cache-Control': 'no-cache', Vary: 'Accept-Encoding' };
   if (req.headers['if-none-match'] === f.e) { res.writeHead(304, h); return res.end(); }
@@ -230,7 +231,7 @@ function invia(req, res, f, stato = 200) {
   h['Content-Length'] = b.length; res.writeHead(stato, h); res.end(req.method === 'HEAD' ? undefined : b);
 }
 const json = (res, o, stato = 200) => { const b = Buffer.from(JSON.stringify(o)); res.writeHead(stato, { ...SICURO, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': b.length }); res.end(b); };
-const grezzo = (req, max) => new Promise((ok, no) => { let n = 0; const p = []; req.on('data', c => { n += c.length; if (n > max) { no(Object.assign(new Error('Foto troppo pesante.'), { stato: 413 })); req.destroy(); } else p.push(c); }); req.on('end', () => ok(Buffer.concat(p))); req.on('error', no); });
+const grezzo = (req, max, troppo = 'Foto troppo pesante.') => new Promise((ok, no) => { let n = 0; const p = []; req.on('data', c => { n += c.length; if (n > max) { no(Object.assign(new Error(troppo), { stato: 413 })); req.destroy(); } else p.push(c); }); req.on('end', () => ok(Buffer.concat(p))); req.on('error', no); });
 const corpo = (req, max = 2e6) => new Promise((ok, no) => { let n = 0; const p = []; req.on('data', c => { n += c.length; if (n > max) { no(Object.assign(new Error('troppo grande'), { stato: 413 })); req.destroy(); } else p.push(c); }); req.on('end', () => { try { const o = JSON.parse(Buffer.concat(p).toString() || '{}'); if (!o || typeof o !== 'object') throw 0; ok(o); } catch { no(Object.assign(new Error('richiesta non valida'), { stato: 400 })); } }); req.on('error', no); });
 
 const API = {
@@ -290,6 +291,7 @@ const API = {
     const di = new URL(req.url, 'http://x').searchParams.get('di') || uidDi(s), b = await grezzo(req, 5e5); if (di !== uidDi(s) && (s.ruolo !== 'capo' || !schede().some(x => x.id === di))) return json(res, { errore: 'Puoi cambiare solo la tua foto.' }, 403);
     const foto = b.length ? I.mettiFoto(di, b) : I.togliFoto(di); nuovaSeq(); avvisa(); json(res, { ok: 1, foto });
   } },
+  'POST /api/vocale': { async f(req, res, s) { json(res, VOC.salva(await grezzo(req, Voc.MAX, 'Il vocale è troppo lungo.'), uidDi(s))); } },
   'POST /api/pin': { capo: true, async f(req, res, s) {
     const b = await corpo(req, 2000); if (typeof b.scheda !== 'string') return json(res, { errore: 'Scheda mancante.' }, 400);
     if (b.scheda && !schede().some(x => x.id === b.scheda)) return json(res, { errore: 'Scheda non trovata.' }, 404);
@@ -344,6 +346,10 @@ async function gestisci(req, res) {
     if (a.capo && s.ruolo !== 'capo') return json(res, { errore: 'Solo il responsabile può farlo.' }, 403);
     return a.f(req, res, s);
   }
+  if (p.startsWith('/api/vocale/') && req.method === 'GET') { // li sente solo chi è entrato
+    if (!sessione(req)) return json(res, { errore: 'Accesso scaduto.', esci: 1 }, 401); const v = VOC.leggi(p.slice(12)); if (!v) return json(res, { errore: 'Questo vocale non c’è più.' }, 404);
+    res.writeHead(200, { ...SICURO, ...Voc.testata(v) }); return res.end(v.b);
+  }
   if (p.startsWith('/api/')) return json(res, { errore: 'Non trovato.' }, 404);
   if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, { errore: 'Metodo non ammesso.' }, 405);
   if (p === '/' || p === '/index.html') return invia(req, res, FILES.get('/index.html'));
@@ -353,9 +359,12 @@ async function gestisci(req, res) {
 }
 
 (async () => {
-  C = await import('./public/js/calcoli.js'); A = await import('./public/js/aste.js'); preparaInsieme(await import('./insieme.mjs')); primaVolta(); try { copia(); } catch (e) { console.error('copia', e.message); }
+  C = await import('./public/js/calcoli.js'); A = await import('./public/js/aste.js'); preparaInsieme(await import('./insieme.mjs')); Voc = await import('./vocali.mjs'); VOC = Voc.vocali({ cartella: path.join(DIR, 'vocali') }); primaVolta(); try { copia(); } catch (e) { console.error('copia', e.message); }
   const srv = http.createServer((req, res) => gestisci(req, res).catch(e => { if (!e.stato) console.error(req.method, req.url.split('?')[0], e); if (!res.headersSent) json(res, { errore: e.stato ? e.message : 'Errore del server.' }, e.stato || 500); else res.end(); }));
   srv.keepAliveTimeout = 65e3; srv.listen(PORTA, () => log('Dama Work sulla porta', PORTA, 'versione', VERSIONE));
+  // un messaggio eliminato si può ancora annullare: il suo vocale se ne va dopo un giorno
+  const pulisciVocali = () => { try { VOC.pulisci(new Set(q("SELECT val FROM voci WHERE tipo='chat' AND val LIKE '%\"vocale\"%'").all().map(r => JSON.parse(r.val).vocale?.id).filter(Boolean))); } catch (e) { console.error('vocali', e.message); } };
+  setTimeout(pulisciVocali, 6e4).unref(); setInterval(pulisciVocali, 6 * 36e5).unref();
   setInterval(() => { try { copia(); promemoria(); promemoriaAste(); q('DELETE FROM storia WHERE ts<?').run(Date.now() - 400 * G); q('DELETE FROM richieste WHERE quando<?').run(Date.now() - 30 * G); } catch (e) { console.error('giro', e.message); } }, 6e4).unref();
   for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { for (const r of ascolto.keys()) r.end(); srv.close(() => { try { db.exec('PRAGMA wal_checkpoint(TRUNCATE)'); db.close(); } catch {} process.exit(0); }); setTimeout(() => process.exit(0), 3000).unref(); });
 })();
