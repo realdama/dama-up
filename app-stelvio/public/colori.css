@@ -45,6 +45,7 @@ html:not(#_) .st-mix :is(.kv,output){color:var(--cielo-t)}
 /* ---- aspetto chiaro: testate, ingresso, barre e composizione restano scure ---- */
 html[data-aspetto=chiaro]:not(#_){color-scheme:light;--puntini:#0b10200d;--punti:radial-gradient(circle,var(--puntini) 0 2.4px,transparent 2.9px) 0 0/12px 12px}
 html[data-aspetto=chiaro]:not(#_) :is(.h2:not(.chat-h *),.calh b){color:var(--testo);text-shadow:none}
+html[data-aspetto=chiaro]:not(#_) dama-social{--so-verde:#08794a}
 html[data-aspetto=chiaro]:not(#_) .t2.ok{color:var(--verde)}
 html[data-aspetto=chiaro]:not(#_) .login .err{color:#ffc2cd}
 html[data-aspetto=chiaro]:not(#_) .login .card .err{color:var(--rosso)}

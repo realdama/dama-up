@@ -334,10 +334,14 @@ html{touch-action:pan-x pan-y}.keypad,.dots{-webkit-user-select:none;user-select
 </style>
 <link rel="stylesheet" href="/public/pop.css?v=__VERSION__">
 <link rel="stylesheet" href="/public/colori.css?v=__VERSION__">
+<link rel="stylesheet" href="/public/strade.css?v=__VERSION__">
 <script src="/public/colori.js?v=__VERSION__"></script>
 <script src="/public/insieme.js?v=__VERSION__"></script>
 <script src="/public/avvio.js?v=__VERSION__"></script>
 <script src="/public/rubrica.js?v=__VERSION__"></script>
+<script src="/public/anomalie.js?v=__VERSION__"></script>
+<script src="/public/strade.js?v=__VERSION__"></script>
+<script src="/public/social.js?v=__VERSION__"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -448,7 +452,7 @@ async function sync(full){
   const j=await api(`/api/sync?since=${full?0:S.seq}&epoch=${S.epoch}`);
   if(j.full)S.items=new Map();
   for(const it of j.items){if(it.del)S.items.delete(it.id);else S.items.set(it.id,it)}
-  S.seq=j.seq;S.epoch=j.epoch;S.stato=j.stato;if(pendingSuoni())inviaSuoni();if(j.stato?.build&&j.stato.build!==APP_VERSION)checkVersion();salvaPref();S.lastSync=Date.now();S.fail=0;LS.set("lastSync",S.lastSync);saveCache();
+  S.seq=j.seq;S.epoch=j.epoch;S.stato=j.stato;if(pendingSuoni())inviaSuoni();if(j.stato?.build&&j.stato.build!==APP_VERSION)checkVersion();salvaPref();S.lastSync=Date.now();S.fail=0;LS.set("lastSync",S.lastSync);saveCache();if(S.route==="anomalie"&&!S.anomalie)caricaAnomalie();if(S.route==="centrale"&&!S.centrale)caricaCentrale();
   // Preserve controls during speech and keep open forms and test results intact.
   if(!full&&S.lastRoute===S.route&&(
    (S.route==="stelvio"&&(S.rec||parlando()))||
@@ -465,7 +469,11 @@ const T=(l,t)=>imp().tono==="tu"?t:l;
 function toast(t,ms){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),ms||2600)}
 function shell(){return`<div id="banner"></div><main id="view"></main><nav id="tabs"></nav>`}
 const TABS=[["oggi","Oggi","oggi"],["agenda","Agenda","agenda"],["stelvio","Stelvio",""],["medicine","Medicine","med"],["altro","Altro","altro"]];
-const ALTRO=["altro","confronto","ricordare","note","scadenze","spesa","messaggi","impostazioni","permessi","siri","cestino","novita","utenti","centrale"];
+const ALTRO=["altro","confronto","ricordare","note","scadenze","spesa","messaggi","impostazioni","permessi","siri","cestino","novita","utenti","centrale","anomalie","strade","social"];
+const FISSE={strade:()=>Strade.monta(),social:()=>{const q=$("#social");if(q&&!q.firstChild)q.append(elSocial)}},elSocial=document.createElement("dama-social");/* pagine che si tengono da sole: la sincronia non le ridisegna */
+DamaSocial.avvia({chi:()=>TOKEN?S.stato?.utente?.archivio||S.utente||"":"",avviso:t=>toast(t,Math.max(2600,t.length*65)),marchi:[["Dama Reservèe","🦐","#2BE8FF"],["Dama Zampa","🐾","#FF6D00"],["Alfanauti Club","🏁","#FF4F8B"],["Dama Group","👑","#FFD21F"],["Dama Work","📦","#35D07F"]],
+ chiedi:async(metodo,via,corpo)=>{const h={Authorization:"Bearer "+TOKEN};if(metodo==="POST")h["X-Stelvio"]="1";if(corpo!=null)h["Content-Type"]=corpo instanceof Blob?corpo.type:"application/json";const r=await fetch("/api/social"+via,{method:metodo,headers:h,body:corpo==null?undefined:corpo instanceof Blob?corpo:JSON.stringify(corpo),signal:AbortSignal.timeout?.(/idee|foto|collega/.test(via)?90000:20000)});if(r.status===401&&TOKEN)esci(true);return r}});
+const rotta=()=>{const[r,x]=location.hash.slice(1).split("/");if(r==="social"&&x)DamaSocial.apri(x);return r||"oggi"};
 function tabOf(r){return ALTRO.includes(r)?"altro":r}
 function renderTabs(){const t=$("#tabs");if(!t)return;const cur=tabOf(S.route),nl=(S.stato&&S.stato.nonLetti)||0;
  t.innerHTML=TABS.map(([k,l,ic])=>k==="stelvio"?`<button class="tab owl${cur===k?" on":""}" data-act="go" data-to="stelvio"><div class="av"><img src="/public/avatar-128.webp" alt=""></div>${l}</button>`:`<button class="tab${cur===k?" on":""}" data-act="go" data-to="${k}">${IC[ic]}${l}${k==="altro"&&nl?`<span class="bdg">${nl}</span>`:""}</button>`).join("")}
@@ -481,15 +489,16 @@ function render(force){
  if(!force&&S.route==="stelvio"&&$("#cin")?.value){renderTabs();return}
  if(!force&&ae&&ae.closest&&ae.closest("#view")&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)){S.dirty=true;renderTabs();return}
  S.dirty=false;
+ if(FISSE[S.route]&&S.lastRoute===S.route&&$("#"+S.route)?.firstChild){renderTabs();renderBanner();Insieme.disegna();return FISSE[S.route]()}
  const r=S.route,v=$("#view"),same=S.lastRoute===r,y=window.scrollY;
  v.className=r==="oggi"?"bleed":"";
  v.innerHTML=(VIEWS[r]||VIEWS.oggi)();
- renderTabs();renderBanner();Insieme.disegna();
+ renderTabs();renderBanner();Insieme.disegna();FISSE[r]?.();
  if(r==="stelvio"){scrollChat(!same)}else window.scrollTo(0,same?y:0);
  S.lastRoute=r}
 function go(r){if(location.hash.slice(1)!==r)location.hash=r;else{S.route=r;render(true)}}
 window.addEventListener("online",()=>{if(TOKEN&&["impostazioni","siri","permessi"].includes(S.route))caricaImp()});
-window.addEventListener("hashchange",()=>{if(S.rec)fermaRec(true);S.route=location.hash.slice(1)||"oggi";closeSheet(true);render(true);onRoute()});
+window.addEventListener("hashchange",()=>{if(S.rec)fermaRec(true);S.route=rotta();closeSheet(true);render(true);onRoute()});
 function onRoute(){const r=S.route;
  if(r==="stelvio"){if(!S.chatOk)caricaChat();scaldaVoce()}
  if(r==="messaggi")caricaMessaggi(true);
@@ -497,7 +506,8 @@ function onRoute(){const r=S.route;
  if(r==="impostazioni"&&navigator.onLine)fileSuoneria().catch(()=>{});
  if(r==="cestino")caricaCestino();
  if(r==="utenti")caricaUtenti();
- if(r==="centrale")caricaCentrale()}
+ if(r==="centrale")caricaCentrale();
+ if(r==="anomalie")caricaAnomalie()}
 const back=()=>`<button class="back" data-act="go" data-to="altro">${IC.back}Altro</button>`;
 const sec=(t,s)=>`<div class="sec"><b>${t}</b>${s?`<span>${s}</span>`:""}</div>`;
 const spinner='<div class="spin"></div>';
@@ -519,6 +529,7 @@ function statoPills(){const st=S.stato,p=[];
  if(st){const a=st.ai;const cls=a.stato==="ok"?"":a.stato==="nessuna_chiave"?(st.cpu?"":"g"):["occupato","errore"].includes(a.stato)?"w":"b";
   p.push(`<button class="pill ${cls}" data-act="go" data-to="impostazioni"><i></i>${a.stato==="ok"?"Claude attivo":a.stato==="nessuna_chiave"?(st.cpu?"IA locale · Qwen":"Comandi di base"):a.stato==="budget"?"Budget AI finito":a.stato==="occupato"||a.stato==="errore"?"AI occupata":"AI da controllare"}</button>`);
   if(!pushAttivo())p.push(`<button class="pill w" data-act="go" data-to="permessi"><i></i>Notifiche spente</button>`);
+  p.push(pillolaAnomalie());
   if(st.nonLetti)p.push(`<button class="pill" data-act="go" data-to="messaggi"><i style="background:var(--cyan)"></i>${st.nonLetti} ${st.nonLetti===1?"messaggio":"messaggi"}</button>`)}
  return p.join("")}
 function saluto(){const h=nowHM();return h<"05:00"?"Buonanotte":h<"12:30"?"Buongiorno":h<"18:00"?"Buon pomeriggio":"Buonasera"}
@@ -537,7 +548,7 @@ function vOggi(){
  return`<section class="hero"><div class="hud-top"><span class="hud-on"><i></i>${navigator.onLine?"Sistemi online":"Dal telefono"}</span><span class="hud-io">${S.utente?`<b>@${esc(S.utente)}</b>`:""}<button class="ins-au" data-insieme="audio"></button><button class="ins-av" data-insieme="profilo"></button></span></div>
  <div class="hrow">${reactor("md")}<div><div class="clk" id="clk">${clockHTML()}</div><div class="hdate">${lungo(t)}</div><div class="hello">${saluto()}${nome?", "+esc(nome):""}</div></div></div>
  ${heroStats(items.length)}<div class="pills">${statoPills()}</div></section>
- <div class="card"><div class="row tap" data-ten role="button" tabindex="0"><div class="ico i-ev">🗓️</div><div class="rt"><div class="t1">Pianifica la giornata</div><div class="t2">Tempo libero, priorità e focus</div></div>${IC.chev}</div></div>
+ <div class="card"><div class="row tap" data-ten role="button" tabindex="0"><div class="ico i-ev">🗓️</div><div class="rt"><div class="t1">Pianifica la giornata</div><div class="t2">Tempo libero, priorità e focus</div></div>${IC.chev}</div><div class="row tap" data-act="go" data-to="social"><div class="ico i-ev">📣</div><div class="rt"><div class="t1">Social</div><div class="t2">${S.stato?.social?.ritardo?(S.stato.social.ritardo===1?"Un post aspetta di uscire":S.stato.social.ritardo+" post aspettano di uscire"):S.stato?.social?.oggi?(S.stato.social.oggi===1?"Un post in programma oggi":S.stato.social.oggi+" post in programma oggi"):"Calendario dei post, profili e risposte"}</div></div>${IC.chev}</div><div class="row tap" data-act="go" data-to="strade"><div class="ico i-rem">🚗</div><div class="rt"><div class="t1">Mappa strade</div><div class="t2">Autovelox, tutor, ZTL, lavori e pericoli</div></div>${IC.chev}</div></div>
  ${setupCard()}
  ${bol?`<div class="card pad gold tap" data-act="go" data-to="messaggi"><div class="bull"><div class="ico" style="background:rgba(200,16,46,.22)">🦉</div><div class="rt"><div class="t1">${esc(bol.titolo)}</div><div class="t2">${esc(bol.testo.split("\n").slice(2).join("\n").trim()||bol.testo)}</div></div>${IC.chev}</div></div>`:""}
  ${sec("Oggi",items.length?items.length+(items.length===1?" cosa":" cose"):"")}
@@ -653,7 +664,7 @@ function vAltro(){
  <div class="card"><div class="row tap" data-insieme="profilo" role="button" tabindex="0"><span class="ins-av"></span><div class="rt"><div class="t1">Il mio profilo</div><div class="t2">Foto, telefoni collegati, PIN</div></div>${IC.chev}</div><div class="row tap" data-insieme="colori" role="button" tabindex="0"><div class="ico">🎨</div><div class="rt"><div class="t1">Colori</div><div class="t2">Chiaro o scuro, e un colore per ogni sezione</div></div>${IC.chev}</div></div>
  <div class="card"><div class="row tap" data-cassetta role="button" tabindex="0"><div class="ico">🧰</div><div class="rt"><div class="t1">I miei attrezzi</div><div class="t2">Abitudini, spese, garanzie, valigia e altri</div></div>${IC.chev}</div><div class="row tap" data-ten role="button" tabindex="0"><div class="ico">🗓️</div><div class="rt"><div class="t1">Pianifica la giornata</div><div class="t2">Tempo libero, priorità e focus</div></div>${IC.chev}</div></div>
  <div class="card">${r("ricordare","🔔","i-rem","Da ricordare",ap?ap+" aperti":"Nessuno in sospeso")}${r("note","📝","i-nt","Note",nt?nt+" note":"")}${r("scadenze","⏳","i-sc","Scadenze e abbonamenti",sc?sc+" nei prossimi 30 giorni":"")}${r("spesa","🛒","i-sp","Lista della spesa",sp?sp+" da comprare":"")}</div>
- <div class="card">${r("confronto","✦","","Confronta le IA","ChatGPT, Claude, Gemini e Copilot")}${r("messaggi","🦉","","Messaggi di Stelvio","Bollettini, novità e avvisi",nl?`<span class="bdgs red">${nl}</span>`:"")}${r("permessi","🔗","","Permessi e collegamenti","Notifiche, Siri, Calendario, microfono")}${r("impostazioni","⚙️","","Impostazioni","Account, suoni e voce, AI, PIN, backup")}${adm?r("utenti","👑","","Utenti e inviti","Fino a 20 persone, ognuna con i suoi dati")+r("centrale","🛰️","","Centrale delle app","Tutte le tue app sotto controllo"):""}</div>
+ <div class="card">${r("social","📣","i-ev","Social","Calendario dei post, profili e risposte")}${r("strade","🚗","i-rem","Mappa strade","Autovelox, tutor, ZTL, lavori e pericoli")}${r("confronto","✦","","Confronta le IA","ChatGPT, Claude, Gemini e Copilot")}${r("messaggi","🦉","","Messaggi di Stelvio","Bollettini, novità e avvisi",nl?`<span class="bdgs red">${nl}</span>`:"")}${r("permessi","🔗","","Permessi e collegamenti","Notifiche, Siri, Calendario, microfono")}${r("impostazioni","⚙️","","Impostazioni","Account, suoni e voce, AI, PIN, backup")}${adm?r("utenti","👑","","Utenti e inviti","Fino a 20 persone, ognuna con i suoi dati")+r("anomalie","🚨","","Anomalie","Che cosa non va, in tutte le app",segnoAnomalie())+r("centrale","🛰️","","Centrale delle app","Tutte le tue app sotto controllo"):""}</div>
  <div class="card">${r("cestino","🗑️","","Cestino","Recupera ciò che hai eliminato")}${r("novita","✨","","Novità",`Versione ${APP_LABEL}`)}<div class="row tap" data-act="esci"><div class="ico">🚪</div><div class="rt"><div class="t1">Esci</div><div class="t2">Per rientrare: nome utente e PIN</div></div></div></div>
  <p class="note">Stelvio ${APP_LABEL} · Versione definitiva${S.utente?" · @"+esc(S.utente):""} · dati nel cloud, sincronizzati su ogni dispositivo</p>`}
 function vRicordare(){
@@ -818,7 +829,7 @@ function vConfronto(){
  <button class="btn block" data-act="copia-sintesi">Copia per la sintesi</button>
  <button class="btn block sec" style="margin-top:12px" data-act="pulisci-ia">Svuota il confronto</button></div>`}
 document.addEventListener("input",e=>{const k=e.target.dataset.ia;if(!k)return;tavolo[k]=e.target.value;$("#conta-ia").textContent=consulenti.filter(([a])=>tavolo[a]?.trim()).length+"/4"});
-const VIEWS={confronto:vConfronto,utenti:vUtenti,centrale:vCentrale,oggi:vOggi,agenda:vAgenda,stelvio:vChat,medicine:vMedicine,altro:vAltro,ricordare:vRicordare,note:vNote,scadenze:vScadenze,spesa:vSpesa,messaggi:vMessaggi,impostazioni:vImpostazioni,permessi:vPermessi,siri:vSiri,cestino:vCestino,novita:vNovita};
+const VIEWS={confronto:vConfronto,utenti:vUtenti,centrale:vCentrale,anomalie:()=>vAnomalie(),strade:()=>Strade.vista(),social:()=>`${back()}<div class="head"><h1 class="h1">Social</h1></div><div id="social"></div>`,oggi:vOggi,agenda:vAgenda,stelvio:vChat,medicine:vMedicine,altro:vAltro,ricordare:vRicordare,note:vNote,scadenze:vScadenze,spesa:vSpesa,messaggi:vMessaggi,impostazioni:vImpostazioni,permessi:vPermessi,siri:vSiri,cestino:vCestino,novita:vNovita};
 
 /* ---------- fogli (moduli) ---------- */
 let sheetClose=null;
@@ -907,6 +918,7 @@ document.addEventListener("submit",e=>{const f=e.target.closest("form[data-form]
 /* ---------- azioni ---------- */
 async function azioneSemplice(path,body,msg){try{const j=await(path==="/api/ripristina"?api:dati)(path,body);applica(j.items);render(true);if(msg){toast(msg);blip("ok")}return j}catch(e){toast(e.message);blip("err")}}
 const ACT={
+ an:el=>faiAnomalia(el),
  ce:async el=>{const z=el.dataset.z,n=el.dataset.n;if(z==="riavvia"&&!confirm(`Riavvio ${n}? Resta ferma qualche secondo.`))return;if(z==="togli"&&!confirm(`Tolgo ${n} dalla Centrale? L'app resta dov'è.`))return;el.disabled=true;await fareCentrale({azione:z,id:el.dataset.id},{controlla:"Controllate tutte",copia:"Copia fatta",riavvia:"Riavvio partito",togli:"Tolta"}[z])},
  "test-audio":()=>{if(parlando())return fermaVoce();parla(FRASI[timbro()](),{prova:true})},
  "altra-voce":()=>{fermaVoce();openSheet(`${shHead("Voci di Stelvio")}<div data-voce="foglio">${pannelloVoce("foglio")}</div>`);aggiornaVoce()},
@@ -1058,14 +1070,14 @@ function accesso(j){TOKEN=j.token;LS.set("token",TOKEN);if(j.utente){S.utente=j.
  // dati di un altro utente sul telefono: si riparte da zero
  LS.del("cache");S.items=new Map();S.seq=0;S.chat=[];S.chatOk=false;S.msg=null;S.imp=null;S.utenti=null;S.ultimo=null;
  S.epoch=j.epoch||"";S.pub=undefined;S.modo="";S.np=null;$("#app").innerHTML="";try{history.replaceState(null,"",["#stelvio","#siri","#confronto","#permessi","#impostazioni"].includes(location.hash)?location.hash:"#oggi")}catch(e){}boot(true);if(pref().musica)musicaOn();else suonaSigla();avvio()}
-async function esci(scaduta){tavolo={};
+async function esci(scaduta){tavolo={};Strade.esci();DamaSocial.esci();
  if(!scaduta){try{await window.StelvioAttrezzi?.sincronizza?.()}catch(e){}let endpoint;try{const reg="serviceWorker"in navigator&&await navigator.serviceWorker.getRegistration();const sub=reg&&reg.pushManager&&await reg.pushManager.getSubscription();if(sub)endpoint=sub.endpoint}catch(e){}try{await api("/api/esci",endpoint?{endpoint}:{})}catch(e){}}
  if(S.rec)fermaRec(true);musicaOff();fermaSigla();fermaVoce();ultimoTesto="";
  TOKEN="";LS.del("token");LS.del("cache");LS.del("push");S.items=new Map();S.seq=0;S.stato=null;S.chat=[];S.chatOk=false;S.imp=null;S.msg=null;S.utenti=null;S.ultimo=null;S.pub=undefined;S.modo="";closeSheet(true);$("#app").innerHTML="";renderLogin();Insieme.entrato()}
 
 /* ---------- aggiornamenti dell'app ---------- */
 let checking=false;
-async function checkVersion(){if(checking||document.hidden)return;checking=true;try{const r=await fetch("/version.json?t="+Date.now(),{cache:"no-store"});const v=await r.json();if(v&&v.version&&v.version!==APP_VERSION){const busy=!!S.rec||S.typing||!!S.foto||!!$("#cin")?.value||parlando()||Voce.quota()!==null||Object.values(tavolo).some(Boolean)||finestraAperta()||$("#sheet").classList.contains("on")||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));if(busy)S.reloadDopo=true;else location.reload()}}catch(e){}finally{checking=false}}
+async function checkVersion(){if(checking||document.hidden)return;checking=true;try{const r=await fetch("/version.json?t="+Date.now(),{cache:"no-store"});const v=await r.json();if(v&&v.version&&v.version!==APP_VERSION){const busy=!!S.rec||S.typing||!!S.foto||!!$("#cin")?.value||parlando()||Voce.quota()!==null||Object.values(tavolo).some(Boolean)||finestraAperta()||DamaSocial.aperto()||Strade.inViaggio()||$("#sheet").classList.contains("on")||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));if(busy)S.reloadDopo=true;else location.reload()}}catch(e){}finally{checking=false}}
 if("serviceWorker"in navigator){navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{})}).catch(()=>{});
  navigator.serviceWorker.addEventListener("message",e=>{const d=e.data||{};if(d.tipo==="push"){sync();S.msg=null}if(d.tipo==="apri"&&d.url){const h=new URL(d.url,location.href).hash;if(h)location.hash=h}})}
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(S.rec)fermaRec(true);if(AC&&AC.state==="running")AC.suspend().catch(()=>{})}else{if(AC&&MUS.on)AC.resume().catch(()=>{});sync();checkVersion();if(S.route==="stelvio"){S.chatOk&&caricaChat()}}});
@@ -1170,11 +1182,11 @@ function boot(full){
  el.addEventListener("click",fuori);setTimeout(fuori,dur*1000+200)}
 
 function proponiVoce(){if(!VS||!VS.possibile||Object.keys(TIMBRI).every(t=>haVoce(t))||LS.get("voceDopo","")===APP_LABEL||!navigator.onLine||Voce.quota()!==null)return;
- setTimeout(()=>{if($("#sheet").classList.contains("on")||$("#boot")||S.rec||!TOKEN)return setTimeout(proponiVoce,4000);
+ setTimeout(()=>{if($("#sheet").classList.contains("on")||$("#boot")||S.rec||!TOKEN||!["oggi","stelvio"].includes(S.route))return setTimeout(proponiVoce,4000);
   openSheet(`${shHead("Stelvio "+APP_LABEL)}<div style="display:grid;place-items:center;margin:8px 0 4px">${reactor("md")}</div><p style="text-align:center;margin:10px 4px 4px;font-size:17px">Versione definitiva · Sei voci personalizzabili.<br><span class="t2">Restano sul telefono e parlano anche senza rete.</span></p><div data-voce="foglio" style="margin-top:14px">${pannelloVoce("foglio")}</div>`)},900)}
 /* ---------- avvio ---------- */
 async function avvio(){
- S.route=location.hash.slice(1)||"oggi";
+ S.route=rotta();
  if(!TOKEN){if(S.route==="registrati")S.modo="registra";return renderLogin()}
  entraPersona();
  aggiornaVoce().then(()=>{proponiVoce();if(S.route==="stelvio")scaldaVoce();else if(S.route==="oggi")render()});

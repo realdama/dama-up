@@ -39,6 +39,13 @@ Maggiordomo personale: agenda, promemoria, medicine, note, scadenze, spesa, chat
 - **Se resta fuori l'amministratore**: variabile Railway `RIENTRO_HASH` = impronta sha256 di un codice di 8 caratteri; vale 2 giorni, una volta sola. Resta valido anche il codice di attivazione.
 - **Sicurezza**: PIN troppo facili rifiutati, avviso a ogni accesso da un telefono nuovo, elenco dei telefoni con Scollega (toglie anche le notifiche di quel telefono), avviso prima di aprire siti sconosciuti, pagina «È l'app vera?» con l'indirizzo ufficiale.
 - `entraPersona()` in `avvio.js`: se sullo stesso telefono entra un'altra persona, i dati `d10.*` di prima si tolgono dal telefono (sono già nel cloud di ognuno).
+## Anomalie, Mappa strade e Social (11.0, 24/12/2026)
+- **Anomalie** (`anomalie.ts`, `public/anomalie.js`, pagina `#anomalie`, solo amministratore): a ogni giro della Centrale confronta quello che dicono le app con le regole (ferma, errori, copia vecchia, disco, aggiornamento fallito, pagine rotte, mappa vuota). Grave = notifica subito; da guardare = raccolte tra le 8 e le 22, al massimo ogni 3 ore; nota = solo nella pagina. I testi degli errori passano da `pulito()`: mai dati personali.
+- **Mappa strade** (`strade.ts`, `public/strade.js`, `public/strade.css`, `public/leaflet.*`, pagina `#strade`): punti da OpenStreetMap (Overpass, tre indirizzi) salvati sul volume e aggiornati ogni settimana; strada da OSRM, luoghi da Nominatim (1 richiesta al secondo), meteo da Open-Meteo. Le tessere le scarica il telefono da `tile.openstreetmap.org` (in CSP). `/health` dice quanti punti ci sono (`strade.punti`). In viaggio la voce avvisa; la pagina non si ricarica da sola.
+- **Social** (`social.ts`, `public/social.js`, pagina `#social`): stesso file di Dama Group, vedi il suo STATO.md. La scheda Analisi conta solo i numeri scritti a mano; «Chiedi un parere» usa l’AI (solo qui). L'amministratore usa lo spazio comune `dama`, gli altri utenti uno loro, privato. Le due app si collegano con il codice creato in Dama Group: la chiave sta nel database, non su Railway. `<dama-social>` tiene i suoi dialoghi nell'ombra: `DamaSocial.aperto()` dice se c'è una finestra aperta.
+- Le pagine `FISSE` (`index.html`) si disegnano da sole: la sincronia non le riscrive.
+- Prove in locale con servizi finti: `PROVA_STRADE`, `DAMA_GROUP_URL`, `PROVA_SOCIAL` (millisecondi tra gli scambi), `PROVA_GIT`, `PROVA_SHIELD`, `CENTRALE_PROVA`.
+
 ## Voce
 - Modello: Kyutai Pocket TTS italiano (CC-BY-4.0), motore `phonon-tts` (Gradium, MIT/Apache-2.0). Circa 136 MB, scaricati a pezzi da 4 MB con ripresa; restano nella dispensa `voce-stelvio-1` del telefono.
 - Ordine: voce sul telefono → voce del server (a flusso) → voce di iOS solo se manca tutto.
@@ -53,4 +60,5 @@ Maggiordomo personale: agenda, promemoria, medicine, note, scadenze, spesa, chat
 ## Prove
 - Avvio locale: `DATA_DIR=/tmp/st VOCE_DIR=<cartella preparata> PORT=4100 STELVIO_CODICE=PROVA bun server.ts`.
 - Cartella voce: `python voce/prepara.py <cartella>`.
+- Motori: `bun prove/anomalie.mjs` (22), `bun prove/strade.mjs` (17), `bun prove/social.mjs` (46), tutte senza rete.
 - Da rifare a ogni versione con il motore WebKit di Playwright: apertura con server spento, aggiunte in coda, ritorno della rete, voce con server spento, tutte le pagine senza scritte fuori dallo schermo.

@@ -205,3 +205,11 @@ html:not(#_) .two{align-items:end}
 @media(max-width:385px){html:not(#_) .h1{font-size:21px;letter-spacing:.02em}html:not(#_) .calh b{font-size:14.5px;letter-spacing:.02em}html:not(#_) .head{gap:8px;padding-inline:14px}html:not(#_) .head .btn{padding-inline:11px;flex:none;max-width:44%}}
 /* computer: i tasti in basso stanno sotto la colonna */
 @media(min-width:900px){html:not(#_) #tabs{justify-content:center;gap:26px}html:not(#_) #tabs>*{flex:0 0 104px}}
+
+/* anomalie: il colore dell'anello dice quanto è urgente */
+html:not(#_) .card.an-grave{--n:#FF4D7E!important}html:not(#_) .card.an-attenzione{--n:var(--gold)!important}html:not(#_) .card.an-nota{--n:var(--cyan)!important}
+.an-t{display:flex;align-items:center;gap:12px}.an-x{margin:12px 0 0;font-size:16px;line-height:1.42;overflow-wrap:anywhere}.an-f{margin:8px 0 0;font-size:15px;line-height:1.4;color:var(--mut)}.an-f b{color:var(--sole-t,var(--gold))}
+.an .btns{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.an-v{color:var(--mut);font-weight:700}
+
+/* Social: gli stessi colori del resto, che cambiano con la finestra Colori */
+html:not(#_) dama-social{margin:2px 18px 34px;--so-testo:var(--testo);--so-tenue:var(--mut);--so-carta:var(--punti),linear-gradient(165deg,var(--c1),var(--c2));--so-carta2:var(--f2);--so-accento:var(--gold);--so-su:var(--su-sole);--so-secondo:var(--cyan);--so-su-secondo:var(--su-cielo);--so-bordo:var(--k);--so-fondo:var(--b2);--so-riga:var(--riga);--so-forte:var(--sole-t);--so-ombra:0 0 0 2.5px var(--cyan),5px 6px 0 2.5px var(--k);--so-filo:var(--vio);--so-titolo:R,system-ui;--so-font:Inter,-apple-system,BlinkMacSystemFont,sans-serif}

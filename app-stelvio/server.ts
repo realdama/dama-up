@@ -5,7 +5,7 @@
 import { Database } from "bun:sqlite";
 import Anthropic from "@anthropic-ai/sdk";
 import * as webpush from "web-push";
-import { mkdirSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync, unlinkSync, renameSync } from "node:fs";
+import { mkdirSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync, unlinkSync, renameSync, statfsSync } from "node:fs";
 import { join, extname } from "node:path";
 import { tmpdir } from "node:os";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
@@ -14,6 +14,9 @@ import { vocePronta, flusso, wav, a16bit } from "./voce/motore.ts";
 import "./public/pronuncia.js";
 import { cassetta } from "./cassetta.ts";
 import { centrale, cartellino } from "./centrale.ts";
+import { anomalie, pulito } from "./anomalie.ts";
+import { strade } from "./strade.ts";
+import { social } from "./social.ts";
 import { insieme, pinDebole, apparecchio } from "./insieme.mjs";
 
 const pronuncia = (globalThis as any).Pronuncia as (t: string) => string;
@@ -38,6 +41,7 @@ const TZ = "Europe/Rome";
 /* Novità: la prima riga è la versione attuale. A ogni aggiornamento si aggiunge una voce in cima
    e l'app manda il messaggio "Stelvio aggiornato" con le novità. */
 const CHANGELOG = [
+  {v:"11.0",data:"2026-12-24",novita:["Social: il calendario dei tuoi post, con profili, numeri, foto e risposte pronte. All’ora giusta ti avviso, copio il testo e apro il social. La scheda Analisi dice che cosa funziona e quando pubblicare: chiedimi anche «come vanno i social?». Chi gestisce Stelvio usa lo stesso calendario anche in Dama Group.","Mappa strade: autovelox, tutor, semafori con telecamera, ZTL, lavori e pericoli, più quello che segnali tu. In viaggio ti avviso a voce prima di ogni controllo.","Anomalie, per chi gestisce Stelvio: ti dico da solo che cosa non va in tutte le app Dama e come si sistema. Le cose gravi arrivano subito come notifica."]},
   {v:"10.5",data:"2026-12-23",novita:["Colori a scelta: tocca la tua immagine in alto in Oggi, poi Colori. Ci sono tavolozze pronte, chiaro o scuro, e un colore per ogni sezione.","Il tuo profilo: metti la tua foto, guarda i telefoni collegati e scollega quelli che non usi. Se entra un telefono nuovo, ti avviso.","Musica e suoni al tocco partono da soli. Il pulsante con la nota, in alto in Oggi, li spegne e li riaccende.","PIN dimenticato? Dalla schermata di accesso lasci la tua email e ricevi le istruzioni. I PIN troppo facili da indovinare non si possono più scegliere."]},
   {v:"10.4",data:"2026-12-23",novita:["Rifiniture ovunque: i testi non passano più dietro l’orologio, i titoli restano interi anche sui telefoni piccoli, i moduli stanno tutti nello schermo.","Regolazioni della voce più chiare: cursori colorati e menu che si leggono bene.","Nella Centrale c’è Dama Work al posto di Dama Ore, con la versione."]},
   {v:"10.3",data:"2026-12-23",novita:["Nuovo stile pop cartoon futuristico: colori accesi, contorni da fumetto e luci al neon in tutte le pagine.","Rubrica WhatsApp in Oggi e negli attrezzi: il tuo numero, altri numeri e i gruppi, a un tocco. È nel cloud e la vedi solo tu.","Su iPhone niente più ingrandimenti per errore. Il primo messaggio della chat non finisce più sotto l’intestazione."]},
@@ -717,6 +721,7 @@ Parla come un assistente personale che conosce bene chi ha davanti. Voce calma e
 Cosa fai:
 - Gestisci agenda, cose da ricordare, medicine, note, scadenze e abbonamenti e la lista della spesa con gli strumenti a disposizione.
 - Quando l'utente chiede di fissare, ricordare, annotare, comprare o cambiare qualcosa, usa subito lo strumento giusto: non chiedere conferma per richieste chiare.
+- Nell'app, sotto Altro, ci sono anche Mappa strade (autovelox, tutor, ZTL, lavori, avvisi a voce in viaggio) e Social (calendario dei post, profili, risposte pronte). Tu quei dati non li vedi: per un autovelox, una ZTL o un post preciso manda lì, senza inventare.
 - Interpreta date e ore relative rispetto ad "Adesso" (ora italiana). Senza anno usa la prossima data futura. Un appuntamento senza ora è "tutto il giorno": salvalo così e chiedi l'ora solo se serve davvero.
 - Per modificare, completare o eliminare un elemento usa l'id tra parentesi quadre nel contesto, oppure trovalo con "cerca". Elimina solo se l'utente lo chiede in modo esplicito.
 - Alle domande sull'agenda rispondi dal contesto; per periodi fuori dal contesto usa "cerca".
@@ -1333,12 +1338,25 @@ function comandoLocale(testo: string, aiDisponibile: boolean): { testo: string; 
 
  /*#FINE*/
 /* Risponde a un messaggio (app o Siri): prima i comandi veloci gratuiti, poi l'AI, poi un ripiego. */
+/** «che cosa devo pubblicare?», «segna un'idea per i social di Dama Zampa: …» */
+async function parlaSocial(testo: string): Promise<{ testo: string; azioni: string[] } | null> {
+  const t = testo.trim().replace(/^(?:ehi |ciao |ok )?stelvio[,:!]?\s*/i, ""), low = fold(t), sp = spazioSocial(UID(), !!io()?.admin), idea = /^(?:segna(?:mi|ti)?|aggiungi|metti|salva|nuova|ho)\s+(?:un[’']?\s*)?idea\s+(?:per\s+)?(?:(?:un|il|i)\s+)?(?:post|social|video|reel)\b\s*(?:(?:per|di|su|dei|del)\s+)?([^:]{0,40}?)\s*[:,]\s*(.{3,})$/is.exec(t);
+  if (idea) {
+    const c = { spazio: sp, nome: io()?.utente || "", scrive: true, capo: false }, l = (await SOCIAL.api("", "GET", new URLSearchParams(), null, c)).righe.filter((r: any) => r.tipo === "marchio"), dove = fold(idea[1]).replace(/[^a-z0-9 ]/g, "").trim(), m = dove && l.find((r: any) => fold(r.dati.nome).includes(dove) || dove.includes(fold(r.dati.nome))), prof = m ? (await SOCIAL.api("", "GET", new URLSearchParams(), null, c)).righe.filter((r: any) => r.tipo === "profilo" && r.dati.marchio === m.id).map((r: any) => r.dati.rete) : [];
+    await SOCIAL.api("salva", "POST", new URLSearchParams(), { tipo: "post", dati: { marchio: m?.id || (l.length === 1 ? l[0].id : ""), testo: maiusc(idea[2].trim()), reti: [...new Set(prof)].slice(0, 4), stato: "idea", tag: m?.dati.tag || "" } }, c); return { testo: `Segnata tra le idee dei social${m ? " di " + m.dati.nome : ""}: «${maiusc(idea[2].trim()).slice(0, 120)}»`, azioni: ["Social: nuova idea"] };
+  }
+  if (!/\b(?:cosa|che|quando|quali|quanti)\b.*\b(?:pubblic(?:are|o|hiamo)|post(?:are)?)\b|\b(?:calendario|programma|situazione)\s+(?:dei\s+)?(?:social|post)\b|\bcome (?:vanno|stanno)\s+i\s+social\b|\b(?:analisi|andamento|analizza(?:mi)?|numeri)\s+(?:de[li]+\s+)?(?:i\s+)?(?:miei\s+)?social\b/.test(low) || /\b(?:ricordami|comprare|spesa|posta|annuncio)\b/.test(low)) return null;
+  const a = /\b(?:come|analisi|andamento|analizza\w*|numeri)\b/.test(low) ? comeVanno() : ""; if (a) return { testo: [a, mioSocial().frase].filter(Boolean).join(" "), azioni: [] };
+  const r = mioSocial(), p = r.prossimo; return { testo: r.frase || p ? [r.frase, p && !r.oggi ? `Il prossimo post è ${quandoIt(romeDay(p.quando))} alle ${romeHM(p.quando)}${p.marchio ? ", " + p.marchio : ""}: «${p.testo}».` : ""].filter(Boolean).join(" ") : "Nei social non c’è niente in programma. Apri Social e tocca «Nuovo post», oppure dimmi «segna un’idea per un post: …».", azioni: [] };
+}
 async function rispondi(testo: string, immagine: { media: string; data: string } | undefined, fonte: string) {
   testo = text(testo, 2000);
   db.query("INSERT INTO chat(uid,ts,ruolo,testo,info) VALUES(?,?,?,?,?)").run(UID(), Date.now(), "utente", testo + (immagine ? " 📷" : ""), JSON.stringify({ fonte }));
   const aiOk = statoAI().stato === "ok";
   let r: { testo: string; azioni: string[] } | null = null, via = "locale";
-  if (!immagine) r = comandoLocale(testo, aiOk);
+  if (!immagine && io()?.admin && /\banomali[ae]\b|\b(?:come (?:stanno|vanno)|stato delle|controlla|funzionano|tutto a posto con|problemi (?:con|nelle|alle|delle)) (?:tutte )?(?:le |tutte le )?(?:mie )?app(?:licazioni)?\b/.test(fold(testo)) && !/\b(?:ricordami|aggiungi|segna|nota)\b/.test(fold(testo))) r = { testo: ANOM.racconto(), azioni: [] };
+  if (!r && !immagine) r = await parlaSocial(testo);
+  if (!r && !immagine) r = comandoLocale(testo, aiOk);
   if (!r && aiOk) {
     try { const c = await conversaAI(testo, immagine); r = c; via = c.via; }
     catch (e: any) {
@@ -1513,6 +1531,7 @@ async function manutenzioneGlobale(): Promise<string[]> {
     db.query("DELETE FROM attempts WHERE reset<?").run(Date.now());
     db.exec("PRAGMA optimize; PRAGMA wal_checkpoint(TRUNCATE);");
     if (weekday(t) === 0 && once("vacuum:" + t)) db.exec("VACUUM;");
+    if (once("integro:" + t)) jset("integro", (Object.values(db.query("PRAGMA quick_check").get() as any)[0] as string) === "ok");
     // copia di sicurezza giornaliera di tutti gli utenti (14 giorni)
     if (once("backup:" + t)) {
 copiaDati(t); fatti.push("Copia di sicurezza fatta");
@@ -1531,7 +1550,7 @@ copiaDati(t); fatti.push("Copia di sicurezza fatta");
 }
 function copiaDati(t = romeDay()) {
   const f = `stelvio-${t}.json`, tmp = join(BACKUP, f + ".tmp");
-  writeFileSync(tmp, JSON.stringify({ app: "Stelvio Concierge", versione: APP_LABEL, creato: new Date().toISOString(), utenti: utenti().map((u) => conUtente(u.id, () => esporta())), attrezzi: db.query("SELECT * FROM cassetta WHERE del=0").all() }));
+  writeFileSync(tmp, JSON.stringify({ app: "Stelvio Concierge", versione: APP_LABEL, creato: new Date().toISOString(), utenti: utenti().map((u) => conUtente(u.id, () => esporta())), attrezzi: db.query("SELECT * FROM cassetta WHERE del=0").all(), strade: STRADE.tutteLeMie(), social: SOCIAL.esporta() }));
   renameSync(tmp, join(BACKUP, f));
   const files = readdirSync(BACKUP).filter((f) => f.startsWith("stelvio-") && f.endsWith(".json")).sort();
   for (const f of files.slice(0, Math.max(0, files.length - 14))) try { unlinkSync(join(BACKUP, f)); } catch {}
@@ -1555,7 +1574,7 @@ async function manutenzioneUtente(): Promise<string[]> {
   return fatti;
 }
 async function inviaBollettino(tipo: "mattina" | "sera" | "manuale") {
-  const extra = [...(await manutenzioneGlobale()), ...(await manutenzioneUtente())];
+  const extra = [...[mioSocial().frase.replace(/\.$/, "")].filter(Boolean), ...(io()?.admin ? [ANOM.racconto().replace(/\.$/, "")] : []), ...(await manutenzioneGlobale()), ...(await manutenzioneUtente())];
   const b = bollettino(tipo, extra);
   messaggio("bollettino", b.titolo, b.testo);
   await push({ title: "🦉 " + b.titolo, body: b.breve || "Tutto in ordine.", url: "/#messaggi", tag: "bollettino" });
@@ -1739,7 +1758,7 @@ async function creaUtente(utente: string, pin: string, admin: boolean, nome: any
   return id;
 }
 function eliminaUtente(uid: string) {
-  CAS.cancella(uid); I.dimentica(uid);
+  CAS.cancella(uid); I.dimentica(uid); SOCIAL.dimentica(uid);
   db.query("DELETE FROM items WHERE uid=?").run(uid);
   for (const [id, it] of ITEMS) if (it.uid === uid) ITEMS.delete(id);
   for (const t of ["chat", "messaggi", "push", "sessions"]) db.query(`DELETE FROM ${t} WHERE uid=?`).run(uid);
@@ -1751,7 +1770,7 @@ function eliminaUtente(uid: string) {
 function esporta() {
   const dati: Record<string, any[]> = {};
   for (const i of miei()) if (!i.del) (dati[i.kind] ||= []).push({ id: i.id, ...i.data, creato: new Date(i.created).toISOString() });
-  return { app: "Stelvio Concierge", versione: APP_LABEL, utente: io()?.utente || "", creato: new Date().toISOString(), impostazioni: imp(), memoria: metaGet(ukey("memoria")) || "", dati };
+  return { app: "Stelvio Concierge", versione: APP_LABEL, utente: io()?.utente || "", creato: new Date().toISOString(), impostazioni: imp(), memoria: metaGet(ukey("memoria")) || "", dati, social: SOCIAL.esporta(spazioSocial(UID(), !!io()?.admin)) };
 }
 
 /* ---------------- file dell'app e versione ---------------- */
@@ -1784,8 +1803,8 @@ const SEC: Record<string, string> = {
   "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY",
   // pagina isolata: permette alla voce sul telefono di usare più di un processore
   "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp", "Cross-Origin-Resource-Policy": "same-origin",
-  "Permissions-Policy": "camera=(self), microphone=(self), geolocation=()",
-  "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; connect-src 'self' blob:; media-src 'self' blob: data:; font-src 'self'; manifest-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+  "Permissions-Policy": "camera=(self), microphone=(self), geolocation=(self), screen-wake-lock=(self)",
+  "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; connect-src 'self' blob:; media-src 'self' blob: data:; font-src 'self'; manifest-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
 };
 const NOSTORE = { ...SEC, "Cache-Control": "no-store, max-age=0, must-revalidate" };
 const json = (o: any, status = 200) => Response.json(o, { status, headers: NOSTORE });
@@ -1806,7 +1825,7 @@ function statoApp() {
   const nonLetti = (db.query("SELECT COUNT(*) AS n FROM messaggi WHERE uid=? AND letto=0").get(u.id) as any).n;
   return {
     voceServer: vocePronta, neurale: vocePronta, cpu:disponibileCPU, ai: { stato: ai.stato, testo: testoAI(!!u.admin), via: ai.via, primo: catena()[0], prov: PROVIDER.map((p) => ({ id: p, nome: NOME_PROV[p], chiave: !!chiaveProv(p), stato: statoProv(p).stato })), modello: a.modello, spesa: u.admin ? Math.round(sm.usd * 10000) / 10000 : null, richieste: u.admin ? sm.n : null, budget: u.admin ? a.budget : null },
-    impostazioni: { ...imp(), ...a }, nonLetti, versione: APP_LABEL, build: VERSION,
+    impostazioni: { ...imp(), ...a }, nonLetti, anomalie: u.admin ? ANOM.conto() : null, social: (({ oggi, ritardo }) => ({ oggi, ritardo }))(mioSocial()), versione: APP_LABEL, build: VERSION,
     push: (db.query("SELECT COUNT(*) AS n FROM push WHERE uid=?").get(u.id) as any).n,
     utente: { nome: u.utente, admin: !!u.admin, archivio:sha("offline:"+u.id).slice(0,24), foto: I.fotoDi(u.id) }, vocali: vocaliAttivi(),
   };
@@ -1815,14 +1834,27 @@ const bad = (e: any) => { if (e instanceof Bad) return json({ error: e.message }
 
 /* ---------------- attrezzi personali e Centrale delle app ---------------- */
 const CAS = cassetta(db, Object.fromEntries(["abitudini", "spese", "risparmi", "veicoli", "prestiti", "dove", "regali", "garanzie", "valigia", "luoghi", "whatsapp"].map((k) => [k, "p" as const])));
-let errori: number[] = [];
+let errori: { t: number; dove: string; cosa: string }[] = []; // per il cartellino: quando e dove, mai i dati
+const disco = () => { try { const d = statfsSync(DATA); return { usato: (d.blocks - d.bavail) * d.bsize, totale: d.blocks * d.bsize }; } catch { return undefined; } };
 function mioCartellino() { // solo numeri: niente contenuti
   const n = (q: string, ...p: any[]) => (db.query(q).get(...p) as any).n as number, g = Date.now() - DAY, copie = readdirSync(BACKUP).filter((f) => f.startsWith("stelvio-") && f.endsWith(".json")).sort();
-  errori = errori.filter((x) => x > g);
+  errori = errori.filter((x) => x.t > g);
   return { app: "stelvio", versione: APP_LABEL, avviato: STARTED, indirizzo: I.indirizzi().vero, archivio: n("SELECT 1 AS n") === 1, sincronia: 10, profili: utenti().length, maxProfili: MAX_UTENTI, attivi24h: n("SELECT COUNT(DISTINCT uid) AS n FROM sessions WHERE seen>?", g), ultimaAttivita: n("SELECT COALESCE(MAX(updated),0) AS n FROM items"),
-    fa: [["Elementi salvati", n("SELECT COUNT(*) AS n FROM items WHERE del=0")], ["Modifiche nelle ultime 24 ore", n("SELECT COUNT(*) AS n FROM items WHERE updated>?", g)], ["Messaggi in chat, 24 ore", n("SELECT COUNT(*) AS n FROM chat WHERE ts>?", g)], ["Voci negli attrezzi", CAS.conta()], ["Telefoni con le notifiche", n("SELECT COUNT(*) AS n FROM push")]], errori24h: errori.length, ultimaCopia: copie.at(-1) || null, copie: copie.length };
+    fa: [["Elementi salvati", n("SELECT COUNT(*) AS n FROM items WHERE del=0")], ["Modifiche nelle ultime 24 ore", n("SELECT COUNT(*) AS n FROM items WHERE updated>?", g)], ["Messaggi in chat, 24 ore", n("SELECT COUNT(*) AS n FROM chat WHERE ts>?", g)], ["Voci negli attrezzi", CAS.conta()], ["Telefoni con le notifiche", n("SELECT COUNT(*) AS n FROM push")]], errori24h: errori.length, errori: errori.slice(-3).reverse().map((e) => ({ quando: e.t, dove: e.dove, cosa: e.cosa })), salute: { disco: disco() }, strade: STRADE.stato(), ultimaCopia: copie.at(-1) || null, copie: copie.length };
 }
-const CENTRALE = centrale({ db, leggi: jget, scrivi: jset, chiave: Bun.env.CENTRALE_KEY, avvisa: (t, x) => avvisoAdmin(t, x, "/#centrale"), mio: mioCartellino, miaCopia: () => copiaDati(), prova: Bun.env.CENTRALE_PROVA ? JSON.parse(Bun.env.CENTRALE_PROVA) : undefined });
+const CENTRALE = centrale({ db, leggi: jget, scrivi: jset, chiave: Bun.env.CENTRALE_KEY, avvisa: (t, x) => avvisoAdmin(t, x, "/#centrale"), mio: mioCartellino, miaCopia: () => copiaDati(), dopo: () => ANOM.giro(), riavviata: (id) => ANOM.chiesto(id), prova: Bun.env.CENTRALE_PROVA ? JSON.parse(Bun.env.CENTRALE_PROVA) : undefined });
+const STRADE = strade({ db, cartella: DATA, leggi: jget, scrivi: jset, basi: Bun.env.PROVA_STRADE ? JSON.parse(Bun.env.PROVA_STRADE) : undefined });
+STRADE.avvia();
+/* chi amministra usa il calendario di Dama, lo stesso di Dama Group se le due app sono collegate; gli altri hanno il loro, privato */
+const SOCIAL = social({ db, cartella: DATA, sede: (Bun.env.DAMA_GROUP_URL || "https://dama-group.up.railway.app").replace(/\/$/, ""), ogni: Number(Bun.env.PROVA_SOCIAL) || undefined, ai: (s, r) => chiediTesto(s, r, 1600),
+  avvisa: (spazio, t, x, url) => { for (const u of utenti().filter((u) => (spazio === "dama" ? u.admin : u.id === spazio))) conUtente(u.id, () => { messaggio("avviso", t, x); push({ title: "📣 " + t, body: x, url, tag: url }); }); } });
+SOCIAL.avvia();
+const spazioSocial = (uid: string, admin: boolean) => (admin ? SOCIAL.COMUNE : uid), mioSocial = () => SOCIAL.riassunto(spazioSocial(UID(), !!io()?.admin)), comeVanno = () => SOCIAL.andamento(spazioSocial(UID(), !!io()?.admin));
+const ramo = (r: string, c: string): [string, string] => ["claude/" + r, c]; // dove Railway scrive l'esito di ogni pubblicazione (deposito pubblico: si legge senza chiavi)
+const ANOM = anomalie({ db, leggi: jget, scrivi: jset, vista: () => CENTRALE.vista(), chiave: Bun.env.CENTRALE_KEY, avvisa: (t, x) => avvisoAdmin(t, x, "/#anomalie"), oraRoma: () => romeHM(), repo: "realdama/dama-up", git: Bun.env.PROVA_GIT, shield: Bun.env.PROVA_SHIELD,
+  rami: { stelvio: ramo("beautiful-fermat-ytqx43", "stelvio-5 - stelvio"), zampa: ramo("bold-edison-21n6ps", "dama-grooming - app"), gruppo: ramo("bold-edison-21n6ps", "Dama Group - dama-group"), alfanauti: ramo("alfanauti-club", "alfanauti-club - app"), home: ramo("dama-home", "dama-sea-trade - dama-home"), ore: ramo("fish-auction-supplier-app-e7lj7h", "Dama Ore - dama-work"), seatrade: ramo("fervent-meitner-wyuynl", "dama-seatrade - dama-seatrade"), shield: ramo("professional-video-remotion-c3c971", "dama-shield - dama-shield"), desilog: ramo("professional-video-remotion-c3c971", "desilog - desilog") },
+  mio: () => ({ telefoni: (db.query("SELECT COUNT(*) AS n FROM push WHERE uid IN (SELECT id FROM users WHERE admin=1)").get() as any).n, integro: jget("integro", true),
+    ai: PROVIDER.filter((p) => chiaveProv(p) && ["chiave_non_valida", "credito_esaurito", "limite_spesa"].includes(statoProv(p).stato)).map((p) => ({ nome: NOME_PROV[p], testo: testoProv(p, statoProv(p).stato) })) }) });
 CENTRALE.avvia();
 
 /* ---------------- profilo, foto, PIN dimenticato, telefoni collegati (insieme.mjs è lo stesso file in tutte le app Dama) ---------------- */
@@ -1852,12 +1884,13 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
   const p = url.pathname, m = req.method;
   if (m === "POST" && req.headers.get("x-stelvio") !== "1") return json({ error: "Richiesta non valida" }, 400);
 
-  if (p === "/api/cassetta" || p === "/api/centrale-app") {
+  if (p === "/api/cassetta" || p === "/api/centrale-app" || p === "/api/anomalie") {
     const s = sessione(req); if (!s) return json({ error: "Sessione scaduta: entri di nuovo" }, 401);
-    if (p === "/api/centrale-app") {
+    if (p !== "/api/cassetta") {
       if (!s.admin) return json({ error: "Questa pagina la vede solo chi gestisce Stelvio" }, 403);
-      if (m === "GET") return json(CENTRALE.vista());
-      try { return json(await CENTRALE.fai(await req.json().catch(() => ({})))); } catch (e: any) { return json({ error: e.message }, 400); }
+      const X = p === "/api/anomalie" ? ANOM : CENTRALE;
+      if (m === "GET") return json(X.vista());
+      try { return json(await X.fai(await req.json().catch(() => ({})))); } catch (e: any) { return json({ error: e.message }, 400); }
     }
     const u = { id: s.uid, nome: s.utente, capo: false };
     if (m === "GET") return json(CAS.leggi(u, Number(url.searchParams.get("da") || 0)));
@@ -1871,6 +1904,20 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
       const r = await I.rispondi(p, m, m === "POST" ? await req.json().catch(() => ({})) : null, s && { uid: s.uid, h: s.h, capo: !!s.admin }, clientIp(req, srv), req.headers.get("host") || "");
       return r ? json(r) : json({ error: "Non trovato" }, 404);
     } catch (e: any) { if (!e.stato) throw e; return json({ error: e.message }, e.stato); }
+  }
+  if (p === "/api/social" || p.startsWith("/api/social/")) {
+    const s = sessione(req); if (!s) return json({ error: "Sessione scaduta: entri di nuovo" }, 401); const via = p.slice(12), peso = Number(req.headers.get("content-length") || 0);
+    if (peso > (via === "foto" ? 1_600_000 : 60_000)) return json({ error: "Troppi dati insieme" }, 413);
+    try {
+      const r = await SOCIAL.api(via, m, url.searchParams, m === "POST" ? (via === "foto" ? new Uint8Array(await req.arrayBuffer()) : await req.json().catch(() => ({}))) : null, { spazio: spazioSocial(s.uid, !!s.admin), nome: nomeDi(s.uid) || s.utente, scrive: true, capo: !!s.admin });
+      return r instanceof Uint8Array ? new Response(r, { headers: { ...SEC, "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=31536000, immutable" } }) : json(r);
+    } catch (e: any) { if (!e.stato) throw e; return json({ error: e.message }, e.stato); }
+  }
+  if (p.startsWith("/api/strade/")) {
+    const s = sessione(req); if (!s) return json({ error: "Sessione scaduta: entri di nuovo" }, 401);
+    if (p === "/api/strade/punti") return STRADE.punti(req, SEC);
+    try { const r = await STRADE.api(p.slice(12), m, url.searchParams, m === "POST" ? await req.json().catch(() => ({})) : {}, { uid: s.uid, nome: nomeDi(s.uid), admin: !!s.admin }); return json(r.v, r.s); }
+    catch (e: any) { if (!e.stato) throw e; return json({ error: e.message }, e.stato); }
   }
   if (p === "/api/pubblico" && m === "GET") {
     const n = utenti().length;
@@ -2303,7 +2350,7 @@ const server = Bun.serve({
     const url = new URL(req.url);
     const p = url.pathname;
     try {
-      if (p === "/health") return json({ ok: true, release:APP_LABEL, voce: vocePronta, voci: pacVoce?.voci?.length || 0, cpu: disponibileCPU, versione: APP_LABEL, build: VERSION, avviato: new Date(STARTED).toISOString() });
+      if (p === "/health") return json({ ok: true, release:APP_LABEL, voce: vocePronta, voci: pacVoce?.voci?.length || 0, cpu: disponibileCPU, versione: APP_LABEL, build: VERSION, avviato: new Date(STARTED).toISOString(), strade: STRADE.stato() });
       if (p === "/version.json") return json({ version: VERSION, label: APP_LABEL });
       if (p === "/api/centrale") return await cartellino(req, Bun.env.CENTRALE_KEY, mioCartellino, () => copiaDati());
       if (p === "/api/siri") return await siri(req, url, srv);
@@ -2329,7 +2376,7 @@ const server = Bun.serve({
       }
       return new Response("Non trovato", { status: 404, headers: SEC });
     } catch (e) {
-      errori.push(Date.now()); console.error("Errore", p, e);
+      errori.push({ t: Date.now(), dove: p.slice(0, 60), cosa: pulito((e as any)?.message || e) }); if (errori.length > 200) errori.shift(); console.error("Errore", p, e);
       return json({ error: "Errore del server" }, 500);
     }
   },
