@@ -5,6 +5,7 @@ import { Database } from "bun:sqlite";
 import { cassetta } from "./cassetta.ts";
 import { cartellino } from "./cartellino.ts";
 import { maintenance } from "./maintenance.ts";
+import { vocali, pulito as vocePulita, testata, MAX as VOCE_MAX } from "./vocali.mjs";
 import { mkdirSync, existsSync, readdirSync, statSync, unlinkSync } from "node:fs";
 import { join, extname } from "node:path";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
@@ -22,6 +23,7 @@ const MEDIA = join(DATA, "media");
 const BACKUP = join(DATA, "backup");
 for (const d of [DATA, MEDIA, BACKUP]) mkdirSync(d, { recursive: true });
 const STARTED = Date.now();
+const VOC = vocali({ cartella: join(DATA, "vocali") }); // messaggi vocali della chat
 const DAY = 86400000;
 const SESSION_DAYS = 180;
 
@@ -214,6 +216,7 @@ function applyChanges(changes: any[], user: string) {
       else v = { ...p };
       v.id = ch.id; v.by = user;
       if (ch.c === "config" && ch.id === "cfg") brandConfig(v);
+      if (ch.c === "chat" && "vocale" in v) { v.vocale = vocePulita(v.vocale); if (!v.vocale) delete v.vocale; }
       const str = JSON.stringify(v);
       if (str.length > 2_000_000) { bad.push(k); continue; }
       if (cur && !cur.del && cur.v === str) { ok.push(k); continue; }
@@ -268,6 +271,16 @@ async function upload(req: Request) {
   await Bun.write(join(MEDIA, name), bytes);
   return json({ url: "/media/" + name });
 }
+
+/* ---------------- messaggi vocali: li sente solo chi ha un profilo ---------------- */
+async function salvaVocale(req: Request, user: string) {
+  if (Number(req.headers.get("content-length") || 0) > VOCE_MAX) return json({ error: "Il vocale è troppo lungo." }, 413);
+  try { return json(VOC.salva(new Uint8Array(await req.arrayBuffer()), user)); } catch (e: any) { if (!e.stato) console.error("vocale", e); return json({ error: e.stato ? e.message : "Il vocale non si è salvato. Riprova." }, e.stato || 500); }
+}
+function daiVocale(id: string) { const v = VOC.leggi(id); return v ? new Response(v.b, { headers: { ...SEC, ...testata(v) } }) : json({ error: "Questo vocale non c’è più" }, 404); }
+// un messaggio eliminato si può ancora annullare: il suo vocale se ne va dopo un giorno
+const pulisciVocali = () => { try { VOC.pulisci(new Set((db.query("SELECT v FROM docs WHERE c='chat' AND del=0 AND v LIKE '%\"vocale\"%'").all() as any[]).map((r) => JSON.parse(r.v).vocale?.id).filter(Boolean))); } catch (e) { console.error("vocali", e); } };
+setTimeout(pulisciVocali, 60000); setInterval(pulisciVocali, 6 * 3600000);
 
 /* ---------------- date (fuso di Roma) ---------------- */
 const fmtDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit" });
@@ -355,7 +368,7 @@ function mioCartellino() { // solo numeri
   const n = (q: string, ...p: any[]) => Number((db.query(q).get(...p) as any)?.n || 0), g = Date.now() - 86400000, copie = readdirSync(BACKUP).filter((f) => f.startsWith("grooming-") && f.endsWith(".sqlite")).sort();
   errori = errori.filter((x) => x > g);
   const c = (k: string) => n("SELECT COUNT(*) AS n FROM docs WHERE c=? AND del=0", k);
-  return { app: "zampa", versione: "10.4", avviato: STARTED, archivio: n("SELECT 1 AS n") === 1, sincronia: 10, profili: users().length, maxProfili: MAX_PROFILI, attivi24h: n("SELECT COUNT(DISTINCT user) AS n FROM sessions WHERE seen>?", g), ultimaAttivita: n("SELECT MAX(ts) AS n FROM docs"),
+  return { app: "zampa", versione: "10.5", avviato: STARTED, archivio: n("SELECT 1 AS n") === 1, sincronia: 10, profili: users().length, maxProfili: MAX_PROFILI, attivi24h: n("SELECT COUNT(DISTINCT user) AS n FROM sessions WHERE seen>?", g), ultimaAttivita: n("SELECT MAX(ts) AS n FROM docs"),
     fa: [["Animali in archivio", c("animali")], ["Appuntamenti", c("appuntamenti")], ["Vendite registrate", c("vendite")], ["Modifiche nelle ultime 24 ore", n("SELECT COUNT(*) AS n FROM docs WHERE ts>?", g)], ["Voci negli attrezzi", CAS.conta()]], errori24h: errori.length, ultimaCopia: copie.at(-1) || null, copie: copie.length };
 }
 
@@ -382,7 +395,7 @@ const checks = maintenance({
 });
 checks.run();
 
-const SEC: Record<string, string> = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "SAMEORIGIN", "Permissions-Policy": "camera=(self), microphone=(), geolocation=()" };
+const SEC: Record<string, string> = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "SAMEORIGIN", "Permissions-Policy": "camera=(self), microphone=(self), geolocation=()" };
 const NOSTORE = { ...SEC, "Cache-Control": "no-store, max-age=0, must-revalidate" };
 function json(o: any, status = 200) { return Response.json(o, { status, headers: NOSTORE }); }
 function file(path: string, cache: string) {
@@ -452,6 +465,8 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
   if (p === "/api/events" && m === "GET") return events(s.user);
   if (p === "/api/sync" && m === "POST") return sync(req, s);
   if (p === "/api/media" && m === "POST") return upload(req);
+  if (p === "/api/vocale" && m === "POST") return salvaVocale(req, s.user);
+  if (p.startsWith("/api/vocale/") && m === "GET") return daiVocale(p.slice(12));
   if (p === "/api/evcookie" && m === "POST") {
     // il canale in tempo reale (EventSource) non può mandare l'intestazione Authorization: usa un cookie solo per /api/events
     const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -539,7 +554,7 @@ const server = Bun.serve({
     const url = new URL(req.url);
     const p = url.pathname;
     try {
-      if (p === "/health") return json({ ok: true, release:"10.4", versione: VERSION, seq: SEQ, avviato: new Date(STARTED).toISOString() });
+      if (p === "/health") return json({ ok: true, release:"10.5", versione: VERSION, seq: SEQ, avviato: new Date(STARTED).toISOString() });
       if (p === "/version.json") return json({ version: VERSION });
       if (p === "/api/stato") {
         const key = Bun.env.STATUS_KEY || "";

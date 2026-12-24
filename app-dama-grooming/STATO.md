@@ -198,3 +198,7 @@ L'hash si crea con `bun -e 'console.log(await Bun.password.hash("111111"))'`. Po
   anche in Cassa, Ordini, Chat e Personalizza. Nei giorni dell'agenda una sola data da cambiare.
 - `public/pop-finestre.css` (Turno in salone, Attrezzi del salone) usa gli stessi ruoli: cambia insieme al resto.
 - Provato a 375, 440 e 1366 px, chiaro e scuro, con quattro tavolozze e con colori sbagliati apposta; 19 prove d'uso della finestra su tre telefoni.
+
+## Vocali 10.5 (24/12/2026)
+
+Messaggi vocali in chat: `vocali.mjs` (server) e `vocali.js` (telefono), uguali in Zampa, Alfanauti e Dama Work. File in `DATA_DIR/vocali`, fuori dalle copie di sicurezza; li sente solo chi è entrato. Quelli dei messaggi eliminati spariscono dopo un giorno.
