@@ -1,0 +1,393 @@
+diff --git a/app-alfanauti/public/index.html b/app-alfanauti/public/index.html
+index bb8914b..9c93f85 100644
+--- a/app-alfanauti/public/index.html
++++ b/app-alfanauti/public/index.html
+@@ -35,6 +35,7 @@
+ <dialog id="domanda"></dialog>
+ <div id="avviso" role="status" data-mio></div>
+ <noscript><p style="padding:24px">Per usare l’app serve JavaScript: attivalo nelle impostazioni del browser.</p></noscript>
++<script defer src="/js/vocali.js?v=__VERSIONE__"></script>
+ <script type="module" src="/js/app.js?v=__VERSIONE__"></script>
+ <script type="module" src="/js/viaggio10.js?v=__VERSIONE__"></script>
+ <script type="module" src="/js/attrezzi.js?v=__VERSIONE__"></script>
+diff --git a/app-alfanauti/public/js/app.js b/app-alfanauti/public/js/app.js
+index 6a65d82..d14847b 100644
+--- a/app-alfanauti/public/js/app.js
++++ b/app-alfanauti/public/js/app.js
+@@ -196,6 +196,8 @@ document.addEventListener("click", async (ev) => {
+ 
+ /* ---------- moduli ---------- */
+ const leggiModulo = (f) => { const o = {}; for (const e of f.elements) { if (!e.name || e.disabled) continue; if (e.type === "checkbox") o[e.name] = e.checked; else if (e.type === "radio") { if (e.checked) o[e.name] = e.value; } else o[e.name] = e.value; } return o; };
++// vocali: senza "dove" vanno al club, con "dove" sono la risposta dello staff a quel socio
++window.Vocali?.inizia({ invia: ({ testo, ...vocale }, utente) => manda(utente ? "plancia/messaggio" : "messaggio", { vocale, ...(utente && { utente }) }) });
+ const MODULI = {
+   async iscrizione(d) { await api("iscrizione", d); S.invito = ""; S.D = null; await carica(); tornaDopo("#/tessera"); avviso("Iscrizione fatta. Sei a bordo."); },
+   async accesso(d) { await api("accesso", d); S.D = null; await carica(); tornaDopo("#/"); avviso(`Ciao ${io().nome.split(" ")[0]}`); },
+@@ -338,6 +340,7 @@ document.addEventListener("click",ev=>{
+ },true);
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)pause();else if(wanted)start()});
+ window.addEventListener("pagehide",pause);
++window.addEventListener("vocale",ev=>{muted=ev.detail;if(muted)pause();else if(wanted)start()}); // un vocale si registra e si ascolta in silenzio
+ if(type==="clock"){
+  const d=document.getElementById("voiceModal");
+  if(d)new MutationObserver(()=>{muted=d.open;if(muted)pause();else if(wanted)start()}).observe(d,{attributes:true,attributeFilter:["open"]})
+diff --git a/app-alfanauti/public/js/plancia.js b/app-alfanauti/public/js/plancia.js
+index 2481b90..ea6a4c9 100644
+--- a/app-alfanauti/public/js/plancia.js
++++ b/app-alfanauti/public/js/plancia.js
+@@ -112,7 +112,7 @@ function conversazioni() {
+ }
+ function conversazione(id) {
+   const x = P().soci.find((s) => s.id === id), M = P().messaggi.filter((m) => m.utente === id); if (!x) return conversazioni();
+-  return `<div class="pag" style="max-width:680px"><section class="sez" style="margin-top:18px"><h1 style="font-size:36px">${esc(x.nome)}</h1><p class="tenue"><a href="#/plancia/soci/${id}">${tesseraDi(x)}</a></p></section><div class="chat" aria-live="polite">${M.map((m) => `<div class="msg ${m.staff ? "mio" : ""}">${testi(m.testo)}<small>${ts(m.creato)}${m.staff && m.letto ? ", letto" : ""}</small></div>`).join("") || '<p class="tenue" style="padding:18px 0">Scrivi il primo messaggio: lo trova nell’app.</p>'}</div><form class="scrivi" data-modulo="risposta" data-id="${id}"><label style="flex:1"><span hidden>Messaggio</span><textarea name="testo" rows="1" maxlength="1000" required placeholder="Il tuo messaggio" style="width:100%"></textarea></label><button aria-label="Invia">${ic("invia")}</button></form></div>`;
++  return `<div class="pag" style="max-width:680px"><section class="sez" style="margin-top:18px"><h1 style="font-size:36px">${esc(x.nome)}</h1><p class="tenue"><a href="#/plancia/soci/${id}">${tesseraDi(x)}</a></p></section><div class="chat" aria-live="polite">${M.map((m) => `<div class="msg ${m.staff ? "mio" : ""}">${m.vocale && window.Vocali ? window.Vocali.html(m.vocale, !m.staff) : testi(m.testo)}<small>${ts(m.creato)}${m.staff && m.letto ? ", letto" : ""}</small></div>`).join("") || '<p class="tenue" style="padding:18px 0">Scrivi il primo messaggio: lo trova nell’app.</p>'}</div><form class="scrivi" data-modulo="risposta" data-id="${id}"><label style="flex:1"><span hidden>Messaggio</span><textarea name="testo" rows="1" maxlength="1000" required placeholder="Il tuo messaggio" style="width:100%"></textarea></label><button aria-label="Invia">${ic("invia")}</button>${window.Vocali?.tasto("", id) || ""}</form></div>`;
+ }
+ 
+ /* ---------- partner, impostazioni, registro ---------- */
+diff --git a/app-alfanauti/public/js/viste.js b/app-alfanauti/public/js/viste.js
+index 065fc4f..95c8240 100644
+--- a/app-alfanauti/public/js/viste.js
++++ b/app-alfanauti/public/js/viste.js
+@@ -234,7 +234,7 @@ export function club() {
+ /* ---------- PROFILO E ACCESSO ---------- */
+ export function messaggi() {
+   if (!io()) return accesso(); const M = S.D.messaggi;
+-  return `<div class="pag" style="max-width:680px"><section class="sez" style="margin-top:18px"><h1>Scrivi al Presidente</h1><p class="tenue" style="margin-top:8px">Vi leggete solo voi e lo staff del club.</p></section><div class="chat" aria-live="polite">${M.map((m) => `<div class="msg ${m.staff ? "" : "mio"}">${testi(m.testo)}<small>${m.staff ? "Dal club, " : ""}${ts(m.creato)}</small></div>`).join("") || '<p class="tenue" style="padding:18px 0">Idee, domande, un partner da proporre: scrivi qui sotto.</p>'}</div><form class="scrivi" data-modulo="messaggio"><label style="flex:1"><span hidden>Messaggio</span><textarea name="testo" rows="1" maxlength="1000" required placeholder="Il tuo messaggio" style="width:100%"></textarea></label><button aria-label="Invia">${ic("invia")}</button></form></div>`;
++  return `<div class="pag" style="max-width:680px"><section class="sez" style="margin-top:18px"><h1>Scrivi al Presidente</h1><p class="tenue" style="margin-top:8px">Vi leggete solo voi e lo staff del club.</p></section><div class="chat" aria-live="polite">${M.map((m) => `<div class="msg ${m.staff ? "" : "mio"}">${m.vocale && window.Vocali ? window.Vocali.html(m.vocale, !!m.staff) : testi(m.testo)}<small>${m.staff ? "Dal club, " : ""}${ts(m.creato)}</small></div>`).join("") || '<p class="tenue" style="padding:18px 0">Idee, domande, un partner da proporre: scrivi qui sotto.</p>'}</div><form class="scrivi" data-modulo="messaggio"><label style="flex:1"><span hidden>Messaggio</span><textarea name="testo" rows="1" maxlength="1000" required placeholder="Il tuo messaggio" style="width:100%"></textarea></label><button aria-label="Invia">${ic("invia")}</button>${window.Vocali?.tasto() || ""}</form></div>`;
+ }
+ export function profilo() {
+   const u = io(), D = S.D; if (!u) return accesso();
+diff --git a/app-alfanauti/public/js/vocali.js b/app-alfanauti/public/js/vocali.js
+new file mode 100644
+index 0000000..6c79f60
+--- /dev/null
++++ b/app-alfanauti/public/js/vocali.js
+@@ -0,0 +1,133 @@
++/* Messaggi vocali delle app di Dama Group, lato telefono: lo stesso file in tutte le app.
++     Vocali.inizia({ via: "/api/vocale", testa: () => ({ Authorization }), invia: async ({ id, sec, onda, testo }, dove) => {} })
++     Vocali.tasto(classe, dove)  il pulsante col microfono, da mettere nel modulo della chat ("" se il telefono non può registrare)
++     Vocali.registra(dove)       apre la barra e registra; quando si manda chiama invia(vocale, dove)
++     Vocali.html(vocale, dopo)   il lettore da mettere dentro un messaggio
++   Mentre si registra o si ascolta manda alla pagina l'evento «vocale» con true, poi false: l'app ferma e riprende la sua musica.
++   La barra sta fuori dalla pagina dell'app: se arriva un messaggio mentre registri, non si perde niente. */
++(() => {
++  if (window.Vocali) return;
++  const MAX = 120, TACCHE = 36, C = { via: "/api/vocale", testa: () => ({}), invia: null };
++  const IC = {
++    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>',
++    via: '<path d="M4 7h16M10 3.500h4M6.500 7l.8 12.500h9.400L17.500 7M10 11v5M14 11v5"/>', manda: '<path d="M4 12 20 4.500 14.500 20l-3-6.500Z"/>',
++    suona: '<path d="M8 5.500v13l11-6.500Z" fill="currentColor"/>', ferma: '<path d="M8.500 5.500v13M15.500 5.500v13" stroke-width="3.600"/>',
++  };
++  const ic = (n) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
++  const tempo = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0"), $ = (s, b = document) => b.querySelector(s);
++  const STILE = `§.voc button,§.voc-barra button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}§.voc button::before,§.voc button::after,§.voc-barra button::before,§.voc-barra button::after{content:none}
++§.voc{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;width:var(--voc,min(264px,62vw));padding:2px 0;margin:0}
++§.voc .voc-p{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#0b1020;color:#fff}§.voc .voc-p:active{transform:scale(.94)}
++§.voc .voc-o{display:flex;align-items:center;gap:clamp(1px,.5vw,2px);height:44px;width:100%;overflow:hidden}§.voc-o i{display:block;flex:1;min-width:1px;max-width:5px;border-radius:3px;background:currentColor;opacity:.34}§.voc-o i.f{opacity:1}
++§.voc .voc-d{display:grid;justify-items:end;gap:2px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}§.voc .voc-v{font-size:13px;font-weight:800;padding:6px 9px;margin:-2px -4px -4px 0;border-radius:9px;background:#0b10201f}
++§.voc.attesa .voc-p svg{animation:vocgira 1s linear infinite}@keyframes vocgira{to{transform:rotate(360deg)}}
++§.voc-barra{position:fixed;z-index:2147483000;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 12px);max-width:640px;margin:0 auto;box-sizing:border-box;background:#fff;color:#0b1020;border:3px solid #0b1020;border-radius:22px;box-shadow:4px 5px 0 #0b1020;padding:12px;font:600 16px/1.3 system-ui,-apple-system,sans-serif}
++.voc-riga{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:12px;align-items:center}§.voc-barra button{width:52px;height:52px;border-radius:50%;border:3px solid #0b1020;display:grid;place-items:center;background:#fff;color:#0b1020}
++§.voc-barra .voc-si{background:#0b1020;color:#fff}§.voc-barra button:disabled{opacity:.45;cursor:default}§.voc-barra button:focus-visible,§.voc button:focus-visible{outline:3px solid #ff7a1a;outline-offset:2px}
++.voc-stato{display:grid;gap:4px;min-width:0}.voc-su{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}§.voc-su b{font:800 18px/1.2 system-ui,-apple-system,sans-serif;color:inherit}.voc-punto{flex:none;width:12px;height:12px;border-radius:50%;background:#e5122e;animation:vocbatte 1.1s ease-in-out infinite}.voc-barra.pronto .voc-punto{animation:none;background:#0b8f4d}
++@keyframes vocbatte{50%{opacity:.25}}.voc-vivo{display:flex;align-items:center;gap:2px;height:26px;overflow:hidden;justify-content:flex-end}.voc-vivo i{display:block;flex:none;width:3px;border-radius:3px;background:#0b1020}
++§.voc-err{margin:10px 2px 0;color:#a3001b;font-size:15px}§.voc-err:empty{display:none}
++form:has(>.voc-mic):has(textarea:placeholder-shown)>button:not(.voc-mic),form:has(>.voc-mic):not(:has(textarea:placeholder-shown))>.voc-mic{display:none!important}
++@media (prefers-reduced-motion:reduce){.voc-punto,.voc.attesa .voc-p svg{animation:none!important}}`;
++  const st = document.createElement("style"); st.textContent = STILE.replaceAll("§", "html:not(#v_):not(#v_) "); document.head.append(st); // più forte degli stili dei pulsanti delle app
++
++  /* ---------- rete: i vocali si caricano e si ascoltano solo con l'accesso dell'app ---------- */
++  async function rete(via, o = {}) {
++    const c = new AbortController(), t = setTimeout(() => c.abort(), 60000);
++    try {
++      const r = await fetch(via, { ...o, cache: o.method ? "no-store" : "default", signal: c.signal, headers: { ...C.testa(), ...o.headers } });
++      if (!r.ok) { const j = await r.json().catch(() => ({})); throw Object.assign(new Error(j.errore || j.error || "Il server non risponde. Riprova."), { stato: r.status }); }
++      return o.method ? await r.json() : await r.blob();
++    } catch (e) { if (e.stato) throw e; throw Object.assign(new Error(navigator.onLine ? "Il server non risponde: riprova tra poco. Il vocale è ancora qui." : "Sei senza connessione. Il vocale è ancora qui: riprova quando torna la rete."), { rete: true }); } finally { clearTimeout(t); }
++  }
++
++  /* ---------- registrare ---------- */
++  const puo = () => !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
++  // prima l'mp4, che si sente su iPhone e su Android; se il telefono non lo sa fare, quello che ha
++  const formato = () => ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"].find((x) => MediaRecorder.isTypeSupported(x)) || "";
++  // 36 livelli da 0 a z: è il disegno dell'onda, viaggia con il messaggio
++  const onda = (l) => { if (!l.length) return ""; const m = Math.max(0.02, ...l); return Array.from({ length: TACCHE }, (_, i) => { const a = Math.floor(i * l.length / TACCHE), b = Math.max(a + 1, Math.floor((i + 1) * l.length / TACCHE)); return Math.round(Math.min(1, Math.max(...l.slice(a, b)) / m) * 35).toString(36); }).join(""); };
++  const DOMANDA = { NotAllowedError: "Il microfono è bloccato: aprilo per questa app nelle impostazioni del telefono, poi riprova.", NotFoundError: "Non trovo un microfono su questo apparecchio.", NotReadableError: "Il microfono è occupato da un’altra app o da una chiamata." };
++  let R = null; // la registrazione in corso: una alla volta
++
++  async function registra(dove = "") {
++    if (R) return; ferma(); const prima = document.activeElement, r = (R = { fase: "chiede", liv: [], ms: 0, blob: null, dove, prima }), B = document.createElement("div"); r.B = B;
++    B.className = "voc-barra"; B.setAttribute("role", "dialog"); B.setAttribute("aria-label", "Messaggio vocale");
++    B.innerHTML = `<div class="voc-riga"><button type="button" class="voc-no" aria-label="Butta il vocale">${ic("via")}</button><div class="voc-stato"><div class="voc-su"><span class="voc-punto"></span><b class="voc-t">0:00</b><span class="voc-n">Un attimo…</span></div><div class="voc-vivo" aria-hidden="true"></div></div><button type="button" class="voc-si" aria-label="Manda il vocale" disabled>${ic("manda")}</button></div><p class="voc-err" role="alert"></p>`;
++    document.body.append(B); $(".voc-no", B).onclick = () => chiudi(r); $(".voc-si", B).onclick = () => spedisci(r); B.onkeydown = (e) => { if (e.key === "Escape") { e.stopPropagation(); chiudi(r); } }; $(".voc-no", B).focus({ preventScroll: true });
++    silenzio();
++    try { r.flusso = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
++    catch (e) { if (R === r) { nota(r, "Non posso registrare"); errore(r, DOMANDA[e.name] || "Il microfono non parte. Riprova."); r.fase = "male"; } return; }
++    if (R !== r) return spegni(r); // ha chiuso mentre il telefono chiedeva il permesso
++    try {
++      const tipo = formato(), m = (r.m = new MediaRecorder(r.flusso, { ...(tipo && { mimeType: tipo }), audioBitsPerSecond: 40000 })), pezzi = [];
++      m.ondataavailable = (e) => { if (e.data && e.data.size) pezzi.push(e.data); }; m.onerror = () => basta(r);
++      m.onstop = () => { r.blob = new Blob(pezzi, { type: (m.mimeType || tipo || "audio/mp4").split(";")[0] }); spegni(r); r.finito && r.finito(); };
++      r.flusso.getTracks().forEach((t) => { t.onended = () => basta(r); }); m.start(1000); r.da = performance.now(); r.fase = "registra"; nota(r, "Parla pure"); $(".voc-si", B).disabled = false; ascolta(r);
++      r.giro = setInterval(() => { r.ms = performance.now() - r.da; $(".voc-t", B).textContent = tempo(r.ms / 1000); if (r.ms >= MAX * 1000) basta(r); else if (r.ms > (MAX - 15) * 1000) nota(r, "Ancora pochi secondi"); }, 200);
++    } catch { spegni(r); r.fase = "male"; nota(r, "Non posso registrare"); errore(r, "Questo telefono non registra dall’app."); }
++  }
++  function ascolta(r) { // il disegno dell'onda; se non va, il vocale si registra lo stesso
++    try {
++      const A = window.AudioContext || window.webkitAudioContext; r.ac = new A(); const an = r.ac.createAnalyser(); an.fftSize = 1024; r.ac.createMediaStreamSource(r.flusso).connect(an); r.ac.resume && r.ac.resume().catch(() => {});
++      const d = new Uint8Array(an.fftSize), V = $(".voc-vivo", r.B);
++      r.orecchio = setInterval(() => { an.getByteTimeDomainData(d); let s = 0; for (const x of d) s += ((x - 128) / 128) ** 2; const l = Math.sqrt(s / d.length); r.liv.push(l); const i = document.createElement("i"); i.style.height = Math.max(3, Math.min(26, l * 130)) + "px"; V.append(i); if (V.childElementCount > 90) V.firstChild.remove(); }, 90);
++    } catch {}
++  }
++  const nota = (r, t) => { $(".voc-n", r.B).textContent = t; }, errore = (r, t) => { $(".voc-err", r.B).textContent = t; };
++  function spegni(r) { clearInterval(r.giro); clearInterval(r.orecchio); r.flusso && r.flusso.getTracks().forEach((t) => { t.onended = null; t.stop(); }); if (r.ac && r.ac.state !== "closed") r.ac.close().catch(() => {}); }
++  /** smette di registrare e tiene il vocale pronto */
++  function basta(r) { if (r.fase !== "registra") return r.fermato || Promise.resolve(); r.fase = "pronto"; r.ms = performance.now() - r.da; clearInterval(r.giro); r.B.classList.add("pronto"); nota(r, "Pronto da mandare"); return (r.fermato = new Promise((ok) => { r.finito = ok; try { r.m.stop(); } catch { spegni(r); ok(); } })); }
++  function chiudi(r) { if (R !== r) return; R = null; if (r.fase === "registra") basta(r); else spegni(r); r.B.remove(); silenzio(); try { r.prima && r.prima.isConnected && r.prima.focus({ preventScroll: true }); } catch {} }
++  async function spedisci(r) {
++    if (r.manda) return; r.manda = true; const si = $(".voc-si", r.B); si.disabled = true; errore(r, ""); await basta(r); if (R !== r) return;
++    if (r.ms < 700 || !r.blob || r.blob.size < 200) { nota(r, "Troppo corto"); errore(r, "Il vocale è troppo corto: buttalo e registralo di nuovo."); r.manda = false; return; }
++    nota(r, "Lo mando…");
++    try { const { id } = r.id ? r : await rete(C.via, { method: "POST", headers: { "Content-Type": r.blob.type }, body: r.blob }); r.id = id; pronti.set(id, URL.createObjectURL(r.blob)); const sec = Math.max(1, Math.round(r.ms / 1000)); await C.invia({ id, sec, onda: onda(r.liv), testo: `🎤 Messaggio vocale (${tempo(sec)})` }, r.dove); chiudi(r); }
++    catch (e) { if (R !== r) return; r.manda = false; si.disabled = false; nota(r, "Non è partito"); errore(r, (e && e.message) || "Non è partito: controlla la connessione e riprova. Il vocale è ancora qui."); }
++  }
++  // se l'app va dietro o arriva una chiamata, quello che hai detto resta pronto
++  document.addEventListener("visibilitychange", () => { if (document.hidden && R && R.fase === "registra") basta(R); });
++
++  /* ---------- la musica dell'app si ferma, e riprende quando hai finito ---------- */
++  let zitti = false, dopo = 0; const occupato = () => !!R || P.attesa || !!(A && !A.paused);
++  const di = (si) => { if (zitti === si) return; zitti = si; try { window.Insieme && Insieme.microfono && Insieme.microfono(si); } catch {} try { if (si && navigator.audioSession) navigator.audioSession.type = "auto"; } catch {} dispatchEvent(new CustomEvent("vocale", { detail: si })); };
++  function silenzio() { clearTimeout(dopo); if (occupato()) di(true); else dopo = setTimeout(() => { if (!occupato()) di(false); }, 700); }
++
++  /* ---------- ascoltare ---------- */
++  const pronti = new Map(), P = { id: "", sec: 0, passo: 1, attesa: false }; let A = null;
++  const muto = () => { const n = 800, b = new ArrayBuffer(44 + n), v = new DataView(b), s = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0))); s(0, "RIFF"); v.setUint32(4, 36 + n, true); s(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); s(36, "data"); v.setUint32(40, n, true); new Uint8Array(b, 44).fill(128); return URL.createObjectURL(new Blob([b], { type: "audio/wav" })); };
++  function lettore() {
++    if (A) return A; A = new Audio(); A.preload = "auto"; A.muto = muto();
++    A.ontimeupdate = disegna; A.onplay = A.onpause = () => { disegna(); silenzio(); }; A.onended = () => { if (A.src !== A.muto) { const id = P.id; P.id = ""; disegna(id); prossimo(id); silenzio(); } }; return A;
++  }
++  const quanto = (id) => (P.id === id && A && A.src !== A.muto ? Math.min(1, A.currentTime / (Number.isFinite(A.duration) && A.duration > 0 ? A.duration : P.sec || 1)) : 0), suona = (id) => P.id === id && A && !A.paused && A.src !== A.muto;
++  function disegna(altro) { for (const id of new Set([P.id, typeof altro === "string" ? altro : ""])) if (id) for (const e of document.querySelectorAll(`[data-voc="${CSS.escape(id)}"]`)) {
++    const q = quanto(id), s = suona(id), n = e.querySelectorAll(".voc-o i"); e.classList.toggle("attesa", P.id === id && P.attesa); const b = $(".voc-p", e); if (b.dataset.s !== String(s)) { b.dataset.s = String(s); b.innerHTML = ic(s ? "ferma" : "suona"); b.setAttribute("aria-label", s ? "Metti in pausa" : "Ascolta il vocale"); }
++    n.forEach((x, i) => x.classList.toggle("f", q > 0 && i / n.length < q)); $(".voc-s", e).textContent = tempo(q > 0 ? q * e.dataset.sec : +e.dataset.sec); $(".voc-v", e).textContent = P.passo + "×";
++  } }
++  async function apri(id, sec, da = 0) {
++    const a = lettore(); if (P.id === id && !P.attesa && a.src !== a.muto) { if (a.paused) { a.play().catch(() => {}); } else a.pause(); return; }
++    const prima = P.id; P.id = id; P.sec = sec; P.attesa = !pronti.has(id); a.pause(); silenzio();
++    if (P.attesa) { a.src = a.muto; a.play().catch(() => {}); } // su iPhone l'audio parte solo se comincia mentre tocchi
++    disegna(prima);
++    try { if (!pronti.has(id)) { const b = await rete(C.via + "/" + id); if (pronti.size > 60) { const [k, u] = pronti.entries().next().value; URL.revokeObjectURL(u); pronti.delete(k); } pronti.set(id, URL.createObjectURL(b)); } if (P.id !== id) return; P.attesa = false; a.src = pronti.get(id); a.playbackRate = a.defaultPlaybackRate = P.passo; await a.play(); if (da) a.currentTime = da * sec; }
++    catch (e) { if (P.id !== id || (e && e.name === "AbortError")) return; P.attesa = false; P.id = ""; disegna(id); silenzio(); for (const x of document.querySelectorAll(`[data-voc="${CSS.escape(id)}"] .voc-s`)) x.textContent = e && e.stato === 404 ? "non c’è più" : "riprova"; }
++  }
++  // finito uno, parte quello dopo se non l'hai ancora sentito in questa apertura dell'app, come su WhatsApp
++  const sentiti = new Set(); function prossimo(id) { sentiti.add(id); const l = [...document.querySelectorAll("[data-voc]")], i = l.findIndex((x) => x.dataset.voc === id), n = l[i + 1]; if (i >= 0 && n && !sentiti.has(n.dataset.voc) && n.dataset.dopo === "1") apri(n.dataset.voc, +n.dataset.sec); }
++  const ferma = () => { if (A && !A.paused) A.pause(); };
++  document.addEventListener("click", (e) => {
++    const m = e.target.closest && e.target.closest("[data-voc-mic]"); if (m) { e.preventDefault(); registra(m.dataset.vocMic); return; }
++    const b = e.target.closest && e.target.closest(".voc button"); if (!b) return; const v = b.closest("[data-voc]"); e.preventDefault(); e.stopPropagation(); const id = v.dataset.voc, sec = +v.dataset.sec;
++    if (b.classList.contains("voc-v")) { P.passo = P.passo === 1 ? 1.5 : P.passo === 1.5 ? 2 : 1; if (A) A.playbackRate = A.defaultPlaybackRate = P.passo; document.querySelectorAll(".voc-v").forEach((x) => { x.textContent = P.passo + "×"; }); return; }
++    if (b.classList.contains("voc-o")) { const q = e.detail ? Math.max(0, Math.min(0.98, (e.clientX - b.getBoundingClientRect().left) / b.offsetWidth)) : 0; if (P.id === id && A && !P.attesa) { A.currentTime = q * sec; if (A.paused) A.play().catch(() => {}); } else apri(id, sec, q); return; }
++    apri(id, sec);
++  }, true);
++  /** il lettore, già nello stato giusto: le app ridisegnano la chat anche mentre ascolti. dopo: true = può partire da solo dopo quello prima */
++  function html(v, dopo) {
++    if (!v || !/^[a-f0-9]{32}\.(m4a|webm|ogg)$/.test(v.id)) return ""; const sec = Math.max(1, Math.min(125, +v.sec || 1)), l = /^[0-9a-z]+$/.test(v.onda || "") ? v.onda : "8".repeat(TACCHE), q = quanto(v.id), s = suona(v.id);
++    return `<div class="voc${P.id === v.id && P.attesa ? " attesa" : ""}" data-voc="${v.id}" data-sec="${sec}" data-dopo="${dopo ? 1 : 0}"><button type="button" class="voc-p" data-s="${s}" aria-label="${s ? "Metti in pausa" : "Ascolta il vocale"}">${ic(s ? "ferma" : "suona")}</button><button type="button" class="voc-o" tabindex="-1" aria-label="Vai a un punto del vocale">${[...l].map((c, i) => `<i style="height:${Math.round(4 + parseInt(c, 36) / 35 * 26)}px"${q > 0 && i / l.length < q ? ' class="f"' : ""}></i>`).join("")}</button><span class="voc-d"><span class="voc-s">${tempo(q > 0 ? q * sec : sec)}</span><button type="button" class="voc-v" aria-label="Velocità">${P.passo}×</button></span></div>`;
++  }
++  window.Vocali = { versione: "1.0.0", MAX, inizia: (o) => Object.assign(C, o), puo, registra, html, ferma, icona: () => ic("mic"), tasto: (classe = "", dove = "") => (puo() ? `<button type="button" class="voc-mic ${classe}" data-voc-mic="${String(dove).replace(/[^\w-]/g, "")}" aria-label="Registra un messaggio vocale">${ic("mic")}</button>` : ""), inCorso: () => !!R };
++})();
+diff --git a/app-alfanauti/public/sw.js b/app-alfanauti/public/sw.js
+index 7054230..2b7db0d 100644
+--- a/app-alfanauti/public/sw.js
++++ b/app-alfanauti/public/sw.js
+@@ -1,6 +1,6 @@
+ // Tiene in telefono l'app, così la tessera si apre anche senza rete. I dati passano sempre dal server.
+ const V = "__VERSIONE__", APP = "alfanauti-" + V, FOTO = "alfanauti-foto";
+-const js = ["app","viaggio10","cassetta","attrezzi","notifiche", "base", "viste", "plancia", "grafica", "club", "storia", "qr", "strada"].map((x) => `/js/${x}.js?v=${V}`);
++const js = ["app","viaggio10","cassetta","attrezzi","notifiche", "vocali", "base", "viste", "plancia", "grafica", "club", "storia", "qr", "strada"].map((x) => `/js/${x}.js?v=${V}`);
+ const BASE = ["/", `/css/app.css?v=${V}`, ...js, "/fonts/saira.woff2", "/fonts/saira-i.woff2", "/fonts/playfair-i.woff2", "/img/logo-128.webp", "/img/logo-256.webp", "/img/logo-512.webp", "/img/medaglione.webp", "/img/direttivo2-1280.webp", "/img/presidente-2.webp", "/img/favicon.png","/img/badge-96.png","/tricolore-suoneria.m4a","/sportivo.m4a?v="+V];
+ self.addEventListener("install", (e) => e.waitUntil(caches.open(APP).then((c) => Promise.all([c.addAll(BASE.slice(0,js.length+2).map(u=>new Request(u,{cache:"reload"}))),Promise.allSettled(BASE.slice(js.length+2).map(u=>c.add(new Request(u,{cache:"reload"}))))])).then(() => self.skipWaiting())));
+ self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith("alfanauti-") && x !== APP && x !== FOTO).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
+diff --git a/app-alfanauti/server.ts b/app-alfanauti/server.ts
+index afd535d..93f13f6 100644
+--- a/app-alfanauti/server.ts
++++ b/app-alfanauti/server.ts
+@@ -3,6 +3,7 @@
+ import { cassetta } from "./cassetta.ts";
+ import { cartellino } from "./cartellino.ts";
+ import { notifiche } from "./notifiche.ts";
++import { vocali, pulito, testata, testoVoce, MAX as VOCE_MAX } from "./vocali.mjs";
+ import { Database } from "bun:sqlite";
+ import { mkdirSync, existsSync, readdirSync, statSync, unlinkSync, readFileSync } from "node:fs";
+ import { join, extname } from "node:path";
+@@ -33,6 +34,7 @@ CREATE TABLE IF NOT EXISTS utenti(id TEXT PRIMARY KEY, nome TEXT NOT NULL, sopra
+   tel TEXT NOT NULL DEFAULT '', citta TEXT NOT NULL DEFAULT '', nascita TEXT NOT NULL DEFAULT '', foto TEXT NOT NULL DEFAULT '', invito TEXT NOT NULL UNIQUE, portato TEXT NOT NULL DEFAULT '', classifica INTEGER NOT NULL DEFAULT 0, spunte TEXT NOT NULL DEFAULT '{}', creato INTEGER NOT NULL, visto INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS sessioni(h TEXT PRIMARY KEY, utente TEXT NOT NULL, scade INTEGER NOT NULL, visto INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS tentativi(k TEXT PRIMARY KEY, n INTEGER NOT NULL, reset INTEGER NOT NULL);
++CREATE TABLE IF NOT EXISTS vocali(msg TEXT PRIMARY KEY, file TEXT NOT NULL, sec INTEGER NOT NULL, onda TEXT NOT NULL DEFAULT '');
+ CREATE TABLE IF NOT EXISTS tessere(id TEXT PRIMARY KEY, utente TEXT NOT NULL, tipo TEXT NOT NULL, anno INTEGER NOT NULL, stato TEXT NOT NULL, numero INTEGER, importo REAL NOT NULL DEFAULT 0, causale TEXT NOT NULL, codice TEXT NOT NULL UNIQUE,
+   genitore TEXT NOT NULL DEFAULT '', albo INTEGER NOT NULL DEFAULT 0, nota TEXT NOT NULL DEFAULT '', creato INTEGER NOT NULL, dichiarato INTEGER, confermato INTEGER, da TEXT);
+ CREATE INDEX IF NOT EXISTS tessere_utente ON tessere(utente);
+@@ -100,8 +102,8 @@ function cambia() {
+ 
+ /* ---------------- risposte ---------------- */
+ const SEC: Record<string, string> = {
+-  "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY", "Permissions-Policy": "camera=(self), microphone=(), geolocation=()",
+-  "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
++  "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY", "Permissions-Policy": "camera=(self), microphone=(self), geolocation=()",
++  "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; media-src 'self' blob:; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+   "Strict-Transport-Security": "max-age=31536000",
+ };
+ const NOSTORE = { ...SEC, "Cache-Control": "no-store" };
+@@ -225,7 +227,7 @@ function dati(u: any) {
+   if (o.richiesta?.stato === "rifiutata" && o.tessera && o.tessera.tipo !== "friend") o.richiesta = null;
+   o.timbri = timbri;
+   o.ordini = tutti("SELECT * FROM ordini WHERE utente=? ORDER BY creato DESC", u.id);
+-  o.messaggi = tutti("SELECT id, staff, testo, letto, creato FROM messaggi WHERE utente=? ORDER BY creato", u.id).slice(-200);
++  o.messaggi = conVoce(tutti("SELECT id, staff, testo, letto, creato FROM messaggi WHERE utente=? ORDER BY creato", u.id).slice(-200));
+   o.garage = tutti("SELECT g.*, u.nome AS un, u.sopra AS us FROM garage g JOIN utenti u ON u.id=g.utente ORDER BY g.creato DESC LIMIT 200").map((g) => ({ id: g.id, mio: g.utente === u.id, modello: g.modello, anno: g.anno, nome: g.nome, testo: g.testo, foto: g.foto, di: pubblico({ nome: g.un, sopra: g.us }), tipo: tipoDi(g.utente) }));
+   o.classifica = tutti("SELECT u.id, u.nome, u.sopra, COUNT(*) AS n, MAX(t.creato) AS ult FROM timbri t JOIN utenti u ON u.id=t.utente WHERE u.classifica=1 AND t.creato>=? GROUP BY u.id ORDER BY n DESC, ult ASC LIMIT 20", Date.parse(A + "-01-01")).map((r) => ({ nome: pubblico(r), n: r.n, io: r.id === u.id }));
+   o.quiz = { mio: uno("SELECT punti FROM quiz WHERE utente=?", u.id)?.punti ?? null, top: tutti("SELECT u.id, u.nome, u.sopra, q.punti FROM quiz q JOIN utenti u ON u.id=q.utente WHERE u.classifica=1 ORDER BY q.punti DESC, q.creato ASC LIMIT 10").map((r) => ({ nome: pubblico(r), punti: r.punti, io: r.id === u.id })) };
+@@ -243,7 +245,7 @@ function plancia(u: any) {
+     ordini: tutti("SELECT * FROM ordini ORDER BY creato DESC LIMIT 500").map(con),
+     soci: us.map((x) => ({ id: x.id, nome: x.nome, sopra: x.sopra, email: x.email, tel: x.tel, citta: x.citta, ruolo: x.ruolo, nascita: x.nascita, creato: x.creato, visto: x.visto, tessera: att.get(x.id) ? { tipo: att.get(x.id).tipo, numero: att.get(x.id).numero, anno: att.get(x.id).anno } : null, timbri: uno("SELECT COUNT(*) AS n FROM timbri WHERE utente=? AND creato>=?", x.id, Date.parse(A + "-01-01")).n, portatoDa: nomi.get(x.portato)?.nome || "" })),
+     presenze: tutti("SELECT evento, utente, persone FROM adesioni"), timbri: tutti("SELECT evento, utente FROM timbri"),
+-    messaggi: tutti("SELECT * FROM messaggi ORDER BY creato").slice(-1000).map((m) => ({ ...m, chi: nomi.get(m.utente)?.nome || "" })),
++    messaggi: conVoce(tutti("SELECT * FROM messaggi ORDER BY creato").slice(-1000).map((m) => ({ ...m, chi: nomi.get(m.utente)?.nome || "" }))),
+     recuperi: tutti("SELECT id, utente, creato, scade FROM recuperi ORDER BY creato DESC").map(con),
+     pronte: tutti("SELECT * FROM pronte ORDER BY creato DESC").map((t) => ({ id: t.id, nome: t.nome, tipo: t.tipo, anno: t.anno, numero: t.numero, importo: t.importo, tel: t.tel, creato: t.creato, codice: bello(t.codice), scaduta: t.anno < A })),
+     cassa: {
+@@ -272,6 +274,19 @@ const quando = (d: string, o = "") => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.ex
+ const idStaff = () => tutti("SELECT id FROM utenti WHERE ruolo IN ('staff','presidente')").map((x: any) => x.id as string);
+ const CAS = cassetta(db, { tagliandi: "p", pieni: "p", scadenze: "p", gomme: "p", collezione: "p", strade: "a", officine: "a", mercatino: "a", passaggi: "a", sondaggi: "a" });
+ 
++/* ---------------- messaggi, anche vocali: li sentono solo chi li ha scritti o ricevuti e lo staff ---------------- */
++const VOC = vocali({ cartella: join(DATA, "vocali") });
++function mettiMessaggio(b: any, utente: string, daStaff: number) {
++  const v = pulito(b.vocale); if (v && !VOC.esiste(v.id)) no("Il vocale non è arrivato: registralo di nuovo.");
++  const t = v ? testoVoce(v) : testo(b.testo, 1000, "Messaggio", 1), id = nid();
++  fai("INSERT INTO messaggi VALUES(?,?,?,?,?,?)", id, utente, daStaff, t, 0, Date.now()); if (v) fai("INSERT INTO vocali VALUES(?,?,?,?)", id, v.id, v.sec, v.onda);
++  return t;
++}
++function conVoce(l: any[]) { const v = new Map(tutti("SELECT * FROM vocali").map((x: any) => [x.msg, x])); return v.size ? l.map((m) => { const x: any = v.get(m.id); return x ? { ...m, vocale: { id: x.file, sec: x.sec, onda: x.onda } } : m; }) : l; }
++const viaVoci = (utente: string) => { for (const x of tutti("SELECT v.file FROM vocali v JOIN messaggi m ON m.id=v.msg WHERE m.utente=?", utente)) VOC.togli(x.file); fai("DELETE FROM vocali WHERE msg IN (SELECT id FROM messaggi WHERE utente=?)", utente); };
++const pulisciVocali = () => { try { fai("DELETE FROM vocali WHERE msg NOT IN (SELECT id FROM messaggi)"); VOC.pulisci(new Set(tutti("SELECT file FROM vocali").map((x: any) => x.file))); } catch (e) { console.error("vocali", e); } };
++setTimeout(pulisciVocali, 60000); setInterval(pulisciVocali, 6 * 3600000);
++
+ /* ---------------- azioni ---------------- */
+ type Az = (b: any, u: any, x: { req: Request; url: URL; ip: string }) => any;
+ const leggi = (tab: string, id: any, m = "Non trovato") => { const r = uno(`SELECT * FROM ${tab} WHERE id=?`, String(id || "")); if (!r) no(m, 404); return r; };
+@@ -426,7 +441,7 @@ const DASOCIO: Record<string, Az> = {
+     fai("INSERT INTO garage VALUES(?,?,?,?,?,?,?,?)", nid(), u.id, ...c, Date.now());
+   },
+   "garage/elimina"(b, u) { const g = leggi("garage", b.id); if (g.utente !== u.id && !staff(u)) no("Non trovato", 404); viaFoto(g.foto); fai("DELETE FROM garage WHERE id=?", g.id); if (g.utente !== u.id) logga(u.id, `Ha tolto un’auto dal garage: ${g.modello}`); },
+-  messaggio(b, u) { limite("msg:" + u.id, 30, 60, "Troppi messaggi. Riprova tra un po’."); const t = testo(b.testo, 1000, "Messaggio", 1); fai("INSERT INTO messaggi VALUES(?,?,?,?,?,?)", nid(), u.id, 0, t, 0, Date.now()); PUSH.a(idStaff().filter((x) => x !== u.id), { titolo: "Messaggio da " + pubblico(u), testo: t, url: "/#/plancia/messaggi/" + u.id, tag: "msg-" + u.id }); },
++  messaggio(b, u) { limite("msg:" + u.id, 30, 60, "Troppi messaggi. Riprova tra un po’."); const t = mettiMessaggio(b, u.id, 0); PUSH.a(idStaff().filter((x) => x !== u.id), { titolo: "Messaggio da " + pubblico(u), testo: t, url: "/#/plancia/messaggi/" + u.id, tag: "msg-" + u.id }); },
+   "notifiche/iscrivi"(b, u) { limite("push:" + u.id, 20, 60); try { PUSH.iscrivi(u.id, b.sub); } catch (e: any) { no(e.message); } return { muto: true }; },
+   "notifiche/togli"(b, u) { PUSH.togli(u.id, b.endpoint); return { muto: true }; },
+   async "notifiche/prova"(_b, u) { limite("pushp:" + u.id, 6, 60); if (!PUSH.ha(u.id)) no("Prima attiva le notifiche su questo telefono"); const n = await PUSH.a([u.id], { titolo: "Alfanauti Club", testo: "Le notifiche funzionano. Ci vediamo alla prossima tappa!", url: "/#/", tag: "prova" }); if (!n) no("Il servizio di notifiche non ha risposto. Riprova tra poco."); return { muto: true, mandate: n }; },
+@@ -528,7 +543,7 @@ const DASTAFF: Record<string, Az> = {
+     logga(u.id, `Bacheca: ${t}`);
+   },
+   "avviso/elimina"(b, u) { const a = leggi("avvisi", b.id); viaFoto(a.foto); fai("DELETE FROM avvisi WHERE id=?", a.id); fai("DELETE FROM cuori WHERE avviso=?", a.id); logga(u.id, `Ha tolto dalla bacheca: ${a.titolo}`); },
+-  messaggio(b, _u) { const p = leggi("utenti", b.utente), t = testo(b.testo, 1000, "Messaggio", 1); fai("INSERT INTO messaggi VALUES(?,?,?,?,?,?)", nid(), p.id, 1, t, 0, Date.now()); PUSH.a([p.id], { titolo: "Messaggio dal Presidente", testo: t, url: "/#/messaggi", tag: "msg" }); fai("UPDATE messaggi SET letto=1 WHERE utente=? AND staff=0", p.id); },
++  messaggio(b, _u) { const p = leggi("utenti", b.utente), t = mettiMessaggio(b, p.id, 1); PUSH.a([p.id], { titolo: "Messaggio dal Presidente", testo: t, url: "/#/messaggi", tag: "msg" }); fai("UPDATE messaggi SET letto=1 WHERE utente=? AND staff=0", p.id); },
+   "messaggio/letto"(b) { const r = fai("UPDATE messaggi SET letto=1 WHERE utente=? AND staff=0 AND letto=0", String(b.utente || "")); if (!r.changes) return { muto: true }; },
+   recupero(b, u) {
+     const r = leggi("recuperi", b.id), p = leggi("utenti", r.utente);
+@@ -551,7 +566,7 @@ const DASTAFF: Record<string, Az> = {
+ };
+ function cancellaUtente(id: string) {
+   const u = uno("SELECT * FROM utenti WHERE id=?", id); if (!u) return;
+-  CAS.cancella(id, true); PUSH.cancella(id); viaFoto(u.foto); for (const g of tutti("SELECT foto FROM garage WHERE utente=?", id)) viaFoto(g.foto);
++  CAS.cancella(id, true); PUSH.cancella(id); viaVoci(id); viaFoto(u.foto); for (const g of tutti("SELECT foto FROM garage WHERE utente=?", id)) viaFoto(g.foto);
+   db.transaction(() => {
+     for (const t of ["sessioni", "adesioni", "timbri", "garage", "messaggi", "quiz", "recuperi", "cuori"]) fai(`DELETE FROM ${t} WHERE utente=?`, id);
+     // quote e ordini pagati restano in cassa senza nome: servono al rendiconto del club
+@@ -690,6 +705,10 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
+       const ok = t.stato === "attiva" && t.anno >= annoVero();
+       return json({ valida: ok, motivo: ok ? "" : "Questa tessera non è più valida", tipo: t.tipo, nome: ok ? (t.tipo === "president" && t.sopra ? t.sopra : t.nome) : "", numero: t.numero, anno: t.anno, ...(u && staff(u) ? { utente: t.utente, timbri: tutti("SELECT evento FROM timbri WHERE utente=?", t.utente).map((x) => x.evento), minore: (eta(t.nascita) ?? 99) < 18 } : {}) });
+     }
++    if (p.startsWith("vocale/")) {
++      if (!u) no("Accedi", 401); const f = p.slice(7), x = uno("SELECT m.utente FROM vocali v JOIN messaggi m ON m.id=v.msg WHERE v.file=?", f), v = x && (x.utente === u.id || staff(u)) ? VOC.leggi(f) : null;
++      return v ? new Response(v.b, { headers: { ...SEC, ...testata(v) } }) : json({ errore: "Questo vocale non c’è più" }, 404);
++    }
+     if (p === "plancia/soci.csv" || p === "plancia/entrate.csv") { if (!u) no("Accedi", 401); soloStaff(u); logga(u.id, "Ha scaricato " + (p.includes("soci") ? "il libro soci" : "le entrate")); return p.includes("soci") ? libroSoci() : libroCassa(); }
+     return json({ errore: "Non trovato" }, 404);
+   }
+@@ -703,6 +722,10 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
+     const est = tipoFoto(b); if (!est) no("Formato non supportato: usa una foto JPG, PNG o WebP", 415);
+     const n = randomBytes(16).toString("hex") + "." + est; await Bun.write(join(MEDIA, n), b); return json({ url: "/media/" + n });
+   }
++  if (p === "vocale") {
++    if (!u) no("Accedi per mandare un vocale", 401); if (Number(req.headers.get("content-length") || 0) > VOCE_MAX) no("Il vocale è troppo lungo.", 413);
++    try { return json(VOC.salva(new Uint8Array(await req.arrayBuffer()), u.id)); } catch (e: any) { if (e.stato) no(e.message, e.stato); throw e; }
++  }
+   if (p === "cassetta") {
+     if (!u) no("Per continuare devi accedere", 401); limite("cas:" + u.id, 1500, 15, "Troppe modifiche insieme. Riprova tra poco.");
+     const t = await req.text(); if (t.length > 900000) no("Troppi dati", 413);
+diff --git a/app-alfanauti/vocali.mjs b/app-alfanauti/vocali.mjs
+new file mode 100644
+index 0000000..593779c
+--- /dev/null
++++ b/app-alfanauti/vocali.mjs
+@@ -0,0 +1,59 @@
++/* Messaggi vocali delle app di Dama Group, lato server: lo stesso file in tutte le app (va con Bun e con Node).
++   I vocali sono file dentro il volume dell'app, con un nome a caso. Non hanno un indirizzo pubblico: li consegna solo
++   l'app, dopo aver controllato chi chiede. Il formato si riconosce dal contenuto, non da quello che dice il telefono. */
++import { randomBytes } from "node:crypto";
++import { mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
++import { join } from "node:path";
++
++export const MAX = 2_500_000, SECONDI = 120;
++const NOME = /^[a-f0-9]{32}\.(m4a|webm|ogg)$/, TIPI = { m4a: "audio/mp4", webm: "audio/webm", ogg: "audio/ogg" }, GIORNO = 864e5;
++const no = (t, stato) => { throw Object.assign(new Error(t), { stato }); };
++
++/** Che cosa è davvero il file: guarda i primi byte. */
++export function formato(b) {
++  if (b.length < 200) return "";
++  if (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return "webm";
++  if (b[4] === 0x66 && b[5] === 0x74 && b[6] === 0x79 && b[7] === 0x70) return "m4a"; // ftyp
++  if (b[0] === 0x4f && b[1] === 0x67 && b[2] === 0x67 && b[3] === 0x53) return "ogg"; // OggS
++  return "";
++}
++/** Quello che un messaggio può dire del suo vocale: il resto si butta. null se non è un vocale. */
++export function pulito(v) {
++  if (!v || typeof v !== "object" || typeof v.id !== "string" || !NOME.test(v.id)) return null;
++  return { id: v.id, sec: Math.min(SECONDI + 5, Math.max(1, Math.round(Number(v.sec)) || 1)), onda: /^[0-9a-z]{1,48}$/.test(v.onda) ? v.onda : "" };
++}
++
++/** Il testo che accompagna un vocale: lo leggono le notifiche e i telefoni con l'app non ancora aggiornata. */
++export const testoVoce = (v) => `🎤 Messaggio vocale (${Math.floor(v.sec / 60)}:${String(v.sec % 60).padStart(2, "0")})`;
++
++/** cartella = dove stanno i file; tetto = quanto spazio possono prendere in tutto. */
++export function vocali({ cartella, tetto = 1e9 }) {
++  mkdirSync(cartella, { recursive: true });
++  const via = (id) => join(cartella, id), elenco = () => readdirSync(cartella).filter((f) => NOME.test(f));
++  const misura = () => { let n = 0, peso = 0; for (const f of elenco()) try { peso += statSync(via(f)).size; n++; } catch {} return { n, peso }; };
++  let ora = misura(); const freno = new Map(); // al massimo 60 vocali all'ora a persona
++  const troppi = (chi) => { const t = Date.now(), l = (freno.get(chi) || []).filter((x) => t - x < 36e5); if (l.length >= 60) return true; l.push(t); if (freno.size > 2000) freno.clear(); freno.set(chi, l); return false; };
++  return {
++    salva(b, chi = "") {
++      if (b.length > MAX) no("Il vocale è troppo lungo.", 413);
++      const f = formato(b); if (!f) no("Questo vocale non si può leggere: registralo di nuovo.", 415);
++      if (ora.peso + b.length > tetto) no("Lo spazio per i vocali è pieno: elimina quelli vecchi.", 507);
++      if (troppi(chi)) no("Hai mandato tanti vocali: riprova tra un po’.", 429);
++      const id = randomBytes(16).toString("hex") + "." + f; writeFileSync(via(id) + ".tmp", b, { mode: 0o600 }); renameSync(via(id) + ".tmp", via(id));
++      ora.n++; ora.peso += b.length; return { id };
++    },
++    /** { b, tipo } oppure null */
++    leggi(id) { if (!NOME.test(id)) return null; try { return { b: readFileSync(via(id)), tipo: TIPI[id.split(".")[1]] }; } catch { return null; } },
++    esiste(id) { if (!NOME.test(id)) return false; try { return statSync(via(id)).isFile(); } catch { return false; } },
++    togli(id) { if (NOME.test(id)) try { unlinkSync(via(id)); ora = misura(); } catch {} },
++    /** Via i vocali che nessun messaggio usa più. Quelli dell'ultimo giorno restano: il messaggio può essere ancora in viaggio. */
++    pulisci(usati, eta = GIORNO) {
++      let tolti = 0; const limite = Date.now() - eta;
++      for (const f of readdirSync(cartella)) try { if (!usati.has(f) && statSync(via(f)).mtimeMs < limite) { unlinkSync(via(f)); tolti++; } } catch {}
++      ora = misura(); return tolti;
++    },
++    conto: () => ({ ...ora }),
++  };
++}
++/** Intestazioni con cui consegnare un vocale: resta sul telefono di chi lo ascolta, mai in copie condivise. */
++export const testata = (v) => ({ "Content-Type": v.tipo, "Content-Length": String(v.b.length), "Cache-Control": "private, max-age=31536000, immutable", "Content-Disposition": "inline", "X-Content-Type-Options": "nosniff" });
