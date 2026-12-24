@@ -6,7 +6,7 @@ async function foto(dati) {
   const o = await r.json().catch(() => ({})); if (!r.ok) throw new Error(o.errore || 'La foto non è stata salvata: riprova.'); D.nomi = { ...D.nomi, [id]: [D.nomi[id]?.[0] || '', D.nomi[id]?.[1] || '', o.foto] }; sinc();
 }
 Insieme.prepara({
-  app: 'seatrade', nome: 'Dama Sea Trade', indirizzo: location.host, segreto: 'PIN', chi: 'Il tuo nome',
+  app: 'seatrade', nome: 'Dama Sea Trade', indirizzo: 'dama-seatrade.up.railway.app', segreto: 'PIN', chi: 'Il tuo nome',
   sorelle: ['app-production-4073aa21.up.railway.app', 'dama-home.up.railway.app', 'stelvio-production.up.railway.app', 'alfanauti-club.up.railway.app', 'dama-work-production.up.railway.app'],
   io: () => { if (!D.token || !D.ruolo) return null; const s = scheda(D.io); return { nome: s?.nome || (capo() ? 'Responsabile' : 'Il mio profilo'), ruolo: capo() ? 'Responsabile' : s?.ruolo || 'Squadra', foto: D.nomi[io()]?.[2] || '', colore: s?.colore || '#ffd400' }; },
   api, musica: { acceso: S.suona, metti: S.suono }, foto: { salva: foto, togli: () => foto(null) }, dice: t => avviso(t), esci: () => azioni.escidaqui(), rientrato: () => azioni.porta(),
