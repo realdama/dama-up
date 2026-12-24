@@ -3,6 +3,7 @@
 App del club di appassionati Alfa Romeo di Dama (Manuel). Nata il 19/12/2026 dal "Piano del club 2027" e dalla "Guida dell'alfista".
 
 - **Online**: https://alfanauti-club.up.railway.app
+- **Cambio di indirizzo, senza reinstallare niente**: su Railway si *aggiunge* il dominio nuovo al servizio (Settings, Networking, Custom Domain) e quello vecchio **non si toglie mai**. L'app riconosce da sola il dominio nuovo al primo accesso (`in_indirizzi`, in `insieme.mjs`), lo usa nelle email e in «È l'app vera?», avvisa lo staff; chi l'ha già sul telefono non deve fare niente. Se un giorno cambia il servizio, il nome `….up.railway.app` vecchio va dato al servizio nuovo.
 - **Codice**: deposito `realdama/dama-up`, ramo `claude/alfanauti-club`, cartella `app-alfanauti/`. Il ramo contiene solo quest'app.
 - **Server**: Railway, progetto `alfanauti-club` (ea1b9204-49ef-477b-aee6-4f580627d866), servizio `app` (fc8277cd-f963-431c-9fce-344d526bf846), Amsterdam, volume `alfanauti-dati` su `/data`. Ogni push sul ramo pubblica da solo: dopo ogni push controllare che il deploy parta e che `/version.json` cambi.
 - **I telefoni si aggiornano da soli** in pochi secondi, senza reinstallare. Chi sta scrivendo si aggiorna quando cambia pagina.
@@ -60,7 +61,7 @@ In Plancia, «Fai una tessera»: nome, tipo, numero (vuoto = primo libero), quan
 
 ## Musica e cariche
 
-Pulsante musica nella testata: `public/sportivo.m4a`, giro di 64 battute (30,7 s) da «Sports Highlights» di Ahjay Stelino (Mixkit, Mixkit Stock Music Free License, niente crediti obbligatori), -13 LUFS. Il file ha 0,5 s prima e dopo il giro: il player suona da `loopStart` 0,5 a `loopEnd` 31,21848, così non si sente lo stacco. La suoneria scaricabile resta `tricolore-suoneria.m4a`.
+Pulsante musica e suoni nella testata (dal 10.4 è quello comune di `insieme.js`): `public/sportivo.m4a`, giro di 64 battute (30,7 s) da «Sports Highlights» di Ahjay Stelino (Mixkit, Mixkit Stock Music Free License, niente crediti obbligatori), -13 LUFS. Il file ha 0,5 s prima e dopo il giro: il player suona da `loopStart` 0,5 a `loopEnd` 31,21848, così non si sente lo stacco. La suoneria scaricabile resta `tricolore-suoneria.m4a`.
 Cariche (Plancia, Impostazioni): Presidente, Presidente onorario, Vicepresidente, Tesoriere, Segretario. Il 23/12/2026 una migrazione una tantum (`cariche-onorario-v1`) ha aggiunto Cecco presidente onorario e Ciminiera vicepresidente se il posto era vuoto, senza toccare gli altri nomi.
 
 ## Notifiche sul telefono
@@ -89,3 +90,14 @@ Album foto dei raduni, conferma automatica dei pagamenti (serve un conto PayPal 
 ## Vocali 10.3 (24/12/2026)
 
 Messaggi vocali in chat: `vocali.mjs` (server) e `vocali.js` (telefono), uguali in Zampa, Alfanauti e Dama Work. File in `DATA_DIR/vocali`, fuori dalle copie di sicurezza; li sente solo chi è entrato: il socio di quella conversazione e lo staff. Tabella `vocali`. Chi elimina l’account elimina subito anche i suoi.
+
+## Profilo, suoni, colori, password 10.4 (24/12/2026)
+
+File comuni a tutte le app Dama, da non cambiare solo qui: `insieme.mjs` (server), `public/js/insieme.js` e `public/js/colori.js` (pagina). Di Alfanauti sono `public/js/avvio.js` (colori e stile delle finestre), `public/js/profilo.js` (collega le finestre al club) e `public/css/colori.css`.
+
+- **Profilo**: si apre toccando l'avatar in alto. Foto (scatta o scegli, sposta e ingrandisci), musica, suoni al tocco, colori, telefoni collegati, cambio password, «Riconosci l'app vera», esci.
+- **Musica e suoni** partono da soli al primo tocco, bassi e nel rispetto del tasto silenzioso; l'altoparlante in alto spegne tutto e il telefono se lo ricorda. Si fermano mentre si registra o si ascolta un vocale o la suoneria.
+- **Colori**: la finestra scrive `d10.colori`, che viaggia con la cassetta degli attrezzi e segue la persona su ogni telefono. Con i colori di serie l'app è identica a prima: in `app.css` ogni colore è `var(--nome,valore di sempre)`. Restano fissi per tutti: luna rossa, asfalto, epoche della storia, disegno delle tessere.
+- **Password dimenticata**: la persona scrive chi è e l'email dove vuole le istruzioni; lo staff riceve una notifica (`#/profilo/richieste`), tocca «Prepara le istruzioni» e trova l'email già scritta con un codice che vale 2 giorni e una volta sola. L'app non spedisce email da sola. Chi risponde sta nella variabile Railway `RESET_EMAIL`, mai nel deposito. Lo staff non può ripristinare il profilo del Presidente: ci pensa il Presidente da un suo telefono, o il codice di emergenza (`RIENTRO_HASH`, sha256 del codice di 8 caratteri in maiuscolo senza trattino).
+- **Sicurezza**: password facili rifiutate, avviso a ogni accesso da un telefono nuovo, elenco dei telefoni con Scollega (toglie anche le notifiche di quel telefono), avviso prima di aprire siti sconosciuti, avviso rosso sulle copie dell'app.
+- `RELEASE` in cima a `server.ts` è la versione che si legge ovunque.

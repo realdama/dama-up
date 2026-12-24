@@ -6,7 +6,7 @@ const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform 
 const sulDesktop = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const byte = (s) => { const b = atob(s.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (s.length % 4)) % 4)); return Uint8Array.from(b, (c) => c.charCodeAt(0)); };
 const uguali = (a, b) => !!a && !!b && a.byteLength === b.byteLength && new Uint8Array(a).every((x, i) => x === b[i]);
-const quella = async () => (await navigator.serviceWorker.ready).pushManager.getSubscription();
+const quella = async () => (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription(); // non «ready»: dove il service worker non parte, «Esci» resterebbe ad aspettare
 
 async function attiva() {
   const p = await Notification.requestPermission(); if (p !== "granted") return false;

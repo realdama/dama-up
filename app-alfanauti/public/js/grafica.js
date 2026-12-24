@@ -13,6 +13,8 @@ const I = {
   home: '<path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-5"/><path d="M4 19h16"/>',
   strada: '<path d="M18 3c0 5-12 4-12 9s12 4 12 9"/><path d="M6 3h.01M18 21h.01" stroke-width="3"/>',
   tessera: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/>',
+  tavolozza: '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2.2-.6-1.5.4-2.8 2-2.8H18a3 3 0 0 0 3-3c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="12" r="1"/><circle cx="10" cy="7.7" r="1"/><circle cx="15" cy="7.7" r="1"/>',
+  telefono: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
   maglia: '<path d="M8 4l-5 3 2 4 2-1v10h10V10l2 1 2-4-5-3c-.6 1.6-2 2.4-4 2.4S8.600 5.600 8 4z"/>',
   storia: '<path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M5 16a4 4 0 0 1 4-4h10"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
@@ -65,7 +67,7 @@ export function cartaFronte(tipo, o = {}) {
   <path d="M727 0h61L619 540h-62z" fill="${c.banda}"/><path d="M804 0h22L656 540h-19z" fill="${c.banda2}"/>
   <g font-family="Saira, sans-serif" fill="${c.testo}">
   <text x="56" y="76" font-weight="800" font-size="29" letter-spacing="5.500" font-stretch="112%">ALFANAUTI CLUB</text>
-  <text x="57" y="107" font-weight="600" font-size="16.500" letter-spacing="3.400" font-stretch="78%" opacity=".85">MEMBER CARD · ANNO SOCIALE ${o.anno || 2027}</text>
+  <text x="57" y="107" font-weight="600" font-size="16.500" letter-spacing="3.400" font-stretch="78%" opacity=".95">MEMBER CARD · ANNO SOCIALE ${o.anno || 2027}</text>
   ${t.riga ? `<text x="56" y="308" font-weight="600" font-size="18" letter-spacing="3.400" font-stretch="78%" opacity=".9">${t.riga.toUpperCase()}</text>` : ""}
   <text x="56" y="462" font-weight="700" font-size="${corpo.toFixed(1)}" letter-spacing="2">${esc(nome)}</text>
   <text x="57" y="502" font-weight="600" font-size="24" letter-spacing="3" font-stretch="80%" opacity=".9">N° ${numero(tipo, o.numero)}</text>

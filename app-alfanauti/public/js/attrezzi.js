@@ -6,7 +6,7 @@ const sicuro = (x) => /^https:\/\/[^\s"'<>]+$/i.test(x || ""), tel = (t) => Stri
 const contatto = [{ n: "WhatsApp", se: (d) => tel(d.tel).length > 7, href: (d) => wa(d.tel, "Ciao, ti scrivo dall'app Alfanauti Club.") }];
 const ultime = (l) => [...l].sort((a, b) => num(a.km) - num(b.km));
 export const attrezzi = window.DamaCassetta.crea({
-  app: "alfanauti", titolo: "Officina e club", tema: { fondo: "#170A0F", carta: "#29121A", carta2: "#421C28", testo: "#FFF3E9", tenue: "#D9B3A8", accento: "#FF9A4D", su: "#220A05", riga: "#5A2937" },
+  app: "alfanauti", titolo: "Officina e club", tema: { fondo: "var(--at-f,#170A0F)", carta: "var(--at-1,#29121A)", carta2: "var(--at-2,#421C28)", testo: "var(--at-t,#FFF3E9)", tenue: "var(--at-3,#D9B3A8)", accento: "var(--at-a,#FF9A4D)", su: "var(--at-s,#220A05)", riga: "var(--at-r,#5A2937)" },
   chi: () => (S.D?.io ? { id: S.D.io.id, nome: S.D.io.sopra || S.D.io.nome.split(" ")[0], capo: ["staff", "presidente"].includes(S.D.io.ruolo) } : null),
   api: (corpo, da) => (corpo ? api("cassetta", corpo) : api("cassetta?da=" + (da || 0))),
   attrezzi: [
@@ -28,3 +28,4 @@ export const attrezzi = window.DamaCassetta.crea({
     { id: "sondaggi", nome: "Sondaggi del club", icona: "🗳️", desc: "Decidiamo insieme", comune: 1, sondaggio: 1, nuovo: "Nuovo sondaggio", campi: [{ k: "domanda", n: "Domanda", obb: 1, es: "Dove andiamo a maggio?" }, { k: "opzioni", n: "Risposte, separate da una virgola", t: "nota", obb: 1 }], controlla: (v) => (v.opzioni.split(/[,\n]/).filter((x) => x.trim()).length < 2 ? "Scrivi almeno due risposte." : ""), titolo: (d) => d.domanda, sotto: (d) => { const n = Object.keys(d.voti || {}).length; return [`${n} ${n === 1 ? "voto" : "voti"}`]; } },
   ],
 });
+window.AlfaAttrezzi = attrezzi; // la usa anche avvio.js per salvare i colori scelti

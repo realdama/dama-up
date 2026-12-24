@@ -94,7 +94,7 @@ function install10(title,theme,launch){
 }
 
 
-install10('Diario di viaggio','#ff987e',({esc,bt,field,select,row,euro,day,dateAdd,dd,mm,hm,dur,intervals,csv,cal,copy,read,put,val,num,$,msg,draw,close})=>{
+install10('Diario di viaggio','var(--at-v,#ff987e)',({esc,bt,field,select,row,euro,day,dateAdd,dd,mm,hm,dur,intervals,csv,cal,copy,read,put,val,num,$,msg,draw,close})=>{
  const u=io()?.id||'ospite',key='viaggi.'+u,ev=tappe().filter(x=>x.stato!=='annullato'&&!passata(x)),list=['Rifornimento o ricarica','Pressione gomme controllata','Documenti a bordo','Itinerario salvato','Kit emergenza a bordo','Ritrovo confermato']
  const base=()=>({dest:'',date:'',time:'09:00',km:0,back:'1',people:1,energy:'benzina',rate:0,price:0,extra:0,min:60,stops:0,done:[],budget:0,paid:[]})
  let event=ev[0]?.id||'manuale',x

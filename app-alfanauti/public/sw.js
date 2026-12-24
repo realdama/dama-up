@@ -1,8 +1,8 @@
 // Tiene in telefono l'app, così la tessera si apre anche senza rete. I dati passano sempre dal server.
 const V = "__VERSIONE__", APP = "alfanauti-" + V, FOTO = "alfanauti-foto";
-const js = ["app","viaggio10","cassetta","attrezzi","notifiche", "vocali", "base", "viste", "plancia", "grafica", "club", "storia", "qr", "strada"].map((x) => `/js/${x}.js?v=${V}`);
-const BASE = ["/", `/css/app.css?v=${V}`, ...js, "/fonts/saira.woff2", "/fonts/saira-i.woff2", "/fonts/playfair-i.woff2", "/img/logo-128.webp", "/img/logo-256.webp", "/img/logo-512.webp", "/img/medaglione.webp", "/img/direttivo2-1280.webp", "/img/presidente-2.webp", "/img/favicon.png","/img/badge-96.png","/tricolore-suoneria.m4a","/sportivo.m4a?v="+V];
-self.addEventListener("install", (e) => e.waitUntil(caches.open(APP).then((c) => Promise.all([c.addAll(BASE.slice(0,js.length+2).map(u=>new Request(u,{cache:"reload"}))),Promise.allSettled(BASE.slice(js.length+2).map(u=>c.add(new Request(u,{cache:"reload"}))))])).then(() => self.skipWaiting())));
+const js = ["app","colori","avvio","insieme","profilo","viaggio10","cassetta","attrezzi","notifiche", "vocali", "base", "viste", "plancia", "grafica", "club", "storia", "qr", "strada"].map((x) => `/js/${x}.js?v=${V}`);
+const BASE = ["/", `/css/app.css?v=${V}`, `/css/colori.css?v=${V}`, ...js, "/fonts/saira.woff2", "/fonts/saira-i.woff2", "/fonts/playfair-i.woff2", "/img/logo-128.webp", "/img/logo-256.webp", "/img/logo-512.webp", "/img/medaglione.webp", "/img/direttivo2-1280.webp", "/img/presidente-2.webp", "/img/favicon.png","/img/badge-96.png","/tricolore-suoneria.m4a","/sportivo.m4a?v="+V];
+self.addEventListener("install", (e) => e.waitUntil(caches.open(APP).then((c) => Promise.all([c.addAll(BASE.slice(0,js.length+3).map(u=>new Request(u,{cache:"reload"}))),Promise.allSettled(BASE.slice(js.length+3).map(u=>c.add(new Request(u,{cache:"reload"}))))])).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith("alfanauti-") && x !== APP && x !== FOTO).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 const conTempo = (r, ms) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error("lenta")), ms); fetch(r).then((x) => { clearTimeout(t); ok(x); }, (x) => { clearTimeout(t); no(x); }); });
 async function foto(r) {

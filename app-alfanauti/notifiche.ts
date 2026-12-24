@@ -26,6 +26,8 @@ export function cifra(chiaro: Uint8Array, p256dh: Uint8Array, auth: Uint8Array, 
 export function notifiche(db: Database, metaGet: (k: string) => string | undefined, metaSet: (k: string, v: string) => void, sito: () => string) {
   db.exec("CREATE TABLE IF NOT EXISTS push(endpoint TEXT PRIMARY KEY, utente TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, creato INTEGER NOT NULL, errori INTEGER NOT NULL DEFAULT 0)");
   db.exec("CREATE INDEX IF NOT EXISTS push_utente ON push(utente)");
+  // h = accesso a cui è legata l'iscrizione: chi esce o viene scollegato non riceve più niente su quel telefono
+  if (!(db.query("PRAGMA table_info(push)").all() as any[]).some((c) => c.name === "h")) db.exec("ALTER TABLE push ADD COLUMN h TEXT NOT NULL DEFAULT ''");
   let salvata = metaGet("vapid-v1");
   if (!salvata) { const { privateKey } = generateKeyPairSync("ec", { namedCurve: "P-256" }); salvata = JSON.stringify(privateKey.export({ format: "jwk" })); metaSet("vapid-v1", salvata); }
   const jwk = JSON.parse(salvata), privata = createPrivateKey({ key: jwk, format: "jwk" });
@@ -62,15 +64,16 @@ export function notifiche(db: Database, metaGet: (k: string) => string | undefin
   return {
     chiave, stat,
     conta: () => (db.query("SELECT COUNT(*) AS n FROM push").get() as any).n as number,
-    iscrivi(utente: string, b: any) {
+    iscrivi(utente: string, b: any, h = "") {
       const e = String(b?.endpoint || ""), p = da64(b?.keys?.p256dh), k = da64(b?.keys?.auth);
       if (e.length > 900 || !valido(e)) throw new Error("Questo browser non è supportato per le notifiche");
       if (p.length !== 65 || p[0] !== 4 || k.length !== 16) throw new Error("Iscrizione non valida");
-      db.run("INSERT OR REPLACE INTO push(endpoint,utente,p256dh,auth,creato,errori) VALUES(?,?,?,?,?,0)", e, utente, b64u(p), b64u(k), Date.now());
+      db.run("INSERT OR REPLACE INTO push(endpoint,utente,p256dh,auth,creato,errori,h) VALUES(?,?,?,?,?,0,?)", e, utente, b64u(p), b64u(k), Date.now(), h);
       const tutte = db.query("SELECT endpoint FROM push WHERE utente=? ORDER BY creato DESC").all(utente) as any[];
       for (const x of tutte.slice(8)) via.run(x.endpoint); // al massimo 8 telefoni o browser per persona
     },
     togli(utente: string, endpoint: string) { db.run("DELETE FROM push WHERE utente=? AND endpoint=?", utente, String(endpoint || "")); },
+    chiudi(h: string) { if (h) db.run("DELETE FROM push WHERE h=?", h); },
     cancella(utente: string) { db.run("DELETE FROM push WHERE utente=?", utente); },
     ha: (utente: string) => !!db.query("SELECT 1 FROM push WHERE utente=? LIMIT 1").get(utente),
     a,

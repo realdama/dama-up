@@ -1,0 +1,20 @@
+/* Alfanauti Club · pulsanti del profilo e dei suoni, e un colore a scelta per ogni sezione (finestra Colori). Con i colori di serie il resto dell'app è quello di app.css. */
+button.ins-av,button.ins-au{border:0;background:#ffffff1a;color:var(--neve);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button.ins-av b{font:800 16px/1 Saira,sans-serif}
+button.ins-au[aria-pressed=false]{background:#ffffff1a;color:var(--nebbia)}
+button.ins-av:active,button.ins-au:active{transform:scale(.95)}button.ins-av:focus-visible,button.ins-au:focus-visible{outline:3px solid var(--pesca);outline-offset:3px}
+button.ins-av[data-n]::after{top:-3px;right:-3px;border:0;min-width:20px;height:20px;background:var(--rosso);color:var(--su-rosso,#fff);font:700 12px/20px Saira,sans-serif}
+.ins-piede{justify-content:flex-start;margin:4px 0 0;gap:2px 22px}.ins-piede button{padding:0;text-decoration-color:var(--rosso2)}
+#alto .marca{min-width:0}#alto .marca span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:540px){#alto{gap:5px;padding-inline:10px}#alto .marca span{font-size:15px}}
+@media(max-width:380px){#alto .marca span{display:none}}
+.in-home #alto{border-bottom:1px solid #ffe6c225}.in-home .vetro .didasc{letter-spacing:.005em}
+@media print{.ins-au,.ins-av{display:none!important}}
+/* un colore per sezione: l'icona accesa nel menu */
+#barra a[href="#/tappe"]{--v:var(--tappe,var(--rosso2))}#barra a[href="#/gadget"]{--v:var(--gadget,var(--rosso2))}#barra a[href="#/storia"]{--v:var(--storia,var(--rosso2))}
+#barra a[aria-current] .ic{color:var(--v,var(--rosso2))}#barra .start[aria-current]{color:var(--tessera,#fff)}
+/* messaggi */
+.msg{background:var(--sue,#ffffff1a);color:var(--su-sue,inherit)}.msg small{color:var(--su-sue,var(--cromo))}
+.msg.mio{background:var(--mie,var(--rosso));color:var(--su-mie,var(--su-rosso,inherit))}.msg.mio small{color:var(--su-mie,var(--su-rosso,#fff))}
+/* il tuo profilo */
+.io-foto{display:flex;align-items:center;gap:18px}.io-foto button.ins-av{width:92px;height:92px}.io-foto button.ins-av b{font-size:32px}.io-foto button.ins-av[data-n]::after{display:none}
