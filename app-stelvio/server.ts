@@ -383,8 +383,8 @@ function vapid() {
   return v as { pub: string; priv: string };
 }
 function origine() {
-  const d = Bun.env.RAILWAY_PUBLIC_DOMAIN;
-  return metaGet("origine") || (d ? "https://" + d : "https://stelvio-concierge.up.railway.app");
+  const h = I.indirizzi().vero, d = Bun.env.RAILWAY_PUBLIC_DOMAIN; // il dominio nuovo, se ce n'è uno, si riconosce da solo (insieme.mjs)
+  return h ? "https://" + h : metaGet("origine") || "https://" + (d || "stelvio-production.up.railway.app");
 }
 async function push(p: { title: string; body: string; url?: string; tag?: string }) {
   const subs = db.query("SELECT * FROM push WHERE uid=?").all(UID()) as any[];
@@ -1819,7 +1819,7 @@ let errori: number[] = [];
 function mioCartellino() { // solo numeri: niente contenuti
   const n = (q: string, ...p: any[]) => (db.query(q).get(...p) as any).n as number, g = Date.now() - DAY, copie = readdirSync(BACKUP).filter((f) => f.startsWith("stelvio-") && f.endsWith(".json")).sort();
   errori = errori.filter((x) => x > g);
-  return { app: "stelvio", versione: APP_LABEL, avviato: STARTED, archivio: n("SELECT 1 AS n") === 1, sincronia: 10, profili: utenti().length, maxProfili: MAX_UTENTI, attivi24h: n("SELECT COUNT(DISTINCT uid) AS n FROM sessions WHERE seen>?", g), ultimaAttivita: n("SELECT COALESCE(MAX(updated),0) AS n FROM items"),
+  return { app: "stelvio", versione: APP_LABEL, avviato: STARTED, indirizzo: I.indirizzi().vero, archivio: n("SELECT 1 AS n") === 1, sincronia: 10, profili: utenti().length, maxProfili: MAX_UTENTI, attivi24h: n("SELECT COUNT(DISTINCT uid) AS n FROM sessions WHERE seen>?", g), ultimaAttivita: n("SELECT COALESCE(MAX(updated),0) AS n FROM items"),
     fa: [["Elementi salvati", n("SELECT COUNT(*) AS n FROM items WHERE del=0")], ["Modifiche nelle ultime 24 ore", n("SELECT COUNT(*) AS n FROM items WHERE updated>?", g)], ["Messaggi in chat, 24 ore", n("SELECT COUNT(*) AS n FROM chat WHERE ts>?", g)], ["Voci negli attrezzi", CAS.conta()], ["Telefoni con le notifiche", n("SELECT COUNT(*) AS n FROM push")]], errori24h: errori.length, ultimaCopia: copie.at(-1) || null, copie: copie.length };
 }
 const CENTRALE = centrale({ db, leggi: jget, scrivi: jset, chiave: Bun.env.CENTRALE_KEY, avvisa: (t, x) => avvisoAdmin(t, x, "/#centrale"), mio: mioCartellino, miaCopia: () => copiaDati(), prova: Bun.env.CENTRALE_PROVA ? JSON.parse(Bun.env.CENTRALE_PROVA) : undefined });
@@ -1868,7 +1868,7 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
     if (Number(req.headers.get("content-length") || 0) > 20000) return json({ error: "Troppi dati insieme" }, 413);
     const s = sessione(req);
     try {
-      const r = await I.rispondi(p, m, m === "POST" ? await req.json().catch(() => ({})) : null, s && { uid: s.uid, h: s.h, capo: !!s.admin }, clientIp(req, srv));
+      const r = await I.rispondi(p, m, m === "POST" ? await req.json().catch(() => ({})) : null, s && { uid: s.uid, h: s.h, capo: !!s.admin }, clientIp(req, srv), req.headers.get("host") || "");
       return r ? json(r) : json({ error: "Non trovato" }, 404);
     } catch (e: any) { if (!e.stato) throw e; return json({ error: e.message }, e.stato); }
   }
@@ -1939,11 +1939,7 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
 
   const s = sessione(req);
   if (!s) return json({ error: "Sessione scaduta: entri di nuovo" }, 401);
-  {
-    const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "";
-    const proto = req.headers.get("x-forwarded-proto") || url.protocol.replace(":", "");
-    if (host && proto === "https" && !/^(localhost|127\.)/.test(host) && metaGet("origine") !== `https://${host}`) metaSet("origine", `https://${host}`);
-  }
+  I.passa(req.headers.get("host") || "");
   return conUtente(s.uid, () => apiUtente(req, url, s));
 }
 

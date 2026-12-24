@@ -1,5 +1,6 @@
 // Stelvio · Centrale delle app: controlla da qui tutte le app Dama. La vede e la usa solo chi gestisce Stelvio.
 import { timingSafeEqual, createHash } from "node:crypto";
+import { hostOk } from "./insieme.mjs";
 type App = { id: string; nome: string; url: string; icona: string; mia?: boolean; aggiunta?: boolean; solo?: boolean }; // solo: si vede se è online, niente copia e riavvio da qui
 type Esito = { ok: boolean; ms: number; ts: number; errore?: string; info?: any };
 const DAMA: App[] = [
@@ -53,7 +54,8 @@ export function centrale(o: { db: any; leggi: (k: string, d: any) => any; scrivi
   })); })().finally(() => { corso = null; })); }
   const vista = () => { const o24 = Math.floor((Date.now() - 24 * ORA) / ORA), s7 = Math.floor((Date.now() - 7 * GIORNO) / ORA);
     return { ts: Math.max(0, ...[...ora.values()].map((e) => e.ts)), chiave: !!o.chiave, app: app().map((a) => { const e = ora.get(a.id), q = (d: number) => db.query("SELECT SUM(n) n, SUM(ok) ok, SUM(ms) ms FROM centrale WHERE app=? AND ora>?").get(a.id, d) as any, g = q(o24), s = q(s7);
-      return { ...a, controllata: !!e, ok: !!e?.ok, incerta: !!e && !e.ok && !giu[a.id], giuDa: giu[a.id] || 0, ms: e?.ms || 0, errore: e?.errore || "", info: e?.info || null, su24: g?.n ? Math.round((g.ok / g.n) * 1000) / 10 : null, su7: s?.n ? Math.round((s.ok / s.n) * 1000) / 10 : null, media: g?.ok ? Math.round(g.ms / g.ok) : null,
+      const casa = hostOk(e?.info?.indirizzo); // se quell'app ha un dominio nuovo, «Apri» porta lì
+      return { ...a, ...(casa && !a.aggiunta && { url: "https://" + casa }), controllata: !!e, ok: !!e?.ok, incerta: !!e && !e.ok && !giu[a.id], giuDa: giu[a.id] || 0, ms: e?.ms || 0, errore: e?.errore || "", info: e?.info || null, su24: g?.n ? Math.round((g.ok / g.n) * 1000) / 10 : null, su7: s?.n ? Math.round((s.ok / s.n) * 1000) / 10 : null, media: g?.ok ? Math.round(g.ms / g.ok) : null,
         ore: Array.from({ length: 24 }, (_, i) => o24 + 1 + i).map((h) => { const r = db.query("SELECT n,ok FROM centrale WHERE app=? AND ora=?").get(a.id, h) as any; return r ? Math.round((r.ok / r.n) * 100) : null; }) }; }),
       fatti: db.query("SELECT ts,app,cosa FROM centrale_fatti ORDER BY id DESC LIMIT 20").all() }; };
   async function fai(b: any) {

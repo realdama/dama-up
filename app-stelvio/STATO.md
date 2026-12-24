@@ -3,6 +3,7 @@
 Maggiordomo personale: agenda, promemoria, medicine, note, scadenze, spesa, chat, vocali, Siri, calendario iPhone, notifiche.
 
 - Indirizzo: https://stelvio-production.up.railway.app — Railway, progetto `stelvio-5`, servizio `stelvio`, volume `/data`.
+- **Cambio di indirizzo, senza reinstallare niente**: su Railway si *aggiunge* il dominio nuovo al servizio (Settings → Networking → Custom Domain) e quello vecchio **non si toglie mai**. L'app riconosce da sola il dominio nuovo al primo accesso (`in_indirizzi`, in `insieme.mjs`), lo usa nelle email e in «L’app vera», avvisa chi la gestisce; chi l'ha già sul telefono non deve fare niente. Se un giorno cambia il servizio, il nome `….up.railway.app` vecchio va dato al servizio nuovo.
 - Codice: cartella `app-stelvio/`, ramo `claude/beautiful-fermat-ytqx43`. Un push ricostruisce l'app; i telefoni si aggiornano da soli entro circa 10 secondi.
 - Versione attuale: la prima voce di `CHANGELOG` in `server.ts` (comanda anche la pagina Novità e il messaggio «Stelvio aggiornato»).
 - Repository pubblico: **mai** PIN, codici, chiavi, link personali o dati degli utenti in questi file. Le variabili stanno solo su Railway.
