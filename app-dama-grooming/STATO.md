@@ -29,6 +29,7 @@ in tempo reale su tutti i dispositivi. È l'unica versione vera dell'app.
 
 ## Variabili Railway del servizio `app`
 - `DG_SEED_USERS`: profili iniziali (hash argon2 dei PIN). Usata solo se il database non ha ancora profili.
+- `RESET_EMAIL`: la posta di chi aiuta a rientrare (PIN dimenticato). `INDIRIZZO` (facoltativa): il dominio principale, se si vuole fissarlo.
 - `STATUS_KEY`: chiave per `/api/stato` (la legge l'attività pianificata del report).
 
 - `CENTRALE_KEY`: chiave comune a tutte le app, per la Centrale delle app dentro Stelvio (`/api/centrale`: solo numeri, copia, riavvio).
@@ -218,3 +219,23 @@ Messaggi vocali in chat: `vocali.mjs` (server) e `vocali.js` (telefono), uguali 
   amministratore, lo diventa chi è nel team da più tempo; l'ultima persona rimasta non può farlo da sola (scrive a Dama Group).
 - Menu Altro e chat rifatti per i telefoni stretti (320-430 px); i numeri grandi si stringono da soli.
 - Prove: `bun prove/gruppo.mjs` (80). La versione che si legge nell'app è `RELEASE` in `server.ts`: si cambia solo lì.
+
+## Profilo, suoni e indirizzi 10.7 (24/12/2026)
+- L'utente: «tutte le app: musica e suoni al tocco automatici, con un pulsante per toglierli; toccando l'immagine del profilo si mette la foto; PIN dimenticato con richiesta
+  alla mia email; sicurezza contro gli imbrogli; se cambio indirizzo o dominio l'app non si deve reinstallare».
+- **Pezzi uguali in tutte le app Dama** (originale unico: se si correggono, vanno ricopiati nelle altre): `insieme.mjs` (server), `public/insieme.js` (finestre),
+  `public/colori.js`. Qui si collegano in `public/avvio.js` (`ZampaAvvio`, riceve le funzioni dalla pagina) e in `server.ts` (`const I = insieme({…})`). Stile: `public/profilo.css`.
+- **Profilo**: si tocca l'avatar in alto. Foto dal telefono (si sposta e si ingrandisce prima di salvarla), musica, suoni, colori, telefoni collegati, cambio PIN, uscita.
+  Nome, foto e persone del team arrivano subito agli altri telefoni (`squadra()` in `server.ts`). La foto di prima si toglie dal disco.
+- **Musica e suoni**: partono da soli al primo tocco (prima i telefoni non lo permettono) e restano zitti se il telefono è in silenzioso. Il pulsante giallo in alto spegne tutto e resta
+  spento. Mentre si registra un vocale tacciono. La musica è `public/zampa-rock.m4a`, nostra.
+- **PIN dimenticato** (sotto i numeri): la persona scrive nome ed email; a chi amministra compare un numero sull'avatar. Da lì «Prepara le istruzioni» crea un codice (vale 2 giorni, una
+  volta sola) e apre l'email già scritta: parte dalla posta di chi amministra, l'app da sola non spedisce niente. L'indirizzo è nella variabile Railway `RESET_EMAIL`, mai nel repo (è pubblico).
+  Se resta fuori anche l'unico amministratore: `DG_PIN_RESET_MANUEL_HASH` / `DG_PIN_RESET_CHRISTIAN_HASH`, come prima.
+- **Sicurezza**: PIN nuovi troppo facili rifiutati (111111, 123456, 121212, 123123, 112233…; quelli già in uso continuano a valere), avviso «Nuovo accesso» sugli altri telefoni, telefoni collegati da
+  scollegare anche da lontano, chi cambia PIN fa uscire gli altri suoi telefoni, avviso prima di aprire un sito sconosciuto, pagina rossa se qualcuno copia l'app su un altro indirizzo.
+- **Indirizzi (regola)**: un dominio nuovo si AGGIUNGE su Railway, quello di prima non si toglie mai. L'app lo riconosce da sola alla prima apertura (tabella `in_indirizzi`, variabile
+  facoltativa `INDIRIZZO`), lo usa nei messaggi e negli inviti, lo dice a Dama Group. Chi ha già l'app sul telefono continua a usarla e ad aggiornarla: niente da reinstallare. Se un giorno
+  l'app passa a un altro servizio, il vecchio indirizzo va dato al servizio nuovo. Mai scrivere l'indirizzo a mano nel codice: `casaApp()` nella pagina, `I.indirizzi().vero` nel server.
+- **Telefono usato da più persone**: chi entra non trova le cose di chi c'era prima (chiavi `d10.*`), che restano nel cloud di ognuno.
+- Prove: `bun prove/profilo.mjs` (42) e `bun prove/gruppo.mjs` (80); più 67 prove con telefoni finti insieme, da 320 a 440 px.

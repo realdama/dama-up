@@ -1,0 +1,18 @@
+/* Dama Zampa 10.7 · dopo pop.css: pulsanti del profilo e dei suoni, righe sotto il PIN */
+html:not(#_) :is(.ins-av,.ins-au){min-height:0;box-shadow:none;border-color:var(--k)}
+html:not(#_) .ins-av b{font:400 21px/1 var(--fum)}
+html:not(#_) .mhead .uchip{padding:0;gap:9px}
+html:not(#_) .mhead .ins-av{box-shadow:0 0 0 2px var(--sole-b)}
+html:not(#_) .mhead .ins-au[aria-pressed=true]{background:var(--sole-b);color:var(--barra)}
+html:not(#_) .mecard .ins-av{width:50px;height:50px;box-shadow:0 0 0 2px var(--sole-b)}
+/* computer: pulsante unico per musica e suoni nella barra di lato */
+html:not(#_) .suoni{display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;margin:0 6px 12px;padding:6px 12px;border:2.5px solid #ffffff59;border-radius:12px;background:none;box-shadow:none;color:var(--sole-b);font-weight:700}
+html:not(#_) .suoni .ins-ic{display:grid}html:not(#_) .suoni[aria-pressed=false]{color:#ffffffc7}
+html:not(#_) .foto-io{padding:0;min-height:0;border:0;border-radius:50%;flex:none;background:none;box-shadow:none}
+/* ingresso */
+.login>.ins-au{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;z-index:2}
+html:not(#_) .login .ins-au[aria-pressed=true]{background:var(--sole);color:var(--su-sole)}
+html:not(#_) .login .ins-piede{color:#fff;margin-top:6px}html:not(#_) .ins-piede button{box-shadow:none}
+@media(max-height:700px){html:not(#_) .login .ins-piede{margin-top:0}}
+/* sullo sfondo blu le scritte restano chiare anche con lo stile chiaro */
+html:not(#_) .login .lg-in :is(.lg-s,label){color:#e3eaff}

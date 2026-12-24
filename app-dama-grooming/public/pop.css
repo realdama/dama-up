@@ -55,9 +55,9 @@ html:not(#_) .prog i{background:repeating-linear-gradient(135deg,var(--sole) 0 1
 html:not(#_) .prog.tr i{background:repeating-linear-gradient(135deg,var(--tr) 0 10px,color-mix(in srgb,var(--tr) 65%,#fff) 10px 20px)}html:not(#_) .prog.warn i{background:repeating-linear-gradient(135deg,#ff5470 0 10px,#ff9daa 10px 20px)}
 
 /* ---- pulsanti e campi ---- */
-html:not(#_) :where(button,.btnlike):where(:not(.g,.cdot,.dotc,.ev,.uchip,.pcard,.dm-music)){background:#fff;color:#0b1020;border:3px solid var(--k);border-radius:13px;box-shadow:3px 4px 0 var(--k);font-weight:800}
-html:not(#_) :where(button,.btnlike).sm:where(:not(.g,.dm-music)){border-width:2.5px;border-radius:11px;box-shadow:2px 3px 0 var(--k);min-height:40px;font-size:15px}
-html:not(#_) :where(button,.btnlike):where(:not(.g,.ev,.dm-music)):active{transform:translate(2px,3px);box-shadow:0 0 0 var(--k)}
+html:not(#_) :where(button,.btnlike):where(:not(.g,.cdot,.dotc,.ev,.uchip,.pcard,.ins-av,.ins-au,.suoni,.ins-piede>button)){background:#fff;color:#0b1020;border:3px solid var(--k);border-radius:13px;box-shadow:3px 4px 0 var(--k);font-weight:800}
+html:not(#_) :where(button,.btnlike).sm:where(:not(.g,.ins-av,.ins-au,.suoni,.ins-piede>button)){border-width:2.5px;border-radius:11px;box-shadow:2px 3px 0 var(--k);min-height:40px;font-size:15px}
+html:not(#_) :where(button,.btnlike):where(:not(.g,.ev,.ins-av,.ins-au,.suoni,.ins-piede>button)):active{transform:translate(2px,3px);box-shadow:0 0 0 var(--k)}
 html:not(#_) button:is(.p,.gd){background:var(--oro);color:var(--su-sole)}
 html:not(#_) button.or{background:var(--tr);color:var(--su-tr)}
 html:not(#_) button:disabled{opacity:1;background:var(--piano3);color:var(--testo);box-shadow:none}html:not(#_) .ticket button:disabled{background:#3a4360;color:#d7def7}html:not(#_) button.d{color:#b3142f}html:not(#_) button.g:not(.cdel,.lg-back){background:color-mix(in srgb,var(--testo) 9%,transparent);color:inherit;border:2.5px solid transparent;border-radius:11px;box-shadow:none}html:not(#_) button.g.d:not(.cdel,.lg-back){color:var(--rosso);background:none;border-color:currentColor}
@@ -189,7 +189,6 @@ html:not(#_) .dotc{border:3px solid var(--k);background:var(--uc)}html:not(#_) .
 /* ---- barra in alto, barra in basso, menu «Altro» ---- */
 html:not(#_) .mhead img.mscritta{width:auto;height:44px;max-width:44vw;object-fit:contain}html:not(#_) .mhead>img:first-child{width:46px;height:46px;border-radius:13px;border:2.5px solid var(--sole-b);object-fit:cover}
 html:not(#_) .uchip{background:none;border:0;padding:0 0 0 4px;color:#fff;box-shadow:none}html:not(#_) .uchip .uav{width:40px;height:40px}
-html:not(#_) button.dm-music{background:none;border:2.5px solid #ffffff59;color:var(--sole-b);border-radius:12px}html:not(#_) .dm-playing button.dm-music{background:var(--sole-b);color:var(--barra)}
 @media(max-width:900px){
  html:not(#_) main{padding-top:0;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
  html:not(#_) .mhead{position:sticky;top:0;z-index:4;margin:0 calc(-1*clamp(14px,3vw,40px)) 30px;padding:calc(env(safe-area-inset-top,0px) + 7px) 14px 7px;background:var(--barra);color:#fff;box-shadow:0 11px 0 var(--k)}
@@ -227,7 +226,6 @@ html:not(#_) .lg-q{font:400 33px/1.08 var(--fum)!important;letter-spacing:.03em!
 html:not(#_) .lg-home .pcard{background:#fff;color:#0b1020;border:3px solid #04081a;border-radius:20px;box-shadow:4px 5px 0 #04081a}html:not(#_) .lg-home .pcard:is(:hover,:focus-visible){background:#fff6d6;border-color:#04081a}html:not(#_) .lg-home .pcard:active{transform:translate(3px,4px);box-shadow:0 0 0 #04081a}
 html:not(#_) .lg-home .pcard b{font:400 30px/1 var(--fum);letter-spacing:.03em}html:not(#_) .lg-home .pcard small{color:#4a4a63;font-weight:700}html:not(#_) .lg-home .uav.xl{border:3px solid #04081a;box-shadow:0 0 0 3px var(--uc,var(--main))}
 html:not(#_) .lg-home .lg-links :is(button,a){background:#fff;color:#0b1020;border:2.5px solid #04081a;box-shadow:2px 3px 0 #04081a;font-weight:800}
-html:not(#_) .lg-access>.dm-music{background:#ffffff1f;color:#fff;border-color:#ffffff80}
 html:not(#_) .lg-in{padding:4px 12px 20px;width:min(400px,100%)}html:not(#_) .lg-in .lg-back{background:#fff;color:#0b1020;border:2.5px solid #04081a;box-shadow:2px 3px 0 #04081a}
 html:not(#_) .lg-in .pinpad button{background:#fff;color:#0b1020;border:3px solid #04081a;box-shadow:3px 4px 0 #04081a;border-radius:50%;font:400 34px/1 var(--fum)}html:not(#_) .lg-in .pinpad button:active{background:var(--sole);color:var(--su-sole);transform:translate(3px,4px);box-shadow:0 0 0 #04081a}
 html:not(#_) .lg-in .pinpad button[data-pk="⌫"]{background:#ff8a7a;font-size:27px}

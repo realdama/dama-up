@@ -9,7 +9,8 @@ import { vocali, pulito as vocePulita, testata, MAX as VOCE_MAX } from "./vocali
 import { scudo } from "./scudo.mjs";
 import { gruppo } from "./gruppo.mjs";
 import { TESTI } from "./gruppo-testi.mjs";
-import { mkdirSync, existsSync, readdirSync, statSync, unlinkSync } from "node:fs";
+import { insieme, pinDebole, apparecchio } from "./insieme.mjs";
+import { mkdirSync, existsSync, readdirSync, readFileSync, statSync, unlinkSync } from "node:fs";
 import { join, extname } from "node:path";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { brotliCompressSync, gzipSync } from "node:zlib";
@@ -26,7 +27,7 @@ const DATA = Bun.env.DATA_DIR || (existsSync("/data") ? "/data" : join(ROOT, ".d
 const MEDIA = join(DATA, "media");
 const BACKUP = join(DATA, "backup");
 for (const d of [DATA, MEDIA, BACKUP]) mkdirSync(d, { recursive: true });
-const RELEASE = "10.6"; // la versione che si legge nell'app: si cambia solo qui
+const RELEASE = "10.7"; // la versione che si legge nell'app: si cambia solo qui
 const STARTED = Date.now();
 const VOC = vocali({ cartella: join(DATA, "vocali") }); // messaggi vocali della chat
 const DAY = 86400000;
@@ -155,21 +156,38 @@ function session(req: Request, url: URL) {
   return s as { h: string; user: string; nome: string; ruolo: string };
 }
 const validPin = (p: any) => typeof p === "string" && /^\d{6}$/.test(p);
+/** un PIN nuovo: "" se va bene, altrimenti la frase da mostrare */
+const pinNuovo = (p: any) => !validPin(p) ? "Il PIN deve avere 6 cifre" : pinDebole(p) ? "Questo PIN è troppo facile da indovinare: scegline un altro" : "";
+/** apre la sessione su questo telefono; se il telefono è nuovo, gli altri della stessa persona lo sanno subito */
+function nuovaSessione(req: Request, uid: string, b: any) {
+  const token = randomBytes(32).toString("hex"), now = Date.now(), nome = apparecchio(String(req.headers.get("user-agent") || b.device || ""));
+  db.query("INSERT INTO sessions(h,user,exp,device,creato,seen) VALUES(?,?,?,?,?,?)").run(sha(token), uid, now + SESSION_DAYS * DAY, nome, now, now);
+  I.accesso(uid, sha(token), nome, b.tel);
+  return token;
+}
 
 /* ---------------- tempo reale (SSE) ---------------- */
 const enc = new TextEncoder();
-const listeners = new Map<ReadableStreamDefaultController, string>();
+const listeners = new Map<ReadableStreamDefaultController, { user: string; h: string }>();
+/** un avviso del profilo ("richiesta", "accesso") a chi serve; con "fuori" il telefono scollegato torna subito all'ingresso */
+function dillo(a: (x: { user: string; h: string }) => boolean, cosa: string) { const msg = enc.encode(`event: insieme\ndata: ${cosa}\n\n`); for (const [c, x] of listeners) if (a(x)) { try { c.enqueue(msg); } catch { listeners.delete(c); } } }
+function chiudiSessione(h: string) {
+  db.query("DELETE FROM sessions WHERE h=?").run(h); dillo((x) => x.h === h, "fuori");
+  for (const [c, x] of listeners) if (x.h === h) { listeners.delete(c); try { c.close(); } catch {} }
+}
 /** un avviso, una risposta o i dati della società sono cambiati in Dama Group: i telefoni aperti li rileggono */
 function novitaGruppo() { const msg = enc.encode("event: gruppo\ndata: 1\n\n"); for (const [c] of listeners) { try { c.enqueue(msg); } catch { listeners.delete(c); } } }
 function notify() {
   const msg = enc.encode(`data: ${SEQ}\n\n`);
   for (const [c] of listeners) { try { c.enqueue(msg); } catch { listeners.delete(c); } }
 }
-function events(user: string) {
+/** nomi, foto o persone del team non sono documenti: i telefoni li rileggono anche se il numero dei dati è lo stesso */
+function squadra() { notify(); dillo(() => true, "profili"); }
+function events(user: string, h: string) {
   let ctrl: ReadableStreamDefaultController; let timer: any;
   const stream = new ReadableStream({
     start(c) {
-      ctrl = c; listeners.set(c, user);
+      ctrl = c; listeners.set(c, { user, h });
       c.enqueue(enc.encode(`retry: 4000\ndata: ${SEQ}\n\n`));
       timer = setInterval(() => { try { c.enqueue(enc.encode(`: ping\n\n`)); } catch { clearInterval(timer); listeners.delete(c); } }, 20000);
     },
@@ -179,7 +197,7 @@ function events(user: string) {
 }
 function presence() {
   const rows = db.query("SELECT user, MAX(seen) AS seen FROM sessions GROUP BY user").all() as any[];
-  const live = new Set(listeners.values());
+  const live = new Set([...listeners.values()].map((x) => x.user));
   const out: Record<string, { seen: number; live: boolean }> = {};
   for (const r of rows) out[r.user] = { seen: r.seen, live: live.has(r.user) };
   for (const u of live) if (!out[u]) out[u] = { seen: Date.now(), live: true };
@@ -391,7 +409,7 @@ function mioCartellino() { // solo numeri
   const n = (q: string, ...p: any[]) => Number((db.query(q).get(...p) as any)?.n || 0), g = Date.now() - 86400000, copie = readdirSync(BACKUP).filter((f) => f.startsWith("grooming-") && f.endsWith(".sqlite")).sort();
   errori = errori.filter((x) => x > g);
   const c = (k: string) => n("SELECT COUNT(*) AS n FROM docs WHERE c=? AND del=0", k);
-  return { app: "zampa", versione: RELEASE, avviato: STARTED, archivio: n("SELECT 1 AS n") === 1, sincronia: 10, profili: users().length, maxProfili: MAX_PROFILI, attivi24h: n("SELECT COUNT(DISTINCT user) AS n FROM sessions WHERE seen>?", g), ultimaAttivita: n("SELECT MAX(ts) AS n FROM docs"),
+  return { app: "zampa", versione: RELEASE, avviato: STARTED, indirizzo: I.indirizzi().vero, archivio: n("SELECT 1 AS n") === 1, sincronia: 10, profili: users().length, maxProfili: MAX_PROFILI, attivi24h: n("SELECT COUNT(DISTINCT user) AS n FROM sessions WHERE seen>?", g), ultimaAttivita: n("SELECT MAX(ts) AS n FROM docs"),
     fa: [["Animali in archivio", c("animali")], ["Appuntamenti", c("appuntamenti")], ["Vendite registrate", c("vendite")], ["Modifiche nelle ultime 24 ore", n("SELECT COUNT(*) AS n FROM docs WHERE ts>?", g)], ["Voci negli attrezzi", CAS.conta()], ["Richieste sospette fermate, 24 ore", SCUDO.conto().fermate]], errori24h: errori.length, ultimaCopia: copie.at(-1) || null, copie: copie.length,
     accessiNo24h: SCUDO.conto().accessiNo24h, bloccati24h: SCUDO.conto().bloccati24h, scudo: SCUDO.conto() };
 }
@@ -422,8 +440,8 @@ function dimenticaPersona(u: any) {
     db.query("DELETE FROM users WHERE id=?").run(u.id);
     if (u.ruolo === "admin" && !users().some((x) => x.ruolo === "admin")) db.query("UPDATE users SET ruolo='admin' WHERE id=?").run(users()[0]?.id ?? ""); // il salone non resta mai senza chi lo amministra: tocca a chi è nel team da più tempo
   })();
-  G.dimentica(u.id); viaFoto(vie); for (const x of voci) VOC.togli(x);
-  notify();
+  G.dimentica(u.id); I.dimentica(u.id); viaFoto(vie); for (const x of voci) VOC.togli(x);
+  squadra();
 }
 
 /* ---------------- file dell'app e versione ---------------- */
@@ -433,9 +451,9 @@ const indexSrc = await Bun.file(join(ROOT, "index.html")).text();
 const swSrc = await Bun.file(join(ROOT, "sw.js")).text();
 const manifest = await Bun.file(join(ROOT, "manifest.json")).text();
 try { JSON.parse(manifest); } catch (e) { console.error("ERRORE: manifest.json non valido: il telefono non aggiorna nome e icona dell'app", e); }
-const serverSrc = (await Promise.all([import.meta.path, ...["maintenance.ts", "gruppo.js", "gruppo.mjs", "gruppo.svg", "gruppo-testi.mjs", "scudo.mjs", "vocali.mjs"].map((f) => join(ROOT, f))].map((f) => Bun.file(f).text()))).join("");
+const serverSrc = (await Promise.all([import.meta.path, ...["maintenance.ts", "gruppo.js", "gruppo.mjs", "gruppo.svg", "gruppo-testi.mjs", "scudo.mjs", "vocali.mjs", "insieme.mjs"].map((f) => join(ROOT, f))].map((f) => Bun.file(f).text()))).join("");
 const pubFiles = existsSync(PUB) ? readdirSync(PUB) : [];
-const VERSION = sha(indexSrc + swSrc + manifest + serverSrc + pubFiles.map((f) => f + ":" + statSync(join(PUB, f)).size).join("|")).slice(0, 12);
+const VERSION = sha(indexSrc + swSrc + manifest + serverSrc + pubFiles.map((f) => f + ":" + (/\.(js|css)$/.test(f) ? sha(readFileSync(join(PUB, f), "utf8")) : statSync(join(PUB, f)).size)).join("|")).slice(0, 12);
 const HTML = indexSrc.replaceAll("__VERSION__", VERSION).replaceAll("__RELEASE__", RELEASE);
 const HTML_GZ = gzipSync(HTML, { level: 9 }), HTML_BR = brotliCompressSync(HTML);
 const SW = swSrc.replaceAll("__VERSION__", VERSION);
@@ -465,9 +483,37 @@ function file(path: string, cache: string) {
   return new Response(f, { headers: { ...SEC, "Content-Type": TYPES[extname(path).toLowerCase()] || "application/octet-stream", "Cache-Control": cache } });
 }
 
+/* ---------------- profilo, PIN dimenticato, telefoni collegati, indirizzi (insieme.mjs è lo stesso file in tutte le app Dama) ---------------- */
+const I = insieme({
+  db, email: Bun.env.RESET_EMAIL, indirizzo: Bun.env.INDIRIZZO,
+  nome: (uid: string) => (db.query("SELECT nome FROM users WHERE id=?").get(uid) as any)?.nome || "",
+  trova: (t: string) => { const n = t.trim().toLowerCase(), x = users().filter((u) => u.nome.toLowerCase() === n || u.id === n); return x.length === 1 ? x[0].id : ""; },
+  valido: (pin: string) => pinNuovo(pin),
+  imposta: async (uid: string, pin: string) => {
+    db.query("UPDATE users SET pin=? WHERE id=?").run(await Bun.password.hash(pin), uid);
+    for (const s of db.query("SELECT h FROM sessions WHERE user=?").all(uid) as any[]) chiudiSessione(s.h);
+    db.query("DELETE FROM attempts WHERE k IN (?,?)").run("u:" + uid, "ug:" + uid);
+  },
+  sessioni: (uid: string) => (db.query("SELECT h, device, creato, seen FROM sessions WHERE user=? AND exp>?").all(uid, Date.now()) as any[]).map((s) => ({ h: s.h, nome: String(s.device || "").replace(/ · app$/, ""), creata: s.creato, vista: s.seen })),
+  chiudi: chiudiSessione,
+  avvisa: () => { const capi = new Set(users().filter((u) => u.ruolo === "admin").map((u) => u.id)); dillo((x) => capi.has(x.user), "richiesta"); },
+  avvisaLui: (uid: string) => dillo((x) => x.user === uid, "accesso"),
+});
+// se resta fuori proprio chi amministra: RIENTRO_HASH = impronta sha256 di un codice di 8 caratteri (vale 2 giorni, una volta sola)
+{ const a = users().find((u) => u.ruolo === "admin"); if (a && Bun.env.RIENTRO_HASH && I.emergenza(a.id, Bun.env.RIENTRO_HASH)) console.log("Codice di rientro pronto per", a.nome); }
+
 /* ---------------- API ---------------- */
 async function api(req: Request, url: URL, srv: any): Promise<Response> {
   const p = url.pathname, m = req.method;
+
+  if (p === "/api/insieme" || p.startsWith("/api/insieme/")) {
+    if (Number(req.headers.get("content-length") || 0) > 20000) return json({ error: "Troppi dati insieme" }, 413);
+    const s = session(req, url);
+    try {
+      const r = await I.rispondi(p, m, m === "POST" ? await req.json().catch(() => ({})) : null, s && { uid: s.user, h: s.h, capo: s.ruolo === "admin" }, clientIp(req, srv), req.headers.get("host") || "");
+      return r ? json(r) : json({ error: "Non trovato" }, 404);
+    } catch (e: any) { if (!e.stato) throw e; return json({ error: e.message }, e.stato); }
+  }
 
   if (p === "/api/pubblico" && m === "GET") {
     const cfg = allOf("config").find((x) => x.id === "cfg") || {};
@@ -485,9 +531,7 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
     const ok = !!u && validPin(b.pin) && (await Bun.password.verify(b.pin, u.pin));
     if (!ok) { if (noto) failed(noto); else { failed("ip:" + ip); if (u) { failed("u:" + uid); failed("ug:" + uid, 1440); } } return json({ error: "PIN non corretto" }, 401); }
     db.query("DELETE FROM attempts WHERE k IN (?,?)").run("ip:" + ip, noto);
-    const token = randomBytes(32).toString("hex"), now = Date.now();
-    db.query("INSERT INTO sessions(h,user,exp,device,creato,seen) VALUES(?,?,?,?,?,?)").run(sha(token), u.id, now + SESSION_DAYS * DAY, String(b.device || "").slice(0, 80), now, now);
-    return conBiscotto(json({ token, user: pubUser(u), epoch: EPOCH }), ricordaTelefono(req, u.id));
+    return conBiscotto(json({ token: nuovaSessione(req, u.id, b), user: pubUser(u), epoch: EPOCH }), ricordaTelefono(req, u.id));
   }
 
   if (p === "/api/registra" && m === "POST") { // persona nuova, con il codice d'invito
@@ -498,19 +542,19 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
     const nome = typeof b.nome === "string" ? b.nome.trim().slice(0, 40) : "";
     if (!nome) return json({ error: "Scrivi il nome" }, 400);
     if (users().some((u) => u.nome.toLowerCase() === nome.toLowerCase())) return json({ error: "C'è già un profilo con questo nome" }, 409);
-    if (!validPin(b.pin)) return json({ error: "Il PIN deve avere 6 cifre" }, 400);
+    const no = pinNuovo(b.pin); if (no) return json({ error: no }, 400);
     if (users().length >= MAX_PROFILI) return json({ error: `Ci sono già ${MAX_PROFILI} profili` }, 409);
     const hash = await Bun.password.hash(b.pin);
     if (!db.query("DELETE FROM inviti WHERE h=? RETURNING h").get(h)) return json({ error: "Codice già usato" }, 409);
-    const id = nuovoUtente(nome, hash, i.ruolo), token = randomBytes(32).toString("hex"), now = Date.now();
-    db.query("INSERT INTO sessions(h,user,exp,device,creato,seen) VALUES(?,?,?,?,?,?)").run(sha(token), id, now + SESSION_DAYS * DAY, String(b.device || "").slice(0, 80), now, now);
-    notify();
+    const id = nuovoUtente(nome, hash, i.ruolo), token = nuovaSessione(req, id, b);
+    squadra();
     return conBiscotto(json({ token, user: pubUser(db.query("SELECT * FROM users WHERE id=?").get(id)), epoch: EPOCH }), ricordaTelefono(req, id));
   }
 
   const s = session(req, url);
   if (!s) return json({ error: "Sessione scaduta: accedi di nuovo" }, 401);
   const capo = s.ruolo === "admin";
+  I.passa(req.headers.get("host") || ""); // un dominio nuovo si riconosce da solo, quello di prima continua a valere
   if (p === "/api/cassetta") {
     const u = { id: s.user, nome: s.nome, capo };
     if (m === "GET") return json(CAS.leggi(u, Number(url.searchParams.get("da") || 0)));
@@ -526,7 +570,7 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
     return json({ codice: c.slice(0, 4) + "-" + c.slice(4), giorni: 7, posti: MAX_PROFILI - users().length });
   }
 
-  if (p === "/api/events" && m === "GET") return events(s.user);
+  if (p === "/api/events" && m === "GET") return events(s.user, s.h);
   if (p === "/api/sync" && m === "POST") return sync(req, s);
   if (p === "/api/media" && m === "POST") return upload(req);
   if (p === "/api/vocale" && m === "POST") return salvaVocale(req, s.user);
@@ -539,7 +583,7 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
     return telefonoDi(segnoTelefono(req), s.user) ? r : conBiscotto(r, ricordaTelefono(req, s.user)); // anche chi era già dentro prima della 10.6
   }
   if (p === "/api/logout" && m === "POST") {
-    db.query("DELETE FROM sessions WHERE h=?").run(s.h);
+    chiudiSessione(s.h);
     return new Response(JSON.stringify({ ok: true }), { headers: { ...NOSTORE, "Content-Type": "application/json", "Set-Cookie": "dg_s=; Path=/api/events; HttpOnly; SameSite=Strict; Max-Age=0" } });
   }
   if (p === "/api/me" && m === "GET") return json({ user: pubUser(db.query("SELECT * FROM users WHERE id=?").get(s.user)), epoch: EPOCH, versione: VERSION });
@@ -554,7 +598,8 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
     const avatar = typeof b.avatar === "string" && (/^(sinistra|destra|iniziali)$/.test(b.avatar) || /^\/media\/[a-f0-9]{32}\.(jpg|png|webp)$/.test(b.avatar)) ? b.avatar : u.avatar;
     const colore = typeof b.colore === "string" && /^#[0-9a-fA-F]{6}$/.test(b.colore) ? b.colore : u.colore;
     db.query("UPDATE users SET nome=?, avatar=?, colore=? WHERE id=?").run(nome, avatar, colore, id);
-    notify();
+    if (avatar !== u.avatar) viaFoto([u.avatar]); // la foto di prima non serve più a nessuno
+    squadra();
     return json({ profili: users().map(pubUser) });
   }
 
@@ -564,14 +609,14 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
     const u = db.query("SELECT * FROM users WHERE id=?").get(id) as any;
     if (!u) return json({ error: "Profilo non trovato" }, 404);
     if (id !== s.user && !capo) return json({ error: "Puoi cambiare solo il tuo PIN" }, 403);
-    if (!validPin(b.nuovo)) return json({ error: "Il PIN deve avere 6 cifre" }, 400);
+    const no = pinNuovo(b.nuovo); if (no) return json({ error: no }, 400);
     if (id === s.user) {
       const ip = clientIp(req, srv);
       if (blocked("pin:" + ip, 8)) return json({ error: "Troppi tentativi: riprova tra 15 minuti" }, 429);
       if (!validPin(b.vecchio) || !(await Bun.password.verify(b.vecchio, u.pin))) { failed("pin:" + ip); return json({ error: "Il PIN attuale non è corretto" }, 401); }
     }
     db.query("UPDATE users SET pin=? WHERE id=?").run(await Bun.password.hash(b.nuovo), id);
-    if (id !== s.user) db.query("DELETE FROM sessions WHERE user=?").run(id);
+    for (const x of db.query("SELECT h FROM sessions WHERE user=? AND h<>?").all(id, s.h) as any[]) chiudiSessione(x.h); // gli altri telefoni entrano col PIN nuovo
     return json({ ok: true });
   }
 
@@ -590,10 +635,10 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
     if (b.azione === "crea") {
       const nome = typeof b.nome === "string" ? b.nome.trim().slice(0, 40) : "";
       if (!nome) return json({ error: "Scrivi il nome" }, 400);
-      if (!validPin(b.pin)) return json({ error: "Il PIN deve avere 6 cifre" }, 400);
+      const no = pinNuovo(b.pin); if (no) return json({ error: no }, 400);
       if (users().length >= MAX_PROFILI) return json({ error: `Massimo ${MAX_PROFILI} profili` }, 409);
       nuovoUtente(nome, await Bun.password.hash(b.pin), b.ruolo === "admin" ? "admin" : "operatore");
-      notify();
+      squadra();
       return json({ profili: users().map(pubUser) });
     }
     if (b.azione === "elimina") {
@@ -622,7 +667,7 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
 // lo scudo ferma chi manda troppe richieste; chi è già entrato ha un conto tutto suo e continua a lavorare
 const CHIAVE = sha(Bun.env.CENTRALE_KEY || randomBytes(16).toString("hex")), CHIAVE_G = sha(Bun.env.GRUPPO_KEY || randomBytes(16).toString("hex"));
 const SCUDO = scudo({
-  nome: "Dama Zampa", flussi: /^\/api\/events$/, pesanti: /^\/api\/(login|registra|pin|utenti|elimina)$/,
+  nome: "Dama Zampa", flussi: /^\/api\/events$/, pesanti: /^\/api\/(login|registra|pin|utenti|elimina|insieme\/(dimenticato|nuovo))$/,
   corpi: [[/^\/api\/sync$/, 12_000_000], [/^\/api\/media$/, 8_300_000], [/^\/api\/cassetta$/, 900_000], [/^\/api\/vocale$/, 2_700_000], [/./, 200_000]],
   gettone: (h: any, via: string) => (h("authorization") || "").replace(/^Bearer\s+/i, "") || (via === "/api/events" && /(?:^|;\s*)dg_s=([a-f0-9]{64})/.exec(h("cookie") || "")?.[1]) || "",
   persona: (g: string) => sha(g) === CHIAVE ? "centrale" : sha(g) === CHIAVE_G ? "gruppo" : (db.query("SELECT user FROM sessions WHERE h=? AND exp>?").get(sha(g), Date.now()) as any)?.user,
