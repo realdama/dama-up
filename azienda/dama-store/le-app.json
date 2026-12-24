@@ -150,8 +150,8 @@
     ]
   },
   {
-    "slug": "desilog",
-    "nome": "DesiLog",
+    "slug": "damalog",
+    "nome": "DamaLog",
     "breve": "Logistica dei camion",
     "frase": "Turni, tempi di guida e consegne con firma, anche senza rete.",
     "indirizzo": "https://desilog.up.railway.app",
