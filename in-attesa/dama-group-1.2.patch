@@ -1,0 +1,756 @@
+From 99df7a325ab1a62c69fe4ec67ed846d52d4053d6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 01:37:38 +0000
+Subject: [PATCH] Dama Group 1.2: social con calendario, profili e risposte, lo
+ stesso calendario di Stelvio
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HPeM8k3Eyvp6jFU5qCoDwb
+---
+ app-dama-group/STATO.md             |   7 +-
+ app-dama-group/prove/server.mjs     |   3 +
+ app-dama-group/prove/social.mjs     |  30 ++++
+ app-dama-group/public/css/app.css   |   6 +-
+ app-dama-group/public/index.html    |   1 +
+ app-dama-group/public/js/app.js     |  16 +-
+ app-dama-group/public/js/disegni.js |   1 +
+ app-dama-group/public/js/social.js  | 222 ++++++++++++++++++++++++++++
+ app-dama-group/public/js/viste.js   |   5 +-
+ app-dama-group/server.ts            |  42 ++++--
+ app-dama-group/social.ts            | 164 ++++++++++++++++++++
+ 11 files changed, 474 insertions(+), 23 deletions(-)
+ create mode 100644 app-dama-group/prove/social.mjs
+ create mode 100644 app-dama-group/public/js/social.js
+ create mode 100644 app-dama-group/social.ts
+
+diff --git a/app-dama-group/STATO.md b/app-dama-group/STATO.md
+index 493650b..be4a858 100644
+--- a/app-dama-group/STATO.md
++++ b/app-dama-group/STATO.md
+@@ -17,6 +17,8 @@ Il deposito è pubblico: mai codici, chiavi, PIN, nomi di persone o variabili in
+ - **Avvisi**: anomalie aperte e chiuse, cose da fare dentro le app, segnalazioni di chi le usa, con la risposta che torna nell'app.
+ - **Numeri**: 30 giorni, un grafico per app. **Gruppo**: dati della società (arrivano in tutte le app), persone e inviti, link e QR,
+   marchio, App Store, sicurezza. Si possono aggiungere fino a 15 altri siti da controllare.
++- **Social** (dalla 1.2): calendario dei post, bozze e idee, profili con i numeri scritti a mano, risposte pronte, foto; all'ora scelta arriva
++  l'avviso, si copia il testo e si apre il social. Non pubblica da sola: servirebbero le chiavi ufficiali di ogni social.
+ - Ruoli: responsabile (tutto), gestisce le app, guarda e basta. Resta sempre almeno un responsabile.
+ 
+ ## Come parla con le altre app
+@@ -28,6 +30,9 @@ Il deposito è pubblico: mai codici, chiavi, PIN, nomi di persone o variabili in
+   `data-nome`, `data-cosa`), parole offensive coperte (`Gruppo.pulito`), persone bloccate (`Gruppo.bloccati`), permesso prima di usare l'AI
+   (`Gruppo.permesso`). Sul server `G.bloccati(uid)`, `G.consenso(uid, "ai")`, `G.dimentica(uid)` quando uno elimina il profilo.
+ - Ogni app aggiunge i suoi testi veri per privacy, condizioni e assistenza (`gruppo-testi.mjs`): si aggiornano quando cambia che cosa fa l'app.
++- Social: `social.ts` (server) e `public/js/social.js` (pagina `<dama-social>`) sono uguali in Dama Group e in Stelvio; se si cambiano, vanno
++  ricopiati. Le due app si collegano con un codice usa e getta creato qui (Social, in fondo): niente chiavi da mettere su Railway. Poi si
++  scambiano le modifiche ogni minuto e subito dopo ogni salvataggio; vince l'ultima modifica.
+ - Per aggiungere un'app: una riga in `APP` di `centro.ts`, l'icona in `public/img/app/`, le sue voci in `store.ts`, `GRUPPO_KEY` nel suo servizio.
+ 
+ ## Variabili su Railway (solo i nomi)
+@@ -41,5 +46,5 @@ primo responsabile, vale una volta; cambiandolo si rimette il PIN a un responsab
+ - Pagine senza codice esterno (CSP stretta), HSTS, niente incorniciature. Copia del database ogni giorno, si tengono le ultime 14.
+ 
+ ## Prove
+-- `bun prove/server.mjs`: 94 controlli in circa 20 secondi, accende da sé cinque app finte (`prove/finte.mjs`).
++- `bun prove/server.mjs`: 101 controlli in circa 20 secondi, accende da sé cinque app finte (`prove/finte.mjs`). `bun prove/social.mjs`: 41, senza rete.
+ - A occhio: telefono 390, 375 e 320, tablet 820, computer 1280, chiaro e scuro, senza rete, con un'app ferma.
+diff --git a/app-dama-group/prove/server.mjs b/app-dama-group/prove/server.mjs
+index 636c534..545e229 100644
+--- a/app-dama-group/prove/server.mjs
++++ b/app-dama-group/prove/server.mjs
+@@ -27,6 +27,9 @@ ok("nome che non esiste: stessa risposta", (await chi().f("POST", "/api/entra",
+ // inviti e ruoli
+ r = await a.f("POST", "/api/persone/invita", { nome: "Lucia", ruolo: "ospite" }); ok("invito", r.j.codice?.length === 24, r.t); const b = chi(); ok("invito: si vede il nome", (await b.f("POST", "/api/invito", { codice: r.j.codice, guarda: true })).j.nome === "Lucia"); ok("entra con l’invito", (await b.f("POST", "/api/invito", { codice: r.j.codice, nome: "Lucia", pin: "739154", tel: "b".repeat(32) })).s === 200); ok("invito usato", (await chi().f("POST", "/api/invito", { codice: r.j.codice, pin: "739154" })).s === 401);
+ for (const [v, c] of [["azione", { app: "zampa", azione: "copia" }], ["societa", { nome: "X" }], ["annuncio", { testo: "x", app: ["zampa"] }], ["persone/invita", { nome: "Y" }], ["app/aggiungi", { nome: "Z", url: "https://example.com" }], ["persone/ruolo", { id: "x", ruolo: "capo" }], ["store", { app: "zampa", voce: "x", fatto: true }], ["segnalazione", { app: "zampa", id: "x", chiudi: true }]]) ok("ospite non può: " + v, (await b.f("POST", "/api/" + v, c)).s === 403);
++// social: chi guarda e basta non scrive, da un altro sito non si scrive, lo scambio con Stelvio vuole la sua chiave
++r = await a.f("POST", "/api/social/salva", { tipo: "marchio", dati: { nome: "Prova" } }); ok("social: salva", r.s === 200 && r.j.riga?.dati.nome === "Prova", r.t); ok("social: chi guarda legge", (await b.f("GET", "/api/social")).j.righe.length === 1); ok("social: chi guarda non scrive", (await b.f("POST", "/api/social/salva", { tipo: "marchio", dati: { nome: "No" } })).s === 403);
++ok("social: senza accesso", (await chi().f("GET", "/api/social")).s === 401); ok("social: da un altro sito no", (await a.f("POST", "/api/social/salva", { tipo: "marchio", dati: { nome: "No" } }, { origin: "https://example.com" })).s === 403); ok("social: scambio senza chiave", (await chi().f("POST", "/api/social/scambio", { da: 0, righe: [] })).s === 401); ok("social: codice solo al responsabile", (await b.f("POST", "/api/social/codice", {})).s === 403 && /\S/.test((await a.f("POST", "/api/social/codice", {})).j.codice || ""));
+ ok("ospite non legge le segnalazioni", (await b.f("GET", "/api/segnalazioni")).s === 403); const lucia = (await a.f("GET", "/api/dati")).j.persone.find((x) => x.nome === "Lucia"); ok("ruolo cambiato", (await a.f("POST", "/api/persone/ruolo", { id: lucia.id, ruolo: "socio" })).s === 200 && (await b.f("GET", "/api/segnalazioni")).s === 200); const io = (await a.f("GET", "/api/dati")).j.io; ok("resta un responsabile", (await a.f("POST", "/api/persone/ruolo", { id: io.id, ruolo: "ospite" })).s === 400);
+ 
+ // comandi
+diff --git a/app-dama-group/prove/social.mjs b/app-dama-group/prove/social.mjs
+new file mode 100644
+index 0000000..ae37983
+--- /dev/null
++++ b/app-dama-group/prove/social.mjs
+@@ -0,0 +1,30 @@
++// Prove dei social: bun prove/social.mjs (due app finte che si collegano tra loro)
++import { Database } from "bun:sqlite"; import { mkdtempSync, rmSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path"; import { social } from "../social.ts";
++let si = 0, no = 0; const ok = (t, x, y = "") => { x ? si++ : (no++, console.log("  NO:", t, y)); }, D = mkdtempSync(join(tmpdir(), "soc-")), avvisi = [];
++const G = social({ db: new Database(":memory:"), cartella: join(D, "g"), avvisa: (...a) => avvisi.push(["g", ...a]) });
++const srv = Bun.serve({ port: 0, hostname: "127.0.0.1", async fetch(r) { const u = new URL(r.url), via = u.pathname.slice(12); try { const x = await G.daFuori(via, r.method, r.headers.get("authorization") || "", () => (via === "scambio/foto" ? r.arrayBuffer() : r.json())); return x instanceof Uint8Array ? new Response(x) : Response.json(x ?? { errore: "no" }, { status: x ? 200 : 404 }); } catch (e) { return Response.json({ errore: e.message }, { status: e.stato || 500 }); } } });
++const S = social({ db: new Database(":memory:"), cartella: join(D, "s"), sede: `http://127.0.0.1:${srv.port}`, avvisa: (...a) => avvisi.push(["s", ...a]), ai: async (s, r) => "Ecco:\n" + JSON.stringify([{ testo: "Prima proposta su " + r.split("Argomento: ")[1], tag: "#a #b" }, { testo: "Seconda", tag: ["#c"] }, { testo: "" }]) });
++const cg = { spazio: "dama", nome: "Capo", scrive: true, capo: true }, cs = { ...cg, nome: "Io" }, altro = { spazio: "u2", nome: "Altra", scrive: true, capo: false }, ospite = { ...cg, scrive: false, capo: false }, Q = new URLSearchParams(), male = async (p, s) => { try { await p; return false; } catch (e) { return s ? e.stato === s : !!e.stato; } }, leggi = async (A, c, da = 0) => A.api("", "GET", new URLSearchParams({ da }), null, c), f = (n) => Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, ...Array(200).fill(n)]);
++
++const m = (await G.api("salva", "POST", Q, { tipo: "marchio", dati: { nome: " Prova  Mare ", colore: "#ff6d00", ritmo: 3, emoji: "🐟" } }, cg)).riga; ok("marchio pulito", m.dati.nome === "Prova Mare" && m.dati.colore === "#FF6D00", JSON.stringify(m));
++let p = (await G.api("salva", "POST", Q, { tipo: "profilo", dati: { marchio: m.id, rete: "instagram", nome: "@prova.mare", numeri: [["2026-12-20", 100], ["2026-12-01", 90], ["x", 2]] } }, cg)).riga; ok("link costruito", p.dati.link === "https://www.instagram.com/prova.mare/" && p.dati.numeri[0][1] === 90, JSON.stringify(p.dati));
++p = (await G.api("salva", "POST", Q, { tipo: "profilo", dati: { rete: "whatsapp", nome: "333 1234567" } }, cg)).riga; ok("whatsapp", p.dati.link === "https://wa.me/393331234567", p.dati.link); p = (await G.api("salva", "POST", Q, { tipo: "profilo", dati: { rete: "tiktok", link: "tiktok.com/@prova" } }, cg)).riga; ok("link senza https", p.dati.link === "https://tiktok.com/@prova" && p.dati.nome === "prova", JSON.stringify(p.dati));
++ok("link pericoloso", await male(G.api("salva", "POST", Q, { tipo: "profilo", dati: { rete: "google", link: "javascript:alert(1)" } }, cg), 400)); ok("rete inventata", await male(G.api("salva", "POST", Q, { tipo: "profilo", dati: { rete: "boh", nome: "x" } }, cg), 400));
++ok("ospite guarda", (await leggi(G, ospite)).righe.length === 4 && await male(G.api("salva", "POST", Q, { tipo: "marchio", dati: { nome: "x" } }, ospite), 403)); ok("altro spazio vuoto", (await leggi(G, altro)).righe.length === 0); ok("riga di altri", await male(G.api("salva", "POST", Q, { tipo: "marchio", id: m.id, dati: { nome: "x" } }, altro), 404) && await male(G.api("elimina", "POST", Q, { id: m.id }, altro), 404));
++ok("pronto vuole la data", await male(G.api("salva", "POST", Q, { tipo: "post", dati: { testo: "x", stato: "pronto" } }, cg), 400)); ok("post vuoto", await male(G.api("salva", "POST", Q, { tipo: "post", dati: {} }, cg), 400));
++const id1 = (await G.api("foto", "POST", Q, f(1), cg)).id; ok("foto", /^[a-f0-9]{32}$/.test(id1) && (await G.api("foto", "POST", Q, f(1), cg)).id === id1); ok("foto falsa", await male(G.api("foto", "POST", Q, new Uint8Array([1, 2, 3]), cg), 415)); ok("foto mai arrivata", await male(G.api("salva", "POST", Q, { tipo: "post", dati: { testo: "x", foto: ["a".repeat(32)] } }, cg), 400));
++const ora = Date.now(), post = (await G.api("salva", "POST", Q, { tipo: "post", dati: { marchio: m.id, testo: "Gambero 👨‍👩‍👧 rosso", tag: "#mare", reti: ["instagram", "tiktok", "boh"], quando: ora - 60000, stato: "pronto", foto: [id1] } }, cg)).riga; ok("emoji intere e reti vere", post.dati.testo.includes("👨‍👩‍👧") && post.dati.reti.length === 2); ok("foto si legge solo nel suo spazio", (await G.api("foto/" + id1, "GET", Q, null, cg)).length === 204 && await male(G.api("foto/" + id1, "GET", Q, null, altro), 404));
++G.promemoria(); G.promemoria(); ok("un avviso solo", avvisi.length === 1 && avvisi[0][2] === "È ora di pubblicare: Prova Mare" && avvisi[0][4] === "/#social/" + post.id, JSON.stringify(avvisi)); ok("riassunto", G.riassunto("dama").ritardo === 1 && /un post aspetta di uscire su Prova Mare/.test(G.riassunto("dama").frase), G.riassunto("dama").frase);
++
++// collegamento
++ok("codice solo dalla sede", await male(S.api("codice", "POST", Q, {}, cs))); ok("codice sbagliato", await male(S.api("collega", "POST", Q, { codice: "ABCD2345" }, cs), 400)); ok("scambio senza chiave", (await fetch(`http://127.0.0.1:${srv.port}/api/social/scambio`, { method: "POST", body: "{}" })).status === 401);
++const mio = (await S.api("salva", "POST", Q, { tipo: "marchio", dati: { nome: "Nato in Stelvio" } }, cs)).riga, id2 = (await S.api("foto", "POST", Q, f(2), cs)).id, ps = (await S.api("salva", "POST", Q, { tipo: "post", dati: { marchio: mio.id, testo: "Da Stelvio", foto: [id2] } }, cs)).riga; await S.api("salva", "POST", Q, { tipo: "marchio", dati: { nome: "Privato" } }, altro);
++let c = (await G.api("codice", "POST", Q, {}, cg)).codice; ok("codice leggibile", /^[A-Z2-9]{4} [A-Z2-9]{4}$/.test(c), c); ok("solo il capo", await male(G.api("codice", "POST", Q, {}, ospite), 403)); const r = await S.api("collega", "POST", Q, { codice: c.toLowerCase() }, cs); ok("collegate", r.collegate && r.ultimo > 0 && G.collegata(), JSON.stringify(r)); ok("il codice vale una volta", await male(S.api("collega", "POST", Q, { codice: c }, cs), 400));
++let a = await leggi(S, cs), b = await leggi(G, cg); ok("stesso calendario", a.righe.length === 7 && b.righe.length === 7 && a.righe.map((x) => x.id).sort().join() === b.righe.map((x) => x.id).sort().join(), a.righe.length + "/" + b.righe.length); ok("il privato resta privato", !b.righe.some((x) => x.dati.nome === "Privato")); ok("foto dalle due parti", (await S.api("foto/" + id1, "GET", Q, null, cs)).length === 204 && (await G.api("foto/" + id2, "GET", Q, null, cg)).length === 204);
++await S.api("salva", "POST", Q, { tipo: "post", id: post.id, dati: { ...post.dati, testo: "Corretto da Stelvio" } }, cs); await S.scambia(); ok("modifica verso la sede", (await leggi(G, cg)).righe.find((x) => x.id === post.id).dati.testo === "Corretto da Stelvio");
++await G.api("salva", "POST", Q, { tipo: "post", id: ps.id, dati: { ...ps.dati, testo: "Corretto dalla sede" } }, cg); await S.scambia(); ok("modifica verso Stelvio", (await leggi(S, cs)).righe.find((x) => x.id === ps.id).dati.testo === "Corretto dalla sede"); const q1 = (await leggi(S, cs)).seq, q2 = (await leggi(G, cg)).seq; await S.scambia(); await S.scambia(); ok("niente giri a vuoto", (await leggi(S, cs)).seq === q1 && (await leggi(G, cg)).seq === q2);
++await G.api("elimina", "POST", Q, { id: ps.id }, cg); await S.scambia(); ok("elimina ovunque", !(await leggi(S, cs)).righe.some((x) => x.id === ps.id)); ok("chi segue vede l’eliminazione", (await leggi(S, cs, q1)).righe.some((x) => x.id === ps.id && x.del));
++let z = (await S.api("salva", "POST", Q, { tipo: "post", id: post.id, dati: { ...post.dati, fatti: { instagram: ora } } }, cs)).riga; ok("pubblicato a metà", z.dati.stato === "pronto"); z = (await S.api("salva", "POST", Q, { tipo: "post", id: post.id, dati: { ...z.dati, fatti: { instagram: ora, tiktok: ora } } }, cs)).riga; ok("pubblicato ovunque", z.dati.stato === "fatto"); ok("niente da pubblicare", S.riassunto("dama").ritardo === 0);
++const i = await S.api("idee", "POST", Q, { marchio: m.id, tema: "la ricciola" }, cs); ok("idee", i.idee.length === 2 && i.idee[0].testo.includes("la ricciola") && i.idee[1].tag === "#c", JSON.stringify(i)); ok("idee solo dove ci sono", await male(G.api("idee", "POST", Q, { tema: "x" }, cg), 400));
++ok("esporta senza chiavi", !/[a-f0-9]{64}/.test(JSON.stringify(S.esporta())) && S.esporta("u2").length === 1); await G.api("elimina", "POST", Q, { id: m.id }, cg); ok("via il marchio e i suoi profili", !(await leggi(G, cg)).righe.some((x) => x.tipo === "profilo" && x.dati.marchio === m.id));
++await G.api("scollega", "POST", Q, {}, cg); await S.scambia(); ok("scollegate", !S.collegata() && !G.collegata()); G.pulizia(); srv.stop(true); rmSync(D, { recursive: true, force: true }); console.log(`${si} bene, ${no} male`); process.exit(no ? 1 : 0);
+diff --git a/app-dama-group/public/css/app.css b/app-dama-group/public/css/app.css
+index 4b6e534..1577cab 100644
+--- a/app-dama-group/public/css/app.css
++++ b/app-dama-group/public/css/app.css
+@@ -50,7 +50,7 @@ main:focus, h1:focus, h2:focus { outline: 0; }
+ #alto .ins-av { background: var(--main); color: var(--su-main); overflow: visible; }
+ .ins-av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+ #barra { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; background: var(--barra); color: var(--su-barra2); padding: 8px max(8px, env(safe-area-inset-right, 0px)) calc(var(--basso) + 6px) max(8px, env(safe-area-inset-left, 0px)); border-top: var(--filo) solid var(--k); }
+-#barra div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; max-width: 560px; margin: auto; }
++#barra div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; max-width: 560px; margin: auto; }
+ #barra a { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 2px 4px; min-height: 52px; border-radius: 14px; color: inherit; text-decoration: none; font-weight: 700; font-size: 15px; line-height: 1.2; }
+ #barra a[aria-current] { background: var(--main); color: var(--su-main); }
+ #barra i { position: absolute; top: 2px; left: calc(50% + 7px); min-width: 21px; height: 21px; padding: 0 5px; border-radius: 99px; background: var(--allerta); color: var(--inchiostro); font: 800 14px/21px var(--corpo); text-align: center; }
+@@ -230,3 +230,7 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
+ }
+ @media (prefers-reduced-motion: reduce) { .b.gira .ic { animation-duration: 3s; } }
+ @keyframes gira { to { transform: rotate(360deg); } }
++
++/* Social: la pagina è la stessa di Stelvio, con i colori di qui */
++dama-social { --so-testo: var(--testo); --so-tenue: var(--testo2); --so-carta: var(--piano); --so-carta2: var(--piano3); --so-accento: var(--main); --so-su: var(--su-main); --so-secondo: var(--sole-b); --so-su-secondo: var(--su-sole); --so-bordo: var(--k); --so-fondo: var(--fondo); --so-riga: var(--piano3); --so-forte: var(--sole-t); --so-ombra: var(--ombra); --so-verde: var(--verde); --so-rosso: var(--rosso); --so-font: var(--corpo); --so-titolo: var(--titolo); --so-titolo-peso: 400; }
++@media (max-width: 374px) { #barra { padding-left: 4px; padding-right: 4px; } #barra div { gap: 2px; } #barra a { font-size: 13px; padding-left: 0; padding-right: 0; } }
+diff --git a/app-dama-group/public/index.html b/app-dama-group/public/index.html
+index fcd0200..9b41f29 100644
+--- a/app-dama-group/public/index.html
++++ b/app-dama-group/public/index.html
+@@ -36,6 +36,7 @@
+ <noscript><p class="nojs">Per usare l’app serve JavaScript: attivalo nelle impostazioni del browser.</p></noscript>
+ <script src="/js/insieme.js?v=__VERSIONE__"></script>
+ <script src="/gruppo.js?v=__VERSIONE__"></script>
++<script src="/js/social.js?v=__VERSIONE__"></script>
+ <script type="module" src="/js/app.js?v=__VERSIONE__"></script>
+ </body>
+ </html>
+diff --git a/app-dama-group/public/js/app.js b/app-dama-group/public/js/app.js
+index 7f84122..06555dd 100644
+--- a/app-dama-group/public/js/app.js
++++ b/app-dama-group/public/js/app.js
+@@ -4,7 +4,7 @@ import { ic } from "./disegni.js?v=__VERSIONE__";
+ import * as V from "./viste.js?v=__VERSIONE__";
+ import { qrcode } from "./qr.js?v=__VERSIONE__";
+ 
+-const { Insieme, Colori, Gruppo } = window, $ = (s, q = document) => q.querySelector(s), MIA = "__VERSIONE__", vista = $("#vista"), foglio = $("#foglio");
++const { Insieme, Colori, Gruppo, DamaSocial } = window, $ = (s, q = document) => q.querySelector(s), MIA = "__VERSIONE__", vista = $("#vista"), foglio = $("#foglio");
+ const FIDATI = []; let collegato = false, flusso = null, nuova = "", ultimo = 0, aspetta = null, porta = null, primoGiro = true;
+ 
+ /* ---- piccole cose ---- */
+@@ -19,7 +19,7 @@ const elencoLink = () => [...D.dati.app.map((a) => `${a.nome}\n${a.url}/`), `Dam
+ 
+ /* ---- pagina ---- */
+ const dove = () => { const [p, q] = decodeURIComponent(location.hash.replace(/^#\/?/, "")).split("/"); return [p || "scacchiera", q || ""]; };
+-const PAGINE = { scacchiera: () => V.scacchiera(), app: (q) => V.unApp(q), avvisi: () => V.avvisi(), segnalazioni: () => V.segnalazioni(), numeri: () => V.numeri(), gruppo: () => V.gruppo(), notifiche: () => V.notifiche(), societa: () => V.societa(), annuncio: (q) => V.annuncio(q), persone: () => V.persone(), link: () => V.link(), marchio: () => V.marchio(), store: (q) => V.store(q), sicurezza: () => V.sicurezza() };
++const PAGINE = { social: (q) => { if (q) { history.replaceState(null, "", "#social"); DamaSocial.apri(q); } return V.social(); }, scacchiera: () => V.scacchiera(), app: (q) => V.unApp(q), avvisi: () => V.avvisi(), segnalazioni: () => V.segnalazioni(), numeri: () => V.numeri(), gruppo: () => V.gruppo(), notifiche: () => V.notifiche(), societa: () => V.societa(), annuncio: (q) => V.annuncio(q), persone: () => V.persone(), link: () => V.link(), marchio: () => V.marchio(), store: (q) => V.store(q), sicurezza: () => V.sicurezza() };
+ const SOTTO = { app: "scacchiera", segnalazioni: "avvisi", notifiche: "gruppo", societa: "gruppo", annuncio: "gruppo", persone: "gruppo", link: "gruppo", marchio: "gruppo", store: "gruppo", sicurezza: "gruppo" };
+ let mostrata = "";
+ /** ridisegna solo i blocchi cambiati e non tocca quello in cui si sta scrivendo */
+@@ -30,12 +30,12 @@ function metti(blocchi, via) {
+ }
+ function disegna() {
+   if (!D.dati) return porta && metti(V.entra(porta), "entra:" + JSON.stringify(porta)); let [p, q] = dove(); if (!PAGINE[p] || (p === "segnalazioni" && D.dati.io.ruolo === "ospite") || (p === "annuncio" && D.dati.io.ruolo === "ospite")) { p = "scacchiera"; q = ""; }
+-  metti(PAGINE[p](q), p + "/" + q); testata(SOTTO[p] || p); if (["app", "numeri"].includes(p)) storie(); if (p === "segnalazioni") leggiSegn(); if (p === "avvisi") passate();
++  metti(PAGINE[p](q), p + "/" + (p === "social" ? "" : q)); testata(SOTTO[p] || p); if (["app", "numeri"].includes(p)) storie(); if (p === "segnalazioni") leggiSegn(); if (p === "avvisi") passate();
+ }
+ let testaH = "", menuH = "";
+ function testata(sez) {
+   const h = `<div class="testa"><a class="marchio" href="#" aria-label="Dama Group, scacchiera"><img src="/img/marchio/riga-piccola-per-fondo-blu.svg" alt="Dama Group" width="250" height="40"></a><button type="button" class="tondo" data-controlla aria-label="Controlla adesso tutte le app">${ic("giro", 24)}</button><button type="button" class="tondo ins-av" data-insieme="profilo" aria-label="Profilo"></button></div>`; if (h !== testaH) { testaH = h; $("#alto").innerHTML = h; Insieme.disegna(); }
+-  const n = D.dati.anomalie.filter((x) => x.livello >= 2 && !x.vista).length, m = `<div>${[["scacchiera", "scacchi", "Scacchiera", "#"], ["avvisi", "campana", "Avvisi", "#avvisi", n], ["numeri", "numeri", "Numeri", "#numeri"], ["gruppo", "corona", "Gruppo", "#gruppo"]].map(([k, i, t, u, x]) => `<a href="${u}"${k === sez ? ' aria-current="page"' : ""}>${ic(i, 26)}${t}${x ? `<i aria-label="${x} da guardare">${x}</i>` : ""}</a>`).join("")}</div>`; if (m !== menuH) { menuH = m; const b = $("#barra"); b.innerHTML = m; b.hidden = false; }
++  const n = D.dati.anomalie.filter((x) => x.livello >= 2 && !x.vista).length, m = `<div>${[["scacchiera", "scacchi", "Scacchiera", "#"], ["avvisi", "campana", "Avvisi", "#avvisi", n], ["social", "social", "Social", "#social", D.dati.social?.ritardo], ["numeri", "numeri", "Numeri", "#numeri"], ["gruppo", "corona", "Gruppo", "#gruppo"]].map(([k, i, t, u, x]) => `<a href="${u}"${k === sez ? ' aria-current="page"' : ""}>${ic(i, 26)}${t}${x ? `<i aria-label="${x} da guardare">${x}</i>` : ""}</a>`).join("")}</div>`; if (m !== menuH) { menuH = m; const b = $("#barra"); b.innerHTML = m; b.hidden = false; }
+   if ("setAppBadge" in navigator) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
+ }
+ 
+@@ -53,9 +53,9 @@ async function storie() { if (Date.now() - storieTs < 10 * 6e4) return; storieTs
+ async function passate() { if (Date.now() - passTs < 5 * 6e4) return; passTs = Date.now(); try { D.passate = (await api("GET", "/api/passate")).anomalie; disegna(); } catch { passTs = 0; } }
+ function ascolta() { flusso?.close(); if (!window.EventSource) return; flusso = new EventSource("/api/flusso"); flusso.onmessage = (x) => { if (Number(x.data) === D.dati?.v) return; clearTimeout(aspetta); aspetta = setTimeout(leggi, 250); }; flusso.addEventListener("ciao", (x) => { if (x.data !== MIA) { nuova = x.data; aggiornaApp(); } }); }
+ /** l'app nuova si carica da sola, ma non mentre si scrive o c'è una finestra aperta */
+-function aggiornaApp() { if (!nuova || foglio.open || document.querySelector("dialog[open]") || document.activeElement?.matches("input,textarea,select") || memo.get("ricaricata") === nuova) return; memo.set("ricaricata", nuova); navigator.serviceWorker?.getRegistration().then((r) => r?.update()).catch(() => {}).finally(() => setTimeout(() => location.reload(), 700)); }
++function aggiornaApp() { if (!nuova || foglio.open || document.querySelector("dialog[open],[data-aperto]") || document.activeElement?.matches("input,textarea,select") || memo.get("ricaricata") === nuova) return; memo.set("ricaricata", nuova); navigator.serviceWorker?.getRegistration().then((r) => r?.update()).catch(() => {}).finally(() => setTimeout(() => location.reload(), 700)); }
+ async function fuori() {
+-  collegato = false; flusso?.close(); flusso = null; D.dati = D.storie = D.segn = D.passate = null; storieTs = segnTs = passTs = 0; memo.set("dati", null); testaH = menuH = ""; $("#alto").replaceChildren(); $("#barra").hidden = true;
++  collegato = false; DamaSocial.esci(); flusso?.close(); flusso = null; D.dati = D.storie = D.segn = D.passate = null; storieTs = segnTs = passTs = 0; memo.set("dati", null); testaH = menuH = ""; $("#alto").replaceChildren(); $("#barra").hidden = true;
+   const h = location.hash, a = /^#attiva=([\w-]{8,80})/.exec(h)?.[1], i = /^#invito=([\w-]{16,60})/.exec(h)?.[1]; if (a) porta = { attiva: a }; else if (i) { porta = { invito: i }; try { const r = await api("POST", "/api/invito", { codice: i, guarda: true }); porta.nome = r.nome; } catch (x) { porta = {}; history.replaceState(null, "", "/"); avviso(x.message, true); } } else { porta = {}; try { const r = await api("GET", "/api/io"); if (r.io) return leggi(); porta = r.nuova ? { nuova: true } : {}; } catch {} } disegna();
+ }
+ 
+@@ -78,6 +78,10 @@ const FOGLI = {
+   persona(b) { const p = D.dati.persone.find((x) => x.id === b.dataset.id); if (!p) return; apriFoglio(e(p.nome), `<p>Adesso: ${RUOLI[p.ruolo].toLowerCase()}. Che cosa può fare?</p>${Object.entries(RUOLI).filter(([k]) => k !== p.ruolo).map(([k, t]) => `<button type="button" class="b l w" data-ruolo="${k}" data-id="${e(p.id)}">${t}</button>`).join("")}<button type="button" class="b l r" data-toglipersona="${e(p.id)}">Togli da Dama Group</button>`); },
+ };
+ 
++/* ---- social ---- */
++DamaSocial.avvia({ chi: () => D.dati?.io?.id || "", avviso, marchi: [["Dama Reservèe", "🦐", "#2BE8FF"], ["Dama Zampa", "🐾", "#FF6D00"], ["Alfanauti Club", "🏁", "#FF4F8B"], ["Dama Group", "👑", "#FFD21F"], ["Dama Work", "📦", "#35D07F"]],
++  async chiedi(metodo, via, corpo) { const b = corpo instanceof Blob, r = await fetch("/api/social" + via, { method: metodo, credentials: "same-origin", headers: corpo == null ? {} : { "Content-Type": b ? corpo.type : "application/json" }, body: corpo == null ? undefined : b ? corpo : JSON.stringify(corpo), signal: AbortSignal.timeout?.(b ? 90000 : 20000) }); if (r.status === 401) fuori(); return r; } });
++
+ /* ---- notifiche ---- */
+ const byte = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+ async function push() {
+diff --git a/app-dama-group/public/js/disegni.js b/app-dama-group/public/js/disegni.js
+index acd3ed3..e221f17 100644
+--- a/app-dama-group/public/js/disegni.js
++++ b/app-dama-group/public/js/disegni.js
+@@ -3,6 +3,7 @@ const T = {
+   scacchi: '<path d="M4 4h16v16H4zM12 4v16M4 12h16"/><path d="M4 4h8v8H4zM12 12h8v8h-8z" fill="currentColor"/>',
+   campana: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.500a2.200 2.200 0 0 0 4 0"/>',
+   numeri: '<path d="M4 20h16"/><path d="M7 20v-7M12 20V5M17 20v-10" stroke-width="3.400"/>',
++  social: '<path d="M4 10v4h3l8 4.500v-13L7 10z"/><path d="M8 14.500V19h3v-3M18.500 9a4 4 0 0 1 0 6"/>',
+   corona: '<path d="M4 8l3.500 4L12 5l4.500 7L20 8l-1.700 10H5.700z"/><path d="M6 21h12"/>',
+   su: '<path d="m5 12.500 4.500 4.500L19 7.500"/>', x: '<path d="m6 6 12 12M18 6 6 18"/>', avanti: '<path d="m9 5 7 7-7 7"/>', indietro: '<path d="m15 5-7 7 7 7"/>', piu: '<path d="M12 5v14M5 12h14"/>',
+   attento: '<path d="M12 4 21 19.500H3z"/><path d="M12 10v4.500M12 17v.01"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.01"/>',
+diff --git a/app-dama-group/public/js/social.js b/app-dama-group/public/js/social.js
+new file mode 100644
+index 0000000..48a8daa
+--- /dev/null
++++ b/app-dama-group/public/js/social.js
+@@ -0,0 +1,222 @@
++/* Social: marchi, profili, calendario dei post, risposte pronte. Lo stesso file sta in Stelvio e in Dama Group: cambiano solo i colori (variabili --so-…).
++   Uso: DamaSocial.avvia({ chi:()=>"id", chiedi:(metodo,via,corpo)=>Promise<Response>, avviso:(testo,male)=>{} }) e poi <dama-social></dama-social> dove serve. */
++(() => {
++const e = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
++const G = (d, c = "#fff", k = 2.3) => `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${k}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
++const R = { // nome, fondo, disegno, caratteri, hashtag consigliati, dove si pubblica, messaggi
++  instagram: ["Instagram", "linear-gradient(45deg,#FFB02E,#E1306C 55%,#7B3FE4)", G('<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.600"/><path d="M16.700 7.300h.01" stroke-width="3"/>'), 2200, 5, "https://www.instagram.com/", "https://www.instagram.com/direct/inbox/"],
++  tiktok: ["TikTok", "#0B0B12", G('<path d="M13 4v10.500a3.500 3.500 0 1 1-3.500-3.500"/><path d="M13 4c.4 2.800 2.200 4.600 5 4.900"/>', "#5DF0FF", 2.8), 2200, 5, "https://www.tiktok.com/upload", "https://www.tiktok.com/messages"],
++  facebook: ["Facebook", "#1766DC", G('<path d="M15.500 7.500H14c-1.200 0-2 .8-2 2V21M8.800 13h6"/>', "#fff", 3), 5000, 0, "https://www.facebook.com/", "https://business.facebook.com/latest/inbox"],
++  youtube: ["YouTube", "#D9141E", G('<path d="M9.500 7.500v9l7.500-4.500z" fill="#fff"/>'), 5000, 0, "https://studio.youtube.com/", "https://studio.youtube.com/"],
++  whatsapp: ["WhatsApp", "#0E7A43", G('<path d="M4.500 19.500l1.200-3.900A8 8 0 1 1 8.700 18.500z"/><path d="M9.300 9c.2 3 2.700 5.500 5.700 5.700"/>'), 700, 0, "https://wa.me/", "https://wa.me/"],
++  google: ["Google", "#2A62C9", G('<path d="M19 12h-6.500M19 12a7 7 0 1 1-2.300-5.200"/>', "#fff", 3), 1500, 0, "https://business.google.com/posts", "https://business.google.com/"],
++  threads: ["Threads", "#17171F", G('<circle cx="12" cy="12" r="3.500"/><path d="M15.500 8.500v5c0 3 4 2.600 4-1.500a7.500 7.500 0 1 0-3 6"/>'), 500, 1, "https://www.threads.com/", "https://www.threads.com/"],
++  x: ["X", "#1B1F27", G('<path d="M5.500 5l13 14M18.500 5l-13 14"/>', "#fff", 2.8), 280, 2, "https://x.com/", "https://x.com/messages"],
++  telegram: ["Telegram", "#1B78AE", G('<path d="M20 5L4 11.500l5 2 2 5.500 3-4 4 3z"/>'), 4096, 0, "https://t.me/", "https://t.me/"],
++  linkedin: ["LinkedIn", "#0A5CAD", G('<path d="M7 10.500V17M7 7h.01M11 17v-6.500M11 13.500c0-1.800 1-3 2.800-3s2.700 1.200 2.700 3V17"/>', "#fff", 2.6), 3000, 5, "https://www.linkedin.com/feed/", "https://www.linkedin.com/messaging/"],
++};
++const COL = ["#FFD21F", "#FF6D00", "#FF4F8B", "#9B6BFF", "#2BE8FF", "#3F8CFF", "#35D07F", "#FF5A4F"], EMO = ["🐟", "🐾", "🏁", "🏠", "🦐", "🚗", "👑", "✨"];
++const ST = { idea: ["💡", "Idea"], bozza: ["✏️", "Bozza"], pronto: ["⏰", "In programma"], fatto: ["✅", "Pubblicato"] };
++const MODELLI = [["Dilemma", "[Prima scelta] o [seconda scelta]?\n\nLa prima [differenza].\nLa seconda [differenza].\n\nTu quale scegli? Scrivilo nei commenti."], ["Novità", "È arrivato: [nome].\n\n[Che cosa ha di speciale, in una frase.]\n\nVuoi saperne di più? Scrivici in privato."], ["Prima e dopo", "Prima e dopo.\n\n[Nome]: [che cosa abbiamo fatto].\n\nTi piace il risultato? Scrivilo nei commenti."], ["Consiglio", "Un consiglio che pochi conoscono:\n\n[il consiglio, in due righe].\n\nSalva il post: ti tornerà utile."], ["Dietro le quinte", "Ecco come lavoriamo ogni giorno.\n\n[Racconta un momento vero.]\n\nChe cosa vorresti vedere la prossima volta?"], ["Evento", "Segnati la data: [giorno e ora].\n\n[Che cosa succede e dove.]\n\nCi vieni? Scrivilo nei commenti."]];
++const ESEMPI = [["Orari e dove siamo", "Ciao! Siamo aperti [giorni e orari] in [indirizzo]. Ti aspettiamo!"], ["Prezzi", "Ciao! Il prezzo dipende da [che cosa]. Dimmi [informazione] e ti rispondo subito."], ["Come prenotare", "Ciao! Per prenotare scrivici qui il giorno che preferisci oppure su WhatsApp al [numero]."], ["Grazie", "Grazie di cuore! Ci fa davvero piacere."]];
++const due = (n) => String(n).padStart(2, "0"), gg = (t) => { const d = new Date(t); return `${d.getFullYear()}-${due(d.getMonth() + 1)}-${due(d.getDate())}`; }, ore = (t) => new Date(t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }), locale = (t) => `${gg(t)}T${due(new Date(t).getHours())}:${due(new Date(t).getMinutes())}`;
++const diff = (a, b) => Math.round((Date.parse(a + "T12:00Z") - Date.parse(b + "T12:00Z")) / 864e5), nf = (n) => Number(n).toLocaleString("it-IT", { useGrouping: "always" }), maiusc = (s) => s[0].toUpperCase() + s.slice(1);
++const quando = (g) => { const m = diff(g, gg(Date.now())), l = new Date(g + "T12:00").toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }); return m === 0 ? "Oggi, " + l : m === 1 ? "Domani, " + l : m === -1 ? "Ieri, " + l : maiusc(l); };
++const link = (u) => (/^https:\/\//i.test(u || "") ? e(u) : ""), tutto = (d) => [d.testo, d.tag].filter(Boolean).join("\n\n");
++const I = { x: '<path d="M6 6l12 12M18 6L6 18"/>', piu: '<path d="M12 5v14M5 12h14"/>', sx: '<path d="M15 5l-7 7 7 7"/>', dx: '<path d="M9 5l7 7-7 7"/>', pen: '<path d="M4 20l4.500-1L20 7.500 16.500 4 5 15.500z"/>', copia: '<path d="M9 9h11v11H9z"/><path d="M5 15H4V4h11v1"/>', via: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>', foto: '<rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.500"/><path d="M8 6l1.500-2h5L16 6"/>' }, ic = (n) => G(I[n], "currentColor", 2.6);
++
++let C = null, vivo = null, righe = new Map(), seq = 0, chiave = "", io = { scrive: true }, sez = "cal", marchio = "", mese = gg(Date.now()).slice(0, 7), scelto = "", vecchi = false, nuovoTs = 0, giro = false, senza = false, bozza = null, apri = "", codice = null;
++const L = { leggi: (k, d) => { try { return JSON.parse(localStorage.getItem(`social.${C.chi()}.${k}`)) ?? d; } catch { return d; } }, metti: (k, v) => { try { v === null ? localStorage.removeItem(`social.${C.chi()}.${k}`) : localStorage.setItem(`social.${C.chi()}.${k}`, JSON.stringify(v)); } catch {} } };
++const di = (t) => [...righe.values()].filter((r) => r.tipo === t), M = (id) => righe.get(id)?.dati, marchi = () => di("marchio").sort((a, b) => a.dati.nome.localeCompare(b.dati.nome, "it")), avviso = (t, male) => (vivo?.f?.open ? vivo.detto(t, male) : C.avviso(t, male));
++async function api(metodo, via, corpo) {
++  let r; try { r = await C.chiedi(metodo, via, corpo); } catch { throw Object.assign(Error("Sei senza connessione: riprova tra poco."), { rete: true }); }
++  const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(Error(j.errore || j.error || "Non ha funzionato: riprova."), { stato: r.status }); return j;
++}
++const carica = () => { const k = C.chi(); if (!k || k === chiave) return; chiave = k; const v = L.leggi("dati", null); righe = new Map((v?.r || []).map((x) => [x.id, x])); seq = v?.s || 0; io = v?.io || { scrive: true }; bozza = L.leggi("bozza", null); marchio = L.leggi("marchio", ""); sez = L.leggi("sez", "cal"); };
++const custodisci = () => L.metti("dati", { s: seq, io, r: [...righe.values()].sort((a, b) => b.agg - a.agg).slice(0, 700) });
++async function leggi() {
++  if (giro || !C?.chi()) return; giro = true; carica();
++  try { const j = await api("GET", seq ? "?da=" + seq : ""), prima = JSON.stringify(io); if (j.tutto) righe.clear(); for (const r of j.righe) r.del ? righe.delete(r.id) : righe.set(r.id, r); const n = j.righe.length || j.tutto; seq = j.seq; io = { ai: j.ai, scrive: j.scrive, sede: j.sede, puoCollegare: j.puoCollegare, collegate: j.collegate, ultimo: j.ultimo, errore: j.errore }; const s = senza; senza = false; nuovoTs = Date.now(); if (n || s || prima !== JSON.stringify(io)) { custodisci(); vivo?.disegna(); } }
++  catch (x) { if (!senza && x.rete) { senza = true; vivo?.disegna(); } }
++  giro = false; if (apri && righe.has(apri) && vivo) { const a = apri; apri = ""; vivo.post(a); }
++}
++setInterval(() => { if (vivo && !document.hidden && navigator.onLine !== false) leggi(); }, 10000); addEventListener("online", () => vivo && leggi()); document.addEventListener("visibilitychange", () => !document.hidden && vivo && leggi());
++async function salva(tipo, dati, id) { const j = await api("POST", "/salva", { tipo, dati, ...(id ? { id } : {}) }); righe.set(j.riga.id, j.riga); custodisci(); return j.riga; }
++/* le foto restano sul telefono dopo la prima volta */
++const URLF = new Map(); async function blob(id) { const k = "/social-foto/" + id, c = window.caches ? await caches.open("social-foto").catch(() => null) : null, v = c && (await c.match(k)); if (v) return v.blob(); const r = await C.chiedi("GET", "/foto/" + id); if (!r.ok) throw Error("Foto non trovata"); const b = await r.blob(); c?.put(k, new Response(b, { headers: { "Content-Type": "image/jpeg" } })).catch(() => {}); return b; }
++const riempi = (dove) => dove.querySelectorAll("img[data-f]").forEach(async (i) => { const id = i.dataset.f; i.removeAttribute("data-f"); try { if (!URLF.has(id)) URLF.set(id, URL.createObjectURL(await blob(id))); i.src = URLF.get(id); } catch { i.replaceWith("📷"); } });
++async function piccola(f) {
++  let b; try { b = await createImageBitmap(f, { imageOrientation: "from-image" }); } catch { b = new Image(); b.src = URL.createObjectURL(f); try { await b.decode(); } catch { throw Error("Questa immagine non si legge: provane un’altra"); } }
++  const w = b.width || b.naturalWidth, h = b.height || b.naturalHeight, k = Math.min(1, 1600 / Math.max(w, h)), c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height);
++  for (const q of [0.86, 0.74, 0.6, 0.45]) { const o = await new Promise((r) => c.toBlob(r, "image/jpeg", q)); if (o.size < 1.3e6) return o; } throw Error("Foto troppo pesante");
++}
++async function copia(t, detto) { try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); } if (detto) avviso(detto); }
++
++const CSS = `:host{display:block;color:var(--so-testo);font:500 16px/1.42 var(--so-font,system-ui);-webkit-text-size-adjust:100%}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;border:0;background:none;padding:0;text-align:inherit}h2,h3,p{margin:0}svg{display:block;width:1.35em;height:1.35em}a{color:inherit}
++.schede{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 18px}.schede button{min-height:48px;padding:6px 4px;text-align:center;border:3px solid var(--so-bordo);border-radius:14px;background:var(--so-carta2);font-weight:700;font-size:15px;box-shadow:3px 4px 0 var(--so-bordo)}.schede button[aria-selected=true]{background:var(--so-accento);color:var(--so-su)}
++.carta{background:var(--so-carta);border:3px solid var(--so-bordo);border-radius:20px;box-shadow:var(--so-ombra,4px 6px 0 var(--so-bordo));padding:16px;margin:0 0 20px}.carta>h3,h3{font:var(--so-titolo-peso,700) 19px/1.2 var(--so-titolo,inherit);letter-spacing:.01em}.carta>h3+*{margin-top:12px}.t{color:var(--so-tenue);font-size:15px}
++.b{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 16px;border:3px solid var(--so-bordo);border-radius:15px;background:var(--so-accento);color:var(--so-su);font-weight:800;text-align:center;text-decoration:none;box-shadow:3px 4px 0 var(--so-bordo);width:100%}.b:active,.chip:active,.schede button:active{transform:translate(2px,3px);box-shadow:none}.b[disabled]{opacity:.55}.b.d{background:var(--so-secondo,#fff);color:var(--so-su-secondo,#0b1020)}.b.r{background:#FF9DAE;color:#2a0510}.b.p{min-height:44px;padding:7px 13px;width:auto;font-size:15px;border-radius:13px}.fila{display:flex;flex-wrap:wrap;gap:11px;margin-top:14px}.fila>.b{flex:1 1 130px}
++.chips{display:flex;gap:9px;flex-wrap:wrap}.chips.scorri{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 16px;padding:2px 4px 7px 2px}.chips.scorri::-webkit-scrollbar{display:none}.chip{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:5px 14px;border:3px solid var(--so-bordo);border-radius:99px;background:var(--so-chip,#fff);color:var(--so-su-chip,#0b1020);font-weight:700;font-size:15px;white-space:nowrap;box-shadow:2px 3px 0 var(--so-bordo)}.chip[aria-pressed=true]{background:var(--so-accento);color:var(--so-su)}.chip i{width:12px;height:12px;border-radius:50%;border:2px solid #0b1020;background:var(--c)}
++.rete{flex:none;display:inline-grid;place-items:center;width:27px;height:27px;border-radius:9px;border:2px solid #0b1020;background:var(--c)}.rete svg{width:17px;height:17px}.chip .rete{margin-left:-7px}.rete.g{width:44px;height:44px;border-radius:14px;border-width:3px}.rete.g svg{width:26px;height:26px}
++.mese{display:flex;align-items:center;gap:10px;margin-bottom:12px}.mese h3{flex:1;text-align:center}.tondo{flex:none;width:44px;height:44px;border:3px solid var(--so-bordo);border-radius:14px;background:var(--so-chip,#fff);color:var(--so-su-chip,#0b1020);display:grid;place-items:center;box-shadow:2px 3px 0 var(--so-bordo)}.griglia{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.griglia span{text-align:center;font-size:13px;font-weight:700;color:var(--so-tenue)}.griglia button{min-width:0;min-height:46px;border-radius:12px;border:2px solid transparent;text-align:center;font-weight:700;padding:3px 0 4px;background:var(--so-carta2)}.griglia button.fuori{opacity:.42}.griglia button.oggi{border-color:var(--so-accento)}.griglia button[aria-pressed=true]{background:var(--so-accento);color:var(--so-su)}.punti{display:flex;justify-content:center;gap:3px;height:9px;margin-top:2px}.punti i{width:9px;height:9px;border-radius:50%;background:var(--c);border:1.500px solid #0b1020}
++.post{display:flex;gap:13px;align-items:center;width:100%;padding:12px 0;border-top:2px solid var(--so-riga)}.post:first-of-type{border-top:0}.mini{flex:none;width:58px;height:58px;border-radius:14px;border:3px solid var(--so-bordo);background:var(--c,#FFD21F);display:grid;place-items:center;font-size:27px;overflow:hidden}.mini img{width:100%;height:100%;object-fit:cover;display:block}.mini.pic{width:46px;height:46px;font-size:23px}.corpo{flex:1;min-width:0}.corpo b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.sotto{display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px;margin-top:5px;color:var(--so-tenue);font-size:14px}.sotto .rete{width:23px;height:23px;border-radius:7px}.sotto .rete svg{width:14px;height:14px}.rete.si{opacity:.4}.giorno{margin:18px 0 2px;font-weight:800;color:var(--so-forte,var(--so-accento))}.targa{display:inline-block;padding:2px 9px;border-radius:9px;border:2px solid #0b1020;background:#FFD83D;color:#0b1020;font-weight:800;font-size:13px}.targa.r{background:#FF9DAE}.targa.v{background:#8DF5BE}.targa.w{background:#fff}
++.prof{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:2px solid var(--so-riga)}.prof .corpo a{text-decoration:none;font-weight:700;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.num{text-align:right;font-weight:800;font-size:18px;white-space:nowrap}.num small{display:block;font-weight:700;font-size:13px;color:var(--so-tenue)}.num small.su{color:var(--so-verde,#8DF5BE)}.tacche{display:flex;gap:6px;margin-top:8px}.tacche i{flex:1;max-width:44px;height:13px;border-radius:7px;border:2px solid var(--so-bordo);background:var(--so-carta2)}.tacche i.si{background:#35D07F}.testa{display:flex;align-items:center;gap:13px}.testa h3{flex:1;min-width:0;overflow-wrap:anywhere}
++label.campo,.campo{display:block;margin:0 0 16px;font-weight:700}.campo>span{display:flex;justify-content:space-between;gap:10px;margin-bottom:7px}.campo small{font-weight:600;color:var(--so-tenue)}.campo small.no{color:var(--so-rosso,#FFB3C0)}input:not([type=file]),textarea,select{width:100%;min-height:50px;padding:11px 14px;border:3px solid var(--so-bordo);border-radius:14px;background:var(--so-foglio,#fff);color:var(--so-su-foglio,#0b1020);font-size:17px;font-weight:500;outline:0;box-shadow:0 0 0 2px var(--so-filo,transparent);appearance:none;-webkit-appearance:none}textarea{display:block;min-height:150px;resize:vertical;line-height:1.45}input:focus,textarea:focus{box-shadow:0 0 0 3px var(--so-accento)}::placeholder{color:#68708a;opacity:1}
++dialog{border:0;padding:0;margin:0 auto;width:100%;max-width:640px;height:100dvh;max-height:none;background:var(--so-fondo);color:var(--so-testo);overflow:hidden}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#04061acc}.int{display:contents}.avv{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);padding:14px 16px;border:3px solid var(--so-bordo);border-radius:15px;background:var(--so-foglio,#fff);color:var(--so-su-foglio,#0b1020);font-weight:700;text-align:center;box-shadow:3px 5px 0 var(--so-bordo);opacity:0;pointer-events:none;transform:translateY(12px);transition:.18s}.avv.si{opacity:1;transform:none}.avv.male{background:#FF9DAE;color:#2a0510}dialog header{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;border-bottom:3px solid var(--so-bordo);background:var(--so-carta)}dialog header h2{flex:1;font:var(--so-titolo-peso,700) 23px/1.15 var(--so-titolo,inherit);outline:0;min-width:0}dialog main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 26px)}
++.foto{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}.foto>*{position:relative;aspect-ratio:1;border:3px solid var(--so-bordo);border-radius:14px;overflow:hidden;background:var(--so-carta2);display:grid;place-items:center;text-align:center;font-size:14px;font-weight:700}.foto img{width:100%;height:100%;object-fit:cover}.foto button.via{position:absolute;right:3px;top:3px;width:34px;height:34px;border-radius:10px;background:#fff;color:#0b1020;border:2px solid #0b1020;display:grid;place-items:center}.foto input{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-height:0;cursor:pointer}
++.idea{display:block;width:100%;white-space:pre-wrap;background:var(--so-carta2);border:3px solid var(--so-bordo);border-radius:14px;padding:12px;margin-top:10px;font-size:15px;overflow-wrap:anywhere}.anteprima{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--so-foglio,#fff);color:var(--so-su-foglio,#0b1020);border:3px solid var(--so-bordo);border-radius:14px;padding:13px;margin:12px 0}.codice{font:800 34px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;text-align:center;background:var(--so-foglio,#fff);color:var(--so-su-foglio,#0b1020);border:3px solid var(--so-bordo);border-radius:14px;padding:18px 6px;margin:14px 0}.passo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:2px solid var(--so-riga)}.passo b{flex:1;min-width:92px}.via-tutto{margin-top:26px;color:var(--so-rosso,#FFB3C0);font-weight:700;min-height:44px;width:100%;text-align:center;text-decoration:underline;text-underline-offset:4px}
++@media (max-width:360px){.riga .b{padding-inline:11px;margin-left:-3px}}@media (min-width:520px){.fila.due>.b{flex:1 1 0}}@media (prefers-reduced-motion:reduce){*{transition:none!important}}`;
++const rete = (r, cl = "") => `<span class="rete ${cl}" style="--c:${R[r][1]}" title="${R[r][0]}">${R[r][2]}</span>`;
++const faccia = (d, m, cl = "") => `<span class="mini ${cl}" style="--c:${m?.colore || "#FFD21F"}">${d?.foto?.[0] ? `<img data-f="${d.foto[0]}" alt="">` : e(m?.emoji || "📣")}</span>`;
++const titolo = (d) => e((d.testo || d.nota || "Solo foto").split("\n").find((x) => x.trim()) || "Post"), uscito = (d) => Math.max(0, ...Object.values(d.fatti || {}).map(Number)) || d.quando;
++const suoi = (r) => !marchio || r.dati.marchio === marchio;
++
++class Social extends HTMLElement {
++  connectedCallback() {
++    if (!this.shadowRoot) { const s = this.attachShadow({ mode: "open" }); s.innerHTML = `<style>${CSS}</style><div id="p"></div><dialog aria-labelledby="ti"><div class="int"></div><div class="avv" role="status"></div></dialog>`; this.p = s.querySelector("#p"); this.f = s.querySelector("dialog"); this.int = s.querySelector(".int"); s.addEventListener("click", (x) => this.tocco(x)); s.addEventListener("submit", (x) => { x.preventDefault(); this.manda(x.target); }); s.addEventListener("input", (x) => this.scrive(x)); s.addEventListener("change", (x) => x.target.matches("input[type=file]") && this.aggiungiFoto(x.target)); this.f.addEventListener("cancel", (x) => { x.preventDefault(); this.chiudi(); }); this.f.addEventListener("close", () => { this.removeAttribute("data-aperto"); this.modo = ""; }); }
++    vivo = this; if (C) { carica(); this.disegna(); leggi(); }
++  }
++  disconnectedCallback() { setTimeout(() => { if (!this.isConnected) { if (this.f.open) this.f.close(); if (vivo === this) vivo = null; } }, 0); }
++  foglio(t, html, modo = "") { this.modo = modo; this.int.innerHTML = `<header><h2 id="ti" tabindex="-1">${t}</h2><button type="button" class="tondo" data-a="chiudi" aria-label="Chiudi">${ic("x")}</button></header><main>${html}</main>`; if (!this.f.open) this.f.showModal(); this.setAttribute("data-aperto", ""); this.f.querySelector("h2").focus({ preventScroll: true }); riempi(this.f); }
++  detto(t, male) { const a = this.f.querySelector(".avv"); this.ult = { t, male, ts: Date.now() }; a.textContent = t; a.className = "avv si" + (male ? " male" : ""); clearTimeout(this.ta); this.ta = setTimeout(() => a.classList.remove("si"), Math.max(2600, t.length * 65)); }
++  chiudi(sicuro) { if (this.modo === "post" && !sicuro && this.b.toccato && (this.b.testo || this.b.foto.length || this.b.nota)) return this.domanda("Salvo la bozza?", "Hai scritto qualcosa che non è ancora salvato.", "Salva come bozza", "bozza", "Butta via", "butta"); if (sicuro && (this.modo === "post" || (this.modo === "domanda" && this.daPost))) this.dimentica(); this.f.close(); this.disegna(); if (Date.now() - (this.ult?.ts || 0) < 900) C.avviso(this.ult.t, this.ult.male); }
++  dimentica() { bozza = null; L.metti("bozza", null); }
++  domanda(t, x, si, a, no, b, rosso) { this.daPost = this.modo === "post"; this.foglio(t, `<p style="margin-bottom:18px">${x}</p><button type="button" class="b ${rosso ? "r" : ""}" data-a="${a}">${si}</button><button type="button" class="b d" style="margin-top:12px" data-a="${b}">${no}</button>`, "domanda"); }
++  riga(r, conGiorno) { const d = r.dati, m = M(d.marchio), tardi = d.quando && d.quando < Date.now() && ["pronto", "bozza"].includes(d.stato); return `<button type="button" class="post" data-a="post" data-id="${r.id}">${faccia(d, m)}<span class="corpo"><b>${titolo(d)}</b><span class="sotto">${tardi ? '<span class="targa r">da pubblicare</span>' : d.stato === "pronto" ? "" : `<span class="targa ${d.stato === "fatto" ? "v" : "w"}">${ST[d.stato][1].toLowerCase()}</span>`}${d.quando || d.stato === "fatto" ? `<span>${conGiorno ? e(quando(gg(uscito(d))).split(",")[0]) + " " : ""}${ore(d.stato === "fatto" ? uscito(d) : d.quando)}</span>` : ""}${m ? `<span>${e(m.nome)}</span>` : ""}${d.reti.map((x) => rete(x, d.stato !== "fatto" && d.fatti[x] ? "si" : "")).join("")}</span></span></button>`; }
++  disegna() {
++    if (!this.p || !C) return; const mm = marchi(); if (marchio && !M(marchio)) marchio = "";
++    const h = `<div class="schede" role="tablist">${[["cal", "Calendario"], ["profili", "Profili"], ["risposte", "Risposte"]].map(([k, t]) => `<button type="button" role="tab" aria-selected="${sez === k}" data-a="sez" data-k="${k}">${t}</button>`).join("")}</div>${senza ? '<p class="t" style="margin:-6px 0 14px">Sei senza rete: vedi i dati salvati sul telefono.</p>' : ""}${!mm.length ? this.inizio() : (mm.length > 1 ? `<div class="chips scorri"><button type="button" class="chip" aria-pressed="${!marchio}" data-a="filtro" data-id="">Tutti</button>${mm.map((m) => `<button type="button" class="chip" aria-pressed="${marchio === m.id}" data-a="filtro" data-id="${m.id}"><i style="--c:${m.dati.colore}"></i>${e(m.dati.nome)}</button>`).join("")}</div>` : "") + this[sez]()}${this.legame()}`;
++    if (this.h === h) return; const s = this.p.querySelector(".scorri")?.scrollLeft; this.h = h; this.p.innerHTML = h; const q = this.p.querySelector(".scorri"); if (q && s) q.scrollLeft = s; riempi(this.p);
++  }
++  inizio() { return `<div class="carta"><h3>Quali pagine gestisci?</h3><p class="t">Scegli i marchi: per ognuno avrai i profili, i post e i numeri. Poi puoi cambiarli.</p>${io.scrive ? `<div class="chips" style="margin:14px 0">${C.marchi.map((n, i) => `<button type="button" class="chip" aria-pressed="false" data-a="proponi" data-i="${i}">${n[1]} ${e(n[0])}</button>`).join("")}</div><button type="button" class="b" data-a="crea" disabled>Crea i marchi scelti</button><button type="button" class="b d" style="margin-top:12px" data-a="marchio">Scrivine un altro</button>` : ""}</div>`; }
++  cal() {
++    const ora = Date.now(), oggi = gg(ora), tutti = di("post").filter(suoi), aperti = tutti.filter((r) => r.dati.stato !== "fatto"), tardi = aperti.filter((r) => r.dati.quando && r.dati.quando <= ora).sort((a, b) => a.dati.quando - b.dati.quando), poi = aperti.filter((r) => r.dati.quando > ora).sort((a, b) => a.dati.quando - b.dati.quando), senzaD = aperti.filter((r) => !r.dati.quando).sort((a, b) => b.agg - a.agg), fatti = tutti.filter((r) => r.dati.stato === "fatto").sort((a, b) => uscito(b.dati) - uscito(a.dati));
++    const [y, mo] = mese.split("-").map(Number), primo = new Date(y, mo - 1, 1), via = (primo.getDay() + 6) % 7, n = Math.ceil((via + new Date(y, mo, 0).getDate()) / 7) * 7, per = {}; for (const r of tutti) { const t = r.dati.stato === "fatto" ? uscito(r.dati) : r.dati.quando; if (t) (per[gg(t)] ||= []).push(r); }
++    const celle = Array.from({ length: n }, (_, i) => { const t = new Date(y, mo - 1, 1 - via + i), g = gg(t), l = per[g] || []; return `<button type="button" class="${t.getMonth() !== mo - 1 ? "fuori " : ""}${g === oggi ? "oggi" : ""}" aria-pressed="${scelto === g}" aria-label="${quando(g)}${l.length ? `, ${l.length} post` : ""}" data-a="giorno" data-g="${g}">${t.getDate()}<span class="punti">${l.slice(0, 3).map((r) => `<i style="--c:${M(r.dati.marchio)?.colore || "#FFD21F"}"></i>`).join("")}</span></button>`; }).join("");
++    const elenco = (l) => { let g = ""; return l.map((r) => { const k = gg(r.dati.quando), t = k !== g ? `<p class="giorno">${e(quando(k))}</p>` : ""; g = k; return t + this.riga(r); }).join(""); }, del = scelto ? per[scelto] || [] : [];
++    return `${io.scrive ? `<button type="button" class="b" style="margin-bottom:20px" data-a="nuovo">${ic("piu")}Nuovo post</button>` : ""}${bozza ? `<div class="carta"><h3>Hai un post non finito</h3><p class="t">${titolo(bozza)}</p><div class="fila"><button type="button" class="b p" data-a="riprendi">Riprendi</button><button type="button" class="b p d" data-a="lascia">Buttalo via</button></div></div>` : ""}
++    ${tardi.length ? `<div class="carta"><h3>È ora di pubblicare</h3><div>${tardi.map((r) => this.riga(r, 1)).join("")}</div></div>` : ""}
++    <div class="carta"><div class="mese"><button type="button" class="tondo" data-a="mese" data-k="-1" aria-label="Mese prima">${ic("sx")}</button><h3>${maiusc(primo.toLocaleDateString("it-IT", { month: "long", year: "numeric" }))}</h3><button type="button" class="tondo" data-a="mese" data-k="1" aria-label="Mese dopo">${ic("dx")}</button></div><div class="griglia">${["L", "M", "M", "G", "V", "S", "D"].map((x) => `<span>${x}</span>`).join("")}${celle}</div>
++    ${scelto ? `<p class="giorno">${e(quando(scelto))}</p>${del.length ? del.sort((a, b) => a.dati.quando - b.dati.quando).map((r) => this.riga(r)).join("") : '<p class="t">Nessun post in questo giorno.</p>'}${io.scrive && scelto >= oggi ? `<div class="fila"><button type="button" class="b d" data-a="nuovo" data-g="${scelto}">Nuovo post per questo giorno</button></div>` : ""}` : ""}</div>
++    ${poi.length ? `<div class="carta"><h3>In arrivo</h3><div>${elenco(poi.slice(0, 30))}</div></div>` : ""}${senzaD.length ? `<div class="carta"><h3>Idee e bozze</h3><div>${senzaD.slice(0, 40).map((r) => this.riga(r)).join("")}</div></div>` : ""}
++    ${fatti.length ? `<div class="carta"><h3>Pubblicati</h3><div>${fatti.slice(0, vecchi ? 100 : 5).map((r) => this.riga(r, 1)).join("")}</div>${fatti.length > 5 && !vecchi ? `<div class="fila"><button type="button" class="b d" data-a="vecchi">Vedi gli altri ${fatti.length - 5}</button></div>` : ""}</div>` : ""}${tutti.length ? "" : '<p class="t" style="text-align:center;margin:0 10px 22px">Ancora nessun post. Comincia da un’idea: basta una riga.</p>'}`;
++  }
++  profili() {
++    const ora = Date.now(), lun = new Date(); lun.setHours(0, 0, 0, 0); lun.setDate(lun.getDate() - ((lun.getDay() + 6) % 7)); const post = di("post").filter((r) => r.dati.stato === "fatto"), prof = di("profilo");
++    return `${prof.length && io.scrive ? '<button type="button" class="b" style="margin-bottom:20px" data-a="numeri">Aggiorna i numeri</button>' : ""}${marchi().filter((m) => !marchio || m.id === marchio).map((m) => {
++      const d = m.dati, miei = post.filter((r) => r.dati.marchio === m.id).map((r) => uscito(r.dati)), sett = miei.filter((t) => t >= +lun).length, u = Math.max(0, ...miei), pp = prof.filter((r) => r.dati.marchio === m.id), gio = u ? diff(gg(ora), gg(u)) : -1;
++      return `<div class="carta"><div class="testa"><span class="mini pic" style="--c:${d.colore}">${e(d.emoji || "📣")}</span><h3>${e(d.nome)}</h3>${io.scrive ? `<button type="button" class="tondo" data-a="marchio" data-id="${m.id}" aria-label="Modifica ${e(d.nome)}">${ic("pen")}</button>` : ""}</div>
++      ${d.ritmo ? `<p style="margin-top:12px">${sett >= d.ritmo ? `Obiettivo raggiunto: ${sett} post questa settimana` : `${sett} post su ${d.ritmo} questa settimana`}</p><div class="tacche">${Array.from({ length: Math.min(d.ritmo, 14) }, (_, i) => `<i class="${i < sett ? "si" : ""}"></i>`).join("")}</div>` : ""}<p class="t" style="margin:10px 0 6px">${u ? `Ultimo post ${gio === 0 ? "oggi" : gio === 1 ? "ieri" : gio + " giorni fa"}` : "Ancora nessun post pubblicato da qui"}</p>
++      ${pp.map((r) => { const x = r.dati, v = x.numeri.at(-1), p = v && [...x.numeri].reverse().find((k) => diff(v[0], k[0]) >= 6) || (v && x.numeri.length > 1 && x.numeri[0]), s = p && p !== v ? v[1] - p[1] : null; return `<div class="prof">${rete(x.rete, "g")}<span class="corpo">${link(x.link) ? `<a href="${link(x.link)}" target="_blank" rel="noopener noreferrer">${e(x.nome)}</a>` : `<b>${e(x.nome)}</b>`}<span class="t">${R[x.rete][0]}</span></span>${v ? `<span class="num">${nf(v[1])}<small class="${s > 0 ? "su" : ""}">${s === null ? "chi segue" : `${s > 0 ? "+" : ""}${nf(s)} in ${diff(v[0], p[0])} giorni`}</small></span>` : ""}${io.scrive ? `<button type="button" class="tondo" data-a="profilo" data-id="${r.id}" aria-label="Modifica ${e(x.nome)}">${ic("pen")}</button>` : ""}</div>`; }).join("")}${io.scrive ? `<div class="fila"><button type="button" class="b d" data-a="profilo" data-m="${m.id}">${ic("piu")}Aggiungi un profilo</button></div>` : ""}</div>`; }).join("")}${io.scrive ? `<button type="button" class="b d" style="margin-bottom:20px" data-a="marchio">${ic("piu")}Nuovo marchio</button>` : ""}`;
++  }
++  risposte() {
++    const l = di("risposta").filter((r) => !marchio || !r.dati.marchio || r.dati.marchio === marchio).sort((a, b) => a.dati.titolo.localeCompare(b.dati.titolo, "it")), usate = [...new Set(di("profilo").map((r) => r.dati.rete))], cas = usate.length ? usate : ["instagram", "facebook", "tiktok"];
++    return `<div class="carta"><h3>Messaggi e commenti</h3><p class="t">Apri la casella, tocca la risposta giusta qui sotto e incollala.</p><div class="chips" style="margin-top:14px">${cas.map((r) => `<a class="chip" style="text-decoration:none" href="${R[r][6]}" target="_blank" rel="noopener noreferrer">${rete(r)}${R[r][0]}</a>`).join("")}</div></div>
++    <div class="carta"><h3>Risposte pronte</h3><div>${l.map((r) => `<div class="prof"><span class="corpo"><b>${e(r.dati.titolo)}</b><span class="t" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${e(r.dati.testo)}</span></span><button type="button" class="tondo" data-a="copiar" data-id="${r.id}" aria-label="Copia ${e(r.dati.titolo)}">${ic("copia")}</button>${io.scrive ? `<button type="button" class="tondo" data-a="risposta" data-id="${r.id}" aria-label="Modifica ${e(r.dati.titolo)}">${ic("pen")}</button>` : ""}</div>`).join("") || '<p class="t">Scrivi una volta le risposte che dai sempre: orari, prezzi, prenotazioni.</p>'}</div>${io.scrive ? `<div class="fila"><button type="button" class="b" data-a="risposta">${ic("piu")}Nuova risposta</button></div>${l.length < 4 ? `<p class="t" style="margin:16px 0 9px">Oppure parti da un esempio:</p><div class="chips">${ESEMPI.map((x, i) => `<button type="button" class="chip" data-a="risposta" data-i="${i}">${x[0]}</button>`).join("")}</div>` : ""}` : ""}</div>`;
++  }
++  legame() {
++    if (!io.puoCollegare) return ""; const altra = io.sede ? "Stelvio" : "Dama Group"; if (io.collegate) return `<div class="carta"><h3>Collegata con ${altra}</h3><p class="t">${io.errore ? e(io.errore) : "Il calendario è lo stesso nelle due app: quello che cambi qui arriva di là entro un minuto."}</p><button type="button" class="via-tutto" style="margin-top:6px" data-a="scollega">Scollega</button></div>`;
++    if (io.sede) return `<div class="carta"><h3>Lo stesso calendario su Stelvio</h3>${codice && codice.fino > Date.now() ? `<p>Apri Stelvio, vai in Social e scrivi questo codice in fondo alla pagina. Vale 15 minuti.</p><div class="codice">${e(codice.codice)}</div>` : '<p class="t">Crea un codice qui e scrivilo in Stelvio: post, profili e foto saranno gli stessi nelle due app.</p>'}<div class="fila"><button type="button" class="b d" data-a="codice">${codice ? "Crea un altro codice" : "Crea il codice"}</button></div></div>`;
++    return `<form class="carta" data-f="collega"><h3>Lo stesso calendario su Dama Group</h3><p class="t">In Dama Group apri Social, crea il codice in fondo alla pagina e scrivilo qui.</p><label class="campo" style="margin-top:14px"><span>Codice</span><input name="codice" maxlength="12" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ABCD 2345" required></label><button class="b d">Collega le due app</button></form>`;
++  }
++  /* ---- scrivere un post ---- */
++  post(id, base) {
++    const r = id && righe.get(id), v = base || r?.dati; if (id && !r) return; if (r && (!io.scrive || (r.dati.stato === "pronto" && r.dati.quando <= Date.now() && !base))) return this.pubblica(id);
++    this.b = { id: id || base?.id || "", marchio: marchio || (marchi().length === 1 ? marchi()[0].id : ""), testo: "", tag: "", reti: [], quando: 0, stato: "idea", foto: [], nota: "", fatti: {}, visto: 0, piace: 0, ...(v ? structuredClone(v) : {}), toccato: !!base?.toccato }; const b = this.b; delete b.del;
++    if (!v) { const m = M(b.marchio), p = di("profilo").filter((x) => x.dati.marchio === b.marchio).map((x) => x.dati.rete); b.reti = [...new Set(p)].slice(0, 4); b.tag = m?.tag || ""; }
++    this.foglio(b.id ? "Modifica il post" : "Nuovo post", `<form data-f="post"><div class="campo"><span>Marchio</span><div class="chips">${marchi().map((m) => `<button type="button" class="chip" aria-pressed="${b.marchio === m.id}" data-a="b-marchio" data-id="${m.id}"><i style="--c:${m.dati.colore}"></i>${e(m.dati.nome)}</button>`).join("")}</div></div>
++    <div class="campo"><span>Dove esce</span><div class="chips">${Object.keys(R).map((k) => `<button type="button" class="chip" aria-pressed="${b.reti.includes(k)}" data-a="b-rete" data-k="${k}">${rete(k)}${R[k][0]}</button>`).join("")}</div></div>
++    <div class="campo"><span>Un aiuto per iniziare</span><div class="chips">${io.ai ? '<button type="button" class="chip" data-a="idee">✨ Idee di Stelvio</button>' : ""}${MODELLI.map((m, i) => `<button type="button" class="chip" data-a="modello" data-i="${i}">${m[0]}</button>`).join("")}</div><div id="idee"></div></div>
++    <label class="campo"><span>Testo <small id="conta"></small></span><textarea class="cresce" name="testo" maxlength="5000" placeholder="La prima riga è quella che ferma chi scorre">${e(b.testo)}</textarea></label>
++    <label class="campo"><span>Hashtag <small id="contatag"></small></span><input name="tag" maxlength="600" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="#mare #gamberorosso" value="${e(b.tag)}"></label>
++    <div class="campo"><span>Foto <small>il video lo scegli quando pubblichi</small></span><div class="foto" id="foto"></div></div>
++    <label class="campo"><span>Giorno e ora</span><input type="datetime-local" name="quando" value="${b.quando ? locale(b.quando) : ""}"></label>
++    <div class="campo"><span>A che punto è</span><div class="chips">${Object.entries(ST).map(([k, x]) => `<button type="button" class="chip" aria-pressed="${b.stato === k}" data-a="b-stato" data-k="${k}">${x[0]} ${x[1]}</button>`).join("")}</div></div>
++    ${b.stato === "fatto" ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label class="campo"><span>Visualizzazioni</span><input name="visto" type="number" inputmode="numeric" min="0" value="${b.visto || ""}"></label><label class="campo"><span>Mi piace</span><input name="piace" type="number" inputmode="numeric" min="0" value="${b.piace || ""}"></label></div>` : ""}
++    <label class="campo"><span>Nota per te</span><input name="nota" maxlength="400" placeholder="Es. usa il video dell’asta" value="${e(b.nota)}"></label>
++    <button class="b">Salva</button>${b.id ? `<button type="button" class="b d" style="margin-top:12px" data-a="ora">Pubblica adesso</button><button type="button" class="via-tutto" data-a="via" data-id="${b.id}">Elimina il post</button>` : ""}</form>`, "post"); this.fotoB(); this.conta();
++  }
++  fotoB() { const q = this.f.querySelector("#foto"); if (!q) return; q.innerHTML = this.b.foto.map((f, i) => `<div><img data-f="${f}" alt="Foto ${i + 1}"><button type="button" class="via" data-a="b-foto" data-i="${i}" aria-label="Togli la foto ${i + 1}">${ic("x")}</button></div>`).join("") + (this.b.foto.length < 10 ? `<label>${this.attesa ? "Arriva…" : `<span style="display:grid;justify-items:center;gap:4px">${ic("foto")}Aggiungi</span>`}<input type="file" accept="image/jpeg,image/png,image/webp" multiple aria-label="Aggiungi foto"></label>` : ""); riempi(q); }
++  alta() { const t = this.f.querySelector(".cresce"); if (t) { t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight + 8, 620) + "px"; } }
++  conta() { this.alta(); const b = this.b, q = this.f.querySelector("#conta"); if (!q) return; const lim = Math.min(...(b.reti.length ? b.reti : ["instagram"]).map((r) => R[r][3])), n = tutto(b).length, t = (b.tag + " " + b.testo).match(/#[\p{L}\p{N}_]+/gu)?.length || 0, m = Math.min(...(b.reti.length ? b.reti : ["instagram"]).map((r) => R[r][4] || 99)), ql = b.reti.find((r) => R[r][3] === lim), qt = b.reti.find((r) => R[r][4] === m); q.textContent = `${nf(n)} di ${nf(lim)}${ql ? " · " + R[ql][0] : ""}`; q.className = n > lim ? "no" : ""; const h = this.f.querySelector("#contatag"); h.textContent = t ? `${t}${m < 99 ? ` · ${qt ? R[qt][0] + " ne vuole" : "meglio"} al massimo ${m}` : ""}` : ""; h.className = t > m ? "no" : ""; }
++  segna() { if (this.modo !== "post") return; this.b.toccato = true; bozza = this.b; L.metti("bozza", bozza); }
++  scrive(x) { const n = x.target.name; if (this.modo !== "post" || !n || !(n in this.b)) return; this.b[n] = n === "quando" ? (x.target.value ? new Date(x.target.value).getTime() || 0 : 0) : ["visto", "piace"].includes(n) ? Number(x.target.value) || 0 : x.target.value; if (n === "quando" && this.b.quando && ["idea", "bozza"].includes(this.b.stato)) this.stato(this.b.quando > Date.now() ? "pronto" : this.b.stato); this.segna(); this.conta(); }
++  stato(k) { this.b.stato = k; this.f.querySelectorAll('[data-a="b-stato"]').forEach((c) => c.setAttribute("aria-pressed", c.dataset.k === k)); }
++  async aggiungiFoto(i) { const l = [...i.files].slice(0, 10 - this.b.foto.length), b = this.b; if (!l.length) return; this.attesa = true; this.fotoB(); try { for (const f of l) { const p = await piccola(f), { id } = await api("POST", "/foto", p); URLF.set(id, URL.createObjectURL(p)); if (!b.foto.includes(id)) b.foto.push(id); } this.segna(); } catch (x) { avviso(x.message, true); } this.attesa = false; if (this.modo === "post") this.fotoB(); }
++  async registra(stato) { const b = { ...this.b, ...(stato ? { stato } : {}) }, id = b.id; for (const k of ["id", "toccato"]) delete b[k]; const r = await salva("post", b, id); this.dimentica(); this.b.toccato = false; return r; }
++  /* ---- pubblicare ---- */
++  async pubblica(id) {
++    const r = righe.get(id); if (!r) return; const d = r.dati, m = M(d.marchio), t = tutto(d), reti = d.reti.length ? d.reti : ["instagram"]; this.file = [];
++    this.foglio(d.stato === "fatto" ? "Post pubblicato" : "Pubblica", `<div class="testa">${faccia(d, m, "pic")}<h3>${m ? e(m.nome) : "Post"}${d.quando ? `<span class="t" style="display:block;font:500 15px/1.4 var(--so-font)">${e(quando(gg(d.quando)))}, ${ore(d.quando)}</span>` : ""}</h3></div>${d.foto.length ? `<div class="foto" style="margin-top:14px">${d.foto.map((f) => `<div><img data-f="${f}" alt=""></div>`).join("")}</div>` : ""}<div class="anteprima">${e(t || "Senza testo")}</div>${d.nota ? `<p class="t" style="margin-bottom:12px">Nota: ${e(d.nota)}</p>` : ""}
++    <button type="button" class="b d" data-a="copiat" data-id="${id}">${ic("copia")}Copia il testo</button>
++    ${io.scrive ? `<h3 style="margin:24px 0 4px">Dove esce</h3><p class="t" style="margin-bottom:8px">Tocca «Pubblica»: copio il testo e apro ${d.foto.length ? "la condivisione con le foto. Scegli l’app e incolla." : "l’app. Lì incolla il testo e scegli il video."}</p>${reti.map((k) => `<div class="passo">${rete(k, "g")}<b>${R[k][0]}</b>${d.fatti[k] ? `<span class="targa v">pubblicato</span>` : `<button type="button" class="b p" data-a="vai" data-id="${id}" data-k="${k}">Pubblica</button><button type="button" class="b p d" data-a="fatto" data-id="${id}" data-k="${k}">Fatto</button>`}</div>`).join("")}<div class="fila"><button type="button" class="b d" data-a="modifica" data-id="${id}">Modifica</button>${d.stato !== "fatto" ? `<button type="button" class="b d" data-a="dopo" data-id="${id}">Rimanda a domani</button>` : ""}</div>` : ""}`, "pubblica");
++    try { this.file = await Promise.all(d.foto.map(async (f, i) => new File([await blob(f)], `post-${i + 1}.jpg`, { type: "image/jpeg" }))); } catch {}
++  }
++  vai(id, k) {
++    const d = righe.get(id).dati, t = tutto(d), l = this.file || []; copia(t, t ? "Testo copiato: incollalo nel post" : ""); if (l.length && navigator.canShare?.({ files: l })) return navigator.share({ files: l }).catch(() => {});
++    const p = di("profilo").find((x) => x.dati.marchio === d.marchio && x.dati.rete === k)?.dati.link, q = encodeURIComponent(t), u = { whatsapp: "https://wa.me/?text=" + q, telegram: "https://t.me/share/url?url=&text=" + q, x: "https://x.com/intent/post?text=" + q, threads: "https://www.threads.com/intent/post?text=" + q }[k] || (["instagram", "facebook"].includes(k) && link(p) ? p : R[k][5]); window.open(u, "_blank", "noopener");
++  }
++  /* ---- marchi, profili, risposte, numeri ---- */
++  marchio(id) {
++    const r = righe.get(id), d = r?.dati || { nome: "", emoji: EMO[marchi().length % 8], colore: COL[marchi().length % 8], testo: "", ritmo: 3, tag: "" }; this.m = { id: r?.id || "", colore: d.colore, emoji: d.emoji };
++    this.foglio(r ? "Modifica il marchio" : "Nuovo marchio", `<form data-f="marchio"><label class="campo"><span>Nome</span><input name="nome" maxlength="40" required value="${e(d.nome)}"></label><div class="campo"><span>Simbolo</span><div class="chips">${[...new Set([d.emoji, ...EMO])].filter(Boolean).map((x) => `<button type="button" class="chip" style="font-size:22px;padding:3px 11px" aria-pressed="${x === d.emoji}" data-a="m-emoji" data-k="${e(x)}">${e(x)}</button>`).join("")}</div></div>
++    <div class="campo"><span>Colore</span><div class="chips">${COL.map((x) => `<button type="button" class="chip" aria-pressed="${x === d.colore}" data-a="m-colore" data-k="${x}" aria-label="Colore ${x}"><i style="--c:${x};width:26px;height:26px"></i></button>`).join("")}</div></div>
++    <label class="campo"><span>Post alla settimana <small>0 = nessun obiettivo</small></span><input name="ritmo" type="number" inputmode="numeric" min="0" max="21" value="${d.ritmo}"></label><label class="campo"><span>Che cosa fa</span><textarea name="testo" maxlength="600" style="min-height:104px" placeholder="Una riga su prodotti, clienti e modo di parlare: serve per le idee dei post">${e(d.testo)}</textarea></label><label class="campo"><span>Hashtag di sempre</span><input name="tag" maxlength="300" autocapitalize="none" autocorrect="off" spellcheck="false" value="${e(d.tag)}"></label><button class="b">Salva</button>${r ? `<button type="button" class="via-tutto" data-a="via" data-id="${r.id}">Elimina il marchio e i suoi profili</button>` : ""}</form>`, "marchio");
++  }
++  profilo(id, m) {
++    const r = righe.get(id), d = r?.dati || { marchio: m, rete: "instagram", nome: "", link: "", numeri: [] }; this.m = { id: r?.id || "", marchio: d.marchio, rete: d.rete, numeri: d.numeri }; const v = d.numeri.at(-1);
++    this.foglio(r ? "Modifica il profilo" : "Nuovo profilo", `<form data-f="profilo"><div class="campo"><span>Social</span><div class="chips">${Object.keys(R).map((k) => `<button type="button" class="chip" aria-pressed="${d.rete === k}" data-a="m-rete" data-k="${k}">${rete(k)}${R[k][0]}</button>`).join("")}</div></div><label class="campo"><span>Nome del profilo</span><input name="nome" maxlength="60" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@nomeprofilo" value="${e(d.nome)}"></label><label class="campo"><span>Link <small>se manca lo preparo io</small></span><input name="link" inputmode="url" maxlength="300" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://…" value="${e(d.link)}"></label><label class="campo"><span>Quanti lo seguono</span><input name="num" type="number" inputmode="numeric" min="0" value="${v ? v[1] : ""}"></label><button class="b">Salva</button>${r ? `<button type="button" class="via-tutto" data-a="via" data-id="${r.id}">Elimina il profilo</button>` : ""}</form>`, "profilo");
++  }
++  risposta(id, i) { const r = righe.get(id), d = r?.dati || { marchio, titolo: ESEMPI[i]?.[0] || "", testo: ESEMPI[i]?.[1] || "" }; this.m = { id: r?.id || "", marchio: d.marchio }; this.foglio(r ? "Modifica la risposta" : "Nuova risposta", `<form data-f="risposta"><label class="campo"><span>Titolo</span><input name="titolo" maxlength="60" required value="${e(d.titolo)}"></label><label class="campo"><span>Testo</span><textarea name="testo" maxlength="1500" required>${e(d.testo)}</textarea></label><div class="campo"><span>Vale per</span><div class="chips"><button type="button" class="chip" aria-pressed="${!d.marchio}" data-a="m-marchio" data-k="">Tutti</button>${marchi().map((m) => `<button type="button" class="chip" aria-pressed="${d.marchio === m.id}" data-a="m-marchio" data-k="${m.id}">${e(m.dati.nome)}</button>`).join("")}</div></div><button class="b">Salva</button>${r ? `<button type="button" class="via-tutto" data-a="via" data-id="${r.id}">Elimina la risposta</button>` : ""}</form>`, "risposta"); }
++  numeri() { const l = di("profilo").filter(suoi).sort((a, b) => (M(a.dati.marchio)?.nome || "").localeCompare(M(b.dati.marchio)?.nome || "", "it")); this.foglio("Aggiorna i numeri", `<form data-f="numeri"><p class="t" style="margin-bottom:14px">Apri il profilo, guarda quanti ti seguono e scrivilo qui. Una volta a settimana basta.</p>${l.map((r) => `<div class="prof">${link(r.dati.link) ? `<a href="${link(r.dati.link)}" target="_blank" rel="noopener noreferrer" aria-label="Apri ${e(r.dati.nome)}">${rete(r.dati.rete, "g")}</a>` : rete(r.dati.rete, "g")}<span class="corpo"><b>${e(r.dati.nome)}</b><span class="t">${e(M(r.dati.marchio)?.nome || R[r.dati.rete][0])}</span></span><input name="${r.id}" type="number" inputmode="numeric" min="0" style="width:112px;text-align:right" value="${r.dati.numeri.at(-1)?.[1] ?? ""}" aria-label="Quanti seguono ${e(r.dati.nome)}"></div>`).join("")}<div class="fila"><button class="b">Salva</button></div></form>`, "numeri"); }
++  /* ---- comandi ---- */
++  async fai(b, f, detto) { if (b?.disabled) return; if (b) b.disabled = true; try { const r = await f(); if (detto) avviso(detto); return r ?? true; } catch (x) { avviso(x.message, true); } finally { if (b) b.disabled = false; } }
++  async manda(f) {
++    const v = Object.fromEntries(new FormData(f)), b = f.querySelector("button:not([type])"), k = f.dataset.f; this.shadowRoot.activeElement?.blur?.();
++    if (k === "post") { if (this.attesa) return avviso("Aspetta: la foto sta arrivando"); if (await this.fai(b, () => this.registra(), "Salvato")) this.chiudi(true); }
++    else if (k === "collega") { if (await this.fai(b, async () => { io = { ...io, ...(await api("POST", "/collega", { codice: v.codice })) }; seq = 0; await leggi(); }, "Collegate: adesso il calendario è uno solo")) this.disegna(); }
++    else if (k === "numeri") { const oggi = gg(Date.now()); if (await this.fai(b, async () => { for (const [id, n] of Object.entries(v)) { const r = righe.get(id); if (n === "" || !r || r.dati.numeri.at(-1)?.[0] === oggi && r.dati.numeri.at(-1)[1] === +n) continue; await salva("profilo", { ...r.dati, numeri: [...r.dati.numeri.filter((x) => x[0] !== oggi), [oggi, +n]] }, id); } }, "Numeri aggiornati")) this.chiudi(true); }
++    else { const { id, ...m } = this.m, d = { ...m, ...v }; if (k === "profilo") { delete d.num; const oggi = gg(Date.now()), u = m.numeri.at(-1); if (v.num !== "" && (!u || u[1] !== +v.num)) d.numeri = [...m.numeri.filter((x) => x[0] !== oggi), [oggi, +v.num]]; } if (await this.fai(b, () => salva(k, d, id), "Salvato")) this.chiudi(true); }
++  }
++  async tocco(x) {
++    const b = x.composedPath().find((n) => n.dataset?.a); if (!b || b.disabled) return; const d = b.dataset, premi = (sel) => this.f.querySelectorAll(`[data-a="${d.a}"]`).forEach((c) => c.setAttribute("aria-pressed", c === b)), id = d.id;
++    switch (d.a) {
++      case "sez": sez = d.k; L.metti("sez", sez); scelto = ""; return this.disegna();
++      case "filtro": marchio = id; L.metti("marchio", id); return this.disegna();
++      case "mese": { const [y, m] = mese.split("-").map(Number); mese = gg(new Date(y, m - 1 + +d.k, 1)).slice(0, 7); scelto = ""; return this.disegna(); }
++      case "giorno": scelto = scelto === d.g ? "" : d.g; if (scelto) mese = scelto.slice(0, 7); return this.disegna();
++      case "vecchi": vecchi = true; return this.disegna();
++      case "proponi": b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); this.p.querySelector('[data-a="crea"]').disabled = !this.p.querySelector('[data-a="proponi"][aria-pressed=true]'); return;
++      case "crea": { const l = [...this.p.querySelectorAll('[data-a="proponi"][aria-pressed=true]')].map((c) => +c.dataset.i); await this.fai(b, async () => { for (const i of l) await salva("marchio", { nome: C.marchi[i][0], emoji: C.marchi[i][1], colore: C.marchi[i][2] || COL[i % 8], testo: "", ritmo: 3, tag: "" }); }, "Fatto: ora aggiungi i profili"); sez = "profili"; return this.disegna(); }
++      case "nuovo": this.post("", d.g ? { quando: Math.max(new Date(d.g + "T18:00").getTime(), Date.now() + 36e5), stato: "pronto", marchio, reti: marchio ? [...new Set(di("profilo").filter((p) => p.dati.marchio === marchio).map((p) => p.dati.rete))].slice(0, 4) : [], tag: M(marchio)?.tag || "" } : null); return;
++      case "riprendi": return this.post(bozza.id, bozza);
++      case "lascia": this.dimentica(); return this.disegna();
++      case "post": return righe.get(id)?.dati.stato === "fatto" || !io.scrive ? this.pubblica(id) : this.post(id);
++      case "modifica": { const r = righe.get(id); return this.post(id, { ...r.dati, id, toccato: false }); }
++      case "marchio": return this.marchio(id); case "profilo": return this.profilo(id, d.m); case "risposta": return this.risposta(id, d.i); case "numeri": return this.numeri();
++      case "chiudi": return this.chiudi(); case "butta": return this.chiudi(true);
++      case "bozza": if (await this.fai(b, () => this.registra(this.b.stato === "pronto" && !this.b.quando ? "bozza" : this.b.stato), "Bozza salvata")) this.chiudi(true); return;
++      case "b-marchio": this.b.marchio = id; premi(); if (!this.b.reti.length) { this.b.reti = [...new Set(di("profilo").filter((p) => p.dati.marchio === id).map((p) => p.dati.rete))].slice(0, 4); this.f.querySelectorAll('[data-a="b-rete"]').forEach((c) => c.setAttribute("aria-pressed", this.b.reti.includes(c.dataset.k))); } if (!this.b.tag && M(id)?.tag) { this.b.tag = M(id).tag; this.f.querySelector("[name=tag]").value = this.b.tag; } this.segna(); return this.conta();
++      case "b-rete": { const l = this.b.reti, i = l.indexOf(d.k); i < 0 ? l.push(d.k) : l.splice(i, 1); b.setAttribute("aria-pressed", i < 0); this.segna(); return this.conta(); }
++      case "b-stato": if (d.k === "pronto" && !this.b.quando) { avviso("Scegli prima il giorno e l’ora"); return this.f.querySelector("[name=quando]").focus(); } this.stato(d.k); return this.segna();
++      case "b-foto": this.b.foto.splice(+d.i, 1); this.segna(); return this.fotoB();
++      case "modello": { const t = this.f.querySelector("[name=testo]"); this.b.testo = t.value = t.value.trim() && !MODELLI.some((m) => m[1] === t.value) ? t.value + "\n\n" + MODELLI[d.i][1] : MODELLI[d.i][1]; this.segna(); return this.conta(); }
++      case "idee": { const q = this.f.querySelector("#idee"); q.innerHTML = q.innerHTML ? "" : '<div style="display:flex;gap:9px;margin-top:12px"><input id="tema" maxlength="300" placeholder="Di che cosa parla?" aria-label="Di che cosa parla il post"><button type="button" class="b p" data-a="trova">Trova</button></div><div id="trovate"></div>'; q.querySelector("input")?.focus(); return; }
++      case "trova": { const q = this.f.querySelector("#trovate"), t = this.f.querySelector("#tema").value; q.innerHTML = '<p class="t" style="margin-top:12px">Ci penso qualche secondo…</p>'; const r = await this.fai(b, () => api("POST", "/idee", { marchio: this.b.marchio, tema: t, reti: this.b.reti })); this.idee = r?.idee || []; q.innerHTML = this.idee.map((i, n) => `<button type="button" class="idea" data-a="usa" data-i="${n}">${e(i.testo)}${i.tag ? `\n\n${e(i.tag)}` : ""}</button>`).join("") + (this.idee.length ? '<p class="t" style="margin-top:9px">Tocca quella che ti piace, poi correggila.</p>' : ""); return; }
++      case "usa": { const i = this.idee[d.i]; this.b.testo = this.f.querySelector("[name=testo]").value = i.testo; if (i.tag) this.b.tag = this.f.querySelector("[name=tag]").value = i.tag; this.f.querySelector("#idee").innerHTML = ""; this.segna(); return this.conta(); }
++      case "ora": { const r = await this.fai(b, () => this.registra()); if (r) this.pubblica(r.id); return; }
++      case "vai": return this.vai(id, d.k); case "copiat": return copia(tutto(righe.get(id).dati), "Testo copiato"); case "copiar": return copia(righe.get(id).dati.testo, "Risposta copiata: incollala");
++      case "fatto": { const r = righe.get(id).dati; if (await this.fai(b, () => salva("post", { ...r, reti: r.reti.length ? r.reti : [d.k], fatti: { ...r.fatti, [d.k]: Date.now() } }, id), `Segnato: ${R[d.k][0]}`)) this.pubblica(id); return; }
++      case "dopo": { const r = righe.get(id).dati, t = new Date(Math.max(r.quando || 0, Date.now())); if (r.quando) { const o = new Date(r.quando); t.setHours(o.getHours(), o.getMinutes(), 0, 0); } t.setDate(t.getDate() + 1); if (await this.fai(b, () => salva("post", { ...r, quando: +t, stato: "pronto" }, id), `Rimandato a domani alle ${ore(+t)}`)) this.chiudi(true); return; }
++      case "via": this.del = id; this.b && (this.b.toccato = false); return this.domanda("Elimino?", "Sparisce da tutte e due le app e non torna indietro.", "Elimina", "sivia", "Tieni", "butta", true);
++      case "sivia": if (await this.fai(b, async () => { await api("POST", "/elimina", { id: this.del }); const r = righe.get(this.del); righe.delete(this.del); if (r?.tipo === "marchio") for (const p of di("profilo")) if (p.dati.marchio === r.id) righe.delete(p.id); custodisci(); }, "Eliminato")) this.chiudi(true); return;
++      case "m-emoji": this.m.emoji = d.k; return premi(); case "m-colore": this.m.colore = d.k; return premi(); case "m-rete": this.m.rete = d.k; return premi(); case "m-marchio": this.m.marchio = d.k; return premi();
++      case "codice": { const r = await this.fai(b, () => api("POST", "/codice", {})); if (r) { codice = r; this.disegna(); } return; }
++      case "scollega": return this.domanda("Scollego le due app?", "I post restano in tutte e due, ma da adesso ognuna va per conto suo.", "Scollega", "siscollega", "Lascia così", "butta", true);
++      case "siscollega": if (await this.fai(b, async () => { io = { ...io, ...(await api("POST", "/scollega", {})) }; codice = null; custodisci(); }, "Scollegate")) this.chiudi(true); return;
++    }
++  }
++}
++customElements.define("dama-social", Social);
++window.DamaSocial = { avvia(c) { C = { marchi: [], ...c }; if (vivo) { carica(); vivo.disegna(); leggi(); } }, apri(id) { apri = id; if (vivo && righe.has(id)) { apri = ""; vivo.post(id); } else if (vivo) leggi(); }, aperto: () => !!vivo?.f?.open, esci() { try { for (const k of ["dati", "bozza", "marchio", "sez"]) L.metti(k, null); caches?.delete("social-foto"); } catch {} righe = new Map(); seq = 0; chiave = ""; bozza = null; codice = null; } };
++})();
+diff --git a/app-dama-group/public/js/viste.js b/app-dama-group/public/js/viste.js
+index 8a0631a..cacaa77 100644
+--- a/app-dama-group/public/js/viste.js
++++ b/app-dama-group/public/js/viste.js
+@@ -129,9 +129,10 @@ export function gruppo() {
+     `<p style="text-align:center">${window.Gruppo.riga()}<br><small style="font-size:16px;color:var(--testo2)">Versione ${e(d.release)}</small></p>`,
+   ];
+ }
++export const social = () => [rete() + `<div class="tit"><h1 tabindex="-1">Social</h1></div>`, "<dama-social></dama-social>"];
+ export function notifiche() {
+-  const d = D.dati, a = d.io.pref.avvisi || {}, l = (k, t, s) => `<label class="leva"><span>${t}<small>${s}</small></span><input type="checkbox" role="switch" data-avviso="${k}"${a[k] === false ? "" : " checked"}></label>`;
+-  return [rete() + seconda("Avvisi sul telefono"), d.notifiche ? `<div class="lista">${l("gravi", "Un’app si ferma", "E quando torna online")}${l("altre", "Qualcosa da guardare", "Copie vecchie, spazio, errori, attacchi")}${l("segnalazioni", "Nuova segnalazione", "Quando qualcuno scrive da un’app")}${l("mattina", "Il riassunto del mattino", "Alle 8:30, in una riga")}</div><div class="fila" style="margin-top:18px"><button type="button" class="b" data-pushprova>Manda una prova</button><button type="button" class="b w" data-pushvia>Spegni su questo telefono</button></div>` : invitoAvvisi(true)];
++  const d = D.dati, a = { social: !(d.io.ruolo === "capo" && d.social.collegata), ...d.io.pref.avvisi }, l = (k, t, s) => `<label class="leva"><span>${t}<small>${s}</small></span><input type="checkbox" role="switch" data-avviso="${k}"${a[k] === false ? "" : " checked"}></label>`;
++  return [rete() + seconda("Avvisi sul telefono"), d.notifiche ? `<div class="lista">${l("gravi", "Un’app si ferma", "E quando torna online")}${l("altre", "Qualcosa da guardare", "Copie vecchie, spazio, errori, attacchi")}${l("segnalazioni", "Nuova segnalazione", "Quando qualcuno scrive da un’app")}${l("social", "Post da pubblicare", d.io.ruolo === "capo" && d.social.collegata ? "All’ora giusta. A te li manda già Stelvio" : "All’ora che hai scelto")}${l("mattina", "Il riassunto del mattino", "Alle 8:30, in una riga")}</div><div class="fila" style="margin-top:18px"><button type="button" class="b" data-pushprova>Manda una prova</button><button type="button" class="b w" data-pushvia>Spegni su questo telefono</button></div>` : invitoAvvisi(true)];
+ }
+ export function societa() {
+   const s = D.dati.societa || {}, c = (n, t, x = "", tipo = "text", altro = "") => `<label class="campo">${t}${x ? ` <small>${x}</small>` : ""}<input type="${tipo}" name="${n}" value="${e(s[n] || "")}" maxlength="160" ${capo() ? "" : "disabled"} ${altro}></label>`;
+diff --git a/app-dama-group/server.ts b/app-dama-group/server.ts
+index 0dc057b..09254d1 100644
+--- a/app-dama-group/server.ts
++++ b/app-dama-group/server.ts
+@@ -2,16 +2,17 @@
+ // Qui si entra con un profilo e un PIN. Le app si controllano con la chiave GRUPPO_KEY: arrivano numeri, mai dati personali.
+ import { Database } from "bun:sqlite";
+ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+-import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync } from "node:fs";
++import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync } from "node:fs";
+ import { extname, join } from "node:path";
+ import { centro, giorno, APP, type App } from "./centro.ts";
+ import { notifiche } from "./notifiche.ts";
+ import { apparecchio, emailOk, insieme, pinDebole } from "./insieme.mjs";
+ import { gruppo } from "./gruppo.mjs";
+ import { indirizzo, scudo } from "./scudo.mjs";
++import { social } from "./social.ts";
+ import { STORE } from "./store.ts";
+ 
+-const RELEASE = "1.1", ROOT = import.meta.dir, PUB = join(ROOT, "public"), env = Bun.env, PORT = Number(env.PORT || 3000);
++const RELEASE = "1.2", ROOT = import.meta.dir, PUB = join(ROOT, "public"), env = Bun.env, PORT = Number(env.PORT || 3000);
+ const ON_RAILWAY = !!(env.RAILWAY_ENVIRONMENT_NAME || env.RAILWAY_PROJECT_ID);
+ if (ON_RAILWAY && !env.DATA_DIR && !existsSync("/data")) { console.error("ERRORE: manca il volume /data. Senza volume i dati sparirebbero a ogni aggiornamento: mi fermo."); process.exit(1); }
+ const DATA = env.DATA_DIR || (existsSync("/data") ? "/data" : join(ROOT, ".data")), COPIE = join(DATA, "copie"), FILE = join(DATA, "gruppo.sqlite"); for (const d of [DATA, COPIE]) mkdirSync(d, { recursive: true });
+@@ -88,9 +89,15 @@ const cambia = () => { V++; manda(`data: ${V}\n\n`); };
+ const ELENCO: App[] | undefined = env.APP_PROVA ? JSON.parse(env.APP_PROVA) : undefined; // solo nelle prove in locale
+ const CENTRO = centro({ db, leggi, scrivi, chiave: env.GRUPPO_KEY || "", avvisa, cambia, elenco: ELENCO, ogni: Number(env.GIRO_PROVA) || undefined });
+ 
++/* ---------------- social: il calendario di Dama, lo stesso di Stelvio se le due app sono collegate ---------------- */
++/** il responsabile collegato riceve già l'avviso da Stelvio: qui resta spento finché non lo accende */
++const vuoleSocial = (p: any) => { let x; try { x = JSON.parse(p.pref)?.avvisi?.social; } catch {} return x ?? !(p.ruolo === "capo" && SOCIAL.collegata()); };
++const SOCIAL = social({ db, cartella: DATA, cambia, avvisa: (_, t, x, url) => { const l = tutti("SELECT id,ruolo,pref FROM persone").filter(vuoleSocial).map((p) => p.id); if (l.length) PUSH.a(l, { titolo: t, testo: x, url, tag: url }).catch((e) => console.error("avvisi", e)); } });
++const chiSocial = (u: Io) => ({ spazio: SOCIAL.COMUNE, nome: u.nome, scrive: u.ruolo !== "ospite", capo: u.ruolo === "capo" }), foto = (b: Uint8Array) => new Response(b, { headers: { ...SEC, "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=31536000, immutable" } });
++
+ /* ---------------- scudo e pagine pubbliche ---------------- */
+ const SCUDO = scudo({
+-  nome: "Dama Group", flussi: /^\/api\/flusso$/, pesanti: /^\/api\/(entra|attiva|invito|pin|elimina|insieme\/nuovo)$/, corpi: [[/^\/api\/foto$/, 500_000], [/./, 60_000]], uno: { scorta: 700, alSecondo: 15 }, tutti: { scorta: 5000, alSecondo: 120 },
++  nome: "Dama Group", flussi: /^\/api\/flusso$/, pesanti: /^\/api\/(entra|attiva|invito|pin|elimina|insieme\/nuovo)$/, corpi: [[/^\/api\/foto$/, 500_000], [/^\/api\/social\/(scambio\/)?foto$/, 1_600_000], [/^\/api\/social\/scambio$/, 900_000], [/./, 60_000]], uno: { scorta: 700, alSecondo: 15 }, tutti: { scorta: 5000, alSecondo: 120 },
+   gettone: (h: any) => /(?:^|;\s*)dgr=([a-f0-9]{64})/.exec(h("cookie") || "")?.[1] || "", persona: (g: string) => uno("SELECT persona FROM sessioni WHERE h=? AND scade>?", sha(g), Date.now())?.persona,
+   avvisa: (x: any) => avvisa(2, "Lo scudo di Dama Group sta lavorando", `Fermate ${x.fermate} richieste in un minuto.`, "/#sicurezza"),
+ });
+@@ -103,10 +110,12 @@ function cartellino() { // solo numeri
+   const g = Date.now() - GIORNO, l = copie(); errori = errori.filter((x) => x > g);
+   return { versione: RELEASE, avviato: AVVIATO, archivio: uno("SELECT 1 AS n").n === 1, sincronia: 60, profili: quante(), maxProfili: MAX_PERSONE, attivi24h: uno("SELECT COUNT(*) AS n FROM persone WHERE visto>?", g).n, ultimaAttivita: uno("SELECT MAX(visto) AS n FROM persone").n || 0, fa: [["App controllate", CENTRO.elenco().length], ["Anomalie aperte", uno("SELECT COUNT(*) AS n FROM anomalie WHERE al=0").n], ["Controlli nelle ultime 24 ore", uno("SELECT COALESCE(SUM(n),0) AS n FROM controlli WHERE ora>?", Math.floor(g / ORA)).n], ["Telefoni con le notifiche", PUSH.conta()]], errori24h: errori.length, ultimaCopia: l.at(-1) || null, copie: l.length };
+ }
++/** numeri senza segreti, per chi controlla da fuori che tutto vada */
++function salute() { const c = cartellino(); return { archivio: c.archivio, errori24h: errori.length, copie: copie().length, ultimaCopia: c.ultimaCopia ? Math.round(statSync(join(COPIE, c.ultimaCopia)).mtimeMs) : 0 }; }
+ const G = gruppo({
+   app: "gruppo", nome: "Dama Group", db, chiave: env.GRUPPO_KEY || "", cartella: DATA, archivi: [FILE], scudo: SCUDO, dati: cartellino, copia: async () => copia(true), avvisa: (t: string, x: string) => avvisa(2, t, x, "/#segnalazioni"), novita: cambia,
+   testi: {
+-    raccoglie: [["Profilo", "il nome, il ruolo, il PIN (salvato solo come impronta) e la foto, se la metti"], ["Accessi", "da quali telefoni sei entrato e quando, per la tua sicurezza"], ["Notifiche", "l’indirizzo tecnico che serve a mandare gli avvisi al tuo telefono, solo se le accendi"], ["Numeri delle app", "quante persone le usano, quante cose contengono, se sono accese: mai i dati di chi le usa"], ["Segnalazioni", "quello che una persona scrive a Dama Group da una delle app; resta nell’archivio di quella app"]],
++    raccoglie: [["Profilo", "il nome, il ruolo, il PIN (salvato solo come impronta) e la foto, se la metti"], ["Accessi", "da quali telefoni sei entrato e quando, per la tua sicurezza"], ["Notifiche", "l’indirizzo tecnico che serve a mandare gli avvisi al tuo telefono, solo se le accendi"], ["Social", "i post, le foto, i profili e le risposte che prepari, con il nome di chi li ha scritti"], ["Numeri delle app", "quante persone le usano, quante cose contengono, se sono accese: mai i dati di chi le usa"], ["Segnalazioni", "quello che una persona scrive a Dama Group da una delle app; resta nell’archivio di quella app"]],
+     vede: "Li vedono solo le persone che hai invitato in Dama Group. Il responsabile vede anche chi è entrato e può togliere un profilo.",
+     terzi: [["Notifiche", "gli avvisi passano da Apple, Google, Mozilla o Microsoft, secondo il tuo telefono; il testo viaggia cifrato"]],
+     durata: "Il profilo resta finché non lo elimini. Gli accessi si cancellano dopo un anno senza uso, la storia delle app dopo quattro mesi, i numeri giornalieri dopo due anni. Le copie di sicurezza durano 14 giorni.", elimina: "Gruppo, poi il tuo profilo, e tocca «Elimina il mio account»",
+@@ -119,7 +128,7 @@ const societa = () => leggi("societa", { versione: "", dati: {} });
+ function dati(u: Io) {
+   const capo = u.ruolo === "capo", foto = I.foto();
+   return {
+-    v: V, release: RELEASE, versione: VERSIONE, io: { id: u.id, nome: u.nome, ruolo: u.ruolo, colore: u.colore, pref: u.pref, foto: foto[u.id] || "" }, ...CENTRO.vista(), store: { app: STORE, fatti: leggi("store", {}) }, societa: societa().dati,
++    v: V, release: RELEASE, versione: VERSIONE, io: { id: u.id, nome: u.nome, ruolo: u.ruolo, colore: u.colore, pref: u.pref, foto: foto[u.id] || "" }, ...CENTRO.vista(), store: { app: STORE, fatti: leggi("store", {}) }, societa: societa().dati, social: { ...SOCIAL.riassunto(SOCIAL.COMUNE), collegata: SOCIAL.collegata() },
+     persone: tutti("SELECT id,nome,ruolo,colore,creato,visto FROM persone ORDER BY creato").map((p) => ({ ...p, foto: foto[p.id] || "", push: PUSH.ha(p.id) })), inviti: capo ? tutti("SELECT h,nome,ruolo,scade FROM inviti WHERE scade>? ORDER BY creato", Date.now()).map((x) => ({ ...x, h: x.h.slice(0, 16) })) : [],
+     gruppo: { scudo: SCUDO.conto(), copie: copie().length, ultimaCopia: copie().at(-1) || "", avviato: AVVIATO, telefoni: PUSH.conta() }, notifiche: PUSH.ha(u.id),
+   };
+@@ -161,7 +170,7 @@ const DENTRO: Record<string, (b: any, q: Q) => any> = {
+   },
+   nome(b, { u }) { const n = riga(b.nome, 40), k = chiaveNome(n); if (k.length < 2) no("Scrivi il nome"); if (uno("SELECT 1 FROM persone WHERE chiave=? AND id<>?", k, u.id)) no("C’è già una persona con questo nome"); fai("UPDATE persone SET nome=?, chiave=? WHERE id=?", n, k, u.id); },
+   preferenze(b, { u }) {
+-    const p: any = { ...u.pref }; if (b.colori && typeof b.colori === "object") { const s = JSON.stringify(b.colori); if (s.length < 3000) p.colori = b.colori; } if (b.avvisi && typeof b.avvisi === "object") p.avvisi = { ...p.avvisi, ...Object.fromEntries(["gravi", "altre", "segnalazioni", "mattina"].filter((k) => typeof b.avvisi[k] === "boolean").map((k) => [k, b.avvisi[k]])) };
++    const p: any = { ...u.pref }; if (b.colori && typeof b.colori === "object") { const s = JSON.stringify(b.colori); if (s.length < 3000) p.colori = b.colori; } if (b.avvisi && typeof b.avvisi === "object") p.avvisi = { ...p.avvisi, ...Object.fromEntries(["gravi", "altre", "segnalazioni", "mattina", "social"].filter((k) => typeof b.avvisi[k] === "boolean").map((k) => [k, b.avvisi[k]])) };
+     fai("UPDATE persone SET pref=? WHERE id=?", JSON.stringify(p), u.id);
+   },
+   async elimina(b, { u }) {
+@@ -194,8 +203,16 @@ const DENTRO: Record<string, (b: any, q: Q) => any> = {
+ const APP_ID = () => CENTRO.elenco().filter((a) => !a.altra).map((a) => a.id);
+ function cancella(id: string) { for (const q of ["DELETE FROM persone WHERE id=?", "DELETE FROM sessioni WHERE persona=?"]) fai(q, id); PUSH.cancella(id); I.dimentica(id); G.dimentica(id); if (!quante()) fai("DELETE FROM inviti"); cambia(); }
+ 
++/** le modifiche arrivano solo dalle pagine dell'app */
++function stessaPagina(req: Request, url: URL) { const or = req.headers.get("origin"), sf = req.headers.get("sec-fetch-site"); if ((or && new URL(or).host !== (req.headers.get("x-forwarded-host") || req.headers.get("host") || url.host)) || (sf && sf !== "same-origin")) no("Richiesta non valida", 403); }
+ async function api(req: Request, url: URL, ip: string, srv: any): Promise<Response> {
+   const p = url.pathname.slice(5), u = chi(req);
++  if (p === "social" || p.startsWith("social/")) { // le vie dello scambio arrivano da Stelvio con la sua chiave, le altre da chi è entrato
++    const via = p.slice(7), corpo = () => (/foto$/.test(via) ? req.arrayBuffer() : req.json().catch(() => ({}))); if (via === "accoppia") freno("soc:" + ip, 12, 15 * MIN);
++    const f = await SOCIAL.daFuori(via, req.method, req.headers.get("authorization") || "", corpo); if (f) return f instanceof Uint8Array ? foto(f) : json(f);
++    if (!u) return no("Entra per continuare", 401); if (req.method === "POST") stessaPagina(req, url); else if (req.method !== "GET") no("Metodo non previsto", 405);
++    const r = await SOCIAL.api(via, req.method, url.searchParams, req.method === "POST" ? (via === "foto" ? new Uint8Array(await req.arrayBuffer()) : await corpo()) : null, chiSocial(u)); return r instanceof Uint8Array ? foto(r) : json(r);
++  }
+   if (req.method === "GET") {
+     if (p === "io") return json(u ? { io: { id: u.id, nome: u.nome } } : { io: null, nuova: !quante(), attiva: !!codiceAttiva(), versione: VERSIONE });
+     if (p === "stato") { if (!env.STATUS_KEY || !uguali(url.searchParams.get("k") || "", env.STATUS_KEY)) no("Non trovato", 404); const v = CENTRO.vista(); return json({ app: "Dama Group", ok: true, ...cartellino(), app_online: v.app.filter((a) => a.ok).length, app_totali: v.app.length, anomalie: v.anomalie.map((a) => `${a.app}: ${a.testo}`), scudo: v.scudo }); }
+@@ -214,8 +231,7 @@ async function api(req: Request, url: URL, ip: string, srv: any): Promise<Respon
+     return no("Non trovato", 404);
+   }
+   if (req.method !== "POST") return no("Metodo non previsto", 405);
+-  // le modifiche arrivano solo dalle pagine dell'app
+-  const or = req.headers.get("origin"), sf = req.headers.get("sec-fetch-site"); if ((or && new URL(or).host !== (req.headers.get("x-forwarded-host") || req.headers.get("host") || url.host)) || (sf && sf !== "same-origin")) no("Richiesta non valida", 403);
++  stessaPagina(req, url);
+   if (p === "foto") { if (!u) return no("Entra per continuare", 401); freno("foto:" + u.id, 30, ORA); const b = await req.arrayBuffer(); try { b.byteLength ? I.mettiFoto(u.id, b) : I.togliFoto(u.id); } catch (e: any) { no(e.message, e.stato || 400); } cambia(); return json({ ok: true, foto: I.fotoDi(u.id) }); }
+   if (!/^application\/json\b/i.test(req.headers.get("content-type") || "")) no("Richiesta non valida", 415);
+   const t = await req.text(); if (t.length > 60_000) no("Troppi dati", 413); let b: any; try { b = JSON.parse(t || "{}"); } catch { no("Dati non validi"); } if (!b || typeof b !== "object" || Array.isArray(b)) b = {};
+@@ -243,11 +259,11 @@ function servi(req: Request, via: string) {
+ }
+ 
+ const server = Bun.serve({
+-  port: PORT, idleTimeout: 120, maxRequestBodySize: 1_000_000,
++  port: PORT, idleTimeout: 120, maxRequestBodySize: 2_000_000,
+   fetch: SCUDO.bun(async (req: Request, srv: any) => {
+     const url = new URL(req.url), p = url.pathname, ip = indirizzo((n: string) => req.headers.get(n), srv.requestIP(req)?.address);
+     try {
+-      if (p === "/health") return json({ ok: true, app: "Dama Group", release: RELEASE, versione: VERSIONE, avviato: new Date(AVVIATO).toISOString() });
++      if (p === "/health") return json({ ok: true, app: "Dama Group", release: RELEASE, versione: VERSIONE, avviato: new Date(AVVIATO).toISOString(), ...salute() });
+       if (p === "/version.json") return json({ versione: VERSIONE });
+       if (G.mia(p)) { const u = p.startsWith("/api/") ? chi(req) : null, r = await G.bun(req, { chi: u && { uid: u.id, nome: u.nome }, ip, sec: SEC }); if (r) return r; }
+       if (p.startsWith("/api/")) return await api(req, url, ip, srv);
+@@ -269,10 +285,10 @@ setInterval(() => { const t = Date.now(); fai("DELETE FROM tentativi WHERE reset
+ const oraRoma = new Intl.DateTimeFormat("it-IT", { timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit", hour12: false });
+ function mattina() {
+   const t = Date.now(), g = giorno(t), [h, m] = oraRoma.format(t).split(":").map(Number); if (h !== 8 || m < 30 || metaGet("mattina") === g) return; metaSet("mattina", g);
+-  const v = CENTRO.vista(), su = v.app.filter((a) => a.ok).length, gravi = v.anomalie.filter((a) => a.livello >= 2).length, fare = v.fare.reduce((n, x) => n + x.n, 0);
+-  const l = tutti("SELECT id,pref FROM persone").filter((p) => vuole(p, "mattina")).map((p) => p.id); if (l.length) PUSH.a(l, { titolo: su === v.app.length ? "Buongiorno: tutte le app sono online" : `Buongiorno: ${su} app su ${v.app.length} sono online`, testo: [gravi ? (gravi === 1 ? "C’è un’anomalia da guardare" : `Ci sono ${gravi} anomalie da guardare`) : "Nessuna anomalia", fare ? (fare === 1 ? "una cosa da fare" : `${fare} cose da fare`) : ""].filter(Boolean).join(", ") + ".", url: "/", tag: "mattina" }).catch(() => {});
++  const s = SOCIAL.riassunto(SOCIAL.COMUNE), v = CENTRO.vista(), su = v.app.filter((a) => a.ok).length, gravi = v.anomalie.filter((a) => a.livello >= 2).length, fare = v.fare.reduce((n, x) => n + x.n, 0);
++  const l = tutti("SELECT id,pref FROM persone").filter((p) => vuole(p, "mattina")).map((p) => p.id); if (l.length) PUSH.a(l, { titolo: su === v.app.length ? "Buongiorno: tutte le app sono online" : `Buongiorno: ${su} app su ${v.app.length} sono online`, testo: [gravi ? (gravi === 1 ? "C’è un’anomalia da guardare" : `Ci sono ${gravi} anomalie da guardare`) : "Nessuna anomalia", fare ? (fare === 1 ? "una cosa da fare" : `${fare} cose da fare`) : "", s.oggi + s.ritardo ? (s.oggi + s.ritardo === 1 ? "un post da pubblicare" : `${s.oggi + s.ritardo} post da pubblicare`) : ""].filter(Boolean).join(", ") + ".", url: "/", tag: "mattina" }).catch(() => {});
+ }
+ setInterval(mattina, MIN);
+-CENTRO.avvia();
++CENTRO.avvia(); SOCIAL.avvia();
+ console.info(`Dama Group ${RELEASE} (${VERSIONE}) su :${server.port} · dati in ${DATA} · ${quante()} persone · chiave del gruppo: ${env.GRUPPO_KEY ? "sì" : "no"}`);
+ for (const s of ["SIGTERM", "SIGINT"] as const) process.on(s, () => { try { db.exec("PRAGMA wal_checkpoint(TRUNCATE)"); db.close(); } catch {} process.exit(0); });
+diff --git a/app-dama-group/social.ts b/app-dama-group/social.ts
+new file mode 100644
+index 0000000..f5aef31
+--- /dev/null
++++ b/app-dama-group/social.ts
+@@ -0,0 +1,164 @@
++// Social: marchi, profili, calendario dei post, risposte pronte, avviso all'ora di pubblicare.
++// Lo stesso file sta in Stelvio e in Dama Group. Dama Group è la sede; Stelvio ci si collega con un codice e il calendario diventa uno solo.
++import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
++import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
++import { join } from "node:path";
++
++const MIN = 60_000, ORA = 60 * MIN, GIORNO = 24 * ORA, COMUNE = "dama";
++export const RETI = ["instagram", "tiktok", "facebook", "youtube", "whatsapp", "google", "threads", "x", "telegram", "linkedin"];
++const STATI = ["idea", "bozza", "pronto", "fatto"], TIPI = ["marchio", "profilo", "post", "risposta"];
++const INDIRIZZO: Record<string, (n: string) => string> = { instagram: (n) => `https://www.instagram.com/${n}/`, tiktok: (n) => `https://www.tiktok.com/@${n}`, facebook: (n) => `https://www.facebook.com/${n}`, youtube: (n) => `https://www.youtube.com/@${n}`, threads: (n) => `https://www.threads.com/@${n}`, x: (n) => `https://x.com/${n}`, telegram: (n) => `https://t.me/${n}` };
++class Stop extends Error { constructor(t: string, public stato = 400) { super(t); } }
++const no = (t: string, s = 400): never => { throw new Stop(t, s); };
++const sha = (s: any) => createHash("sha256").update(s).digest("hex");
++const testo = (x: any, n: number) => String(x ?? "").replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, " ").replace(/\n{4,}/g, "\n\n\n").trim().slice(0, n).replace(/[\ud800-\udbff]$/, "");
++const riga = (x: any, n: number) => testo(x, n * 2).replace(/\s+/g, " ").slice(0, n).replace(/[\ud800-\udbff]$/, "");
++const intero = (x: any, a: number, b: number) => Math.min(b, Math.max(a, Math.round(Number(x)) || 0));
++const idOk = (x: any) => (/^[a-z0-9]{16}$/.test(String(x ?? "")) ? String(x) : "");
++const giornoRoma = (t: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome" }).format(t);
++const oraRoma = (t: number) => new Intl.DateTimeFormat("it-IT", { timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit" }).format(t);
++
++function pulito(tipo: string, d: any): any {
++  if (!d || typeof d !== "object" || Array.isArray(d)) no("Dati non validi");
++  const colore = /^#[0-9a-f]{6}$/i.test(d.colore) ? d.colore.toUpperCase() : "#FFD21F";
++  if (tipo === "marchio") return { nome: riga(d.nome, 40) || no("Scrivi il nome del marchio"), emoji: riga(d.emoji, 12), colore, testo: testo(d.testo, 600), ritmo: intero(d.ritmo, 0, 21), tag: testo(d.tag, 300) };
++  if (tipo === "profilo") {
++    const rete = RETI.includes(d.rete) ? d.rete : no("Scegli il social"), nome = riga(d.nome, 60); let link = riga(d.link, 300); const corto = nome.replace(/^@/, "");
++    if (/^@?[\w.-]{2,60}$/.test(link) && INDIRIZZO[rete] && !/\.[a-z]{2,}$/i.test(link)) link = INDIRIZZO[rete](link.replace(/^@/, ""));
++    if (!link && INDIRIZZO[rete] && /^[\w.-]{2,60}$/.test(corto)) link = INDIRIZZO[rete](corto);
++    if (!link && rete === "whatsapp" && /^\+?[\d\s]{8,18}$/.test(nome)) link = "https://wa.me/" + nome.replace(/\D/g, "").replace(/^(3\d{8,9})$/, "39$1");
++    if (link) { if (!/^https?:\/\//i.test(link)) link = "https://" + link; link = link.replace(/^http:/i, "https:"); try { const u = new URL(link); if (!/\.[a-z]{2,}$/i.test(u.hostname) || u.username) throw 0; link = u.href; } catch { no("Il link non è scritto bene"); } }
++    if (!nome && !link) no("Scrivi il nome del profilo o il link");
++    const numeri = (Array.isArray(d.numeri) ? d.numeri : []).filter((x: any) => Array.isArray(x) && /^\d{4}-\d\d-\d\d$/.test(x[0])).map((x: any) => [x[0], intero(x[1], 0, 2e9)]).sort((a: any, b: any) => (a[0] < b[0] ? -1 : 1)).slice(-80);
++    return { marchio: idOk(d.marchio), rete, nome: nome || new URL(link).pathname.replace(/^\/@?|\/$/g, "").slice(0, 60) || rete, link, numeri };
++  }
++  if (tipo === "risposta") return { marchio: idOk(d.marchio), titolo: riga(d.titolo, 60) || no("Scrivi un titolo"), testo: testo(d.testo, 1500) || no("Scrivi la risposta") };
++  const reti = [...new Set((Array.isArray(d.reti) ? d.reti : []).filter((r: any) => RETI.includes(r)))] as string[], fatti: any = {}; for (const r of reti) { const t = Number(d.fatti?.[r]); if (t > 1.6e12 && t < 4e12) fatti[r] = Math.round(t); }
++  const q = Number(d.quando), quando = q > 1.6e12 && q < 4e12 ? Math.round(q / MIN) * MIN : 0, x: any = { marchio: idOk(d.marchio), testo: testo(d.testo, 5000), tag: testo(d.tag, 600), reti, quando, stato: STATI.includes(d.stato) ? d.stato : "idea", foto: (Array.isArray(d.foto) ? d.foto : []).filter((f: any) => /^[a-f0-9]{32}$/.test(f)).slice(0, 10), nota: testo(d.nota, 400), fatti, visto: intero(d.visto, 0, 2e9), piace: intero(d.piace, 0, 2e9) };
++  if (!x.testo && !x.foto.length && !x.nota) no("Scrivi almeno il testo o una nota"); if (x.stato === "pronto" && !quando) no("Per metterlo in programma scegli il giorno e l’ora");
++  return x;
++}
++
++type Chi = { spazio: string; nome: string; scrive: boolean; capo: boolean };
++export function social(C: {
++  db: any; cartella: string; avvisa: (spazio: string, titolo: string, testo: string, url: string) => any; cambia?: () => void;
++  ai?: ((sistema: string, richiesta: string) => Promise<string>) | null; /** indirizzo della sede: ce l'ha solo chi ci si collega */ sede?: string; ogni?: number;
++}) {
++  const { db } = C, FOTO = join(C.cartella, "social"); mkdirSync(FOTO, { recursive: true });
++  db.exec(`CREATE TABLE IF NOT EXISTS social(id TEXT PRIMARY KEY, spazio TEXT NOT NULL, tipo TEXT NOT NULL, dati TEXT NOT NULL, stato TEXT NOT NULL DEFAULT '', quando INTEGER NOT NULL DEFAULT 0, agg INTEGER NOT NULL, seq INTEGER NOT NULL, del INTEGER NOT NULL DEFAULT 0, da TEXT NOT NULL DEFAULT '', via TEXT NOT NULL DEFAULT ''); CREATE INDEX IF NOT EXISTS social_seq ON social(spazio,seq);
++CREATE TABLE IF NOT EXISTS social_avvisi(id TEXT NOT NULL, quando INTEGER NOT NULL, PRIMARY KEY(id,quando)); CREATE TABLE IF NOT EXISTS social_meta(k TEXT PRIMARY KEY, v TEXT NOT NULL);`);
++  const uno = (q: string, ...a: any[]) => db.query(q).get(...a) as any, tutti = (q: string, ...a: any[]) => db.query(q).all(...a) as any[], fai = (q: string, ...a: any[]) => db.query(q).run(...a);
++  const meta = (k: string, d: any = null) => { const r = uno("SELECT v FROM social_meta WHERE k=?", k); return r ? JSON.parse(r.v) : d; }, metti = (k: string, v: any) => (v === null ? fai("DELETE FROM social_meta WHERE k=?", k) : fai("INSERT INTO social_meta(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", k, JSON.stringify(v)));
++  let seq = uno("SELECT COALESCE(MAX(seq),0) AS n FROM social").n as number;
++  const fuori = (r: any) => ({ id: r.id, tipo: r.tipo, dati: JSON.parse(r.dati), agg: r.agg, del: !!r.del, da: r.da });
++  const scrivi = (id: string, spazio: string, tipo: string, d: any, agg: number, del: boolean, da: string, via = "") => { fai("INSERT INTO social(id,spazio,tipo,dati,stato,quando,agg,seq,del,da,via) VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET dati=excluded.dati,stato=excluded.stato,quando=excluded.quando,agg=excluded.agg,seq=excluded.seq,del=excluded.del,da=excluded.da,via=excluded.via", id, spazio, tipo, JSON.stringify(del ? {} : d), del ? "" : d.stato || "", del ? 0 : d.quando || 0, agg, ++seq, del ? 1 : 0, da, via); };
++  const file = (id: string) => join(FOTO, id + ".jpg"), haFoto = (id: string) => /^[a-f0-9]{32}$/.test(id) && existsSync(file(id));
++  function mettiFoto(b: Uint8Array) {
++    if (!(b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff)) no("Questa immagine non si legge: provane un’altra", 415); if (b.length > 1_500_000) no("Foto troppo pesante", 413);
++    const id = sha(b).slice(0, 32); if (!haFoto(id)) { if (readdirSync(FOTO).length >= 1200) no("L’archivio delle foto è pieno: elimina qualche post vecchio", 507); writeFileSync(file(id), b); } return id;
++  }
++  const nomi = (spazio: string) => new Map(tutti("SELECT id,dati FROM social WHERE spazio=? AND tipo='marchio' AND del=0", spazio).map((r) => [r.id, JSON.parse(r.dati)]));
++
++  /* ---------- avviso all'ora giusta ---------- */
++  function promemoria(ora = Date.now()) {
++    for (const r of tutti("SELECT * FROM social WHERE tipo='post' AND del=0 AND stato IN ('pronto','bozza') AND quando>? AND quando<=?", ora - 6 * ORA, ora)) {
++      if (!fai("INSERT OR IGNORE INTO social_avvisi(id,quando) VALUES(?,?)", r.id, r.quando).changes) continue;
++      const d = JSON.parse(r.dati), m: any = nomi(r.spazio).get(d.marchio), t = riga(d.testo || d.nota || "Foto", 110);
++      try { C.avvisa(r.spazio, r.stato === "pronto" ? `È ora di pubblicare${m ? ": " + m.nome : ""}` : `Il post delle ${oraRoma(r.quando)} è ancora una bozza`, t, "/#social/" + r.id); } catch (e) { console.error("Social, avviso:", e); }
++    }
++    fai("DELETE FROM social_avvisi WHERE quando<?", ora - 60 * GIORNO);
++  }
++  function riassunto(spazio: string, ora = Date.now()) {
++    const g = giornoRoma(ora), l = tutti("SELECT id,dati,stato,quando FROM social WHERE spazio=? AND tipo='post' AND del=0 AND quando>0 AND stato IN ('pronto','bozza') ORDER BY quando", spazio), m = nomi(spazio), di = (r: any) => (m.get(JSON.parse(r.dati).marchio) as any)?.nome || "";
++    const oggi = l.filter((r) => giornoRoma(r.quando) === g && r.quando > ora), ritardo = l.filter((r) => r.quando <= ora && r.quando > ora - 14 * GIORNO), prossimo = l.find((r) => r.quando > ora);
++    const fatti = tutti("SELECT dati FROM social WHERE spazio=? AND tipo='post' AND del=0 AND stato='fatto'", spazio).map((r) => JSON.parse(r.dati)), fermi = [...m].filter(([, x]: any) => x.ritmo > 0).map(([id, x]: any) => { const u = Math.max(0, ...fatti.filter((f) => f.marchio === id).map((f) => Math.max(0, ...Object.values(f.fatti).map(Number)) || f.quando)); return { nome: x.nome, giorni: u ? Math.floor((ora - u) / GIORNO) : -1, passo: 7 / x.ritmo }; }).filter((x) => x.giorni > Math.max(2, x.passo * 1.6));
++    const p: string[] = []; if (ritardo.length) p.push(ritardo.length === 1 ? `un post aspetta di uscire${di(ritardo[0]) ? " su " + di(ritardo[0]) : ""}` : `${ritardo.length} post aspettano di uscire`); if (oggi.length) p.push(oggi.map((r) => `alle ${oraRoma(r.quando)}${di(r) ? " " + di(r) : ""}`).slice(0, 4).join(", ")); if (fermi.length) p.push(fermi.slice(0, 2).map((x) => `${x.nome} è ferma da ${x.giorni} giorni`).join(", "));
++    return { oggi: oggi.length, ritardo: ritardo.length, bozze: l.filter((r) => r.stato === "bozza").length, prossimo: prossimo ? { quando: prossimo.quando, marchio: di(prossimo), testo: riga(JSON.parse(prossimo.dati).testo, 90) } : null, frase: p.length ? "Social: " + p.join("; ") + "." : "" };
++  }
++
++  /* ---------- un calendario solo per le due app ---------- */
++  const legame = () => meta("legame") as null | { chiave?: string; impronta?: string; mio: number; suo: number; ultimo: number; errore: string; dal: number };
++  /** righe che arrivano dall'altra app: vince la modifica più recente */
++  function ricevi(l: any[], via: string) {
++    let n = 0; db.transaction(() => { for (const r of l.slice(0, 400)) { if (!idOk(r?.id) || !TIPI.includes(r.tipo) || !(r.agg > 1.6e12) || r.agg > Date.now() + 10 * MIN) continue; const v = uno("SELECT agg,spazio,tipo FROM social WHERE id=?", r.id); if (v && (v.agg >= r.agg || v.spazio !== COMUNE || v.tipo !== r.tipo)) continue; let d = {}; if (!r.del) try { d = pulito(r.tipo, r.dati); } catch { continue; } scrivi(r.id, COMUNE, r.tipo, d, r.agg, !!r.del, riga(r.da, 40), via); n++; } })(); if (n) C.cambia?.(); return n;
++  }
++  const mancano = () => { const s = new Set<string>(); for (const r of tutti("SELECT dati FROM social WHERE spazio=? AND tipo='post' AND del=0", COMUNE)) for (const f of JSON.parse(r.dati).foto || []) if (!haFoto(f)) s.add(f); return [...s].slice(0, 12); };
++  let inCorso = false, presto: any = 0;
++  async function scambia() {
++    let l = legame(); if (!C.sede || !l?.chiave || inCorso) return; inCorso = true; const H = { Authorization: "Bearer " + l.chiave }, chiedi = (via: string, o: any = {}) => fetch(C.sede + "/api/social/" + via, { redirect: "error", signal: AbortSignal.timeout(25000), ...o, headers: { ...H, ...o.headers } });
++    try {
++      for (let g = 0; g < 30; g++) {
++        const mie = tutti("SELECT * FROM social WHERE spazio=? AND seq>? AND via<>'sede' ORDER BY seq LIMIT 60", COMUNE, l.mio), r = await chiedi("scambio", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ da: l.suo, righe: mie.map(fuori) }) });
++        if (r.status === 401 || r.status === 403) { metti("legame", null); metti("staccato", Date.now()); C.cambia?.(); return; } if (!r.ok) throw new Error("errore " + r.status);
++        const j: any = await r.json(); ricevi(j.righe || [], "sede"); if (!legame()) return; l = { ...l!, mio: mie.at(-1)?.seq ?? l!.mio, suo: j.seq, ultimo: Date.now(), errore: "" }; metti("legame", l);
++        for (const f of (j.mancano || []).slice(0, 12)) if (haFoto(f)) await (await chiedi("scambio/foto", { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: readFileSync(file(f)) })).body?.cancel();
++        for (const f of mancano()) { const x = await chiedi("scambio/foto/" + f); if (x.ok) mettiFoto(new Uint8Array(await x.arrayBuffer())); else await x.body?.cancel(); }
++        if (mie.length < 60 && !j.altre) break;
++      }
++    } catch (e: any) { const v = legame(); if (v) metti("legame", { ...v, errore: "Dama Group non risponde: riprovo da solo" }); }
++    finally { inCorso = false; }
++  }
++  const cambiato = () => { C.cambia?.(); if (C.sede && legame()) { clearTimeout(presto); presto = setTimeout(scambia, 1200); } };
++
++  /* ---------- richieste ---------- */
++  const conti = new Map<string, number[]>(), freno = (k: string, n: number, ms: number) => { const t = Date.now(), l = (conti.get(k) || []).filter((x) => x > t - ms); if (l.length >= n) no("Troppe richieste insieme: riprova tra poco", 429); l.push(t); conti.set(k, l); if (conti.size > 500) conti.clear(); };
++  const vedi = (c: Chi) => { const l = legame(), u = c.spazio === COMUNE; return { ai: !!C.ai, scrive: c.scrive, sede: !C.sede, puoCollegare: c.capo && u, collegate: u && !!l, ultimo: u && l ? l.ultimo : 0, errore: (u && l?.errore) || "" }; };
++  async function api(via: string, metodo: string, q: URLSearchParams, b: any, c: Chi): Promise<any> {
++    if (metodo === "GET") {
++      if (via === "") { const da = Math.max(0, Number(q.get("da")) || 0), l = tutti("SELECT * FROM social WHERE spazio=? AND seq>? AND (?>0 OR del=0) ORDER BY seq", c.spazio, da > seq ? 0 : da, da); return { seq, tutto: !da || da > seq, righe: l.map(fuori), ...vedi(c) }; }
++      const f = /^foto\/([a-f0-9]{32})$/.exec(via)?.[1]; if (f) { if (!haFoto(f) || !uno("SELECT 1 FROM social WHERE spazio=? AND del=0 AND tipo='post' AND dati LIKE ?", c.spazio, `%${f}%`)) no("Foto non trovata", 404); return readFileSync(file(f)); }
++      return no("Non trovato", 404);
++    }
++    if (!c.scrive) no("Il tuo profilo può solo guardare", 403); freno(c.spazio + c.nome, 240, 10 * MIN);
++    if (via === "foto") return { id: mettiFoto(b instanceof Uint8Array ? b : new Uint8Array(b || [])) };
++    if (via === "salva") {
++      const tipo = TIPI.includes(b?.tipo) ? b.tipo : no("Dati non validi"), id = b.id ? idOk(b.id) || no("Dati non validi") : randomBytes(8).toString("hex"), v = uno("SELECT * FROM social WHERE id=?", id); if (b.id && v && (v.spazio !== c.spazio || v.tipo !== tipo)) no("Non trovato", 404);
++      if (!v && uno("SELECT COUNT(*) AS n FROM social WHERE spazio=? AND del=0", c.spazio).n >= 3000) no("L’archivio dei social è pieno: elimina qualche post vecchio");
++      const d = pulito(tipo, b.dati); if (tipo === "post") { for (const f of d.foto) if (!haFoto(f) && !(v && !v.del && JSON.parse(v.dati).foto.includes(f))) no("Una foto non è arrivata: aggiungila di nuovo"); if (d.reti.length && d.reti.every((r: string) => d.fatti[r])) d.stato = "fatto"; else if (d.stato === "fatto" && d.reti.length) for (const r of d.reti) d.fatti[r] ||= d.quando && d.quando < Date.now() ? d.quando : Date.now(); }
++      scrivi(id, c.spazio, tipo, d, Math.max(Date.now(), (v?.agg || 0) + 1), false, c.nome); cambiato(); return { riga: fuori(uno("SELECT * FROM social WHERE id=?", id)) };
++    }
++    if (via === "elimina") {
++      const v = uno("SELECT * FROM social WHERE id=? AND spazio=? AND del=0", idOk(b?.id), c.spazio) || no("Non trovato", 404), via2 = (r: any) => scrivi(r.id, c.spazio, r.tipo, {}, Math.max(Date.now(), r.agg + 1), true, c.nome);
++      if (v.tipo === "marchio") for (const r of tutti("SELECT * FROM social WHERE spazio=? AND tipo='profilo' AND del=0", c.spazio)) if (JSON.parse(r.dati).marchio === v.id) via2(r); via2(v); cambiato(); return { ok: true };
++    }
++    if (via === "idee") {
++      if (!C.ai) no("Qui le idee non ci sono: usale da Stelvio"); freno("idee" + c.spazio, 30, ORA); const m: any = nomi(c.spazio).get(idOk(b?.marchio)), tema = testo(b?.tema, 500), reti = (Array.isArray(b?.reti) ? b.reti : []).filter((r: any) => RETI.includes(r)); if (!tema && !m?.testo) no("Scrivi di che cosa parla il post");
++      const r = await C.ai!(`Scrivi post per i social di un’attività italiana. Italiano semplice e corretto, tono ${m?.testo ? "adatto a questa attività" : "cordiale"}, frasi brevi, la prima riga deve far fermare chi scorre. Una sola domanda o invito alla fine. Poche emoji. Non inventare prezzi, date, offerte, premi, certificazioni o risultati: dove servono metti [da completare]. Niente lineette lunghe. Rispondi solo con un JSON: [{"testo":"…","tag":"#uno #due #tre"}] con 3 proposte diverse tra loro, al massimo 5 hashtag per proposta, testo sotto i 900 caratteri.`, `Marchio: ${m?.nome || "non indicato"}${m?.testo ? `\nChe cosa fa: ${m.testo}` : ""}${m?.tag ? `\nHashtag abituali: ${m.tag}` : ""}\nSocial: ${reti.join(", ") || "Instagram"}\nArgomento: ${tema || "scegli tu qualcosa di utile per i clienti"}`);
++      let l: any[] = []; try { l = JSON.parse(r.slice(r.indexOf("["), r.lastIndexOf("]") + 1)); } catch {} l = (Array.isArray(l) ? l : []).map((x) => ({ testo: testo(x?.testo, 2200), tag: riga((Array.isArray(x?.tag) ? x.tag.join(" ") : x?.tag) || "", 300) })).filter((x) => x.testo).slice(0, 3); if (!l.length) no("Non ho trovato le parole: riprova", 502); return { idee: l };
++    }
++    if (via === "codice") { if (!c.capo || c.spazio !== COMUNE) no("Questo lo può fare solo il responsabile", 403); if (C.sede) no("Il codice si crea in Dama Group"); const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", x = Array.from({ length: 8 }, () => A[randomInt(A.length)]).join(""); metti("codice", { h: sha(x), fino: Date.now() + 15 * MIN, errori: 0 }); return { codice: x.slice(0, 4) + " " + x.slice(4), fino: Date.now() + 15 * MIN }; }
++    if (via === "collega") {
++      if (!c.capo || c.spazio !== COMUNE) no("Questo lo può fare solo chi amministra", 403); if (!C.sede) no("Il collegamento parte da Stelvio"); const x = String(b?.codice || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (x.length !== 8) no("Il codice ha 8 caratteri");
++      let r: Response; try { r = await fetch(C.sede + "/api/social/accoppia", { method: "POST", redirect: "error", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ codice: x }), signal: AbortSignal.timeout(20000) }); } catch { return no("Dama Group non risponde: riprova tra poco", 502); }
++      const j: any = await r.json().catch(() => ({})); if (!r.ok || !/^[a-f0-9]{64}$/.test(j.chiave || "")) no(j.errore || "Dama Group non ha accettato il codice", r.status === 401 ? 400 : 502); metti("legame", { chiave: j.chiave, mio: 0, suo: 0, ultimo: 0, errore: "", dal: Date.now() }); metti("staccato", null); fai("UPDATE social SET via='' WHERE spazio=?", COMUNE); await scambia(); return { ok: true, ...vedi(c) };
++    }
++    if (via === "scollega") { if (!c.capo || c.spazio !== COMUNE) no("Questo lo può fare solo chi amministra", 403); const l = legame(); if (l?.chiave && C.sede) await fetch(C.sede + "/api/social/scambio/addio", { method: "POST", headers: { Authorization: "Bearer " + l.chiave }, signal: AbortSignal.timeout(8000) }).then((r) => r.body?.cancel()).catch(() => {}); metti("legame", null); return { ok: true, ...vedi(c) }; }
++    return no("Non trovato", 404);
++  }
++  /** le richieste che arrivano dall'altra app, con la sua chiave e senza profilo. Risponde null se la via non è sua */
++  async function daFuori(via: string, metodo: string, testa: string, corpo: () => Promise<any>): Promise<any> {
++    if (via !== "accoppia" && !via.startsWith("scambio")) return null; if (C.sede) no("Non trovato", 404);
++    if (via === "accoppia") {
++      if (metodo !== "POST") no("Metodo non previsto", 405); freno("accoppia", 20, 15 * MIN); const v = meta("codice"), x = String((await corpo())?.codice || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
++      if (!v || v.fino < Date.now() || v.errori >= 6 || !timingSafeEqual(Buffer.from(sha(x)), Buffer.from(v.h))) { if (v) metti("codice", { ...v, errori: v.errori + 1 }); no("Codice sbagliato o scaduto: creane uno nuovo in Dama Group", 401); }
++      const k = randomBytes(32).toString("hex"); metti("codice", null); metti("legame", { impronta: sha(k), mio: 0, suo: 0, ultimo: Date.now(), errore: "", dal: Date.now() }); C.cambia?.(); return { chiave: k };
++    }
++    const l = legame(), k = /^Bearer ([a-f0-9]{64})$/.exec(testa)?.[1]; if (!l?.impronta || !k || !timingSafeEqual(Buffer.from(sha(k)), Buffer.from(l.impronta))) no("Collegamento non valido", 401);
++    if (via === "scambio/addio" && metodo === "POST") { metti("legame", null); C.cambia?.(); return { ok: true }; }
++    if (via === "scambio/foto" && metodo === "POST") return { id: mettiFoto(new Uint8Array(await corpo())) };
++    const f = /^scambio\/foto\/([a-f0-9]{32})$/.exec(via)?.[1]; if (f && metodo === "GET") return haFoto(f) ? readFileSync(file(f)) : no("Foto non trovata", 404);
++    if (via !== "scambio" || metodo !== "POST") no("Non trovato", 404);
++    const b = (await corpo()) || {}, arrivate = Array.isArray(b.righe) ? b.righe : [], prima = new Map(arrivate.map((r: any) => [r?.id, r?.agg])); ricevi(arrivate, "stelvio"); const da = Math.max(0, Number(b.da) || 0), r = tutti("SELECT * FROM social WHERE spazio=? AND seq>? ORDER BY seq LIMIT 200", COMUNE, da > seq ? 0 : da);
++    metti("legame", { ...l, ultimo: Date.now() }); return { seq: r.length === 200 ? r[199].seq : seq, altre: r.length === 200, righe: r.filter((x) => prima.get(x.id) !== x.agg).map(fuori), mancano: mancano() };
++  }
++  /** via le foto che nessun post usa più */
++  function pulizia() { const u = new Set<string>(); for (const r of tutti("SELECT dati FROM social WHERE tipo='post' AND del=0")) for (const f of JSON.parse(r.dati).foto || []) u.add(f); let n = 0; for (const x of readdirSync(FOTO)) { const id = x.replace(/\.jpg$/, ""); try { if (!u.has(id) && statSync(join(FOTO, x)).mtimeMs < Date.now() - 2 * GIORNO) { unlinkSync(join(FOTO, x)); n++; } } catch {} } fai("DELETE FROM social WHERE del=1 AND agg<?", Date.now() - 180 * GIORNO); return n; }
++  return {
++    COMUNE, api, daFuori, promemoria, riassunto, scambia, pulizia,
++    avvia() { setInterval(() => promemoria(), 30_000); setTimeout(promemoria, 5000); if (C.sede) { setInterval(scambia, C.ogni || MIN); setTimeout(scambia, 4000); } setInterval(pulizia, 12 * ORA); },
++    /** per il file con i propri dati e per la copia di sicurezza: mai la chiave del collegamento */
++    esporta: (spazio?: string) => tutti(spazio ? "SELECT * FROM social WHERE del=0 AND spazio=?" : "SELECT * FROM social WHERE del=0 AND ?=?", ...(spazio ? [spazio] : [1, 1])).map((r) => ({ spazio: r.spazio, ...fuori(r) })),
++    dimentica(spazio: string) { if (spazio !== COMUNE) fai("DELETE FROM social WHERE spazio=?", spazio); },
++    collegata: () => !!legame(), conto: (spazio = COMUNE) => ({ post: uno("SELECT COUNT(*) AS n FROM social WHERE spazio=? AND tipo='post' AND del=0", spazio).n as number, inProgramma: uno("SELECT COUNT(*) AS n FROM social WHERE spazio=? AND tipo='post' AND del=0 AND stato='pronto'", spazio).n as number }),
++  };
++}
+-- 
+2.43.0
+
