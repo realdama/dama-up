@@ -333,9 +333,13 @@ const API = {
 };
 const stato = () => { const n = t => q('SELECT count(*) n FROM voci WHERE tipo=? AND val IS NOT NULL').get(t).n, m = C.oggi().slice(0, 7), l = copie().filter(x => /^\d/.test(x)); return { app: 'Dama Work', ok: true, pin: !!q("SELECT 1 FROM pin WHERE scheda=''").get() || /^[0-9a-f]{64}$/i.test(process.env.DAMA_PIN_HASH || ''), versione: VERSIONE, adesso: new Date().toISOString(), accesoDa: Math.round(process.uptime()), schede: n('scheda'), profiliDaConfermare: inAttesa().length, turni: n('turno'), turniMese: q("SELECT count(*) n FROM voci WHERE tipo='turno' AND val IS NOT NULL AND json_extract(val,'$.giorno') LIKE ?").get(m + '%').n, timbratureAperte: n('timbro'), messaggi: n('chat'), ittico: n('ittico'), vedonoIttico: q("SELECT count(*) n FROM voci WHERE tipo='accesso' AND val IS NOT NULL AND json_extract(val,'$.ittico')=1").get().n, dispositivi: q('SELECT count(*) n FROM sessioni WHERE scade>?').get(Date.now()).n, attivi24h: q('SELECT count(*) n FROM sessioni WHERE vista>?').get(Date.now() - G).n, promemoria: q('SELECT count(*) n FROM push').get().n, ultimaModifica: q('SELECT max(ts) t FROM storia').get().t, copie: l.length, ultimaCopia: l.at(-1) || null, archivioKB: Math.round(fs.statSync(FILE).size / 1024), pinErrati24h: q("SELECT count(*) n FROM tentativi WHERE chiave='*'").get().n }; };
 
+/* numeri senza segreti, per chi controlla da fuori che tutto vada: li legge la Centrale di Stelvio */
+const AVVIO = Date.now(), errori = [], errore = (...x) => { errori.push(Date.now()); if (errori.length > 500) errori.shift(); console.error(...x); };
+const salute = () => { const l = copie().filter(x => /^\d/.test(x)); let archivio = false; try { archivio = q('SELECT 1 n').get().n === 1; } catch {} return { ok: archivio, v: VERSIONE, avviato: new Date(AVVIO).toISOString(), archivio, errori24h: errori.filter(t => Date.now() - t < G).length, copie: l.length, ultimaCopia: (l.at(-1) || '').slice(0, 10) }; };
+
 async function gestisci(req, res) {
   const u = new URL(req.url, 'http://x'), p = u.pathname;
-  if (p === '/health') return json(res, { ok: true, v: VERSIONE });
+  if (p === '/health') return json(res, salute());
   if (p === '/api/versione') return json(res, { v: VERSIONE });
   if (p === '/api/stato') return process.env.STATUS_KEY && uguale(sha(u.searchParams.get('k') || ''), sha(process.env.STATUS_KEY)) ? json(res, stato()) : json(res, { errore: 'Chiave non valida.' }, 403);
   const a = API[req.method + ' ' + p], comune = p === '/api/insieme' || p.startsWith('/api/insieme/');
@@ -359,12 +363,12 @@ async function gestisci(req, res) {
 }
 
 (async () => {
-  C = await import('./public/js/calcoli.js'); A = await import('./public/js/aste.js'); preparaInsieme(await import('./insieme.mjs')); Voc = await import('./vocali.mjs'); VOC = Voc.vocali({ cartella: path.join(DIR, 'vocali') }); primaVolta(); try { copia(); } catch (e) { console.error('copia', e.message); }
-  const srv = http.createServer((req, res) => gestisci(req, res).catch(e => { if (!e.stato) console.error(req.method, req.url.split('?')[0], e); if (!res.headersSent) json(res, { errore: e.stato ? e.message : 'Errore del server.' }, e.stato || 500); else res.end(); }));
+  C = await import('./public/js/calcoli.js'); A = await import('./public/js/aste.js'); preparaInsieme(await import('./insieme.mjs')); Voc = await import('./vocali.mjs'); VOC = Voc.vocali({ cartella: path.join(DIR, 'vocali') }); primaVolta(); try { copia(); } catch (e) { errore('copia', e.message); }
+  const srv = http.createServer((req, res) => gestisci(req, res).catch(e => { if (!e.stato) errore(req.method, req.url.split('?')[0], e); if (!res.headersSent) json(res, { errore: e.stato ? e.message : 'Errore del server.' }, e.stato || 500); else res.end(); }));
   srv.keepAliveTimeout = 65e3; srv.listen(PORTA, () => log('Dama Work sulla porta', PORTA, 'versione', VERSIONE));
   // un messaggio eliminato si può ancora annullare: il suo vocale se ne va dopo un giorno
-  const pulisciVocali = () => { try { VOC.pulisci(new Set(q("SELECT val FROM voci WHERE tipo='chat' AND val LIKE '%\"vocale\"%'").all().map(r => JSON.parse(r.val).vocale?.id).filter(Boolean))); } catch (e) { console.error('vocali', e.message); } };
+  const pulisciVocali = () => { try { VOC.pulisci(new Set(q("SELECT val FROM voci WHERE tipo='chat' AND val LIKE '%\"vocale\"%'").all().map(r => JSON.parse(r.val).vocale?.id).filter(Boolean))); } catch (e) { errore('vocali', e.message); } };
   setTimeout(pulisciVocali, 6e4).unref(); setInterval(pulisciVocali, 6 * 36e5).unref();
-  setInterval(() => { try { copia(); promemoria(); promemoriaAste(); q('DELETE FROM storia WHERE ts<?').run(Date.now() - 400 * G); q('DELETE FROM richieste WHERE quando<?').run(Date.now() - 30 * G); } catch (e) { console.error('giro', e.message); } }, 6e4).unref();
+  setInterval(() => { try { copia(); promemoria(); promemoriaAste(); q('DELETE FROM storia WHERE ts<?').run(Date.now() - 400 * G); q('DELETE FROM richieste WHERE quando<?').run(Date.now() - 30 * G); } catch (e) { errore('giro', e.message); } }, 6e4).unref();
   for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { for (const r of ascolto.keys()) r.end(); srv.close(() => { try { db.exec('PRAGMA wal_checkpoint(TRUNCATE)'); db.close(); } catch {} process.exit(0); }); setTimeout(() => process.exit(0), 3000).unref(); });
 })();
