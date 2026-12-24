@@ -22,7 +22,7 @@ const impronta = createHash("sha256");
 const lista = elencoFile(PUB).sort(); for (const f of lista) impronta.update(f.slice(PUB.length)).update(readFileSync(f));
 for (const f of ["casa.ts", "insieme.mjs", "motore.ts", "cervello.ts", "servizi/ponte.ts", "servizi/homeassistant.ts", "servizi/ascolta.ts", "servizi/gruppo.ts", "gruppo.js", "gruppo.svg", "gruppo.mjs", "gruppo-testi.mjs"]) impronta.update(readFileSync(join(import.meta.dir, f)));
 const BUILD = impronta.digest("hex").slice(0, 12);
-for (const f of lista) { const est = f.split(".").pop()!; let b = readFileSync(f); if (["html", "js", "css", "webmanifest", "py"].includes(est) && !/hls/.test(f)) b = Buffer.from(b.toString("utf8").replaceAll("__BUILD__", BUILD).replaceAll("__VERSIONE__", VERSIONE).replaceAll("__INDIRIZZO__", M.origine()).replaceAll("__PREFISSO__", PREFISSO)); FILE.set(f.slice(PUB.length), { b, gz: /html|js|css|json|svg|webmanifest|txt/.test(est) ? Buffer.from(Bun.gzipSync(b as any, { level: 9 })) : null, e: `"${sha(b.toString("latin1")).slice(0, 16)}"`, t: TIPO[est] || "application/octet-stream" }); }
+for (const f of lista) { const est = f.split(".").pop()!; let b = readFileSync(f); if (["html", "js", "css", "webmanifest", "py"].includes(est) && !/hls/.test(f)) b = Buffer.from(b.toString("utf8").replaceAll("__BUILD__", BUILD).replaceAll("__VERSIONE__", VERSIONE).replaceAll("__PREFISSO__", PREFISSO)); FILE.set(f.slice(PUB.length), { b, gz: /html|js|css|json|svg|webmanifest|txt/.test(est) ? Buffer.from(Bun.gzipSync(b as any, { level: 9 })) : null, e: `"${sha(b.toString("latin1")).slice(0, 16)}"`, t: TIPO[est] || "application/octet-stream" }); }
 
 const SIC: Record<string, string> = {
   "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex, nofollow", "Permissions-Policy": "geolocation=(self), microphone=(self), camera=()",
@@ -70,7 +70,7 @@ const passwordOk = (p: string, uid = "", ...nomi: string[]) => { const x = uid ?
 /** chiude un accesso: quel telefono esce subito e non riceve più avvisi */
 function chiudi(h: string) { fai("DELETE FROM sessioni WHERE h=?", h); fai("DELETE FROM push WHERE h=?", h); cambiato(); }
 const I = insieme({
-  db, email: FAMIGLIA ? "" : env.RESET_EMAIL, // nelle altre famiglie risponde il loro capofamiglia, dalla sua posta
+  db, indirizzo: env.INDIRIZZO, email: FAMIGLIA ? "" : env.RESET_EMAIL, // nelle altre famiglie risponde il loro capofamiglia, dalla sua posta
   trova: (x: string) => { const t = x.trim().toLowerCase(), l = tutte("SELECT id,login,nome FROM utenti WHERE attivo=1"), n = l.filter((u) => u.nome.toLowerCase() === t); return l.find((u) => u.login === t)?.id || (n.length === 1 ? n[0].id : ""); },
   nome: (uid: string) => una("SELECT nome FROM utenti WHERE id=? AND attivo=1", uid)?.nome || "", utente: (uid: string) => una("SELECT login FROM utenti WHERE id=?", uid)?.login || "",
   valido: (p: string, uid: string) => passwordOk(p, uid), imposta: async (uid: string, p: string) => { fai("UPDATE utenti SET pw=? WHERE id=?", await Bun.password.hash(p), uid); for (const s of tutte("SELECT h FROM sessioni WHERE uid=?", uid)) chiudi(s.h); },
@@ -78,6 +78,7 @@ const I = insieme({
   avvisa: async (t: string, x: string) => { for (const c of tutte("SELECT id FROM utenti WHERE ruolo='capo' AND attivo=1")) await M.notifica(t, x, { uid: c.id, url: "/#dimenticati", tag: "accesso" }); },
   avvisaLui: (uid: string, t: string, x: string) => M.notifica(t, x, { uid, url: "/#profilo", tag: "accesso-nuovo" }),
 });
+M.chiediIndirizzo(() => I.indirizzi().vero);
 { const c = !FAMIGLIA && env.RIENTRO_HASH && una("SELECT id FROM utenti WHERE ruolo='capo' AND attivo=1 ORDER BY creato LIMIT 1"); if (c) I.emergenza(c.id, env.RIENTRO_HASH); } // solo se resta fuori il capofamiglia
 
 /* ---- fotografia completa dello stato: quello che l'app riceve ogni 10 secondi ---- */
@@ -221,7 +222,7 @@ async function api(req: Request, url: URL, ip: string): Promise<Response> {
   const b = POST ? await req.json().catch(() => ({})) : {};
   if (via === "insieme" || via.startsWith("insieme/")) {
     const io = chi(req); let r: any;
-    try { r = await I.rispondi("/api/" + via, req.method, b, io && { uid: io.id, h: sha(cookie(req)), capo: io.ruolo === "capo" }, ip); } catch (e: any) { throw e.stato ? new Errore(e.message, e.stato) : e; }
+    try { r = await I.rispondi("/api/" + via, req.method, b, io && { uid: io.id, h: sha(cookie(req)), capo: io.ruolo === "capo" }, ip, req.headers.get("x-indirizzo") || ""); } catch (e: any) { throw e.stato ? new Errore(e.message, e.stato) : e; }
     if (r) return json(r); throw new Errore("Percorso non disponibile.", 404);
   }
   if (via === "inizio") return json({ primo: primo(), nome: casa().nome, versione: VERSIONE, build: BUILD, io: chi(req) });
@@ -336,7 +337,7 @@ async function ponte(req: Request, p: string, ip: string) {
 }
 function mioCartellino() { // per la Centrale delle app dentro Stelvio: solo numeri
   const n = (q: string, ...a: any[]) => Number(una<{ n: number }>(q, ...a)?.n || 0), g = Date.now() - GIORNO, l = M.copie(); errori = errori.filter((x) => x > g);
-  return { app: "home", versione: VERSIONE, avviato: AVVIATO, archivio: n("SELECT 1 n") === 1, sincronia: 10, profili: quantePersone(), maxProfili: MAX_PERSONE, attivi24h: n("SELECT COUNT(*) n FROM utenti WHERE visto>?", g), ultimaAttivita: n("SELECT MAX(ts) n FROM eventi"),
+  return { app: "home", versione: VERSIONE, avviato: AVVIATO, indirizzo: I.indirizzi().vero, archivio: n("SELECT 1 n") === 1, sincronia: 10, profili: quantePersone(), maxProfili: MAX_PERSONE, attivi24h: n("SELECT COUNT(*) n FROM utenti WHERE visto>?", g), ultimaAttivita: n("SELECT MAX(ts) n FROM eventi"),
     fa: [["Dispositivi collegati", n("SELECT COUNT(*) n FROM dispositivi WHERE servizio<>'prova' AND online=1")], ["Dispositivi spenti o scollegati", n("SELECT COUNT(*) n FROM dispositivi WHERE servizio<>'prova' AND online=0")], ["Account collegati", n("SELECT COUNT(*) n FROM servizi WHERE stato<>'attesa'")], ["Automazioni attive", n("SELECT COUNT(*) n FROM regole WHERE attiva=1")], ["Cose successe in casa, 24 ore", n("SELECT COUNT(*) n FROM eventi WHERE ts>?", g)], ["Messaggi in famiglia, 24 ore", n("SELECT COUNT(*) n FROM messaggi WHERE ts>?", g)]], errori24h: errori.length, ultimaCopia: l.at(-1) || null, copie: l.length };
 }
 let errori: number[] = [];
@@ -379,6 +380,7 @@ const server = Bun.serve({
       if (req.method !== "GET" && req.method !== "HEAD") throw new Errore("Metodo non previsto.", 405);
       const f = FILE.get(p === "/" ? "/index.html" : normalize(p === "/favicon.ico" ? "/img/favicon.png" : /^\/apple-touch-icon(-precomposed)?\.png$/.test(p) ? "/img/apple-touch-icon.png" : p));
       if (!f) return p.includes(".") ? new Response("Non trovato", { status: 404, headers: SIC }) : new Response(null, { status: 302, headers: { Location: "/" } });
+      if (p === "/ponte.py") return new Response(f.b.toString("utf8").replaceAll("__INDIRIZZO__", M.origine()), { headers: { ...SIC, "Content-Type": f.t, "Cache-Control": "no-store" } }); // dentro c'è l'indirizzo di adesso
       const fermo = url.searchParams.has("v") || p.startsWith("/font/"), hd: any = { ...SIC, "Content-Type": f.t, ETag: f.e, "Cache-Control": fermo ? "public, max-age=31536000, immutable" : "no-cache", Vary: "Accept-Encoding" };
       if (req.headers.get("if-none-match") === f.e) return new Response(null, { status: 304, headers: hd });
       if (f.gz && /\bgzip\b/.test(req.headers.get("accept-encoding") || "")) return new Response(f.gz as any, { headers: { ...hd, "Content-Encoding": "gzip" } });

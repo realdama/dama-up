@@ -10,7 +10,7 @@ async function foto(blob) { const nuova = blob ? (await grezzo("carica", blob)).
 
 Insieme.prepara({
   app: "home", nome: "Dama Home", indirizzo: "dama-home.up.railway.app", segreto: "password", chi: "Il tuo nome utente",
-  sorelle: ["app-production-4073aa21.up.railway.app", "dama-work-production.up.railway.app", "stelvio-production.up.railway.app", "alfanauti-club.up.railway.app"],
+  sorelle: ["app-production-4073aa21.up.railway.app", "dama-work-production.up.railway.app", "stelvio-production.up.railway.app", "alfanauti-club.up.railway.app", "dama-group.up.railway.app"],
   fidati: ["account.smartthings.com", "app.voicemonkey.io", "developer.amazon.com", "developer.smartthings.com", "eu-west-1.console.aws.amazon.com", "open.imoulife.com", "platform.claude.com", "platform.tuya.com", "www.home-assistant.io", "www.python.org"],
   io: () => { const u = io(); return u && S.io && { nome: u.nome, ruolo: RUOLI[u.ruolo], foto: u.foto ? "/api/media/" + u.foto : "", colore: u.colore, iniziali: u.nome?.[0]?.toUpperCase() }; },
   api: (metodo, via, corpo) => api(via.slice(5), metodo === "POST" ? corpo || {} : undefined),

@@ -16,7 +16,9 @@ import type { Disp } from "./servizi/tipi";
 
 export const NOMI_SERVIZI: Record<string, string> = { smartlife: "Smart Life", klarstein: "Klarstein", imou: "Imou Life", smartthings: "SmartThings", cloudedge: "CloudEdge", alexa: "Alexa", ponte: "Ponte di casa", homeassistant: "Home Assistant", prova: "Casa di prova" };
 const nomeServ = (id: string) => NOMI_SERVIZI[base(id)] + (dono(id) ? ` di ${una("SELECT nome FROM utenti WHERE id=?", dono(id))?.nome || "una persona"}` : "");
-export const radice = () => { const d = env.RAILWAY_PUBLIC_DOMAIN; return env.ORIGINE || (d ? `https://${d}` : `http://localhost:${env.PORT || 3000}`); };
+/** l'indirizzo da scrivere nei collegamenti: un dominio nuovo lo riconosce da solo insieme.mjs, dalle richieste che arrivano */
+let vero = () => ""; export const chiediIndirizzo = (f: () => string) => { vero = f; };
+export const radice = () => { const d = vero() || env.RAILWAY_PUBLIC_DOMAIN; return env.ORIGINE || (d ? `https://${d}` : `http://localhost:${env.PORT || 3000}`); };
 export const origine = () => radice() + PREFISSO;
 
 /* ================= impostazioni della casa ================= */

@@ -1,5 +1,5 @@
 /* Parte comune delle app Dama, lato server: lo stesso file in tutte le app.
-   PIN o password dimenticati, telefoni collegati, avviso di accesso nuovo, foto profilo.
+   PIN o password dimenticati, telefoni collegati, avviso di accesso nuovo, foto profilo, indirizzi dell'app.
    Ogni app dice solo come sono fatti i suoi utenti e le sue sessioni; le tabelle qui sotto iniziano tutte per in_. */
 import { createHash, randomBytes } from "node:crypto";
 
@@ -12,6 +12,8 @@ const no = (testo, stato = 400) => { throw Object.assign(new Error(testo), { sta
 const riga = (x, max) => String(x ?? "").replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 /** indirizzo email scritto bene, minuscolo; altrimenti stringa vuota */
 export const emailOk = (x) => { const s = String(x ?? "").trim().toLowerCase(); return s.length <= 120 && /^[a-z0-9._%+-]+@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,24}$/.test(s) && !s.includes("..") ? s : ""; };
+/** «app.miodominio.it:443» => «app.miodominio.it»; vuoto per gli indirizzi interni, di prova o fatti di numeri */
+export const hostOk = (x) => { const h = String(x ?? "").trim().toLowerCase().replace(/:\d{1,5}$/, ""); return h.length <= 120 && /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/.test(h) && !/(^|\.)(internal|local|localhost|localdomain|test|invalid|example)$|^healthcheck\./.test(h) ? h : ""; };
 /** PIN troppo facili da indovinare: cifre uguali, in fila, a coppie o a blocchi ripetuti */
 export const pinDebole = (p) => /^(\d)\1+$/.test(p) || "01234567890123456789".includes(p) || "98765432109876543210".includes(p) || /^(\d\d)\1\1$/.test(p) || /^(\d{3})\1$/.test(p) || /^(\d)\1(\d)\2(\d)\3$/.test(p);
 /** password troppo facili: parole che usano tutti (con o senza numeri in fondo), tasti o lettere in fila, il proprio nome */
@@ -46,6 +48,7 @@ export const apparecchio = (ua = "") => {
  * c.chiudi    (h) => chiude quella sessione
  * c.avvisa    (titolo, testo) => avviso a chi gestisce l'app (facoltativo)
  * c.avvisaLui (id, titolo, testo) => avviso alla persona (facoltativo)
+ * c.indirizzo indirizzo principale, se si vuole fissarlo a mano (facoltativo): di solito si riconosce da solo
  */
 export function insieme(c) {
   const { db } = c, uno = (q, ...a) => db.prepare(q).get(...a) ?? null, tutti = (q, ...a) => db.prepare(q).all(...a), fai = (q, ...a) => db.prepare(q).run(...a);
@@ -56,6 +59,7 @@ export function insieme(c) {
     "in_telefoni(uid TEXT NOT NULL, tel TEXT NOT NULL, ultimo INTEGER NOT NULL, PRIMARY KEY(uid, tel))",
     "in_accessi(id TEXT PRIMARY KEY, uid TEXT NOT NULL, sessione TEXT NOT NULL, nome TEXT NOT NULL, quando INTEGER NOT NULL)",
     "in_foto(id TEXT PRIMARY KEY, uid TEXT NOT NULL UNIQUE, dati BLOB NOT NULL, quando INTEGER NOT NULL)",
+    "in_indirizzi(host TEXT PRIMARY KEY, primo INTEGER NOT NULL, ultimo INTEGER NOT NULL)",
   ]) db.exec("CREATE TABLE IF NOT EXISTS " + q);
 
   const troppi = (k, max) => { const r = uno("SELECT n, reset FROM in_freno WHERE k=?", k); return !!r && r.reset > Date.now() && r.n >= max; };
@@ -64,6 +68,7 @@ export function insieme(c) {
   const segno = (h) => sha("sessione:" + h).slice(0, 16); // alla pagina va un segno, mai l'impronta vera della sessione
   const avvisa = (...a) => { try { Promise.resolve(c.avvisa?.(...a)).catch(() => {}); } catch {} };
   const pulizia = () => { const t = Date.now(); fai("DELETE FROM in_richieste WHERE creato<? AND scade<?", t - 7 * GIORNO, t); fai("DELETE FROM in_freno WHERE reset<?", t); fai("DELETE FROM in_accessi WHERE quando<?", t - 14 * GIORNO); fai("DELETE FROM in_telefoni WHERE ultimo<?", t - 400 * GIORNO); };
+  const passati = new Map(); // indirizzo => ultima volta scritta nell'archivio
 
   const I = {
     email: emailOk(c.email),
@@ -147,15 +152,28 @@ export function insieme(c) {
     /** «/foto/….jpg» => i dati della foto, o null. L'indirizzo non si indovina e cambia a ogni foto nuova */
     leggiFoto: (via) => { const m = /^\/foto\/([a-f0-9]{32})\.jpg$/.exec(via); return m ? uno("SELECT dati FROM in_foto WHERE id=?", m[1])?.dati || null : null; },
 
+    /* ---- indirizzi dell'app: un dominio nuovo si riconosce da solo e quello di prima continua a valere ---- */
+    /** l'indirizzo con cui è arrivata una richiesta. Fin qui arrivano solo quelli collegati al servizio da chi gestisce l'app: gli altri li ferma Railway */
+    passa(host) {
+      const h = hostOk(host), t = Date.now(); if (!h || t - (passati.get(h) || 0) < 12 * ORA) return h; const prima = uno("SELECT 1 AS x FROM in_indirizzi LIMIT 1"), nuovo = !uno("SELECT 1 AS x FROM in_indirizzi WHERE host=?", h);
+      fai("INSERT INTO in_indirizzi(host,primo,ultimo) VALUES(?,?,?) ON CONFLICT(host) DO UPDATE SET ultimo=excluded.ultimo", h, t, t); passati.set(h, t);
+      if (prima && nuovo) avvisa("Indirizzo nuovo", `L’app adesso si apre anche da ${h}. Chi ce l’ha già non deve fare niente.`); return h;
+    },
+    /** vero = quello da scrivere nei messaggi: un dominio tuo, se c'è, altrimenti quello di Railway */
+    indirizzi() {
+      const R = tutti("SELECT host FROM in_indirizzi WHERE ultimo>? ORDER BY primo DESC, length(host)", Date.now() - 60 * GIORNO).map((r) => r.host), fisso = hostOk(c.indirizzo);
+      return { vero: fisso || R.find((h) => !/\.railway\.app$/.test(h)) || R[0] || "", tutti: fisso && !R.includes(fisso) ? [fisso, ...R] : R };
+    },
+
     /** tutto quello che serve alla finestra del profilo */
-    stato: (uid, h, capo) => ({ email: I.email, telefoni: I.telefoni(uid, h), accessi: tutti("SELECT id, sessione, nome, quando FROM in_accessi WHERE uid=? AND sessione<>? ORDER BY quando DESC LIMIT 5", uid, segno(h)), ...(capo ? { richieste: I.richieste() } : {}) }),
+    stato: (uid, h, capo) => ({ email: I.email, indirizzi: I.indirizzi(), telefoni: I.telefoni(uid, h), accessi: tutti("SELECT id, sessione, nome, quando FROM in_accessi WHERE uid=? AND sessione<>? ORDER BY quando DESC LIMIT 5", uid, segno(h)), ...(capo ? { richieste: I.richieste() } : {}) }),
     /** quando un profilo viene eliminato */
     dimentica(uid) { for (const t of ["in_richieste", "in_email", "in_telefoni", "in_accessi", "in_foto"]) fai(`DELETE FROM ${t} WHERE uid=?`, uid); },
 
-    /** le richieste della pagina: /api/insieme/…  chi = { uid, h, capo } oppure null. Torna un oggetto, o null se la via non è sua */
-    async rispondi(via, metodo, corpo, chi, ip) {
-      const p = via.replace(/^\/api\/insieme\/?/, ""); if (p === via) return null; const S = () => chi || no("Entra per continuare", 401), capo = () => S().capo || no("Questo lo può fare solo chi gestisce l’app", 403);
-      if (metodo === "GET") { if (!p) { S(); return I.stato(chi.uid, chi.h, chi.capo); } return null; }
+    /** le richieste della pagina: /api/insieme/…  chi = { uid, h, capo } oppure null; host = intestazione Host. Torna un oggetto, o null se la via non è sua */
+    async rispondi(via, metodo, corpo, chi, ip, host) {
+      const p = via.replace(/^\/api\/insieme\/?/, ""); if (p === via) return null; I.passa(host); const S = () => chi || no("Entra per continuare", 401), capo = () => S().capo || no("Questo lo può fare solo chi gestisce l’app", 403);
+      if (metodo === "GET") { if (!p) { S(); return I.stato(chi.uid, chi.h, chi.capo); } return p === "indirizzi" ? I.indirizzi() : null; }
       if (metodo !== "POST") return null;
       switch (p) {
         case "dimenticato": return I.chiedi(corpo, ip);

@@ -82,7 +82,7 @@ const json = (o: any, s = 200, h: any = {}) => new Response(JSON.stringify(o), {
 async function manda(req: Request, id: string, via: string, ip: string): Promise<Response> {
   const c = case_.get(id); if (!c) return json({ errore: "Questa famiglia non è attiva." }, 404);
   if (!(await c.pronta)) { const d = case_.get(id); if (!d || d === c || !(await d.pronta)) return json({ errore: "La casa si sta accendendo: riprova tra qualche secondo." }, 503); return manda(req, id, via, ip); }
-  const h = new Headers(req.headers); for (const k of ["host", "connection", "x-forwarded-for", "x-interno"]) h.delete(k); h.set("x-real-ip", ip);
+  const h = new Headers(req.headers); for (const k of ["host", "connection", "x-forwarded-for", "x-interno"]) h.delete(k); h.set("x-real-ip", ip); h.set("x-indirizzo", req.headers.get("host") || ""); // la casa impara da qui un dominio nuovo
   try {
     const r = await fetch(`http://127.0.0.1:${c.porta}${via}`, { method: req.method, headers: h, body: req.method === "GET" || req.method === "HEAD" ? undefined : req.body, redirect: "manual", signal: req.signal, decompress: false, timeout: false, duplex: "half" } as any);
     const o = new Headers(r.headers); o.delete("connection"); o.delete("transfer-encoding"); return new Response(r.body, { status: r.status, headers: o });
@@ -92,13 +92,13 @@ const interno = async (id: string, via: string, cookie = "") => { const c = case
 
 /* ---- le altre famiglie: le crea chi gestisce la prima ---- */
 const ALF = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", codice = () => Array.from({ length: 8 }, () => ALF[randomInt(ALF.length)]).join("");
-const origine = () => env.ORIGINE || (env.RAILWAY_PUBLIC_DOMAIN ? `https://${env.RAILWAY_PUBLIC_DOMAIN}` : `http://localhost:${PORTA}`);
+const origine = async () => { if (env.ORIGINE) return env.ORIGINE; const d = (await dentro("", "cartellino"))?.indirizzo || env.RAILWAY_PUBLIC_DOMAIN; return d ? `https://${d}` : `http://localhost:${PORTA}`; };
 async function famiglie(req: Request): Promise<Response> {
   const io = (await interno("", "/api/inizio", req.headers.get("cookie") || ""))?.io; if (io?.ruolo !== "capo") return json({ errore: "Le altre famiglie le crea solo chi gestisce Dama Home." }, 403);
   const vista = async () => ({ max: MAX, famiglie: await Promise.all(dati.famiglie.map(async (f) => { const i = f.ferma ? null : await interno(f.id, "/api/inizio"); return { id: f.id, nome: i && !i.primo ? i.nome : f.nome, creata: f.creata, ferma: !!f.ferma, attesa: !!i?.primo, accesa: !!i }; })) });
   if (req.method === "GET") return json(await vista());
   if (req.method !== "POST" || req.headers.get("x-dama") !== "1") return json({ errore: "Richiesta non valida." }, 403);
-  const b: any = await req.json().catch(() => ({})), f = dati.famiglie.find((x) => x.id === b.id), k = codice(), link = (id: string) => ({ codice: k.slice(0, 4) + "-" + k.slice(4), link: `${origine()}/f/${id}/#invito/${k}` });
+  const b: any = await req.json().catch(() => ({})), f = dati.famiglie.find((x) => x.id === b.id), k = codice(), base = await origine(), link = (id: string) => ({ codice: k.slice(0, 4) + "-" + k.slice(4), link: `${base}/f/${id}/#invito/${k}` });
   if (b.azione === "crea") {
     const nome = String(b.nome || "").trim().slice(0, 40); if (nome.length < 2) return json({ errore: "Scrivi il nome della famiglia." }, 400); if (dati.famiglie.length >= MAX) return json({ errore: `Puoi creare al massimo ${MAX} famiglie.` }, 409);
     const n: Fam = { id: Array.from({ length: 6 }, () => "abcdefghjkmnpqrstuvwxyz23456789"[randomInt(31)]).join(""), nome, creata: Date.now(), codice: sha(k) }; dati.famiglie.push(n); salva(); if (!(await accendi(n.id, n).pronta)) return json({ errore: "La nuova famiglia non è partita: riprova." }, 503); return json({ ...(await vista()), nuova: { id: n.id, nome, ...link(n.id) } });
