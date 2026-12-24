@@ -1,5 +1,5 @@
 /* prova del server su un archivio temporaneo */
-import assert from 'node:assert/strict'; import { spawn } from 'node:child_process'; import { mkdtempSync, rmSync, readdirSync } from 'node:fs'; import { tmpdir } from 'node:os'; import path from 'node:path'; import { createHash } from 'node:crypto';
+import assert from 'node:assert/strict'; import { spawn } from 'node:child_process'; import { mkdtempSync, rmSync, readdirSync, existsSync, readFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import path from 'node:path'; import { createHash } from 'node:crypto';
 const D = mkdtempSync(path.join(tmpdir(), 'dw-')), P = 8791, U = 'http://127.0.0.1:' + P, qui = new URL('..', import.meta.url).pathname;
 const accendi = async () => { const p = spawn('node', ['server.js'], { cwd: qui, env: { ...process.env, PORT: P, DATA_DIR: D, STATUS_KEY: 'chiave', DAMA_PIN_HASH: createHash('sha256').update('123456').digest('hex'), SCHEDE_INIZIALI: JSON.stringify([{ id: 'uno', nome: 'Uno', regole: [{ dal: '0000-00', oreSett: 1800 }] }, { id: 'due', nome: 'Due' }]) }, stdio: ['ignore', 'pipe', 'inherit'] }); for (let i = 0; i < 60; i++) { try { if ((await fetch(U + '/health')).ok) return p; } catch {} await new Promise(r => setTimeout(r, 100)); } throw Error('non parte'); };
 let ip = 1; const f = async (m, p, b, tok, h = {}) => { const r = await fetch(U + p, { method: m, headers: { ...(tok && { Authorization: 'Bearer ' + tok }), 'x-real-ip': '10.0.0.' + ip, ...h }, ...(b && { body: JSON.stringify(b) }) }); return { s: r.status, ...(await r.json().catch(() => ({}))) }; };
@@ -63,5 +63,12 @@ try {
   // riavvio: i dati restano
   p.kill('SIGTERM'); await new Promise(z => p.on('exit', z)); p = await accendi(); r = await f('POST', '/api/sinc', { dopo: 0 }, A); assert.equal(r.epoca, ep); assert.ok(r.righe.length >= 2);
   r = await f('GET', '/api/stato?k=chiave'); assert.equal(r.ok, true); assert.equal(r.copie, 1); assert.ok(!JSON.stringify(r).includes('Due')); assert.ok(readdirSync(D + '/copie').some(x => x.startsWith('prima-svuota')));
+  // si installa: manifest completo, icone e schermate che esistono davvero, foglio «Installa l'app» identico a quello di Dama Store
+  const pag = async v => { const r = await fetch(U + v, { redirect: 'manual' }); return { s: r.status, t: r.headers.get('content-type') || '', b: Buffer.from(await r.arrayBuffer()) }; }, m = JSON.parse((await pag('/app.webmanifest')).b);
+  assert.equal(m.id, '/'); assert.equal(m.display, 'standalone'); assert.ok(m.icons.some(i => i.sizes === '192x192') && m.icons.some(i => i.sizes === '512x512' && !i.purpose) && m.icons.some(i => i.purpose === 'maskable'));
+  const misura = b => b.subarray(1, 4).toString() === 'PNG' ? b.readUInt32BE(16) + 'x' + b.readUInt32BE(20) : b.subarray(12, 16).toString() === 'VP8 ' ? (b.readUInt16LE(26) & 0x3fff) + 'x' + (b.readUInt16LE(28) & 0x3fff) : '';
+  for (const x of [...m.icons, ...m.screenshots]) { const r = await pag(x.src); assert.equal(r.s, 200, x.src); assert.equal(r.t, x.type, x.src); assert.equal(misura(r.b), x.sizes, x.src); }
+  assert.ok(m.screenshots.filter(x => x.form_factor === 'narrow').length >= 3 && m.screenshots.some(x => x.form_factor === 'wide')); assert.match((await pag('/')).b.toString(), /<script src="\/js\/installa\.js" defer>/);
+  const foglio = path.join(import.meta.dirname, '../../../dama-store/per-le-app/installa.js'); if (existsSync(foglio)) assert.ok(readFileSync(foglio).equals((await pag('/js/installa.js')).b), 'installa.js è diverso da quello di Dama Store');
   console.log('server: tutto ok');
 } finally { p.kill('SIGKILL'); rmSync(D, { recursive: true, force: true }); }

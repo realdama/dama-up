@@ -1,0 +1,10 @@
+{
+  "name": "dama-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dama Store: la pagina da cui si installano le app di Dama Group",
+  "type": "module",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "prova": "node prove/server.mjs" },
+  "engines": { "node": ">=24" }
+}

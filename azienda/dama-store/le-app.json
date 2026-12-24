@@ -1,0 +1,202 @@
+[
+  {
+    "slug": "zampa",
+    "nome": "Dama Zampa",
+    "breve": "Toelettatura e addestramento",
+    "frase": "Il salone in tasca: agenda, animali, cassa e lezioni.",
+    "indirizzo": "https://app-production-4073aa21.up.railway.app",
+    "manifest": "/manifest.json",
+    "colori": [
+      "#ff9a2e",
+      "#ff8412",
+      "#0b1020"
+    ],
+    "chi": "Solo il team di Dama Zampa. Entri con il tuo PIN, o con il codice d’invito se sei nuovo.",
+    "cosa": [
+      "Agenda di toelettature e lezioni",
+      "Una scheda per ogni cane e gatto",
+      "Listini, promozioni e cassa",
+      "Chat del team, anche con i vocali"
+    ],
+    "schermate": [
+      "La giornata del salone",
+      "Agenda degli appuntamenti",
+      "Addestramento e tariffe"
+    ]
+  },
+  {
+    "slug": "alfanauti",
+    "nome": "Alfanauti Club",
+    "breve": "Il club degli alfisti",
+    "frase": "Raduni, tessere e divise per chi ama Alfa Romeo.",
+    "indirizzo": "https://alfanauti-club.up.railway.app",
+    "manifest": "/manifest.json",
+    "colori": [
+      "#c4122f",
+      "#ab0f29",
+      "#ffffff"
+    ],
+    "chi": "Aperta a tutti: la guardi senza profilo. Per avere la tessera ti iscrivi dall’app.",
+    "cosa": [
+      "Le tappe dell’anno, lungo la strada dei tornanti",
+      "Sette tessere, con quello a cui danno diritto",
+      "Divise e gadget da ordinare insieme",
+      "La storia Alfa Romeo, dal 1910 a oggi"
+    ],
+    "schermate": [
+      "Le sette tessere del club",
+      "La strada delle tappe 2027",
+      "Divise e gadget"
+    ]
+  },
+  {
+    "slug": "work",
+    "nome": "Dama Work",
+    "breve": "Ore, turni e ittico",
+    "frase": "Le ore della squadra e le aste del pesce, in una sola app.",
+    "indirizzo": "https://dama-work-production.up.railway.app",
+    "manifest": "/app.webmanifest",
+    "colori": [
+      "#ffd21f",
+      "#ffc400",
+      "#0b1020"
+    ],
+    "chi": "Chi lavora in squadra. Crei il profilo dall’app e il responsabile ti fa entrare.",
+    "cosa": [
+      "Entri ed esci con un tocco",
+      "Una scheda a testa: ore, ferie e paga",
+      "Le ore arrivano anche dal gruppo WhatsApp",
+      "Ittico: aste, lotti, prezzi e taglie minime"
+    ],
+    "schermate": [
+      "Le ore di oggi",
+      "Una scheda per ogni persona",
+      "Le aste del pesce"
+    ]
+  },
+  {
+    "slug": "sea-trade",
+    "nome": "Dama Sea Trade",
+    "breve": "Aste e ordini del pesce",
+    "frase": "Aste, ordini, listini e conti di chi compra e vende pesce.",
+    "indirizzo": "https://dama-sea-trade.up.railway.app",
+    "manifest": "/app.webmanifest",
+    "colori": [
+      "#0f47c4",
+      "#0b3dad",
+      "#ffffff"
+    ],
+    "chi": "Chi lavora in squadra. Crei il profilo dall’app e il responsabile ti fa entrare.",
+    "cosa": [
+      "Aste con il prezzo massimo già calcolato",
+      "Ordini dei clienti, anche incollati da WhatsApp",
+      "42 pesci con foto, codice FAO e taglia minima",
+      "Porti e mercati sulla mappa, anche senza rete"
+    ],
+    "schermate": [
+      "La giornata a colpo d’occhio",
+      "Le aste e fin dove arrivare",
+      "I mercati sulla mappa"
+    ]
+  },
+  {
+    "slug": "home",
+    "nome": "Dama Home",
+    "breve": "La casa in una mano",
+    "frase": "Luci, clima, telecamere e spesa di tutta la famiglia.",
+    "indirizzo": "https://dama-home.up.railway.app",
+    "manifest": "/manifest.webmanifest",
+    "colori": [
+      "#4fcbf5",
+      "#33bdee",
+      "#0b1020"
+    ],
+    "chi": "Solo chi abita in casa. Entri con nome e password, o con il codice d’invito.",
+    "cosa": [
+      "Luci, clima e prese, stanza per stanza",
+      "Telecamere e citofono",
+      "Spesa, note e promemoria in comune",
+      "Comandi scritti o a voce"
+    ],
+    "schermate": [
+      "La casa adesso",
+      "Note e spesa",
+      "Parla con la casa"
+    ]
+  },
+  {
+    "slug": "stelvio",
+    "nome": "Stelvio",
+    "breve": "Il maggiordomo personale",
+    "frase": "Agenda, medicine e scadenze: tu chiedi, lui ricorda.",
+    "indirizzo": "https://stelvio-production.up.railway.app",
+    "manifest": "/manifest.json",
+    "colori": [
+      "#8b1fa8",
+      "#7a1696",
+      "#ffffff"
+    ],
+    "chi": "Su invito: per entrare serve un codice.",
+    "cosa": [
+      "Agenda e promemoria con avviso",
+      "Medicine, con orari e scorte",
+      "Scadenze, note e lista della spesa",
+      "Gli scrivi o gli parli, risponde a voce"
+    ],
+    "schermate": [
+      "Il punto della giornata",
+      "Agenda del mese",
+      "Medicine e scorte"
+    ]
+  },
+  {
+    "slug": "desilog",
+    "nome": "DesiLog",
+    "breve": "Logistica dei camion",
+    "frase": "Turni, tempi di guida e consegne con firma, anche senza rete.",
+    "indirizzo": "https://desilog.up.railway.app",
+    "manifest": "/manifest.webmanifest",
+    "colori": [
+      "#c8ff00",
+      "#b6ef00",
+      "#0b1020"
+    ],
+    "chi": "Autisti e uffici di una ditta. Ti fa entrare chi la gestisce, con un codice d’invito.",
+    "cosa": [
+      "Inizio e fine turno, con i tempi di guida",
+      "Giri e consegne con firma e foto",
+      "Mezzi, revisioni e scadenze",
+      "Funziona anche senza rete"
+    ],
+    "schermate": [
+      "Il turno parte da qui",
+      "Il giro con le consegne",
+      "I tempi di guida"
+    ]
+  },
+  {
+    "slug": "shield",
+    "nome": "Dama Shield",
+    "breve": "Contro truffe e link falsi",
+    "frase": "Controlla link, messaggi, QR e numeri prima di fidarti.",
+    "indirizzo": "https://dama-shield.up.railway.app",
+    "manifest": "/manifest.webmanifest",
+    "colori": [
+      "#3f7dff",
+      "#2f6df2",
+      "#ffffff"
+    ],
+    "chi": "Per tutti, gratis. La usi subito, anche senza profilo.",
+    "cosa": [
+      "Incolli un messaggio e ti dice se è una truffa",
+      "Legge i QR prima di aprirli",
+      "Prova quanto è forte una password",
+      "Le truffe del momento, spiegate"
+    ],
+    "schermate": [
+      "Controlla prima di fidarti",
+      "Il verdetto, con i motivi",
+      "Il telefono è protetto?"
+    ]
+  }
+]

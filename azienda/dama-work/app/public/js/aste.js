@@ -43,7 +43,7 @@ export function statoMercato(m, chiusure = [], g = oggi(), adesso = Date.now()) 
   if (g !== oggiG) return { s: g < oggiG ? 'finita' : 'dopo', t: 'Dalle ' + m.da }; const o = min(oraRoma(adesso)), a = min(m.da), b = min(m.a) + (min(m.a) <= a ? 1440 : 0);
   return o < a ? { s: 'dopo', t: 'Apre alle ' + m.da + ', tra ' + fra(a - o), fra: a - o } : o < b ? { s: 'aperta', t: 'In corso, fino alle ' + m.a + ' circa' } : { s: 'finita', t: 'Finita alle ' + m.a + ' circa' };
 }
-export function prossima(m, chiusure = [], g = oggi()) { for (let i = 1; i <= 45; i++) { const k = piu(g, i); if (statoMercato(m, chiusure, k).s === 'dopo') return k; } return ''; }
+export function prossima(m, chiusure = [], g = oggi(), adesso = Date.now()) { for (let i = 1; i <= 45; i++) { const k = piu(g, i); if (statoMercato(m, chiusure, k, adesso).s === 'dopo') return k; } return ''; }
 
 /* ---------- conti ---------- */
 export const di = (T, cosa) => Object.entries(T).filter(([, v]) => v?.cosa === cosa).map(([id, v]) => ({ id, ...v }));

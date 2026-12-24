@@ -78,6 +78,9 @@ body::before{background:#0b1020}
 .sett>button[aria-pressed=true]{background:var(--arancio)}
 dialog{background:var(--fondo)}
 dialog.foglio{border:4px solid var(--k);border-bottom:0;box-shadow:0 -4px 0 var(--sole)}
+dama-installa{--i-titolo:Fumetto,Archivo,sans-serif;--i-colore:var(--main);--i-su:var(--su-main);--i-sfondo:var(--piano);--i-testo:var(--testo);--i-bordo:var(--k)}
+/* il PIN occupa tutto lo schermo e non scorre: niente striscia chiara a destra sul computer */
+html:has(.porta){scrollbar-gutter:auto}
 .foglio>header{background:repeating-conic-gradient(from 4deg at 82% 60%,#ffffff33 0 8deg,transparent 8deg 16deg),linear-gradient(180deg,#ff9b3d,var(--arancio));border-bottom:4px solid var(--k)}
 .foglio>header h2,.foglio>header h3{color:#fff;text-shadow:var(--fumo);font:400 28px/1.05 Fumetto,Archivo,sans-serif;letter-spacing:.03em}
 .foglio .corpo{padding-top:18px}
