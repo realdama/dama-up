@@ -1,4 +1,4 @@
-/* Dama Sea Trade: regole di validità e conti di ordini, contatti, listini, movimenti, note e social. Usato dall'app, dal server e dalle prove.
+/* Dama Sea Trade: regole di validità e conti di ordini, contatti, listini, movimenti e note. Usato dall'app, dal server e dalle prove.
    Soldi in centesimi, pesi in grammi, giorni "AAAA-MM-GG", ore "HH:MM". Le regole delle aste stanno in aste.js. */
 import * as A from './aste.js'; import { okGiorno, okOra, okMese, oggi, piu, piuMesi, data } from './calcoli.js';
 
@@ -8,15 +8,14 @@ const uno = (v, l) => l.includes(v) ? v : l[0], rif = v => ID.test(v || '') ? v 
 const gradi = (v, m) => typeof v === 'number' && Math.abs(v) <= m && v !== 0 ? Math.round(v * 1e4) / 1e4 : null, web = v => /^https:\/\/[^\s"'<>\\]{4,300}$/i.test(v || '') ? v : '';
 
 /* le parti dell'app che il responsabile apre, una per una, a ogni persona */
-export const AREE = { aste: ['Aste', 'Mercati, lotti e prezzo massimo'], vendite: ['Ordini', 'Clienti, fornitori, listini e consegne'], conti: ['Conti', 'Registro, provvigioni e scadenze'], social: ['Social', 'Profili e calendario dei post'] };
+export const AREE = { aste: ['Aste', 'Mercati, lotti e prezzo massimo'], vendite: ['Ordini', 'Clienti, fornitori, listini e consegne'], conti: ['Conti', 'Registro, provvigioni e scadenze'] };
 /* chi vede cosa: basta avere una delle aree scritte qui */
-export const DI = { lotto: ['aste'], mercato: ['aste', 'vendite'], chiusura: ['aste', 'vendite'], prezzo: ['aste', 'vendite'], richiesta: ['aste', 'vendite', 'conti'], contatto: ['aste', 'vendite', 'conti'], conf: ['aste', 'vendite', 'conti'], movimento: ['conti'], nota: ['aste', 'vendite', 'conti', 'social'], post: ['social'], canale: ['social'] };
+export const DI = { lotto: ['aste'], mercato: ['aste', 'vendite'], chiusura: ['aste', 'vendite'], prezzo: ['aste', 'vendite'], richiesta: ['aste', 'vendite', 'conti'], contatto: ['aste', 'vendite', 'conti'], conf: ['aste', 'vendite', 'conti'], movimento: ['conti'], nota: ['aste', 'vendite', 'conti'] };
 
 export const ORDINE = { nuovo: 'Da passare', ordinato: 'Ordinato', consegnato: 'Consegnato', problema: 'Contestato', annullato: 'Annullato' };
 export const CONTATTI = { cliente: 'Cliente', fornitore: 'Fornitore', trasporto: 'Trasporto', gruppo: 'Gruppo WhatsApp', altro: 'Altro' };
 export const CERT = ['IFS', 'BRCGS', 'MSC', 'ASC', 'BIO', 'ISO 22000', 'Friend of the Sea'];
 export const ENTRATE = ['Vendite', 'Provvigioni', 'Altre entrate'], USCITE = ['Pesce', 'Trasporto', 'Ghiaccio e imballo', 'Carburante', 'Tasse e contributi', 'Altre spese'];
-export const RETI = ['instagram', 'tiktok', 'facebook', 'youtube', 'whatsapp', 'google', 'altro'], POST = { idea: 'Idea', bozza: 'Bozza', pronto: 'Pronto', pubblicato: 'Pubblicato' };
 
 const REGOLE = {
   // un ordine è fatto di righe: stesso cliente e stesso giorno di consegna. "chiusa" serve alle aste: una riga consegnata o annullata non è più da coprire
@@ -30,12 +29,7 @@ const REGOLE = {
   },
   conf(v) { return { ...A.pulisci({ ...v, cosa: 'conf' }), ricarico: perc(v.ricarico, 300), firma: testo(v.firma, 60) }; },
   movimento(v) { return okGiorno(v.giorno) && int(v.importo, 1, 1e10) ? { giorno: v.giorno, tipo: uno(v.tipo, ['entrata', 'uscita']), categoria: testo(v.categoria, 40) || 'Altro', contatto: rif(v.contatto), importo: v.importo, pagato: v.pagato !== false, scadenza: v.pagato === false ? giorno(v.scadenza) : '', rif: testo(v.rif, 160), note: testo(v.note, 500) } : null; },
-  nota(v) { const t = testo(v.testo, 1000); return t ? { testo: t, giorno: giorno(v.giorno), ora: okGiorno(v.giorno) && okOra(v.ora) ? v.ora : '', fatta: v.fatta === true, chi: rif(v.chi) } : null; },
-  canale(v) { const nome = testo(v.nome, 60); return nome ? { rete: uno(v.rete, RETI), nome, marchio: testo(v.marchio, 40), link: web(v.link), numeri: (Array.isArray(v.numeri) ? v.numeri : []).filter(x => Array.isArray(x) && okGiorno(x[0]) && Number.isInteger(x[1]) && x[1] >= 0 && x[1] <= 1e10).slice(-200).map(x => [x[0], x[1]]), note: testo(v.note, 500) } : null; },
-  post(v) {
-    const titolo = testo(v.titolo, 80), t = testo(v.testo, 2200); if (!titolo && !t) return null; const n = v.numeri && typeof v.numeri === 'object' ? v.numeri : {};
-    return { titolo, testo: t, tag: testo(v.tag, 400), canali: [...new Set((Array.isArray(v.canali) ? v.canali : []).filter(x => ID.test(x || '')))].slice(0, 20), giorno: giorno(v.giorno), ora: okGiorno(v.giorno) && okOra(v.ora) ? v.ora : '', stato: uno(v.stato, Object.keys(POST)), foto: /^[A-Za-z0-9_-]{32}$/.test(v.foto || '') ? v.foto : '', link: web(v.link), numeri: Object.fromEntries(['vis', 'like', 'com'].map(k => [k, int(n[k], 0, 1e10)]).filter(x => x[1])), note: testo(v.note, 500) };
-  }
+  nota(v) { const t = testo(v.testo, 1000); return t ? { testo: t, giorno: giorno(v.giorno), ora: okGiorno(v.giorno) && okOra(v.ora) ? v.ora : '', fatta: v.fatta === true, chi: rif(v.chi) } : null; }
 };
 export const pulisci = v => {
   const f = v && Object.hasOwn(REGOLE, v.cosa) && REGOLE[v.cosa]; if (!f) return A.pulisci(v);
@@ -120,7 +114,6 @@ export function daFare(T, g = oggi()) {
   const sc = D('movimento').filter(x => !x.pagato && x.scadenza && x.scadenza <= piu(g, 3)); for (const [tipo, a, b] of [['uscita', 'pagamento in scadenza', 'pagamenti in scadenza'], ['entrata', 'incasso in scadenza', 'incassi in scadenza']]) { const l = sc.filter(x => x.tipo === tipo); if (l.length) metti(l.some(x => x.scadenza <= g) ? 2 : 1, 'conti', plur(l.length, a, b), [...new Set(l.map(x => T[x.contatto]?.nome || x.categoria))].slice(0, 3).join(', '), '#conti/scadenze'); }
   if (+g.slice(8) <= 15) { const m = piuMesi(g.slice(0, 7), -1), p = provvigioni(T, m).filter(x => x.provv && !x.mov); if (p.length && voci.some(v => v.cosa === 'movimento' || v.cosa === 'richiesta')) metti(1, 'conti', plur(p.length, 'provvigione da fatturare', 'provvigioni da fatturare'), p.slice(0, 3).map(x => x.nome).join(', '), '#conti/provvigioni'); }
   for (const c of D('contatto')) if (c.al && c.al >= g && piu(c.al, -(c.preavviso || 0) - 15) <= g) metti(1, 'doc', 'Accordo con ' + c.nome + ' in scadenza', 'Finisce il ' + c.al.split('-').reverse().join('/') + (c.preavviso ? ', preavviso di ' + c.preavviso + ' giorni' : ''), '#contatti', 'contatto:' + c.id);
-  const po = D('post').filter(p => p.stato !== 'pubblicato' && p.stato !== 'idea' && p.giorno && p.giorno <= g); if (po.length) metti(po.some(p => p.stato === 'pronto') ? 2 : 1, 'social', plur(po.length, 'post da pubblicare', 'post da pubblicare'), po.slice(0, 2).map(p => p.titolo || p.testo.slice(0, 40)).join(', '), '#social');
   if (vecchi.length) metti(1, 'pesce', plur(vecchi.length, 'lotto vecchio da chiudere', 'lotti vecchi da chiudere'), 'Preso o perso?', '#aste/lotti');
   return out.sort((a, b) => b.u - a.u);
 }

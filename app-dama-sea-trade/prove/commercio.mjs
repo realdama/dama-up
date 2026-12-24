@@ -12,9 +12,9 @@ prova('contatti: gruppo WhatsApp, coordinate, certificazioni', () => {
   const c = M.pulisci({ cosa: 'contatto', tipo: 'gruppo', nome: 'Banchi', link: 'https://chat.whatsapp.com/AbC', lat: 41.4, lon: 12.6, cert: ['IFS', 'x', 'MSC'], provvigione: 3.456 }); uguale([c.link, c.lat, c.lon, c.cert, c.provvigione], ['https://chat.whatsapp.com/AbC', 41.4, 12.6, ['IFS', 'MSC'], 3.46]);
   assert.equal(M.pulisci({ cosa: 'contatto', nome: 'X', link: 'https://altro.com/a' }).link, ''); assert.equal('lat' in M.pulisci({ cosa: 'contatto', nome: 'X', lat: 200, lon: 3 }), false); assert.equal(M.pulisci({ cosa: 'contatto', nome: 'X' }).tipo, 'cliente');
 });
-prova('movimenti, note, post, profili social', () => {
+prova('movimenti e note', () => {
   assert.equal(M.pulisci({ cosa: 'movimento', giorno: '2026-12-01', importo: 0 }), null); const m = M.pulisci({ cosa: 'movimento', giorno: '2026-12-01', importo: 1000, tipo: 'uscita', pagato: true, scadenza: '2026-12-10' }); assert.equal(m.scadenza, '');
-  assert.equal(M.pulisci({ cosa: 'nota', testo: 'x', ora: '10:00' }).ora, ''); assert.equal(M.pulisci({ cosa: 'post' }), null); assert.equal(M.pulisci({ cosa: 'post', titolo: 'a', link: 'javascript:alert(1)' }).link, ''); assert.equal(M.pulisci({ cosa: 'canale', nome: '@x', rete: 'tiktok', numeri: [['2026-12-01', 10], ['no', 5], ['2026-12-02', -1]] }).numeri.length, 1);
+  assert.equal(M.pulisci({ cosa: 'nota', testo: 'x', ora: '10:00' }).ora, ''); assert.equal(M.pulisci({ cosa: 'post', titolo: 'a' }), null);
 });
 const T = {
   conf: { cosa: 'conf', margine: 20, calo: 5, diritti: 4, trasporto: 60, imballo: 35 }, f1: { cosa: 'contatto', tipo: 'fornitore', nome: 'Rossi', provvigione: 5 }, f2: { cosa: 'contatto', tipo: 'fornitore', nome: 'Bianchi', provvigione: 0 }, c1: { cosa: 'contatto', tipo: 'cliente', nome: 'Mare Blu' },

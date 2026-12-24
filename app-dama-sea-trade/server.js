@@ -18,7 +18,6 @@ CREATE TABLE IF NOT EXISTS tentativi(chiave TEXT NOT NULL,ts INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS richieste(id TEXT PRIMARY KEY,nome TEXT NOT NULL,sale TEXT NOT NULL,hash TEXT NOT NULL,chiave TEXT NOT NULL UNIQUE,dove TEXT,stato TEXT NOT NULL,scheda TEXT,quando INTEGER NOT NULL,cesto INTEGER);
 CREATE TABLE IF NOT EXISTS push(ep TEXT PRIMARY KEY,sub TEXT NOT NULL,tok TEXT,ora TEXT,ultimo TEXT,aste INTEGER,note INTEGER);
 CREATE TABLE IF NOT EXISTS avvisati(k TEXT PRIMARY KEY,ts INTEGER NOT NULL);
-CREATE TABLE IF NOT EXISTS media(id TEXT PRIMARY KEY,dati BLOB NOT NULL,chi TEXT,quando INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY,v TEXT);`);
 const pronte = new Map(), q = s => { let p = pronte.get(s); if (!p) pronte.set(s, p = db.prepare(s)); return p; };
 const meta = (k, v) => { if (v === undefined) return q('SELECT v FROM meta WHERE k=?').get(k)?.v ?? null; q('INSERT OR REPLACE INTO meta(k,v) VALUES(?,?)').run(k, String(v)); return v; };
@@ -92,10 +91,12 @@ const schedaNuova = nome => { const l = schede(), id = caso(9); scrivi('scheda',
 const pinFacile = p => /^(\d)\1{5}$|^(\d\d)\2\2$|^(\d{3})\3$/.test(p) || '01234567890'.includes(p) || '09876543210'.includes(p);
 
 const vedute = new Map();
+/* un profilo messo da parte non entra, ma il suo lavoro resta */
+const daParte = id => !!id && !!q("SELECT json_extract(val,'$.archiviata') a FROM voci WHERE tipo='scheda' AND id=?").get(id)?.a;
 function sessione(req) {
   const t = /^Bearer ([A-Za-z0-9_-]{40,60})$/.exec(req.headers.authorization || '')?.[1]; if (!t) return null;
   const k = sha(t), s = q('SELECT * FROM sessioni WHERE tok=?').get(k), ora = Date.now(); if (!s) return null;
-  if (s.scade < ora) { q('DELETE FROM sessioni WHERE tok=?').run(k); return null; }
+  if (s.scade < ora || daParte(s.scheda)) { q('DELETE FROM sessioni WHERE tok=?').run(k); return null; }
   if (ora - (vedute.get(k) || 0) > 6e5) { vedute.set(k, ora); q('UPDATE sessioni SET vista=?,scade=max(scade,?) WHERE tok=?').run(ora, s.scade - s.creata > 2 * G ? ora + 180 * G : s.scade, k); }
   return s;
 }
@@ -108,7 +109,7 @@ setInterval(() => { for (const r of ascolto.keys()) r.write(': \n\n'); }, 2e4).u
 /* ---------- sincronizzazione ---------- */
 const accessoDi = id => JSON.parse(q("SELECT val FROM voci WHERE tipo='accesso' AND id=? AND val IS NOT NULL").get(id || '')?.val || 'null');
 const areeDi = s => s.ruolo === 'capo' ? Object.keys(M.AREE) : (accessoDi(s.scheda)?.aree || []), guarda = s => s.ruolo !== 'capo' && !!accessoDi(s.scheda)?.guarda;
-const cose = aree => Object.keys(M.DI).filter(c => M.DI[c].some(a => a === 'tutti' || aree.includes(a))); // le voci che una persona può vedere
+const cose = aree => aree.length ? Object.keys(M.DI).filter(c => M.DI[c].some(a => a === 'tutti' || aree.includes(a))) : ['nota']; // le voci che una persona può vedere
 const puo = (s, tipo, id, val, vecchia) => s.ruolo === 'capo' || (tipo === 'mare' ? !guarda(s) && id !== 'conf' && [val?.cosa, vecchia?.scheda].filter(Boolean).every(c => cose(areeDi(s)).includes(c)) : ['chat', 'persona'].includes(tipo) && (val === null || val.scheda === s.scheda) && (!vecchia || vecchia.scheda === s.scheda) && (tipo !== 'persona' || id === s.scheda));
 function sincronizza(s, b) {
   const chi = s.ruolo === 'capo' ? 'capo' : s.scheda, ora = Date.now(), fatti = [], rifiutati = []; let mosso = false; const chat = [];
@@ -124,7 +125,7 @@ function sincronizza(s, b) {
       if (!puo(s, c.tipo, c.id, val, v)) { no('non hai il permesso'); continue; }
       if (c.tipo === 'chat' && v && val) { fatti.push(c.op); continue; }
       if (c.tipo === 'scheda' && val === null) for (const r of q('SELECT tipo,id FROM voci WHERE scheda=? AND tipo<>? AND val IS NOT NULL').all(c.id, 'scheda')) scrivi(r.tipo, r.id, null, ora, chi, true);
-      if (c.tipo === 'scheda' && val === null) { q('DELETE FROM pin WHERE scheda=? AND scheda<>?').run(c.id, ''); q("DELETE FROM sessioni WHERE scheda=? AND ruolo='scheda'").run(c.id); I.dimentica(c.id); }
+      if (c.tipo === 'scheda' && val === null) { q('DELETE FROM pin WHERE scheda=? AND scheda<>?').run(c.id, ''); q("DELETE FROM sessioni WHERE scheda=? AND ruolo='scheda'").run(c.id); I.dimentica(c.id); GR.dimentica(c.id); }
       if (scrivi(c.tipo, c.id, val, Math.min(ora, int(c.quando, 1e12, 1e13, ora)), chi)) { mosso = true; if (c.tipo === 'chat' && val) chat.push(val); }
       fatti.push(c.op);
     }
@@ -154,7 +155,7 @@ let VAPID = null;
 if (webpush) { let k = meta('vapid'); if (!k) meta('vapid', k = JSON.stringify(webpush.generateVAPIDKeys())); VAPID = JSON.parse(k); webpush.setVapidDetails('https://' + (process.env.RAILWAY_PUBLIC_DOMAIN || 'dama-sea-trade.app'), VAPID.publicKey, VAPID.privateKey); }
 const manda = (r, titolo, corpo, dove) => webpush && webpush.sendNotification(JSON.parse(r.sub), JSON.stringify({ titolo, corpo, dove }), { TTL: 6 * 3600 }).catch(e => { if (e.statusCode === 404 || e.statusCode === 410) q('DELETE FROM push WHERE ep=?').run(r.ep); else console.error('avviso non inviato', e.statusCode || e.message); });
 const avvisaCapo = (titolo, corpo, dove) => { for (const r of q("SELECT p.* FROM push p JOIN sessioni s ON s.tok=p.tok WHERE s.ruolo='capo'").all()) manda(r, titolo, corpo, dove); };
-function avvisaChat(m, tok) { const nome = nomiChat()[m.scheda]?.[0] || 'Responsabile'; for (const r of q('SELECT * FROM push').all()) if (r.tok !== tok) manda(r, nome, m.testo.slice(0, 160), '#chat'); }
+function avvisaChat(m, tok) { const nome = nomiChat()[m.scheda]?.[0] || 'Responsabile'; for (const r of q(SESS).all()) if (r.tok !== tok && !GR.bloccati(uidDi({ ruolo: r.r, scheda: r.su })).includes(m.scheda)) manda(r, nome, m.testo.slice(0, 160), '#chat'); } // chi ha bloccato quella persona non riceve l'avviso
 const SESS = "SELECT p.*, s.ruolo r, s.scheda su FROM push p JOIN sessioni s ON s.tok=p.tok", archivio = (...c) => Object.fromEntries(q("SELECT id,val FROM voci WHERE tipo='mare' AND val IS NOT NULL AND scheda IN (SELECT value FROM json_each(?))").all(JSON.stringify(c)).map(r => [r.id, JSON.parse(r.val)]));
 const unaVolta = k => { if (q('SELECT 1 FROM avvisati WHERE k=?').get(k)) return false; q('INSERT INTO avvisati VALUES(?,?)').run(k, Date.now()); return true; };
 /* il punto della giornata all'ora scelta da ognuno: solo le cose che quella persona può vedere */
@@ -176,13 +177,6 @@ function promemoriaNote() {
   if (!webpush) return; const g = C.oggi(), o = C.min(C.oraRoma());
   for (const n of A.di(archivio('nota'), 'nota')) { if (n.fatta || n.giorno !== g || !n.ora) continue; const d = o - C.min(n.ora); if (d < 0 || d > 120 || !unaVolta('nota|' + n.id + '|' + n.giorno + n.ora)) continue; for (const r of q(SESS + ' WHERE p.note=1').all()) manda(r, 'Da fare adesso', n.testo.slice(0, 160), '#note'); }
 }
-/* un post pronto suona all'ora scelta, solo a chi segue i social */
-function promemoriaPost() {
-  if (!webpush) return; const g = C.oggi(), o = C.min(C.oraRoma());
-  for (const p of A.di(archivio('post'), 'post')) { if (p.stato !== 'pronto' || p.giorno !== g || !p.ora) continue; const d = o - C.min(p.ora); if (d < 0 || d > 120 || !unaVolta('post|' + p.id + '|' + p.giorno + p.ora)) continue; for (const r of q(SESS).all()) if (areeDi({ ruolo: r.r, scheda: r.su }).includes('social')) manda(r, 'È ora di pubblicare', (p.titolo || p.testo).slice(0, 160), '#social'); }
-}
-/* le immagini dei post tolte da più di una settimana se ne vanno */
-function pulisciMedia() { const usate = new Set(A.di(archivio('post'), 'post').map(p => p.foto).filter(Boolean)); for (const m of q('SELECT id FROM media WHERE quando<?').all(Date.now() - 7 * G)) if (!usate.has(m.id)) q('DELETE FROM media WHERE id=?').run(m.id); }
 
 /* ---------- profilo: foto, PIN dimenticato, telefoni collegati (insieme.mjs è lo stesso in tutte le app Dama) ---------- */
 let I, apparecchio;
@@ -224,6 +218,7 @@ const API = {
   'POST /api/entra': { libero: true, async f(req, res) {
     const ip = ipDi(req), b = await corpo(req, 2000); if (bloccato(ip)) return json(res, { errore: 'Troppi tentativi. Riprova tra 15 minuti.' }, 429);
     const chi = pinOk(b.pin) ? trova(b.pin) : null; if (!chi) { sbagliato(ip); return json(res, { errore: 'PIN sbagliato.' }, 401); }
+    if (daParte(chi.scheda)) return json(res, { errore: 'Il tuo profilo è stato messo da parte: parla con il responsabile.' }, 403);
     const tok = caso(), t = Date.now(); q('DELETE FROM sessioni WHERE scade<?').run(t); q('DELETE FROM tentativi WHERE chiave=?').run(ip);
     q('INSERT INTO sessioni VALUES(?,?,?,?,?,?,?)').run(sha(tok), chi.ruolo, chi.scheda, testo(b.nome, 60), t, t, t + (b.ricorda === false ? G / 2 : 180 * G)); I.accesso(uidDi(chi), sha(tok), testo(b.nome, 60) || apparecchio(req.headers['user-agent']), b.tel); json(res, { token: tok, ...chi });
   } },
@@ -284,11 +279,6 @@ const API = {
     insieme(() => { for (const r of q("SELECT tipo,id FROM voci WHERE scheda=? AND tipo IN ('chat','persona','accesso') AND val IS NOT NULL").all(id)) scrivi(r.tipo, r.id, null, Date.now(), 'capo', true); scrivi('scheda', id, null, Date.now(), 'capo', true); q("UPDATE storia SET prima=NULL,dopo=NULL WHERE tipo='scheda' AND id=?").run(id); q('DELETE FROM pin WHERE scheda=?').run(id); });
     I.dimentica(id); GR.dimentica(id); for (const x of sessioniDi(id)) chiudi(x.h); avvisa(); json(res, { ok: 1 });
   } },
-  // immagine di un post, già rimpicciolita dal telefono
-  'POST /api/social/foto': { async f(req, res, s) {
-    if (!areeDi(s).includes('social') || guarda(s)) return json(res, { errore: 'Non hai il permesso.' }, 403); const b = await grezzo(req, 2.5e6); if (b.length < 100 || b[0] !== 0xff || b[1] !== 0xd8 || b[2] !== 0xff) return json(res, { errore: 'Serve una foto JPEG.' }, 400);
-    if (q('SELECT coalesce(sum(length(dati)),0) n FROM media').get().n > 2.5e8) return json(res, { errore: 'Lo spazio per le foto è pieno: togli qualche post vecchio.' }, 507); const id = caso(24); q('INSERT INTO media VALUES(?,?,?,?)').run(id, b, uidDi(s), Date.now()); json(res, { id });
-  } },
   'POST /api/pin': { capo: true, async f(req, res, s) {
     const b = await corpo(req, 2000); if (typeof b.scheda !== 'string') return json(res, { errore: 'Scheda mancante.' }, 400);
     if (b.scheda && !schede().some(x => x.id === b.scheda)) return json(res, { errore: 'Profilo non trovato.' }, 404);
@@ -336,7 +326,7 @@ const stato = () => { const { fa, scudo, ...x } = cartellino(); return { ...x, p
 
 let SC, GR; // scudo contro le raffiche di richieste e parte di Dama Group: scudo.mjs e gruppo.mjs sono uguali in tutte le app
 function preparaGruppo(S, GG, T) {
-  SC = S.scudo({ nome: 'Dama Sea Trade', gettone: leggi => /^Bearer ([A-Za-z0-9_-]{40,60})$/.exec(leggi('authorization') || '')?.[1] || '', persona: t => { const s = q('SELECT ruolo,scheda FROM sessioni WHERE tok=? AND scade>?').get(sha(t), Date.now()); return s ? uidDi(s) : null; }, flussi: /^\/api\/eventi$/, pesanti: /^\/api\/(entra|profilo|pin|svuota|insieme\/)/, corpi: [[/^\/api\/importa$/, 2e7], [/^\/api\/social\/foto/, 6e6], [/./, 2e6]], avvisa: () => avvisaCapo('Troppe richieste', 'Lo scudo sta fermando un attacco: l’app resta aperta.', '#oggi') });
+  SC = S.scudo({ nome: 'Dama Sea Trade', gettone: leggi => /^Bearer ([A-Za-z0-9_-]{40,60})$/.exec(leggi('authorization') || '')?.[1] || '', persona: t => { const s = q('SELECT ruolo,scheda FROM sessioni WHERE tok=? AND scade>?').get(sha(t), Date.now()); return s ? uidDi(s) : null; }, flussi: /^\/api\/eventi$/, pesanti: /^\/api\/(entra|profilo|pin|svuota|insieme\/)/, corpi: [[/^\/api\/importa$/, 2e7], [/./, 2e6]], avvisa: () => avvisaCapo('Troppe richieste', 'Lo scudo sta fermando un attacco: l’app resta aperta.', '#oggi') });
   GR = GG.gruppo({ app: 'seatrade', nome: 'Dama Sea Trade', db, chiave: process.env.GRUPPO_KEY || '', dati: cartellino, copia: async () => copia('prima-gruppo-' + Date.now()), scudo: SC, archivi: [FILE], cartella: DIR, avvisa: (t, x) => avvisaCapo(t, x, '#oggi'), avvisaLui: (uid, t, x) => { const [w, ...a] = DI(uid); for (const r of q('SELECT p.* FROM push p JOIN sessioni s ON s.tok=p.tok WHERE ' + w).all(...a)) manda(r, t, x, '#oggi'); }, novita: () => { nuovaSeq(); avvisa(); }, testi: T });
 }
 
@@ -360,7 +350,6 @@ async function gestisci(req, res) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, { errore: 'Metodo non ammesso.' }, 405);
   if (p === '/' || p === '/index.html') return invia(req, res, FILES.get('/index.html'));
   if (p.startsWith('/foto/')) { const d = I.leggiFoto(p); if (!d) return json(res, { errore: 'Foto non trovata.' }, 404); res.writeHead(200, { ...SICURO, 'Content-Type': 'image/jpeg', 'Content-Length': d.length, 'Cache-Control': 'private, max-age=31536000, immutable' }); return res.end(req.method === 'HEAD' ? undefined : d); }
-  if (p.startsWith('/media/')) { const m = /^\/media\/([A-Za-z0-9_-]{32})\.jpg$/.exec(p), d = m && q('SELECT dati FROM media WHERE id=?').get(m[1])?.dati; if (!d) return json(res, { errore: 'Immagine non trovata.' }, 404); res.writeHead(200, { ...SICURO, 'Content-Type': 'image/jpeg', 'Content-Length': d.length, 'Cache-Control': 'private, max-age=31536000, immutable' }); return res.end(req.method === 'HEAD' ? undefined : Buffer.from(d)); }
   const f = FILES.get(p); if (f) return invia(req, res, f);
   res.writeHead(302, { Location: '/' }); res.end();
 }
@@ -369,6 +358,6 @@ async function gestisci(req, res) {
   C = await import('./public/js/calcoli.js'); A = await import('./public/js/aste.js'); M = await import('./public/js/commercio.js'); preparaInsieme(await import('./insieme.mjs')); preparaGruppo(await import('./scudo.mjs'), await import('./gruppo.mjs'), (await import('./gruppo-testi.mjs')).default); primaVolta(); try { copia(); } catch (e) { console.error('copia', e.message); }
   const srv = http.createServer((req, res) => gestisci(req, res).catch(e => { if (!e.stato) { errori.push(Date.now()); if (errori.length > 500) errori.splice(0, 100); console.error(req.method, req.url.split('?')[0], e); } if (!res.headersSent) json(res, { errore: e.stato ? e.message : 'Errore del server.' }, e.stato || 500); else res.end(); }));
   srv.keepAliveTimeout = 65e3; srv.listen(PORTA, () => log('Dama Sea Trade', RELEASE, 'sulla porta', PORTA, 'versione', VERSIONE));
-  setInterval(() => { try { copia(); buongiorno(); promemoriaAste(); promemoriaNote(); promemoriaPost(); pulisciMedia(); q('DELETE FROM avvisati WHERE ts<?').run(Date.now() - 9 * G); q('DELETE FROM storia WHERE ts<?').run(Date.now() - 400 * G); q('DELETE FROM richieste WHERE quando<?').run(Date.now() - 30 * G); } catch (e) { console.error('giro', e.message); } }, 6e4).unref();
+  setInterval(() => { try { copia(); buongiorno(); promemoriaAste(); promemoriaNote(); q('DELETE FROM avvisati WHERE ts<?').run(Date.now() - 9 * G); q('DELETE FROM storia WHERE ts<?').run(Date.now() - 400 * G); q('DELETE FROM richieste WHERE quando<?').run(Date.now() - 30 * G); } catch (e) { console.error('giro', e.message); } }, 6e4).unref();
   for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { for (const r of ascolto.keys()) r.end(); srv.close(() => { try { db.exec('PRAGMA wal_checkpoint(TRUNCATE)'); db.close(); } catch {} process.exit(0); }); setTimeout(() => process.exit(0), 3000).unref(); });
 })();

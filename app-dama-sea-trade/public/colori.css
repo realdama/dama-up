@@ -1,0 +1,27 @@
+/* Colori a scelta (finestra Colori). Qui si dice solo quale colore va dove: con i colori di serie l'aspetto è quello di mare.css.
+   Se la persona sceglie altri colori, colori.js scrive questi stessi nomi su <html> e tutto li segue. */
+:root:root:root:root:root{--main:#0b4dff;--su-main:#fff;--main-t:#ffdc52;--su-sole:#07143f;--sole-b:var(--sole);--su-cielo:#07143f;--cima:#07143f;--su-barra:#fff;--su-barra2:#cfe0ff;--notte:#0b4dff;--notte2:#07143f;
+ --arancio:var(--main);--arancio-t:var(--main-t);--link:var(--main-t);--riga:var(--k);--sole-chiaro:#ffec85;--sole-scuro:#ffb400;
+ --ico1:var(--sole);--su-ico1:var(--su-sole);--ico2:var(--cielo);--su-ico2:var(--su-cielo);--ico3:#ffa600;--su-ico3:#07143f;--ico4:#5fe8bb;--su-ico4:#07143f}
+:root:root:root:root:root[data-tema=chiaro]{--main-t:#0a2fc4}
+@media (prefers-color-scheme:light){:root:root:root:root:root:not([data-tema=scuro]){--main-t:#0a2fc4}}
+body::before,.cima,.barra{background-color:var(--cima)}
+.cima .marchio{color:var(--su-barra)}.cima .marchio b{color:var(--sole-b)}.cima .marchio img{border-color:var(--sole-b)}
+.nuvola,.barra a{color:var(--su-barra2)}.barra .piu{color:var(--su-barra)}
+.barra a[aria-current]{color:var(--sole-b)}.barra a[aria-current] svg{background:var(--sole);color:var(--su-sole)}.barra .piu span{color:var(--su-sole)}
+.punta,.avviso:not(.male),.mesi button{background:var(--sole);color:var(--su-sole)}
+.b.pieno{background:linear-gradient(180deg,var(--sole-chiaro),var(--sole) 45%,var(--sole-scuro));color:var(--su-sole)}
+.cifre>div.uno,.numeri a:first-child{background:linear-gradient(180deg,var(--sole-chiaro),var(--sole));color:var(--su-sole)}:is(.cifre>div.uno,.numeri a:first-child) :is(.k,small,dt){color:color-mix(in srgb,var(--su-sole) 86%,var(--sole))}
+.banco{color:var(--su-sole);background:radial-gradient(circle at 92% 12%,#ffffff73 0 26px,transparent 27px),linear-gradient(180deg,var(--sole-chiaro),var(--sole) 60%,var(--sole-scuro))}
+.ch:is([aria-pressed=true],[aria-selected=true],[aria-current]),.tre button[aria-pressed=true]{background:var(--cielo);color:var(--su-cielo)}
+.foglio>header{background:radial-gradient(circle at 74% 30%,#ffffff40 0 6px,transparent 7px),radial-gradient(circle at 82% 66%,#ffffff33 0 4px,transparent 5px),radial-gradient(circle at 67% 70%,#ffffff26 0 9px,transparent 10px),linear-gradient(180deg,color-mix(in srgb,var(--main) 55%,var(--cielo)),var(--main))}.foglio>header::after{background:var(--main)}
+.porta{background:radial-gradient(circle at 50% 20%,#ffffff2b 0 90px,transparent 220px),linear-gradient(180deg,var(--notte),var(--notte2))}
+/* icone degli elenchi: quattro colori che si ripetono */
+.ico{background:var(--ico1);color:var(--su-ico1)!important}.lista>:nth-child(4n+2) .ico{background:var(--ico2);color:var(--su-ico2)!important}.lista>:nth-child(4n+3) .ico{background:var(--ico3);color:var(--su-ico3)!important}.lista>:nth-child(4n) .ico{background:var(--ico4);color:var(--su-ico4)!important}
+/* un colore per ogni pagina: cartelli dei titoli e voce accesa nel menu */
+#vista[data-v=oggi]{--et:var(--oggi,var(--sole));--su-et:var(--su-oggi,var(--su-sole))}#vista[data-v=aste]{--et:var(--aste,var(--sole));--su-et:var(--su-aste,var(--su-sole))}#vista[data-v=ordini]{--et:var(--ordini,var(--sole));--su-et:var(--su-ordini,var(--su-sole))}#vista[data-v=mappa]{--et:var(--mappa,var(--sole));--su-et:var(--su-mappa,var(--su-sole))}#vista:is([data-v=altro],[data-v=conti]){--et:var(--altro,var(--sole));--su-et:var(--su-altro,var(--su-sole))}
+#vista .sez>header h2,#vista .sez>h2{background-color:var(--et,var(--sole));color:var(--su-et,var(--su-sole))}
+.barra a[data-v=oggi][aria-current] svg{background:var(--oggi,var(--sole));color:var(--su-oggi,var(--su-sole))}.barra a[data-v=aste][aria-current] svg{background:var(--aste,var(--sole));color:var(--su-aste,var(--su-sole))}.barra a[data-v=ordini][aria-current] svg{background:var(--ordini,var(--sole));color:var(--su-ordini,var(--su-sole))}.barra a[data-v=mappa][aria-current] svg{background:var(--mappa,var(--sole));color:var(--su-mappa,var(--su-sole))}.barra a[data-v=altro][aria-current] svg{background:var(--altro,var(--sole));color:var(--su-altro,var(--su-sole))}
+/* testata: suoni e profilo */
+.cima .ins-av{border-color:var(--sole)}.cima .ins-au{border-color:var(--k)}
+.porta .ins-piede{color:#fff}
