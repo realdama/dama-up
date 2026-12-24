@@ -3,6 +3,7 @@
 import { cassetta } from "./cassetta.ts";
 import { cartellino } from "./cartellino.ts";
 import { notifiche } from "./notifiche.ts";
+import { vocali, pulito, testata, testoVoce, MAX as VOCE_MAX } from "./vocali.mjs";
 import { Database } from "bun:sqlite";
 import { mkdirSync, existsSync, readdirSync, statSync, unlinkSync, readFileSync } from "node:fs";
 import { join, extname } from "node:path";
@@ -33,6 +34,7 @@ CREATE TABLE IF NOT EXISTS utenti(id TEXT PRIMARY KEY, nome TEXT NOT NULL, sopra
   tel TEXT NOT NULL DEFAULT '', citta TEXT NOT NULL DEFAULT '', nascita TEXT NOT NULL DEFAULT '', foto TEXT NOT NULL DEFAULT '', invito TEXT NOT NULL UNIQUE, portato TEXT NOT NULL DEFAULT '', classifica INTEGER NOT NULL DEFAULT 0, spunte TEXT NOT NULL DEFAULT '{}', creato INTEGER NOT NULL, visto INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS sessioni(h TEXT PRIMARY KEY, utente TEXT NOT NULL, scade INTEGER NOT NULL, visto INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS tentativi(k TEXT PRIMARY KEY, n INTEGER NOT NULL, reset INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS vocali(msg TEXT PRIMARY KEY, file TEXT NOT NULL, sec INTEGER NOT NULL, onda TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS tessere(id TEXT PRIMARY KEY, utente TEXT NOT NULL, tipo TEXT NOT NULL, anno INTEGER NOT NULL, stato TEXT NOT NULL, numero INTEGER, importo REAL NOT NULL DEFAULT 0, causale TEXT NOT NULL, codice TEXT NOT NULL UNIQUE,
   genitore TEXT NOT NULL DEFAULT '', albo INTEGER NOT NULL DEFAULT 0, nota TEXT NOT NULL DEFAULT '', creato INTEGER NOT NULL, dichiarato INTEGER, confermato INTEGER, da TEXT);
 CREATE INDEX IF NOT EXISTS tessere_utente ON tessere(utente);
@@ -100,8 +102,8 @@ function cambia() {
 
 /* ---------------- risposte ---------------- */
 const SEC: Record<string, string> = {
-  "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY", "Permissions-Policy": "camera=(self), microphone=(), geolocation=()",
-  "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+  "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY", "Permissions-Policy": "camera=(self), microphone=(self), geolocation=()",
+  "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; media-src 'self' blob:; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
   "Strict-Transport-Security": "max-age=31536000",
 };
 const NOSTORE = { ...SEC, "Cache-Control": "no-store" };
@@ -225,7 +227,7 @@ function dati(u: any) {
   if (o.richiesta?.stato === "rifiutata" && o.tessera && o.tessera.tipo !== "friend") o.richiesta = null;
   o.timbri = timbri;
   o.ordini = tutti("SELECT * FROM ordini WHERE utente=? ORDER BY creato DESC", u.id);
-  o.messaggi = tutti("SELECT id, staff, testo, letto, creato FROM messaggi WHERE utente=? ORDER BY creato", u.id).slice(-200);
+  o.messaggi = conVoce(tutti("SELECT id, staff, testo, letto, creato FROM messaggi WHERE utente=? ORDER BY creato", u.id).slice(-200));
   o.garage = tutti("SELECT g.*, u.nome AS un, u.sopra AS us FROM garage g JOIN utenti u ON u.id=g.utente ORDER BY g.creato DESC LIMIT 200").map((g) => ({ id: g.id, mio: g.utente === u.id, modello: g.modello, anno: g.anno, nome: g.nome, testo: g.testo, foto: g.foto, di: pubblico({ nome: g.un, sopra: g.us }), tipo: tipoDi(g.utente) }));
   o.classifica = tutti("SELECT u.id, u.nome, u.sopra, COUNT(*) AS n, MAX(t.creato) AS ult FROM timbri t JOIN utenti u ON u.id=t.utente WHERE u.classifica=1 AND t.creato>=? GROUP BY u.id ORDER BY n DESC, ult ASC LIMIT 20", Date.parse(A + "-01-01")).map((r) => ({ nome: pubblico(r), n: r.n, io: r.id === u.id }));
   o.quiz = { mio: uno("SELECT punti FROM quiz WHERE utente=?", u.id)?.punti ?? null, top: tutti("SELECT u.id, u.nome, u.sopra, q.punti FROM quiz q JOIN utenti u ON u.id=q.utente WHERE u.classifica=1 ORDER BY q.punti DESC, q.creato ASC LIMIT 10").map((r) => ({ nome: pubblico(r), punti: r.punti, io: r.id === u.id })) };
@@ -243,7 +245,7 @@ function plancia(u: any) {
     ordini: tutti("SELECT * FROM ordini ORDER BY creato DESC LIMIT 500").map(con),
     soci: us.map((x) => ({ id: x.id, nome: x.nome, sopra: x.sopra, email: x.email, tel: x.tel, citta: x.citta, ruolo: x.ruolo, nascita: x.nascita, creato: x.creato, visto: x.visto, tessera: att.get(x.id) ? { tipo: att.get(x.id).tipo, numero: att.get(x.id).numero, anno: att.get(x.id).anno } : null, timbri: uno("SELECT COUNT(*) AS n FROM timbri WHERE utente=? AND creato>=?", x.id, Date.parse(A + "-01-01")).n, portatoDa: nomi.get(x.portato)?.nome || "" })),
     presenze: tutti("SELECT evento, utente, persone FROM adesioni"), timbri: tutti("SELECT evento, utente FROM timbri"),
-    messaggi: tutti("SELECT * FROM messaggi ORDER BY creato").slice(-1000).map((m) => ({ ...m, chi: nomi.get(m.utente)?.nome || "" })),
+    messaggi: conVoce(tutti("SELECT * FROM messaggi ORDER BY creato").slice(-1000).map((m) => ({ ...m, chi: nomi.get(m.utente)?.nome || "" }))),
     recuperi: tutti("SELECT id, utente, creato, scade FROM recuperi ORDER BY creato DESC").map(con),
     pronte: tutti("SELECT * FROM pronte ORDER BY creato DESC").map((t) => ({ id: t.id, nome: t.nome, tipo: t.tipo, anno: t.anno, numero: t.numero, importo: t.importo, tel: t.tel, creato: t.creato, codice: bello(t.codice), scaduta: t.anno < A })),
     cassa: {
@@ -271,6 +273,19 @@ const MESI_IT = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "
 const quando = (d: string, o = "") => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); return m ? `${Number(m[3])} ${MESI_IT[Number(m[2]) - 1]}${o ? " alle " + o : ""}` : ""; };
 const idStaff = () => tutti("SELECT id FROM utenti WHERE ruolo IN ('staff','presidente')").map((x: any) => x.id as string);
 const CAS = cassetta(db, { tagliandi: "p", pieni: "p", scadenze: "p", gomme: "p", collezione: "p", strade: "a", officine: "a", mercatino: "a", passaggi: "a", sondaggi: "a" });
+
+/* ---------------- messaggi, anche vocali: li sentono solo chi li ha scritti o ricevuti e lo staff ---------------- */
+const VOC = vocali({ cartella: join(DATA, "vocali") });
+function mettiMessaggio(b: any, utente: string, daStaff: number) {
+  const v = pulito(b.vocale); if (v && !VOC.esiste(v.id)) no("Il vocale non è arrivato: registralo di nuovo.");
+  const t = v ? testoVoce(v) : testo(b.testo, 1000, "Messaggio", 1), id = nid();
+  fai("INSERT INTO messaggi VALUES(?,?,?,?,?,?)", id, utente, daStaff, t, 0, Date.now()); if (v) fai("INSERT INTO vocali VALUES(?,?,?,?)", id, v.id, v.sec, v.onda);
+  return t;
+}
+function conVoce(l: any[]) { const v = new Map(tutti("SELECT * FROM vocali").map((x: any) => [x.msg, x])); return v.size ? l.map((m) => { const x: any = v.get(m.id); return x ? { ...m, vocale: { id: x.file, sec: x.sec, onda: x.onda } } : m; }) : l; }
+const viaVoci = (utente: string) => { for (const x of tutti("SELECT v.file FROM vocali v JOIN messaggi m ON m.id=v.msg WHERE m.utente=?", utente)) VOC.togli(x.file); fai("DELETE FROM vocali WHERE msg IN (SELECT id FROM messaggi WHERE utente=?)", utente); };
+const pulisciVocali = () => { try { fai("DELETE FROM vocali WHERE msg NOT IN (SELECT id FROM messaggi)"); VOC.pulisci(new Set(tutti("SELECT file FROM vocali").map((x: any) => x.file))); } catch (e) { console.error("vocali", e); } };
+setTimeout(pulisciVocali, 60000); setInterval(pulisciVocali, 6 * 3600000);
 
 /* ---------------- azioni ---------------- */
 type Az = (b: any, u: any, x: { req: Request; url: URL; ip: string }) => any;
@@ -426,7 +441,7 @@ const DASOCIO: Record<string, Az> = {
     fai("INSERT INTO garage VALUES(?,?,?,?,?,?,?,?)", nid(), u.id, ...c, Date.now());
   },
   "garage/elimina"(b, u) { const g = leggi("garage", b.id); if (g.utente !== u.id && !staff(u)) no("Non trovato", 404); viaFoto(g.foto); fai("DELETE FROM garage WHERE id=?", g.id); if (g.utente !== u.id) logga(u.id, `Ha tolto un’auto dal garage: ${g.modello}`); },
-  messaggio(b, u) { limite("msg:" + u.id, 30, 60, "Troppi messaggi. Riprova tra un po’."); const t = testo(b.testo, 1000, "Messaggio", 1); fai("INSERT INTO messaggi VALUES(?,?,?,?,?,?)", nid(), u.id, 0, t, 0, Date.now()); PUSH.a(idStaff().filter((x) => x !== u.id), { titolo: "Messaggio da " + pubblico(u), testo: t, url: "/#/plancia/messaggi/" + u.id, tag: "msg-" + u.id }); },
+  messaggio(b, u) { limite("msg:" + u.id, 30, 60, "Troppi messaggi. Riprova tra un po’."); const t = mettiMessaggio(b, u.id, 0); PUSH.a(idStaff().filter((x) => x !== u.id), { titolo: "Messaggio da " + pubblico(u), testo: t, url: "/#/plancia/messaggi/" + u.id, tag: "msg-" + u.id }); },
   "notifiche/iscrivi"(b, u) { limite("push:" + u.id, 20, 60); try { PUSH.iscrivi(u.id, b.sub); } catch (e: any) { no(e.message); } return { muto: true }; },
   "notifiche/togli"(b, u) { PUSH.togli(u.id, b.endpoint); return { muto: true }; },
   async "notifiche/prova"(_b, u) { limite("pushp:" + u.id, 6, 60); if (!PUSH.ha(u.id)) no("Prima attiva le notifiche su questo telefono"); const n = await PUSH.a([u.id], { titolo: "Alfanauti Club", testo: "Le notifiche funzionano. Ci vediamo alla prossima tappa!", url: "/#/", tag: "prova" }); if (!n) no("Il servizio di notifiche non ha risposto. Riprova tra poco."); return { muto: true, mandate: n }; },
@@ -528,7 +543,7 @@ const DASTAFF: Record<string, Az> = {
     logga(u.id, `Bacheca: ${t}`);
   },
   "avviso/elimina"(b, u) { const a = leggi("avvisi", b.id); viaFoto(a.foto); fai("DELETE FROM avvisi WHERE id=?", a.id); fai("DELETE FROM cuori WHERE avviso=?", a.id); logga(u.id, `Ha tolto dalla bacheca: ${a.titolo}`); },
-  messaggio(b, _u) { const p = leggi("utenti", b.utente), t = testo(b.testo, 1000, "Messaggio", 1); fai("INSERT INTO messaggi VALUES(?,?,?,?,?,?)", nid(), p.id, 1, t, 0, Date.now()); PUSH.a([p.id], { titolo: "Messaggio dal Presidente", testo: t, url: "/#/messaggi", tag: "msg" }); fai("UPDATE messaggi SET letto=1 WHERE utente=? AND staff=0", p.id); },
+  messaggio(b, _u) { const p = leggi("utenti", b.utente), t = mettiMessaggio(b, p.id, 1); PUSH.a([p.id], { titolo: "Messaggio dal Presidente", testo: t, url: "/#/messaggi", tag: "msg" }); fai("UPDATE messaggi SET letto=1 WHERE utente=? AND staff=0", p.id); },
   "messaggio/letto"(b) { const r = fai("UPDATE messaggi SET letto=1 WHERE utente=? AND staff=0 AND letto=0", String(b.utente || "")); if (!r.changes) return { muto: true }; },
   recupero(b, u) {
     const r = leggi("recuperi", b.id), p = leggi("utenti", r.utente);
@@ -551,7 +566,7 @@ const DASTAFF: Record<string, Az> = {
 };
 function cancellaUtente(id: string) {
   const u = uno("SELECT * FROM utenti WHERE id=?", id); if (!u) return;
-  CAS.cancella(id, true); PUSH.cancella(id); viaFoto(u.foto); for (const g of tutti("SELECT foto FROM garage WHERE utente=?", id)) viaFoto(g.foto);
+  CAS.cancella(id, true); PUSH.cancella(id); viaVoci(id); viaFoto(u.foto); for (const g of tutti("SELECT foto FROM garage WHERE utente=?", id)) viaFoto(g.foto);
   db.transaction(() => {
     for (const t of ["sessioni", "adesioni", "timbri", "garage", "messaggi", "quiz", "recuperi", "cuori"]) fai(`DELETE FROM ${t} WHERE utente=?`, id);
     // quote e ordini pagati restano in cassa senza nome: servono al rendiconto del club
@@ -650,7 +665,7 @@ function calendario(id: string) {
 /* ---------------- instradamento ---------------- */
 function mioCartellino() { // per la Centrale delle app dentro Stelvio: solo numeri
   const g = Date.now() - DAY, n = (q: string, ...p: any[]) => Number(uno(q, ...p)?.n || 0), copie = readdirSync(BACKUP).filter((x) => x.startsWith("alfanauti-")).sort();
-  return { app: "alfanauti", versione: "10.2", avviato: STARTED, archivio: n("SELECT 1 AS n") === 1, sincronia: 10, profili: n("SELECT COUNT(*) AS n FROM utenti"), maxProfili: Number(IMP.massimo) || 20, attivi24h: n("SELECT COUNT(*) AS n FROM utenti WHERE visto>?", g), ultimaAttivita: n("SELECT MAX(visto) AS n FROM utenti"),
+  return { app: "alfanauti", versione: "10.3", avviato: STARTED, archivio: n("SELECT 1 AS n") === 1, sincronia: 10, profili: n("SELECT COUNT(*) AS n FROM utenti"), maxProfili: Number(IMP.massimo) || 20, attivi24h: n("SELECT COUNT(*) AS n FROM utenti WHERE visto>?", g), ultimaAttivita: n("SELECT MAX(visto) AS n FROM utenti"),
     fa: [["Soci con tessera attiva", n("SELECT COUNT(DISTINCT utente) AS n FROM tessere WHERE stato='attiva' AND tipo<>'friend' AND anno>=?", annoVero())], ["Richieste da vedere", n("SELECT COUNT(*) AS n FROM tessere WHERE stato IN ('attesa','verifica')")], ["Messaggi da leggere", n("SELECT COUNT(*) AS n FROM messaggi WHERE staff=0 AND letto=0")], ["Voci in Officina e club", CAS.conta()], ["Collegati adesso", ascolto.size]], errori24h: ERRORI.filter((e) => e.t > g).length, ultimaCopia: copie.at(-1) || null, copie: copie.length };
 }
 async function api(req: Request, url: URL, srv: any): Promise<Response> {
@@ -690,6 +705,10 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
       const ok = t.stato === "attiva" && t.anno >= annoVero();
       return json({ valida: ok, motivo: ok ? "" : "Questa tessera non è più valida", tipo: t.tipo, nome: ok ? (t.tipo === "president" && t.sopra ? t.sopra : t.nome) : "", numero: t.numero, anno: t.anno, ...(u && staff(u) ? { utente: t.utente, timbri: tutti("SELECT evento FROM timbri WHERE utente=?", t.utente).map((x) => x.evento), minore: (eta(t.nascita) ?? 99) < 18 } : {}) });
     }
+    if (p.startsWith("vocale/")) {
+      if (!u) no("Accedi", 401); const f = p.slice(7), x = uno("SELECT m.utente FROM vocali v JOIN messaggi m ON m.id=v.msg WHERE v.file=?", f), v = x && (x.utente === u.id || staff(u)) ? VOC.leggi(f) : null;
+      return v ? new Response(v.b, { headers: { ...SEC, ...testata(v) } }) : json({ errore: "Questo vocale non c’è più" }, 404);
+    }
     if (p === "plancia/soci.csv" || p === "plancia/entrate.csv") { if (!u) no("Accedi", 401); soloStaff(u); logga(u.id, "Ha scaricato " + (p.includes("soci") ? "il libro soci" : "le entrate")); return p.includes("soci") ? libroSoci() : libroCassa(); }
     return json({ errore: "Non trovato" }, 404);
   }
@@ -702,6 +721,10 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
     const b = new Uint8Array(await req.arrayBuffer()); if (b.length > 4_000_000) no("La foto è troppo grande", 413);
     const est = tipoFoto(b); if (!est) no("Formato non supportato: usa una foto JPG, PNG o WebP", 415);
     const n = randomBytes(16).toString("hex") + "." + est; await Bun.write(join(MEDIA, n), b); return json({ url: "/media/" + n });
+  }
+  if (p === "vocale") {
+    if (!u) no("Accedi per mandare un vocale", 401); if (Number(req.headers.get("content-length") || 0) > VOCE_MAX) no("Il vocale è troppo lungo.", 413);
+    try { return json(VOC.salva(new Uint8Array(await req.arrayBuffer()), u.id)); } catch (e: any) { if (e.stato) no(e.message, e.stato); throw e; }
   }
   if (p === "cassetta") {
     if (!u) no("Per continuare devi accedere", 401); limite("cas:" + u.id, 1500, 15, "Troppe modifiche insieme. Riprova tra poco.");
@@ -726,7 +749,7 @@ const server = Bun.serve({
   async fetch(req, srv) {
     const url = new URL(req.url), p = url.pathname;
     try {
-      if (p === "/health") return json({ ok: true, release:"10.2", versione: VERSIONE, avviato: new Date(STARTED).toISOString() });
+      if (p === "/health") return json({ ok: true, release:"10.3", versione: VERSIONE, avviato: new Date(STARTED).toISOString() });
       if (p === "/version.json") return json({ versione: VERSIONE });
       if (p === "/api/centrale") return await cartellino(req, Bun.env.CENTRALE_KEY, mioCartellino, () => copia(true));
       if (p.startsWith("/api/")) return await api(req, url, srv);

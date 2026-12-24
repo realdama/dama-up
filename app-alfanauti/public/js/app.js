@@ -196,6 +196,8 @@ document.addEventListener("click", async (ev) => {
 
 /* ---------- moduli ---------- */
 const leggiModulo = (f) => { const o = {}; for (const e of f.elements) { if (!e.name || e.disabled) continue; if (e.type === "checkbox") o[e.name] = e.checked; else if (e.type === "radio") { if (e.checked) o[e.name] = e.value; } else o[e.name] = e.value; } return o; };
+// vocali: senza "dove" vanno al club, con "dove" sono la risposta dello staff a quel socio
+window.Vocali?.inizia({ invia: ({ testo, ...vocale }, utente) => manda(utente ? "plancia/messaggio" : "messaggio", { vocale, ...(utente && { utente }) }) });
 const MODULI = {
   async iscrizione(d) { await api("iscrizione", d); S.invito = ""; S.D = null; await carica(); tornaDopo("#/tessera"); avviso("Iscrizione fatta. Sei a bordo."); },
   async accesso(d) { await api("accesso", d); S.D = null; await carica(); tornaDopo("#/"); avviso(`Ciao ${io().nome.split(" ")[0]}`); },
@@ -338,6 +340,7 @@ document.addEventListener("click",ev=>{
 },true);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)pause();else if(wanted)start()});
 window.addEventListener("pagehide",pause);
+window.addEventListener("vocale",ev=>{muted=ev.detail;if(muted)pause();else if(wanted)start()}); // un vocale si registra e si ascolta in silenzio
 if(type==="clock"){
  const d=document.getElementById("voiceModal");
  if(d)new MutationObserver(()=>{muted=d.open;if(muted)pause();else if(wanted)start()}).observe(d,{attributes:true,attributeFilter:["open"]})

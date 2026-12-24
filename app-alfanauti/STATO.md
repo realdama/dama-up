@@ -85,3 +85,7 @@ Le password e il codice scritti nelle prove valgono solo sul server di prova.
 ## Idee per dopo
 
 Album foto dei raduni, conferma automatica dei pagamenti (serve un conto PayPal Business del club), dominio proprio.
+
+## Vocali 10.3 (24/12/2026)
+
+Messaggi vocali in chat: `vocali.mjs` (server) e `vocali.js` (telefono), uguali in Zampa, Alfanauti e Dama Work. File in `DATA_DIR/vocali`, fuori dalle copie di sicurezza; li sente solo chi è entrato: il socio di quella conversazione e lo staff. Tabella `vocali`. Chi elimina l’account elimina subito anche i suoi.
