@@ -2,7 +2,7 @@
 export const HOST = "damalog.up.railway.app";
 export const SHIELD = "https://dama-shield.up.railway.app";
 export const VECCHIO = "desilog.up.railway.app"; // l’indirizzo di prima: continua a funzionare
-export const VERSIONE = "1.3.1";
+export const VERSIONE = "1.4.0";
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const e = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -33,6 +33,7 @@ export const rnd = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), 
 
 /* ---------------- icone ---------------- */
 const P = {
+  cuffie: '<path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="6" rx="1.500"/><rect x="17" y="13" width="4" height="6" rx="1.500"/><path d="M19 19v.5a2 2 0 0 1-2 2h-4"/>',
   sirena: '<path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/><path d="M21 12h1M18.5 4.5 18 5M2 12h1M12 2v1M4.93 4.93l.7.7M12 12v6"/>',
   musica: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
   posta: '<path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',

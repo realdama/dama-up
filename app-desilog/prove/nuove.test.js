@@ -69,7 +69,7 @@ test("attivazione e due persone della squadra", async () => {
 
 test("/health dà solo numeri per la Centrale", async () => {
   const h = await (await fetch(BASE + "/health")).json();
-  expect(h.ok).toBe(true); expect(h.app).toBe("desilog"); expect(h.release).toBe("1.3.1"); expect(typeof h.avviato).toBe("number"); expect(h.archivio).toBe(true);
+  expect(h.ok).toBe(true); expect(h.app).toBe("desilog"); expect(h.release).toBe("1.4.0"); expect(typeof h.avviato).toBe("number"); expect(h.archivio).toBe(true);
   expect(typeof h.errori24h).toBe("number"); expect(typeof h.copie).toBe("number"); expect(typeof h.ultimaCopia).toBe("number");
   expect(Object.keys(h).sort()).toEqual(["app", "archivio", "avviato", "copie", "errori24h", "ok", "release", "ultimaCopia"]);
 });

@@ -1,7 +1,7 @@
 /* DamaLog · funziona anche senza rete (i dati stanno nel telefono e partono quando torna la rete); mostra le notifiche */
-const CACHE = "damalog-1.3.1";
-const V = "?v=1.3.1";
-const GUSCIO = ["/", "/css/app.css" + V, "/js/colori.js" + V, "/js/avvio.js" + V, "/js/installa.js" + V, "/js/insieme.js" + V, "/js/app.js" + V, "/js/musica.js" + V, "/js/base.js", "/js/tempi.js", "/js/voci.js", "/js/calcolo.js", "/js/v-turno.js", "/js/v-giri.js", "/js/v-anag.js", "/js/v-registri.js", "/js/v-controlli.js", "/js/sagoma.js", "/js/v-prev.js", "/js/v-direzione.js", "/js/mappamondo.js", "/js/motore.js",
+const CACHE = "damalog-1.4.0";
+const V = "?v=1.4.0";
+const GUSCIO = ["/", "/css/app.css" + V, "/js/colori.js" + V, "/js/avvio.js" + V, "/js/installa.js" + V, "/js/insieme.js" + V, "/js/app.js" + V, "/js/musica.js" + V, "/js/base.js", "/js/tempi.js", "/js/voci.js", "/js/calcolo.js", "/js/v-turno.js", "/js/v-giri.js", "/js/v-anag.js", "/js/agenti.js" + V, "/js/v-uffici.js", "/js/v-registri.js", "/js/v-controlli.js", "/js/sagoma.js", "/js/v-prev.js", "/js/v-direzione.js", "/js/mappamondo.js", "/js/motore.js",
   "/font/titolo.woff2", "/img/logo.svg", "/img/mondo.json", "/img/icona-192.png", "/img/shield.svg", "/manifest.webmanifest", "/privacy.html"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(GUSCIO)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });

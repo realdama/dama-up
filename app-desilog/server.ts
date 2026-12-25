@@ -15,9 +15,10 @@ import { conta, durata, LIMITI, STATI, orario as orarioLavoro, ORARIO } from "./
 import { SCADENZE, VOCI, TIPI_CONTROLLO, PARTIRE, DANNI, SERVE, CAMMINA, STATI_PROBLEMA, INCIDENTI, FERITI, AUTORITA, MODULO_BLU, MERCE, STATI_INCIDENTE, FOTO_INCIDENTE, MOTIVI, PROBLEMI, RICHIESTE, PIANO, SPESE, CARBURANTI, PAGAMENTI, TIPI_MEZZO, TIPI_TAPPA, TIPI_CLIENTE, STATI_PREV, MODI_PREZZO, CLASSI, RITORNI, EXTRA, IVA, FREDDO, ARGOMENTI, CATEGORIE_DOC } from "./public/js/voci.js";
 import { scadenzaPrev } from "./public/js/calcolo.js";
 import { dati } from "./dati.ts";
+import { agenti } from "./agenti.mjs"; import { squadra } from "./agenti-squadra.mjs";
 
 process.env.TZ ||= "Europe/Rome";
-const VERSIONE = "1.3.1";
+const VERSIONE = "1.4.0";
 const DATI = process.env.DATA_DIR || "/data";
 if (!process.env.DATA_DIR && !existsSync("/data") && process.env.NODE_ENV === "production") { console.error("Manca il volume /data: senza, i dati sparirebbero. Il server non parte."); process.exit(1); }
 const SHIELD = process.env.SHIELD_URL || "https://dama-shield.up.railway.app";
@@ -474,6 +475,19 @@ async function integrazioni(req: Request, via: string): Promise<Response | null>
 }
 const internet = dati(B);
 
+/** scrive (o toglie) un documento già controllato: la usano la sincronizzazione dei telefoni e gli agenti */
+function mettiDoc(c: Chi, x: any, prima: Riga | null | undefined, agg: number, dopo: (() => void)[]) {
+  const autore = prima?.autore || c.id, s = ++SEQ;
+  if (x.via) { if (!prima) { SEQ--; return; } fai("UPDATE doc SET dati='{}', agg=?, seq=?, via=1 WHERE id=?", agg, s, x.id); B.registra(c.id, "tolto:" + x.tipo, x.id); return; }
+  const dati = pulisci(x.tipo, x.dati), per = perDi(x.tipo, dati);
+  fai("INSERT INTO doc(id,tipo,autore,per,dati,agg,seq,via) VALUES(?,?,?,?,?,?,?,0) ON CONFLICT(id) DO UPDATE SET dati=excluded.dati, per=excluded.per, agg=excluded.agg, seq=excluded.seq, via=0", x.id, x.tipo, autore, per, JSON.stringify(dati), agg, s);
+  if (prima && prima.per && prima.per !== per && !COMUNI.includes(x.tipo)) fai("INSERT INTO tolti(uid,id,seq) VALUES(?,?,?)", prima.per, x.id, s);
+  if (x.tipo === "documento" && prima && !prima.via && prima.per === "" && per) for (const u of tutti<{ id: string }>("SELECT id FROM utenti WHERE id<>?", per)) fai("INSERT INTO tolti(uid,id,seq) VALUES(?,?,?)", u.id, x.id, s); // era per tutti, ora per una persona sola
+  if (x.tipo === "giro" && prima && prima.per !== per) for (const e of tutti<{ id: string; per: string }>("SELECT id, per FROM doc WHERE tipo='esito' AND json_extract(dati,'$.giro')=?", x.id)) { const s2 = ++SEQ; fai("UPDATE doc SET per=?, seq=? WHERE id=?", per, s2, e.id); if (e.per && e.per !== per) fai("INSERT INTO tolti(uid,id,seq) VALUES(?,?,?)", e.per, e.id, s2); }
+  const vecchio = prima && !prima.via ? JSON.parse(prima.dati) : null, perPrima = prima?.per || "";
+  dopo.push(() => reagisci(c, x.tipo, x.id, dati, vecchio, autore, per, perPrima));
+}
+
 /* ---------------- sincronizzazione ---------------- */
 async function sync(req: Request, via: string): Promise<Response | null> {
   if (via !== "/api/sync") return null;
@@ -497,21 +511,28 @@ async function sync(req: Request, via: string): Promise<Response | null> {
         if (prima && prima.tipo !== x.tipo) no(400, "Documento non valido");
         puoi(c, x.tipo, prima, x);
         if (prima && prima.agg > agg) continue; // c'è già una modifica più recente: il telefono la riceverà
-        const autore = prima?.autore || c.id, s = ++SEQ;
-        if (x.via) { if (!prima) { SEQ--; continue; } fai("UPDATE doc SET dati='{}', agg=?, seq=?, via=1 WHERE id=?", agg, s, x.id); B.registra(c.id, "tolto:" + x.tipo, x.id); continue; }
-        const dati = pulisci(x.tipo, x.dati), per = perDi(x.tipo, dati);
-        fai("INSERT INTO doc(id,tipo,autore,per,dati,agg,seq,via) VALUES(?,?,?,?,?,?,?,0) ON CONFLICT(id) DO UPDATE SET dati=excluded.dati, per=excluded.per, agg=excluded.agg, seq=excluded.seq, via=0", x.id, x.tipo, autore, per, JSON.stringify(dati), agg, s);
-        if (prima && prima.per && prima.per !== per && !COMUNI.includes(x.tipo)) fai("INSERT INTO tolti(uid,id,seq) VALUES(?,?,?)", prima.per, x.id, s);
-        if (x.tipo === "documento" && prima && !prima.via && prima.per === "" && per) for (const u of tutti<{ id: string }>("SELECT id FROM utenti WHERE id<>?", per)) fai("INSERT INTO tolti(uid,id,seq) VALUES(?,?,?)", u.id, x.id, s); // era per tutti, ora per una persona sola
-        if (x.tipo === "giro" && prima && prima.per !== per) for (const e of tutti<{ id: string; per: string }>("SELECT id, per FROM doc WHERE tipo='esito' AND json_extract(dati,'$.giro')=?", x.id)) { const s2 = ++SEQ; fai("UPDATE doc SET per=?, seq=? WHERE id=?", per, s2, e.id); if (e.per && e.per !== per) fai("INSERT INTO tolti(uid,id,seq) VALUES(?,?,?)", e.per, e.id, s2); }
-        const vecchio = prima && !prima.via ? JSON.parse(prima.dati) : null, perPrima = prima?.per || "";
-        dopo.push(() => reagisci(c, x.tipo, x.id, dati, vecchio, autore, per, perPrima));
+        mettiDoc(c, x, prima, agg, dopo);
       } catch (e: any) { rifiutati.push({ id: String(x?.id || "").slice(0, 40), errore: String(e?.message || e).slice(0, 160) }); }
     }
   })();
   for (const f of dopo) try { f(); } catch (e) { console.error(e); }
   if (rifiutati.length >= 20) B.anomalia("sync-rifiutati", `${rifiutati.length} documenti rifiutati in una volta da un profilo`, "info");
   return json({ seq: SEQ, rifiutati });
+}
+
+/* ---------------- uffici degli agenti: agenti.mjs è lo stesso in tutte le app Dama, agenti-squadra.mjs è di questa ---------------- */
+function cambiaAg(x: { id: string; tipo: string; dati?: any; via?: boolean }, nome: string) {
+  const dopo: (() => void)[] = [], capi = uno<{ id: string }>("SELECT id FROM utenti WHERE ruolo='capo' ORDER BY creato LIMIT 1")?.id || ""; // chi firma i documenti nuovi: chi gestisce
+  db.transaction(() => mettiDoc({ id: capi, nome, ruolo: "capo" } as Chi, x, uno<Riga>("SELECT autore, per, agg, tipo, via, dati FROM doc WHERE id=?", x.id), Date.now(), dopo))();
+  for (const f of dopo) try { f(); } catch (e) { console.error(e); } B.registra("", "agente " + nome + (x.via ? ": tolto " : ": ") + x.tipo, x.id); return x.id;
+}
+const AGENTI: any = agenti({ db, app: "damalog", nome: "DamaLog Logistics", colore: ["#ccff00", "#0a0c00"], gruppo: process.env.GRUPPO_KEY || "", gruppoHash: process.env.GRUPPO_HASH || "", chiave: () => process.env.GEMINI_API_KEY || "", avvisa: (t: string, x: string, dove: string) => B.avvisaCapi(t, x, dove), squadra: squadra({
+  docs: (tipo: string) => tutti<any>("SELECT id, autore, per, dati FROM doc WHERE tipo=? AND via=0", tipo).map((r) => ({ ...JSON.parse(r.dati), id: r.id, autore: r.autore, per: r.per })), persone: () => tutti<any>("SELECT id, nome, ruolo FROM utenti"),
+  scrivi: (id: string | null, tipo: string, d: any, nome: string) => cambiaAg({ id: id || "ag-" + randomBytes(8).toString("hex"), tipo, dati: d }, nome), togli: (id: string, nome: string) => { const r = uno<Riga>("SELECT tipo FROM doc WHERE id=? AND via=0", id); if (r) cambiaAg({ id, tipo: r.tipo, via: true }, nome); },
+  avvisa: (uid: string, titolo: string, corpo: string, link: string) => B.avvisa(uid, titolo, corpo, link), conta, orario: orarioLavoro, scadenzaPrev, SCADENZE, MOTIVI, PROBLEMI, RICHIESTE, VOCI }) });
+async function uffici(req: Request, via: string, ip: string): Promise<Response | null> {
+  if (via !== "/api/agenti" && !via.startsWith("/api/agenti/")) return null; const c = via === "/api/agenti/gruppo" ? null : B.serveCapo(req); // Dama Group entra con la sua chiave, controllata dal motore
+  const r = await AGENTI.rispondi({ metodo: req.method, via, ip, cerca: new URL(req.url).searchParams, corpo: () => B.corpo(req, 60_000), chi: c && { uid: c.id, nome: c.nome, capo: true }, testa: (n: string) => req.headers.get(n) }); return json(r.corpo, r.stato);
 }
 
 const servi = (hostname: string) => Bun.serve({
@@ -521,8 +542,9 @@ const servi = (hostname: string) => Bun.serve({
     try {
       const f = B.freno(req, ip, via.startsWith("/api/")); if (f) return f;
       // la via di Dama Work usa la sua chiave, non la sessione: va prima delle vie che chiedono di essere entrati
+      if (via === "/api/agenti/gruppo") { const r = await uffici(req, via, ip); if (r) return r; } // Dama Group: come sopra, ha la sua chiave
       if (via === "/api/integrazioni/turni") { const r = await integrazioni(req, via); if (r) return r; }
-      return (await B.comuni(req, via, ip)) || (await sync(req, via)) || (await allegati(req, via)) || (await internet(req, via)) || (await integrazioni(req, via)) || B.statico(req, via) || (via.startsWith("/api/") || via.startsWith("/allegati/") ? json({ errore: "Non trovato" }, 404) : B.statico(req, "/index.html")!);
+      return (await B.comuni(req, via, ip)) || (await uffici(req, via, ip)) || (await sync(req, via)) || (await allegati(req, via)) || (await internet(req, via)) || (await integrazioni(req, via)) || B.statico(req, via) || (via.startsWith("/api/") || via.startsWith("/allegati/") ? json({ errore: "Non trovato" }, 404) : B.statico(req, "/index.html")!);
     } catch (e) { return sbaglio(e, json, new URL(req.url).pathname); }
   },
   error(e) { console.error(e); return new Response("Errore", { status: 500 }); },
