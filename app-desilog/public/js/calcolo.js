@@ -1,4 +1,4 @@
-/* DesiLog · i conti dei preventivi (gli stessi sul telefono, sul server e nelle prove). Importi in euro con i decimali,
+/* DamaLog · i conti dei preventivi (gli stessi sul telefono, sul server e nelle prove). Importi in euro con i decimali,
    arrotondati solo alla fine. I prezzi alla pompa e i pedaggi comprendono l'IVA, che la ditta recupera: nei costi si usa
    il prezzo senza IVA. I tempi di guida seguono il Regolamento (CE) 561/2006 (pausa di 45 minuti ogni 4 ore e 30 di guida,
    al massimo 9 ore di guida al giorno). Sono stime per fare un prezzo: i km e i pedaggi veri li dicono il viaggio e la fattura. */

@@ -1,10 +1,10 @@
-/* DesiLog · nero, cromo e lime. Professionale, leggibile al sole e con i guanti: tasti grandi, numeri chiari.
+/* DamaLog · nero, cromo e lime. Professionale, leggibile al sole e con i guanti: tasti grandi, numeri chiari.
    I colori sono variabili: la finestra «Colori» (colori.js) li può cambiare. */
 @font-face { font-family: Titolo; src: url(../font/titolo.woff2) format("woff2"); font-display: swap; }
 :root {
-  --fondo: #060708; --punto: #c8ff000a; --piano: #111316; --piano2: #181b1f; --piano3: #2a2f35; --testo: #f3f5f7; --testo2: #a9b1ba; --k: #000000;
-  --main: #c8ff00; --su-main: #0a0c00; --main-t: #d4ff3a; --sole: #c8ff00; --su-sole: #0a0c00; --sole-t: #d4ff3a; --cielo: #8fd3ff; --su-cielo: #04121c; --cielo-t: #9bd8ff;
-  --verde: #b9ff4a; --rosso: #ff6b7d; --giallo: #ffd23f; --barra: #000000; --su-barra: #ffffff; --su-barra2: #8a939c; --sole-b: #c8ff00; --notte: #0b0d0f; --notte2: #000000;
+  --fondo: #060708; --punto: #ccff000a; --piano: #111316; --piano2: #181b1f; --piano3: #2a2f35; --testo: #f3f5f7; --testo2: #a9b1ba; --k: #000000;
+  --main: #ccff00; --su-main: #0a0c00; --main-t: #d4ff3a; --sole: #ccff00; --su-sole: #0a0c00; --sole-t: #d4ff3a; --cielo: #8fd3ff; --su-cielo: #04121c; --cielo-t: #9bd8ff;
+  --verde: #b9ff4a; --rosso: #ff6b7d; --giallo: #ffd23f; --barra: #000000; --su-barra: #ffffff; --su-barra2: #8a939c; --sole-b: #ccff00; --notte: #0b0d0f; --notte2: #000000;
   --ok: #b6f700; --forse: #ffb020; --male: #ff3b5c; --linea: #ffffff14; --linea2: #ffffff24; --vetro: #0b0d10d9;
   --cromo: linear-gradient(180deg, #ffffff 0%, #e4e8ec 38%, #9aa3ad 52%, #f2f4f6 70%, #b9c0c8 100%);
   --r: 16px; --ombra: 0 1px 0 #ffffff0d inset, 0 10px 30px #0000008c;
@@ -17,8 +17,8 @@
   --cromo: linear-gradient(180deg, #2a2f35, #0b0d0f); --ombra: 0 1px 2px #0000001a, 0 8px 24px #0000001a; color-scheme: light;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html { -webkit-text-size-adjust: 100%; background: var(--fondo); }
-body { margin: 0; min-height: 100dvh; font: 500 17px/1.45 var(--font); color: var(--testo); padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); overflow-x: hidden;
+html { -webkit-text-size-adjust: 100%; background: var(--fondo); overflow-x: clip; touch-action: pan-x pan-y; }
+body { margin: 0; min-height: 100dvh; font: 500 17px/1.45 var(--font); color: var(--testo); padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); overflow-x: clip;
   background: radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--main) 13%, transparent), transparent 60%), linear-gradient(var(--punto) 1px, transparent 1px) 0 0/28px 28px, linear-gradient(90deg, var(--punto) 1px, transparent 1px) 0 0/28px 28px, var(--fondo); background-attachment: fixed; }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
@@ -292,10 +292,7 @@ ul.motivi li { margin: 4px 0; }
 @media (min-width: 760px) { body { font-size: 17.5px; } h1 { font-size: 34px; } .kpi { grid-template-columns: repeat(4, 1fr); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
-/* ---------- intestazione: LOGISTICS e musica ---------- */
-.cima .marchio .logistics { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; font: 800 8.5px/1 var(--font); font-style: normal; letter-spacing: .48em; text-transform: uppercase; color: var(--testo2); }
-.cima .marchio .logistics::before, .cima .marchio .logistics::after { content: ""; width: 12px; height: 2px; border-radius: 2px; background: var(--main); box-shadow: 0 0 6px color-mix(in srgb, var(--main) 60%, transparent); }
-.cima .marchio .logistics::after { margin-left: -4px; }
+/* ---------- intestazione: tasto della musica ---------- */
 #musica-tasto.suona { background: var(--main); color: var(--su-main); border-color: transparent; box-shadow: 0 0 16px color-mix(in srgb, var(--main) 45%, transparent); }
 #musica-tasto.suona svg { animation: battito 1.1s ease-in-out infinite; }
 @keyframes battito { 50% { transform: scale(1.13) rotate(-6deg); } }
@@ -426,4 +423,4 @@ table.conti tr.tot td { border-top: 2px solid var(--linea2); font-weight: 900; }
 .interruttore:has(> small) { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; row-gap: 2px; align-items: center; }
 .interruttore:has(> small) > small { grid-column: 1; grid-row: 2; }
 .interruttore:has(> small) > input { grid-column: 2; grid-row: 1 / span 2; }
-@media (max-width: 420px) { .cima .marchio small { letter-spacing: .07em; font-size: 10px; gap: 5px; } .cima .marchio .logistics { letter-spacing: .4em; } }
+@media (max-width: 420px) { .cima .marchio small { letter-spacing: .07em; font-size: 10px; gap: 5px; } }

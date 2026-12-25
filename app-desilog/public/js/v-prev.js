@@ -1,4 +1,4 @@
-/* DesiLog · PREVENTIVI di trasporto. Solo chi gestisce. I dati da internet li chiede il server: indirizzi e km da
+/* DamaLog · PREVENTIVI di trasporto. Solo chi gestisce. I dati da internet li chiede il server: indirizzi e km da
    OpenStreetMap, prezzo del gasolio dal MIMIT, meteo da MET Norway, partite IVA dal VIES. Il conto lo fa calcolo.js
    con le tariffe della ditta (pagina «Tariffe e ditta»). Senza rete si lavora lo stesso: km stimati o scritti a mano. */
 import { $, e, capo, ic, api, lista, doc, metti, togli, oggiG, dataBella, dataCorta, kmF, brindisi, vai, apriFoglio, chiudiFoglio, campo, sel, inp, area, opz, mezziOpz, datiDi, indirizzoDi, leggiNum, numIn, rnd } from "./base.js";

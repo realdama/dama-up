@@ -1,4 +1,4 @@
-/* DesiLog · GIRI: le tappe da clienti e fornitori, consegne e ritiri, navigatore, chiamata, esito con firma e foto,
+/* DamaLog · GIRI: le tappe da clienti e fornitori, consegne e ritiri, navigatore, chiamata, esito con firma e foto,
    foglio di viaggio da stampare, percorso su Google Maps. Chi gestisce prepara e assegna i giri; ogni autista vede i suoi. */
 import { $, e, st, capo, ic, lista, doc, metti, togli, oggiG, spostaG, dataBella, dataCorta, oraHM, euro, leggiEuro, centIn, apriFoglio, chiudiFoglio, dentroFoglio, campo, sel, inp, area, opz, mezziOpz, mezzoNome, datiDi, indirizzoDi, navigaUrl, percorsoUrl, telUrl, brindisi, vai, nomeDi, persone, imgA, campoFoto, fotoDa, firma, salvaBlob, dovesono, rnd, leggiNum, numIn } from "./base.js";
 import { esitiDi } from "./v-turno.js";
@@ -37,7 +37,7 @@ export function vistaGiro(q) {
   const resto = d.tappe.filter((t) => !a.es.has(t.id)).map((t) => datiDi(t.cliente)).filter(Boolean), url = percorsoUrl(resto.length ? resto : d.tappe.map((t) => datiDi(t.cliente)).filter(Boolean));
   const colli = d.tappe.reduce((s, t) => s + (t.colli || 0), 0), kg = d.tappe.reduce((s, t) => s + (t.kg || 0), 0), pallet = d.tappe.reduce((s, t) => s + (t.pallet || 0), 0), incasso = d.tappe.reduce((s, t) => s + (t.incasso || 0), 0);
   v.innerHTML = `<a class="b fantasma no-stampa" href="#giri">${ic("sx", 20)} Giri</a>
-  <div class="solo-stampa"><img src="/img/logo.svg" alt="" style="width:90px;float:right"><b>DesiLog · Foglio di viaggio</b></div>
+  <div class="solo-stampa"><img src="/img/logo.svg" alt="" style="width:90px;float:right"><b>DamaLog · Foglio di viaggio</b></div>
   <h1 id="t-giro">${e(d.nome)}</h1>
   <div class="carta lime"><div class="avanzamento"><div class="anello" style="--p:${a.n ? (a.f / a.n) * 100 : 0}"><span>${a.f}/${a.n}</span></div><div>
     <b>${e(dataBella(d.data))}${d.partenza ? " · partenza " + e(d.partenza) : ""}</b><div class="piccolo">${ic("persona", 15)} ${e(d.autista ? nomeDi(d.autista) : "Da assegnare")}${d.mezzo ? ` · ${ic("camion", 15)} ${e(mezzoNome(d.mezzo))}` : ""}</div>

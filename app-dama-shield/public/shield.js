@@ -10,7 +10,7 @@
   const S = "__SHIELD__", me = document.currentScript, APP = (me && me.dataset.app) || location.hostname;
   const manda = (via, corpo) => fetch(S + via, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo), keepalive: true, mode: "cors", credentials: "omit" }).then((r) => r.json()).catch(() => null);
   const DS = {
-    versione: "1.0.0",
+    versione: "1.0.1",
     controlla: (testo) => manda("/api/shield/controlla", { testo: String(testo || "").slice(0, 6000) }),
     link: (u) => fetch(S + "/api/shield/link?u=" + encodeURIComponent(String(u).slice(0, 2000)), { mode: "cors", credentials: "omit" }).then((r) => r.json()),
     segnala: (o = {}) => manda("/api/shield/segnala", { tipo: o.tipo || "app-dama", testo: o.testo || "", link: o.link || "", contatto: o.contatto || "", app: APP }),

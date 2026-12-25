@@ -1,4 +1,4 @@
-// Prove del server di DesiLog: attivazione, inviti, permessi (chi gestisce / autisti), giri assegnati, esiti, cambio di autista,
+// Prove del server di DamaLog: attivazione, inviti, permessi (chi gestisce / autisti), giri assegnati, esiti, cambio di autista,
 // turni, richieste, avvisi automatici, foto, ultima modifica che vince, Centrale. bun test prove/
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";

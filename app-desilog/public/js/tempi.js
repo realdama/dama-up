@@ -1,4 +1,4 @@
-/* DesiLog · tempi di guida, lavoro e pause (lo stesso file sul telefono e sul server).
+/* DamaLog · tempi di guida, lavoro e pause (lo stesso file sul telefono e sul server).
    Le soglie seguono il Regolamento (CE) n. 561/2006 per i mezzi pesanti: dopo 4 ore e 30 di guida serve una pausa
    di almeno 45 minuti (anche divisa in 15 + 30, in quest'ordine); guida al giorno 9 ore (10 ore al massimo due volte
    a settimana); 56 ore a settimana; 90 ore in due settimane; riposo giornaliero 11 ore (9 ore ridotto).

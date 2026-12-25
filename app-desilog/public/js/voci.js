@@ -1,4 +1,4 @@
-/* DesiLog · le voci delle liste (le stesse sul telefono e sul server) */
+/* DamaLog · le voci delle liste (le stesse sul telefono e sul server) */
 export const TIPI_MEZZO = { furgone: "Furgone", camion: "Camion", motrice: "Motrice", rimorchio: "Rimorchio", semirimorchio: "Semirimorchio", frigo: "Furgone frigo", auto: "Auto", altro: "Altro" };
 export const SCADENZE = { revisione: "Revisione", assicurazione: "Assicurazione", bollo: "Bollo", tagliando: "Tagliando", tachigrafo: "Taratura cronotachigrafo", atp: "Certificato ATP (frigo)", estintore: "Estintore", altro: "Altra scadenza" };
 export const VOCI = { luci: "Luci e frecce", gomme: "Gomme", freni: "Freni", olio: "Olio e liquidi", specchi: "Specchi e vetri", frigo: "Gruppo frigo", documenti: "Documenti a bordo", carico: "Carico fissato", pulizia: "Pulizia del vano", attrezzi: "Triangolo e giubbotto" };

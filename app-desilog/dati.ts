@@ -1,4 +1,4 @@
-/* DesiLog · dati presi da internet per i preventivi. Li chiede sempre il server, mai il telefono:
+/* DamaLog · dati presi da internet per i preventivi. Li chiede sempre il server, mai il telefono:
    - indirizzi e coordinate: OpenStreetMap, servizio Nominatim (dati © OpenStreetMap, licenza ODbL);
    - percorsi stradali, km, tempi, tratti a pagamento e traghetti: OSRM su dati OpenStreetMap (server FOSSGIS);
    - prezzo del gasolio: MIMIT, Osservaprezzi carburanti (open data, licenza IODL 2.0), aggiornato ogni mattina;
@@ -10,7 +10,7 @@
 import { riga, no, Errore } from "./base.ts";
 import { pivaOk } from "./public/js/calcolo.js";
 
-const UA = process.env.DATI_UA || "Mozilla/5.0 (compatible; DesiLog/1.1; +https://desilog.up.railway.app)";
+const UA = process.env.DATI_UA || "Mozilla/5.0 (compatible; DamaLog/1.2; +https://damalog.up.railway.app)";
 const via = (k: string, d: string) => (process.env[k] || d).replace(/\/+$/, "");
 export const FONTI = {
   luogo: via("NOMINATIM_URL", "https://nominatim.openstreetmap.org"),

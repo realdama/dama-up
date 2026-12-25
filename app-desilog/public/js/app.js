@@ -1,5 +1,5 @@
-/* DesiLog · navigazione, accesso, squadra, avvisi, Dama Shield, installazione e avvio. Proprietà di Dama Group. */
-import { HOST, SHIELD, VERSIONE, $, $$, e, st, capo, ic, api, brindisi, vai, S, apriDati, chiudiDati, sinc, suCambio, quandoFuori, daInviare, lista, quando, oggiG, posAttiva, mettiPos, dovesono, IOS } from "./base.js";
+/* DamaLog · navigazione, accesso, squadra, avvisi, Dama Shield, installazione e avvio. Proprietà di Dama Group. */
+import { HOST, VECCHIO, SHIELD, VERSIONE, $, $$, e, st, capo, ic, api, brindisi, vai, S, apriDati, chiudiDati, sinc, suCambio, quandoFuori, daInviare, lista, quando, oggiG, posAttiva, mettiPos, dovesono, IOS } from "./base.js";
 import { vistaTurno, vistaTurni, aperto, giriDelGiorno, esitiDi } from "./v-turno.js";
 import { vistaGiri, vistaGiro, foglioGiro } from "./v-giri.js";
 import { vistaClienti, vistaMezzi, vistaMezzo, foglioCliente, foglioMezzo } from "./v-anag.js";
@@ -9,7 +9,7 @@ import { vistaDirezione, daLeggere } from "./v-direzione.js";
 import { vistaMappamondo } from "./mappamondo.js";
 import { analizza } from "./motore.js";
 
-const SORELLE = ["dama-shield.up.railway.app", "dama-group.up.railway.app", "app-production-4073aa21.up.railway.app", "dama-home.up.railway.app", "dama-work-production.up.railway.app", "stelvio-production.up.railway.app", "alfanauti-club.up.railway.app"];
+const SORELLE = [HOST, VECCHIO, "dama-shield.up.railway.app", "dama-group.up.railway.app", "app-production-4073aa21.up.railway.app", "dama-home.up.railway.app", "dama-work-production.up.railway.app", "stelvio-production.up.railway.app", "alfanauti-club.up.railway.app"];
 const DAMA_WORK = "https://dama-work-production.up.railway.app";
 const salvaIo = () => { try { if (st.io) localStorage.setItem("desilog.io", JSON.stringify(st.io)); else localStorage.removeItem("desilog.io"); localStorage.setItem("desilog.profili", JSON.stringify(st.profili)); } catch {} };
 const leggiIo = () => { try { st.io = JSON.parse(localStorage.getItem("desilog.io") || "null"); st.profili = JSON.parse(localStorage.getItem("desilog.profili") || "[]"); } catch {} };
@@ -29,25 +29,25 @@ function vistaAltro() {
   const probl = lista("problema").filter((p) => p.dati.stato !== "risolto").length, rich = lista("richiesta").filter((r) => r.dati.stato === "attesa" && (capo() ? r.autore !== st.io.id : r.autore === st.io.id)).length;
   const dir = daLeggere(), aperti = capo() ? prevs().filter((p) => p.dati.stato === "inviato").length : 0;
   const lavoro = [["#direzione", "messaggio", "Direzione", dir ? `${dir} da leggere` : capo() ? "Messaggi, buste paga, recapiti" : "Scrivi, chiama, buste paga"], ...(capo() ? [["#preventivi", "euro", "Preventivi", aperti ? `${aperti} in attesa di risposta` : "Con km, pedaggi e gasolio di oggi"], ["#tariffe", "ingranaggio", "Tariffe e ditta", "Costi, prezzi, turni"]] : []), ["#mappamondo", "mondo", "Mappamondo", "Sede, CAR, clienti nel mondo"], ["#piano", "calendario", "Piano turni", "La settimana di tutti"], ["#richieste", "sole", "Ferie e permessi", rich ? `${rich} in attesa` : "Chiedi e ricevi risposta"], ["#problemi", "avviso", "Problemi", probl ? `${probl} aperti` : "Guasti, ritardi, incidenti"], ["#bacheca", "megafono", "Bacheca", "Comunicazioni"], ["#controlli", "spunta", "Controlli", "Prima di partire"], ["#temperature", "termometro", "Temperature", "Catena del freddo"], ["#rifornimenti", "pompa", "Rifornimenti", "Litri e consumi"], ["#spese", "scontrino", "Spese", "Pedaggi, parcheggi"], ["#riepilogo", "grafico", "Riepilogo", "Ore, km, tappe"], ["#turni", "orologio", capo() ? "Turni squadra" : "I miei turni", "Lo storico"]];
-  const sistema = [["#squadra", "squadra", capo() ? "Squadra e inviti" : "La squadra", capo() ? "Profili e codici" : "Chi usa DesiLog"], ["#esporta", "scarica", "Esporta", "Excel e copia"], ["#controlla", "scudo", "Controlla un link", "Con Dama Shield"], ["#posizione", "pin", "Posizione", posAttiva() ? "Attiva" : "Spenta"], ["#avvisi", "campana", "Avvisi", "Notifiche"], ["#profilo", "persona", "Il tuo profilo", "Foto, PIN, telefoni"], ["#colori", "colori", "Colori", "Chiaro, scuro"], ["#installa", "telefono", "Sul telefono", "iPhone e Android"], ["#musica", "musica", "Musica rock", window.DamaMusica?.stato().si ? "Accesa" : "Spenta"], ...(capo() ? [["#integrazioni", "catena", "Dama Work", "Turni e ore con una chiave"]] : [])];
+  const sistema = [["#squadra", "squadra", capo() ? "Squadra e inviti" : "La squadra", capo() ? "Profili e codici" : "Chi usa DamaLog"], ["#esporta", "scarica", "Esporta", "Excel e copia"], ["#controlla", "scudo", "Controlla un link", "Con Dama Shield"], ["#posizione", "pin", "Posizione", posAttiva() ? "Attiva" : "Spenta"], ["#avvisi", "campana", "Avvisi", "Notifiche"], ["#profilo", "persona", "Il tuo profilo", "Foto, PIN, telefoni"], ["#colori", "colori", "Colori", "Chiaro, scuro"], ["#installa", "telefono", "Sul telefono", "iPhone e Android"], ["#musica", "musica", "Musica rock", window.DamaMusica?.stato().si ? "Accesa" : "Spenta"], ...(capo() ? [["#integrazioni", "catena", "Dama Work", "Turni e ore con una chiave"]] : [])];
   const g = (l) => `<div class="menu-griglia">${l.map(([h, i, t, s]) => `<a href="${h}"><span class="ic">${ic(i)}</span><span>${t}<br><small>${e(s)}</small></span></a>`).join("")}</div>`;
   $("#v-altro").innerHTML = `<h1 id="t-altro"><em>Altro</em></h1><div class="gruppo-tit">Lavoro</div>${g(lavoro)}<div class="gruppo-tit">App e sicurezza</div>${g(sistema)}
-  <div class="menu" style="margin-top:14px"><a class="menu-voce" href="${DAMA_WORK}" target="_blank" rel="noopener"><span class="ic">${ic("lavoro")}</span><span>Apri Dama Work<small>Le ore di DesiLog si esportano anche per Dama Work</small></span><span class="freccia">${ic("dx", 20)}</span></a>
+  <div class="menu" style="margin-top:14px"><a class="menu-voce" href="${DAMA_WORK}" target="_blank" rel="noopener"><span class="ic">${ic("lavoro")}</span><span>Apri Dama Work<small>Le ore di DamaLog si esportano anche per Dama Work</small></span><span class="freccia">${ic("dx", 20)}</span></a>
   <a class="menu-voce" href="/privacy.html"><span class="ic">${ic("privacy")}</span><span>Privacy<small>I tuoi dati, spiegati semplice</small></span></a><a class="menu-voce" href="#esci"><span class="ic">${ic("esci")}</span><span>Esci<small>Da questo telefono</small></span></a></div>
-  <p class="piede-dama"><b>DESILOG</b> · proprietà di Dama Group · versione ${VERSIONE}</p>`;
+  <p class="piede-dama"><b>DamaLog Logistics</b><br>Proprietà di Dama Group, versione ${VERSIONE}</p>`;
 }
 
 /* ================= SQUADRA ================= */
 async function vistaSquadra() {
   const v = $("#v-squadra"); try { st.profili = (await api("GET", "/api/profili")).profili; salvaIo(); } catch {}
   v.innerHTML = `<h1 id="t-squadra">La <em>squadra</em></h1><p class="sotto">Ogni autista ha il suo profilo con il suo PIN: vede i clienti, i mezzi, il piano e i suoi giri. Solo chi gestisce vede tutto e modifica mezzi, piano e bacheca.</p>
-  <div class="elenco">${st.profili.map((p) => { const t = aperto(p.id); return `<div class="voce" style="--c:${p.ruolo === "capo" ? "var(--main)" : "#8fd3ff"}"><span class="ic">${p.foto ? `<img src="${e(p.foto)}" alt="" style="width:100%;height:100%;border-radius:11px;object-fit:cover">` : ic("persona")}</span><span class="tx"><b>${e(p.nome)}${p.id === st.io.id ? " (tu)" : ""}</b><small>${p.ruolo === "capo" ? "Gestisce DesiLog" : "Autista"}${t ? ` · <span style="color:var(--verde)">in turno</span>` : ""}</small></span>${capo() && p.id !== st.io.id ? `<span class="riga" style="gap:6px;flex-wrap:nowrap"><button class="b piccolo" type="button" data-ruolo="${e(p.id)}" data-a="${p.ruolo === "capo" ? "membro" : "capo"}">${p.ruolo === "capo" ? "Autista" : "Gestisce"}</button><button class="b piccolo rosso" type="button" data-togli-p="${e(p.id)}" aria-label="Togli ${e(p.nome)}">${ic("x", 16)}</button></span>` : ""}</div>`; }).join("")}</div>
+  <div class="elenco">${st.profili.map((p) => { const t = aperto(p.id); return `<div class="voce" style="--c:${p.ruolo === "capo" ? "var(--main)" : "#8fd3ff"}"><span class="ic">${p.foto ? `<img src="${e(p.foto)}" alt="" style="width:100%;height:100%;border-radius:11px;object-fit:cover">` : ic("persona")}</span><span class="tx"><b>${e(p.nome)}${p.id === st.io.id ? " (tu)" : ""}</b><small>${p.ruolo === "capo" ? "Gestisce DamaLog" : "Autista"}${t ? ` · <span style="color:var(--verde)">in turno</span>` : ""}</small></span>${capo() && p.id !== st.io.id ? `<span class="riga" style="gap:6px;flex-wrap:nowrap"><button class="b piccolo" type="button" data-ruolo="${e(p.id)}" data-a="${p.ruolo === "capo" ? "membro" : "capo"}">${p.ruolo === "capo" ? "Autista" : "Gestisce"}</button><button class="b piccolo rosso" type="button" data-togli-p="${e(p.id)}" aria-label="Togli ${e(p.nome)}">${ic("x", 16)}</button></span>` : ""}</div>`; }).join("")}</div>
   ${capo() ? `<div class="carta lime" style="margin-top:16px"><h3>Aggiungi qualcuno</h3><p class="piccolo">Crea un codice d’invito: vale 7 giorni, una volta sola. La persona apre ${HOST}, tocca «Hai un codice d’invito?» e sceglie il suo PIN.</p><div class="riga"><button class="b primo" type="button" data-invito="membro">${ic("camion", 20)} Codice per un autista</button><button class="b" type="button" data-invito="capo">Codice per chi gestisce</button></div><div id="codice-inv"></div></div>
   <details class="carta"><summary><b>Registro delle attività</b></summary><div id="registro" style="margin-top:10px"><p class="piccolo">Caricamento…</p></div></details>` : ""}`;
   v.onclick = async (x) => {
     const i = x.target.closest("[data-invito]"), t = x.target.closest("[data-togli-p]"), r = x.target.closest("[data-ruolo]"), m = x.target.closest("[data-manda]");
     if (i) try { const c = await api("POST", "/api/inviti", { ruolo: i.dataset.invito }); $("#codice-inv").innerHTML = `<p class="nota lime" style="margin-top:12px">Codice: <b class="codice">${e(c.codice)}</b><br>Vale fino al ${new Date(c.scade).toLocaleDateString("it-IT")}.</p>${navigator.share ? `<button class="b sole" type="button" data-manda="${e(c.codice)}">Mandalo</button>` : ""}`; } catch (er) { brindisi(er.message, "male"); }
-    if (m) try { await navigator.share({ title: "DesiLog", text: `Entra in DesiLog, la logistica di Dama Group: https://${HOST} · codice d’invito ${m.dataset.manda}` }); } catch {}
+    if (m) try { await navigator.share({ title: "DamaLog", text: `Entra in DamaLog, la logistica di Dama Group: https://${HOST} · codice d’invito ${m.dataset.manda}` }); } catch {}
     if (r) try { await api("POST", "/api/profili/" + r.dataset.ruolo, { ruolo: r.dataset.a }); brindisi("Fatto"); vistaSquadra(); } catch (er) { brindisi(er.message, "male"); }
     if (t && confirm("Togliere questo profilo? I suoi turni e le sue consegne restano.")) try { await api("DELETE", "/api/profili/" + t.dataset.togliP); vistaSquadra(); } catch (er) { brindisi(er.message, "male"); }
   };
@@ -74,21 +74,21 @@ function vistaControlla() {
 function vistaPosizione() {
   $("#v-posizione").innerHTML = `<h1 id="t-posizione"><em>Posizione</em></h1>
   <div class="carta"><label class="interruttore">Usa la mia posizione<small>Solo in quattro momenti, mai di continuo</small><input type="checkbox" id="pos-si" ${posAttiva() ? "checked" : ""}></label>
-  <p class="piccolo">Se la attivi, DesiLog salva dove sei <b>solo</b> quando inizi e finisci il turno, quando segni una consegna e quando segnali un problema (così chi gestisce sa dove mandare aiuto). Non segue i tuoi spostamenti e non funziona ad app chiusa.</p>
+  <p class="piccolo">Se la attivi, DamaLog salva dove sei <b>solo</b> quando inizi e finisci il turno, quando segni una consegna e quando segnali un problema (così chi gestisce sa dove mandare aiuto). Non segue i tuoi spostamenti e non funziona ad app chiusa.</p>
   <p class="piccolo">È spenta finché non la accendi tu, e puoi spegnerla quando vuoi. La posizione si vede solo in quelle schede, da te e da chi gestisce.</p></div>
-  <p class="piccolo">Per arrivare dai clienti, DesiLog apre ${IOS ? "Mappe di Apple" : "Google Maps"} con l’indirizzo: per quello la posizione in DesiLog non serve.</p>`;
+  <p class="piccolo">Per arrivare dai clienti, DamaLog apre ${IOS ? "Mappe di Apple" : "Google Maps"} con l’indirizzo: per quello la posizione in DamaLog non serve.</p>`;
   $("#pos-si").onchange = async (x) => { if (x.target.checked) { const p = await dovesono(true); if (!p) { x.target.checked = false; brindisi("Il telefono non dà la posizione: controlla i permessi", "male"); return; } } mettiPos(x.target.checked); brindisi(x.target.checked ? "Posizione attiva" : "Posizione spenta"); };
 }
 
 /* ================= ENTRA ================= */
 function vistaEntra() {
   const v = $("#v-entra"); if (st.io) { vai("#turno"); return; }
-  v.innerHTML = `<div class="ingresso"><img class="logo-grande" src="/img/logo.svg" alt="DesiLog"><h1 id="t-entra">${st.attiva ? "Attiva <em>DesiLog</em>" : "Entra in <em>DesiLog</em>"}</h1>
+  v.innerHTML = `<div class="ingresso"><img class="logo-grande" src="/img/logo.svg" alt="DamaLog Logistics"><h1 id="t-entra">${st.attiva ? "Attiva <em>DamaLog</em>" : "Entra in <em>DamaLog</em>"}</h1>
   <p class="sotto" style="text-align:center">Turni, giri, consegne e mezzi della tua ditta. Anche senza rete.</p>
   ${st.attiva ? `<form class="carta" id="f-attiva"><p class="piccolo">Primo accesso: crea il profilo di chi gestisce la ditta con il codice di attivazione di Dama Group.</p>${[["Codice di attivazione", '<input class="in" name="codice" autocomplete="off" autocapitalize="characters" required>'], ["Il tuo nome", '<input class="in" name="nome" autocomplete="name" maxlength="40" required>'], ["Scegli un PIN di 6 cifre", '<input class="in pin" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" type="password" autocomplete="new-password" required>']].map(([l, i]) => `<label class="campo">${l}${i}</label>`).join("")}<button class="b primo largo grande" type="submit">Attiva</button></form>`
   : `<form class="carta" id="f-entra"><label class="campo">Il tuo nome<input class="in" name="nome" autocomplete="username" maxlength="40" required></label><label class="campo">PIN<input class="in pin" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" type="password" autocomplete="current-password" required></label><button class="b primo largo grande" type="submit">Entra</button>${window.Insieme ? Insieme.piede() : ""}</form>
   <details class="carta"><summary><b>Hai un codice d’invito?</b></summary><form id="f-invito" style="margin-top:12px"><label class="campo">Codice d’invito<input class="in" name="codice" autocomplete="off" autocapitalize="characters" required placeholder="ABCD-EFGH"></label><label class="campo">Il tuo nome<input class="in" name="nome" autocomplete="name" maxlength="40" required></label><label class="campo">Scegli un PIN di 6 cifre<input class="in pin" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" type="password" autocomplete="new-password" required></label><button class="b sole largo grande" type="submit">Entra nella squadra</button></form></details>`}
-  <p class="piede-dama"><b>DESILOG</b> · proprietà di Dama Group</p></div>`;
+  <p class="piede-dama"><b>DamaLog Logistics</b><br>Proprietà di Dama Group</p></div>`;
   const invia = (via) => async (x) => { x.preventDefault(); const f = x.target, b = f.querySelector("[type=submit]"); b.disabled = true; try { const r = await api("POST", via, { ...Object.fromEntries(new FormData(f)), tel: window.Insieme?.telefono || "" }); st.io = r.io; st.attiva = false; await entrato(); brindisi(`Ciao ${st.io.nome}!`); vai("#turno"); } catch (er) { brindisi(er.message, "male"); b.disabled = false; } };
   $("#f-attiva")?.addEventListener("submit", invia("/api/attiva")); $("#f-entra")?.addEventListener("submit", invia("/api/entra")); $("#f-invito")?.addEventListener("submit", invia("/api/inviti/usa"));
 }
@@ -97,7 +97,7 @@ function vistaEntra() {
 async function vistaAvvisi() {
   let l = []; try { l = (await api("GET", "/api/avvisi")).avvisi; api("POST", "/api/avvisi/letti", {}).catch(() => {}); $("#avvisi-tasto .pallino").hidden = true; } catch {}
   const p = "Notification" in window ? Notification.permission : "no";
-  $("#v-avvisi").innerHTML = `<h1 id="t-avvisi"><em>Avvisi</em></h1><div class="carta"><h3>Notifiche</h3><p class="piccolo">${p === "granted" ? "Attive su questo telefono." : "Attivale per sapere subito di giri nuovi, pause obbligatorie, scadenze dei mezzi, problemi e risposte alle richieste."}</p>${p !== "granted" ? `<button class="b primo" type="button" id="attiva-push">${ic("campana", 20)} Attiva le notifiche</button>` : `<button class="b" type="button" id="prova-push">Mandami una prova</button>`}${IOS ? `<p class="piccolo" style="margin-top:8px">Su iPhone le notifiche funzionano dopo aver messo DesiLog nella schermata Home.</p>` : ""}</div>
+  $("#v-avvisi").innerHTML = `<h1 id="t-avvisi"><em>Avvisi</em></h1><div class="carta"><h3>Notifiche</h3><p class="piccolo">${p === "granted" ? "Attive su questo telefono." : "Attivale per sapere subito di giri nuovi, pause obbligatorie, scadenze dei mezzi, problemi e risposte alle richieste."}</p>${p !== "granted" ? `<button class="b primo" type="button" id="attiva-push">${ic("campana", 20)} Attiva le notifiche</button>` : `<button class="b" type="button" id="prova-push">Mandami una prova</button>`}${IOS ? `<p class="piccolo" style="margin-top:8px">Su iPhone le notifiche funzionano dopo aver messo DamaLog nella schermata Home.</p>` : ""}</div>
   ${l.length ? `<div class="elenco">${l.map((a) => `<a class="voce" href="${e(a.link || "#avvisi")}" style="${a.letto ? "" : "border-color:color-mix(in srgb,var(--main) 50%,transparent)"}"><span class="ic">${ic("campana")}</span><span class="tx"><b>${e(a.titolo)}</b><small>${e(a.testo)}</small><small>${e(quando(a.quando))}</small></span></a>`).join("")}</div>` : `<p class="vuoto">${ic("campana", 30)}Nessun avviso.</p>`}`;
   $("#attiva-push")?.addEventListener("click", () => attivaPush()); $("#prova-push")?.addEventListener("click", async () => { try { await attivaPush(true); await api("POST", "/api/push/prova", {}); brindisi("Inviata"); } catch (er) { brindisi(er.message, "male"); } });
 }
@@ -113,9 +113,9 @@ async function attivaPush(zitto) {
 }
 let prontoInstalla = null; addEventListener("beforeinstallprompt", (x) => { x.preventDefault(); prontoInstalla = x; });
 function vistaInstalla() {
-  $("#v-installa").innerHTML = `<h1 id="t-installa">DesiLog <em>sul telefono</em></h1><div class="carta">${IOS ? `<ol style="margin:0;padding-left:22px;line-height:1.7"><li>Apri questa pagina con <b>Safari</b>.</li><li>Tocca <b>Condividi</b> (il quadrato con la freccia in su).</li><li>Scegli <b>Aggiungi alla schermata Home</b>, poi <b>Aggiungi</b>.</li></ol>` : prontoInstalla ? `<button class="b primo largo grande" type="button" id="installa">Installa DesiLog</button>` : `<p>Apri il menu del browser (i tre puntini) e scegli <b>Installa app</b> o <b>Aggiungi a schermata Home</b>.</p>`}</div>
+  $("#v-installa").innerHTML = `<h1 id="t-installa">DamaLog <em>sul telefono</em></h1><div class="carta">${IOS ? `<ol style="margin:0;padding-left:22px;line-height:1.7"><li>Apri questa pagina con <b>Safari</b>.</li><li>Tocca <b>Condividi</b> (il quadrato con la freccia in su).</li><li>Scegli <b>Aggiungi alla schermata Home</b>, poi <b>Aggiungi</b>.</li></ol>` : prontoInstalla ? `<button class="b primo largo grande" type="button" id="installa">Installa DamaLog</button>` : `<p>Apri il menu del browser (i tre puntini) e scegli <b>Installa app</b> o <b>Aggiungi a schermata Home</b>.</p>`}</div>
   <div class="carta"><h3>Funziona anche senza rete</h3><p class="piccolo">In galleria o in campagna senza campo: inizi e finisci il turno, segni le consegne con firma e foto, i rifornimenti e le temperature. Tutto parte da solo quando torna la rete.</p></div>
-  <div class="carta"><h3>Pronta per Apple e Google</h3><p class="piccolo">DesiLog è un’app web installabile: icone, schermata d’avvio, notifiche e funzionamento senza rete sono già pronti. Per pubblicarla su App Store e Google Play serve l’account sviluppatore Apple o Google di Dama Group.</p></div>`;
+  <div class="carta"><h3>Pronta per Apple e Google</h3><p class="piccolo">DamaLog è un’app web installabile: icone, schermata d’avvio, notifiche e funzionamento senza rete sono già pronti. Per pubblicarla su App Store e Google Play serve l’account sviluppatore Apple o Google di Dama Group.</p></div>`;
   $("#installa")?.addEventListener("click", async () => { prontoInstalla.prompt(); await prontoInstalla.userChoice; prontoInstalla = null; vistaInstalla(); });
 }
 
@@ -145,7 +145,7 @@ addEventListener("load", () => window.DamaMusica?.suCambio(() => { if (vistaOra 
 /* ================= DAMA WORK: chiave di sola lettura per turni e ore ================= */
 async function vistaIntegrazioni() {
   const v = $("#v-integrazioni");
-  v.innerHTML = `<h1 id="t-integrazioni">Dama <em>Work</em></h1><p class="sotto">Dama Work legge da DesiLog i turni, le ore di lavoro e di guida, le pause e il piano dei turni, con una chiave di sola lettura che puoi togliere quando vuoi.</p>
+  v.innerHTML = `<h1 id="t-integrazioni">Dama <em>Work</em></h1><p class="sotto">Dama Work legge da DamaLog i turni, le ore di lavoro e di guida, le pause e il piano dei turni, con una chiave di sola lettura che puoi togliere quando vuoi.</p>
   <div id="int-l"><p class="piccolo">Caricamento…</p></div>
   <form class="carta" id="f-int"><h3>Nuova chiave</h3><label class="campo">Per chi<input class="in" name="nome" value="Dama Work" maxlength="40" required></label><button class="b primo largo" type="submit">${ic("catena", 20)} Crea la chiave</button><div id="int-nuova" aria-live="polite"></div></form>
   <details class="carta"><summary><b>Per chi programma</b></summary><p class="piccolo">GET https://${HOST}/api/integrazioni/turni?da=AAAA-MM-GG&amp;a=AAAA-MM-GG con l’intestazione <code>Authorization: Bearer</code> e la chiave. Risponde con le persone, i turni (ore decimali: lavoro, guida, altro lavoro, pause, disponibilità, notturne; km; mezzo) e il piano. Al massimo 93 giorni per volta; senza date, gli ultimi 31 giorni. Solo lettura.</p></details>`;
@@ -183,10 +183,17 @@ function ridisegna() {
 }
 function rete() {
   const n = daInviare(), r = $("#rete"), t = $("#rete-t"); if (!r) return;
-  r.classList.toggle("fuori", !st.inRete); t.textContent = !st.io ? "Dama Group" : !st.inRete ? (n ? `Senza rete · ${n} da inviare` : "Senza rete") : n ? `Invio di ${n}…` : "Dama Group · online";
+  r.classList.toggle("fuori", !st.inRete); t.textContent = !st.io ? "Logistics" : !st.inRete ? (n ? `Senza rete, ${n} da inviare` : "Senza rete") : n ? `Invio di ${n}…` : "Logistics";
 }
 addEventListener("hashchange", mostra);
 suCambio(ridisegna);
+/** DesiLog è diventata DamaLog: chi la apre dall'indirizzo di prima continua a lavorare come sempre, e sa qual è quello nuovo */
+function casaNuova() {
+  const c = $("#casa-nuova"); if (!c || location.hostname !== VECCHIO) return; try { if (localStorage.getItem("desilog.casa")) return; } catch {}
+  c.innerHTML = `<h3>DesiLog ora si chiama DamaLog</h3><p>Il nuovo indirizzo è <b>${HOST}</b>. Questo continua a funzionare e i dati sono gli stessi: non devi rifare niente.</p><p class="piccolo">Se vuoi il nome e il logo nuovi sulla schermata Home, apri il nuovo indirizzo, entra con lo stesso nome e lo stesso PIN e aggiungilo alla Home.</p><div class="riga"><a class="b primo" href="https://${HOST}/">Apri DamaLog</a><button class="b" type="button">Ho capito</button></div>`;
+  c.hidden = false; c.querySelector("button").onclick = () => { try { localStorage.setItem("desilog.casa", "1"); } catch {} c.hidden = true; };
+}
+casaNuova();
 $("#fab").onclick = () => { const f = FAB[vistaOra]; if (f) f[1](); };
 
 /* ================= profilo e avvio ================= */
@@ -211,11 +218,11 @@ async function salvaFoto(dati) {
   const o = await r.json().catch(() => ({})); if (!r.ok) throw new Error(o.errore || "La foto non è stata salvata"); st.io.foto = o.foto; salvaIo(); avatar();
 }
 Insieme.prepara({
-  app: "desilog", nome: "DesiLog", indirizzo: HOST, segreto: "PIN", chi: "Il tuo nome", sorelle: SORELLE,
-  io: () => (st.io ? { nome: st.io.nome, ruolo: st.io.ruolo === "capo" ? "Gestisce DesiLog" : "Autista", foto: st.io.foto, colore: st.io.colore } : null),
+  app: "desilog", nome: "DamaLog", indirizzo: HOST, ospiti: [VECCHIO], segreto: "PIN", chi: "Il tuo nome", sorelle: SORELLE,
+  io: () => (st.io ? { nome: st.io.nome, ruolo: st.io.ruolo === "capo" ? "Gestisce DamaLog" : "Autista", foto: st.io.foto, colore: st.io.colore } : null),
   api, foto: { salva: salvaFoto, togli: () => salvaFoto(null) }, dice: brindisi, esci, rientrato: () => vai("#entra"),
   cambia: (vecchio, nuovo) => api("POST", "/api/pin", { vecchio, nuovo }), profili: () => st.profili.map((p) => ({ id: p.id, nome: p.nome })),
-  righe: () => [{ ic: "persona", t: "La squadra", s: "Chi usa DesiLog", fai: () => vai("#squadra") }],
+  righe: () => [{ ic: "persona", t: "La squadra", s: "Chi usa DamaLog", fai: () => vai("#squadra") }],
 });
 Colori.collega({ salva: () => {} });
 window.DamaMusica?.prepara({ app: "desilog", tasto: "#musica-tasto", dice: brindisi });

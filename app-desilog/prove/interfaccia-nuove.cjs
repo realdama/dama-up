@@ -1,4 +1,4 @@
-// Prova nel browser (come su un iPhone) delle schermate nuove di DesiLog 1.1: preventivo con dati da internet (finti),
+// Prova nel browser (come su un iPhone) delle schermate nuove di DamaLog 1.2: preventivo con dati da internet (finti),
 // stampa A4, tariffe, Direzione (recapiti, messaggi, busta paga in PDF solo per la persona giusta), mappamondo, musica rock.
 // Avvia da sola il server e un finto internet. node prove/interfaccia-nuove.cjs <cartella foto>
 const { chromium } = require('playwright'); const { spawn } = require('node:child_process'); const http = require('node:http');
@@ -36,7 +36,7 @@ const finto = http.createServer((q, r) => {
     const { p: c } = await pagina('capo');
     await c.goto(BASE + '/', { waitUntil: 'networkidle' }); await c.waitForSelector('#f-attiva');
     await c.fill('#f-attiva [name=codice]', 'PROVA-1234'); await c.fill('#f-attiva [name=nome]', 'Direzione'); await c.fill('#f-attiva [name=pin]', '482916'); await c.click('#f-attiva [type=submit]'); await c.waitForSelector('[data-inizia]');
-    ok('intestazione con la scritta Logistics', (await testo(c, '.cima .marchio .logistics')).toLowerCase() === 'logistics');
+    ok('intestazione DamaLog con la scritta Logistics sotto', (await testo(c, '.cima .marchio b')) === 'DamaLog' && (await testo(c, '#rete-t')).toLowerCase() === 'logistics', (await testo(c, '.cima .marchio')));
     await c.goto(BASE + '/#squadra'); await premi(c, '[data-invito="membro"]'); await c.waitForSelector('#codice-inv .codice'); const codice = (await c.textContent('#codice-inv .codice')).trim();
     const { p: a } = await pagina('anna');
     await a.goto(BASE + '/', { waitUntil: 'networkidle' }); await a.waitForSelector('#f-entra'); await a.click('details.carta summary');

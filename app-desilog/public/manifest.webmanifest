@@ -1,6 +1,6 @@
 {
-  "name": "DesiLog Logistics",
-  "short_name": "DesiLog",
+  "name": "DamaLog Logistics",
+  "short_name": "DamaLog",
   "description": "Logistica refrigerata di Dama Group: turni, giri, consegne, mezzi frigo, preventivi, direzione e buste paga. Funziona anche senza rete.",
   "id": "/",
   "start_url": "/?app=1#turno",

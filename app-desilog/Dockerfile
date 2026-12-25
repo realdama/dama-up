@@ -1,4 +1,4 @@
-# DesiLog (Dama Group): server Bun + SQLite. I dati stanno nel volume /data.
+# DamaLog (Dama Group): server Bun + SQLite. I dati stanno nel volume /data.
 FROM oven/bun:1-alpine
 WORKDIR /app
 COPY package.json bun.lock ./

@@ -1,4 +1,4 @@
-/* DesiLog · DIREZIONE. Chi lavora scrive alla direzione per argomento (paghe, ferie, turni, mezzo…), la chiama,
+/* DamaLog · DIREZIONE. Chi lavora scrive alla direzione per argomento (paghe, ferie, turni, mezzo…), la chiama,
    le manda un WhatsApp, un SMS o un'email, e trova i suoi documenti: buste paga, CU, contratti. Un documento lo vedono
    solo la persona a cui è destinato e chi gestisce (il server controlla ogni download). Chi gestisce risponde,
    carica i documenti, anche tutte le buste paga del mese insieme, vede chi li ha aperti e scrive i recapiti. */
@@ -35,9 +35,9 @@ function tastiContatto(c, grandi = true) {
   const io = st.io?.nome || "", wa = numeroWa(c.whatsapp || c.cellulare), sms = cifre(c.cellulare || c.whatsapp), l = [];
   if (c.telefono) l.push([`tel:${cifre(c.telefono)}`, "chiama", "Chiama l’ufficio", c.telefono, "Ufficio"]);
   if (c.cellulare) l.push([`tel:${cifre(c.cellulare)}`, "chiama", "Chiama il cellulare", c.cellulare, "Cellulare"]);
-  if (wa) l.push([`https://wa.me/${wa}?text=${encodeURIComponent(`Ciao, sono ${io} (DesiLog). `)}`, "messaggio", "WhatsApp", "+" + wa, "WhatsApp"]);
+  if (wa) l.push([`https://wa.me/${wa}?text=${encodeURIComponent(`Ciao, sono ${io} (DamaLog). `)}`, "messaggio", "WhatsApp", "+" + wa, "WhatsApp"]);
   if (sms) l.push([`sms:${sms}`, "telefono", "SMS", c.cellulare || c.whatsapp, "SMS"]);
-  if (c.email) l.push([`mailto:${encodeURIComponent(c.email).replace("%40", "@")}?subject=${encodeURIComponent("DesiLog · " + io)}`, "posta", "Email", c.email, "Email"]);
+  if (c.email) l.push([`mailto:${encodeURIComponent(c.email).replace("%40", "@")}?subject=${encodeURIComponent("DamaLog · " + io)}`, "posta", "Email", c.email, "Email"]);
   if (c.emailPaghe) l.push([`mailto:${encodeURIComponent(c.emailPaghe).replace("%40", "@")}?subject=${encodeURIComponent("Busta paga · " + io)}`, "euro", "Ufficio paghe", c.emailPaghe, "Paghe"]);
   if (!l.length) return "";
   return `<div class="contatti${grandi ? "" : " stretti"}">${l.map(([h, i, t, s, breve]) => `<a class="b${h.startsWith("tel:") && !l.some((y) => y[0].startsWith("tel:") && y !== l.find((z) => z[0].startsWith("tel:"))) ? " primo" : h === l[0][0] ? " primo" : ""}" href="${e(h)}"${h.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}${grandi ? "" : ` aria-label="${e(t)}"`}>${ic(i, 20)}<span>${e(grandi ? t : breve)}${grandi ? `<small>${e(s)}</small>` : ""}</span></a>`).join("")}</div>`;

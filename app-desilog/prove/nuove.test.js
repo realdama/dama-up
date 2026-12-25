@@ -1,4 +1,4 @@
-// Prove delle funzioni nuove di DesiLog 1.1: dati da internet (con un finto server al posto di OpenStreetMap, OSRM, MIMIT,
+// Prove delle funzioni nuove di DamaLog 1.2: dati da internet (con un finto server al posto di OpenStreetMap, OSRM, MIMIT,
 // MET Norway e VIES), preventivi e tariffe, Direzione (recapiti, messaggi, documenti e buste paga protette), chiavi per
 // Dama Work, scambio di turni, avvisi del D.Lgs. 234/2007, promemoria del turno di domani, catena del freddo, /health.
 // bun test prove/
@@ -69,7 +69,7 @@ test("attivazione e due persone della squadra", async () => {
 
 test("/health dà solo numeri per la Centrale", async () => {
   const h = await (await fetch(BASE + "/health")).json();
-  expect(h.ok).toBe(true); expect(h.app).toBe("desilog"); expect(h.release).toBe("1.1.0"); expect(typeof h.avviato).toBe("number"); expect(h.archivio).toBe(true);
+  expect(h.ok).toBe(true); expect(h.app).toBe("desilog"); expect(h.release).toBe("1.2.0"); expect(typeof h.avviato).toBe("number"); expect(h.archivio).toBe(true);
   expect(typeof h.errori24h).toBe("number"); expect(typeof h.copie).toBe("number"); expect(typeof h.ultimaCopia).toBe("number");
   expect(Object.keys(h).sort()).toEqual(["app", "archivio", "avviato", "copie", "errori24h", "ok", "release", "ultimaCopia"]);
 });

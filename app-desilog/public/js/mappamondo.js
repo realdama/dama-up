@@ -1,4 +1,4 @@
-/* DesiLog · MAPPAMONDO interattivo: la sede (Santa Palomba, se non è scritta un'altra), le piattaforme come il CAR,
+/* DamaLog · MAPPAMONDO interattivo: la sede (Santa Palomba, se non è scritta un'altra), le piattaforme come il CAR,
    Roma con il Tevere e il Raccordo, e le linee verso clienti, fornitori e mete dei preventivi in tutto il mondo.
    Si gira col dito, si avvicina con due dita o la rotella. Funziona senza rete: le mappe sono dentro l'app
    (Natural Earth, pubblico dominio). Per cercare un posto nuovo serve la rete (OpenStreetMap). */

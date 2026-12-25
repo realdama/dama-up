@@ -1,4 +1,4 @@
-/* DesiLog: la logistica, un'app di Dama Group. Mezzi, giri con tappe da clienti e fornitori, turni con inizio e fine,
+/* DamaLog: la logistica, un'app di Dama Group. Mezzi, giri con tappe da clienti e fornitori, turni con inizio e fine,
    tempi di guida e pause, rifornimenti, spese, controlli dei mezzi, temperature del vano frigo, piano dei turni, ferie, bacheca.
    Ogni cosa è un «documento» con un numero di sequenza: il telefono chiede solo quello che è cambiato e lavora anche senza rete.
    Chi gestisce vede e modifica tutto. Ogni autista ha il suo profilo, non amministratore: vede i dati comuni (clienti,
@@ -17,7 +17,7 @@ import { scadenzaPrev } from "./public/js/calcolo.js";
 import { dati } from "./dati.ts";
 
 process.env.TZ ||= "Europe/Rome";
-const VERSIONE = "1.1.0";
+const VERSIONE = "1.2.0";
 const DATI = process.env.DATA_DIR || "/data";
 if (!process.env.DATA_DIR && !existsSync("/data") && process.env.NODE_ENV === "production") { console.error("Manca il volume /data: senza, i dati sparirebbero. Il server non parte."); process.exit(1); }
 const SHIELD = process.env.SHIELD_URL || "https://dama-shield.up.railway.app";
@@ -25,17 +25,17 @@ const CHIAVE_SHIELD = process.env.SHIELD_KEY || process.env.CENTRALE_KEY || "";
 const MIN = 60_000, ORA = 60 * MIN, GIORNO = 24 * ORA, ROMA = "Europe/Rome";
 
 const B = base({
-  app: "desilog", nome: "DesiLog", versione: VERSIONE, dataDir: DATI, pubblico: join(import.meta.dir, "public"), cookie: "dl_s", maxProfili: 80,
+  app: "desilog", nome: "DamaLog", versione: VERSIONE, dataDir: DATI, pubblico: join(import.meta.dir, "public"), cookie: "dl_s", maxProfili: 80,
   csp: `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' ${SHIELD}; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; upgrade-insecure-requests`,
   permessi: "camera=(self), microphone=(), geolocation=(self), payment=(), usb=(), interest-cohort=()",
-  attivazioneHash: process.env.ATTIVAZIONE_HASH, email: process.env.RESET_EMAIL, centraleKey: process.env.CENTRALE_KEY, vapidMail: "mailto:desilog@damagroup.app",
+  attivazioneHash: process.env.ATTIVAZIONE_HASH, email: process.env.RESET_EMAIL, centraleKey: process.env.CENTRALE_KEY, vapidMail: "mailto:damalog@damagroup.app",
   numeri: () => ({
     ...Object.fromEntries(B.tutti<{ tipo: string; n: number }>("SELECT tipo, COUNT(*) AS n FROM doc WHERE via=0 GROUP BY tipo").map((r) => ["doc_" + r.tipo, r.n])),
     turni_aperti: B.uno<{ n: number }>("SELECT COUNT(*) AS n FROM doc WHERE tipo='turno' AND via=0 AND json_extract(dati,'$.fine')=0")!.n,
     allegati: B.uno<{ n: number }>("SELECT COUNT(*) AS n FROM allegati")!.n,
     allegati_mb: Math.round((B.uno<{ b: number }>("SELECT COALESCE(SUM(byte),0) AS b FROM allegati")!.b / 1048576) * 10) / 10,
   }),
-  anomalia: (tipo, dettagli, livello) => { if (!CHIAVE_SHIELD) return; fetch(SHIELD + "/api/shield/anomalia", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + CHIAVE_SHIELD }, body: JSON.stringify({ app: "DesiLog", tipo, dettagli, livello }), signal: AbortSignal.timeout(6000) }).catch(() => {}); },
+  anomalia: (tipo, dettagli, livello) => { if (!CHIAVE_SHIELD) return; fetch(SHIELD + "/api/shield/anomalia", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + CHIAVE_SHIELD }, body: JSON.stringify({ app: "DamaLog", tipo, dettagli, livello }), signal: AbortSignal.timeout(6000) }).catch(() => {}); },
 });
 const { db, uno, tutti, fai, json } = B;
 db.exec("CREATE TABLE IF NOT EXISTS doc(id TEXT PRIMARY KEY, tipo TEXT NOT NULL, autore TEXT NOT NULL, per TEXT NOT NULL DEFAULT '', dati TEXT NOT NULL, agg INTEGER NOT NULL, seq INTEGER NOT NULL, via INTEGER NOT NULL DEFAULT 0)");
@@ -265,7 +265,7 @@ function reagisci(c: Chi, tipo: string, id: string, d: any, vecchio: any, autore
     case "documento": {
       if (vecchio && vecchio.allegato === d.allegato && vecchio.persona === d.persona) break;
       const t = `${CATEGORIE_DOC[d.categoria as keyof typeof CATEGORIE_DOC]}${d.mese ? " di " + meseIt(d.mese) : ""}`;
-      for (const u of d.persona ? [d.persona] : tutti<{ id: string }>("SELECT id FROM utenti").map((r) => r.id)) if (u !== c.id) B.avvisa(u, "Nuovo documento per te", `${t}: aprilo in DesiLog, sezione Direzione.`, "#direzione?tab=documenti");
+      for (const u of d.persona ? [d.persona] : tutti<{ id: string }>("SELECT id FROM utenti").map((r) => r.id)) if (u !== c.id) B.avvisa(u, "Nuovo documento per te", `${t}: aprilo in DamaLog, sezione Direzione.`, "#direzione?tab=documenti");
       B.registra(c.id, "documento-caricato", `${t} → ${d.persona ? nome(d.persona) : "tutti"}`);
       break;
     }
@@ -331,7 +331,7 @@ function sorveglia() {
     const inizio = Date.parse(`${d.data}T${d.dalle}:00`), ritardo = ora - inizio; if (!Number.isFinite(inizio) || ritardo < 5 * MIN || ritardo > 4 * ORA) continue;
     if (uno("SELECT 1 FROM doc WHERE tipo='turno' AND via=0 AND autore=? AND (json_extract(dati,'$.fine')=0 OR json_extract(dati,'$.inizio')>=?)", d.persona, inizio - 3 * ORA)) continue;
     if (prendi(`rit-io:${r.id}:${d.data}`)) B.avvisa(d.persona, "Il turno è iniziato?", `Era previsto alle ${d.dalle}: se sei già al lavoro tocca «Inizia turno».`, "#turno");
-    if (ritardo >= 15 * MIN && prendi(`rit:${r.id}:${d.data}`)) B.avvisaCapi("Turno non ancora iniziato", `${nome(d.persona)} doveva iniziare alle ${d.dalle}${mezzoNome(d.mezzo)}: in DesiLog il turno non è partito.`, "#piano");
+    if (ritardo >= 15 * MIN && prendi(`rit:${r.id}:${d.data}`)) B.avvisaCapi("Turno non ancora iniziato", `${nome(d.persona)} doveva iniziare alle ${d.dalle}${mezzoNome(d.mezzo)}: in DamaLog il turno non è partito.`, "#piano");
   }
 }
 const ORA_PROMEMORIA = Math.max(0, Math.min(23, Number(process.env.PROMEMORIA_ORA ?? 18))); // le prove la mettono a 0
@@ -401,7 +401,7 @@ async function integrazioni(req: Request, via: string): Promise<Response | null>
       return { persona: r.autore, nome: nome(r.autore), inizio: new Date(d.inizio).toISOString(), fine: d.fine ? new Date(d.fine).toISOString() : null, aperto: !d.fine, ore: { turno: ore((d.fine || adesso) - d.inizio), lavoro: ore(o.lavoro), guida: ore(c.guida), altroLavoro: ore(c.lavoro), pause: ore(c.pausa), disponibilita: ore(c.disponibile), notturne: ore(o.notte) }, km: d.kmFine && d.kmInizio ? d.kmFine - d.kmInizio : null, mezzo: m2 ? `${m2.nome}${m2.targa ? " " + m2.targa : ""}` : "", manuale: !!d.manuale };
     });
     const piano = tutti<{ dati: string }>("SELECT dati FROM doc WHERE tipo='piano' AND via=0 AND json_extract(dati,'$.data') BETWEEN ? AND ? ORDER BY json_extract(dati,'$.data')", da, a).map((r) => { const d = JSON.parse(r.dati); return { persona: d.persona, nome: nome(d.persona), data: d.data, tipo: d.tipo, dalle: d.dalle, alle: d.alle }; });
-    return json({ app: "DesiLog", versione: VERSIONE, da, a, persone: tutti<{ id: string; nome: string }>("SELECT id, nome FROM utenti ORDER BY nome"), turni, piano, nota: "Ore in ore decimali. Lavoro = guida + altro lavoro (D.Lgs. 234/2007). Sola lettura." }, 200, cors);
+    return json({ app: "DamaLog", versione: VERSIONE, da, a, persone: tutti<{ id: string; nome: string }>("SELECT id, nome FROM utenti ORDER BY nome"), turni, piano, nota: "Ore in ore decimali. Lavoro = guida + altro lavoro (D.Lgs. 234/2007). Sola lettura." }, 200, cors);
   }
   const c = B.serveCapo(req);
   if (via === "/api/integrazioni" && m === "GET") return json({ chiavi: tutti("SELECT id, nome, creata, usata FROM chiavi ORDER BY creata DESC") });
@@ -458,8 +458,8 @@ async function sync(req: Request, via: string): Promise<Response | null> {
   return json({ seq: SEQ, rifiutati });
 }
 
-Bun.serve({
-  port: Number(process.env.PORT || 3000), maxRequestBodySize: 5_300_000, idleTimeout: 30,
+const servi = (hostname: string) => Bun.serve({
+  port: Number(process.env.PORT || 3000), hostname, maxRequestBodySize: 5_300_000, idleTimeout: 30,
   async fetch(req, server) {
     const via = new URL(req.url).pathname, ip = B.ipDi(req, server);
     try {
@@ -471,4 +471,5 @@ Bun.serve({
   },
   error(e) { console.error(e); return new Response("Errore", { status: 500 }); },
 });
-console.log(`DesiLog ${VERSIONE} pronta · dati in ${DATI}${process.env.ATTIVAZIONE_HASH ? "" : " · manca ATTIVAZIONE_HASH: il primo profilo non si può creare"}`);
+try { servi("::"); } catch { servi("0.0.0.0"); } // «::» risponde anche dalla rete privata di Railway, da dove arriva porta.ts
+console.log(`DamaLog ${VERSIONE} pronta · dati in ${DATI}${process.env.ATTIVAZIONE_HASH ? "" : " · manca ATTIVAZIONE_HASH: il primo profilo non si può creare"}`);
