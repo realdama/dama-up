@@ -6,7 +6,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { base, id, riga, testo, sbaglio } from "./base.ts";
 import { analizza, analizzaLink, DAMA } from "./public/js/motore.js";
 
-const VERSIONE = "1.0.1";
+const VERSIONE = "1.1.0";
 const DATI = process.env.DATA_DIR || "/data";
 if (!process.env.DATA_DIR && !existsSync("/data") && process.env.NODE_ENV === "production") { console.error("Manca il volume /data: senza, i dati sparirebbero. Il server non parte."); process.exit(1); }
 const CENTRALE = process.env.CENTRALE_KEY || "";
@@ -105,6 +105,8 @@ async function shield(req: Request, via: string, ip: string): Promise<Response |
     salvaAnomalia({ app: riga(b.app, 40) || "?", tipo: riga(b.tipo, 60), dettagli: riga(b.dettagli, 400), livello: fidato ? b.livello : b.livello === "pericolo" ? "attenzione" : b.livello, origine: fidato ? "server" : "pagina", ip: hash(ip) });
     return aperto({ ok: true });
   }
+  /* per la scansione del telefono: quali app ufficiali rispondono (solo nome, indirizzo e sì/no) */
+  if (via === "/api/shield/stato" && m === "GET") return json({ versione: VERSIONE, app: elencoApp().map((a) => ({ nome: a.nome, host: a.host, ok: a.ok })) }, 200, { "Cache-Control": "no-store" });
   /* per Dama Group e la Centrale: solo numeri e titoli, con la chiave comune */
   if (via === "/api/shield/riepilogo" && m === "GET") {
     const c = B.chi(req); if (!chiaveOk(req) && c?.ruolo !== "capo") return json({ errore: "Non trovato" }, 404);

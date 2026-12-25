@@ -1,7 +1,7 @@
 {
   "name": "Dama Shield",
   "short_name": "Shield",
-  "description": "La protezione di Dama Group: controlla link, messaggi, numeri e IBAN prima di fidarti.",
+  "description": "La protezione di Dama Group dalle truffe: controlla link, messaggi, QR, file, numeri e IBAN prima di fidarti.",
   "id": "/",
   "start_url": "/?app=1",
   "scope": "/",
@@ -18,8 +18,9 @@
   ],
   "share_target": { "action": "/", "method": "GET", "params": { "title": "titolo", "text": "testo", "url": "link" } },
   "shortcuts": [
+    { "name": "Scansiona ora", "url": "/#protezione", "icons": [{ "src": "/img/icona-192.png", "sizes": "192x192" }] },
     { "name": "Controlla", "url": "/#controlla", "icons": [{ "src": "/img/icona-192.png", "sizes": "192x192" }] },
     { "name": "Scansiona un QR", "url": "/#qr", "icons": [{ "src": "/img/icona-192.png", "sizes": "192x192" }] },
-    { "name": "Segnala", "url": "/#segnala", "icons": [{ "src": "/img/icona-192.png", "sizes": "192x192" }] }
+    { "name": "Controlla un file", "url": "/#file", "icons": [{ "src": "/img/icona-192.png", "sizes": "192x192" }] }
   ]
 }
