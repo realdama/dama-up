@@ -153,8 +153,8 @@
     "slug": "damalog",
     "nome": "DamaLog",
     "breve": "Logistica dei camion",
-    "frase": "Turni, tempi di guida e consegne con firma, anche senza rete.",
-    "indirizzo": "https://desilog.up.railway.app",
+    "frase": "Turni, consegne con firma e preventivi, anche senza rete.",
+    "indirizzo": "https://damalog.up.railway.app",
     "manifest": "/manifest.webmanifest",
     "colori": [
       "#c8ff00",
@@ -165,20 +165,20 @@
     "cosa": [
       "Inizio e fine turno, con i tempi di guida",
       "Giri e consegne con firma e foto",
-      "Mezzi, revisioni e scadenze",
-      "Funziona anche senza rete"
+      "Preventivi con km, pedaggi e prezzo del gasolio",
+      "Mezzi, scadenze e messaggi con la direzione"
     ],
     "schermate": [
       "Il turno parte da qui",
       "Il giro con le consegne",
-      "I tempi di guida"
+      "Il preventivo, con percorso e prezzo"
     ]
   },
   {
     "slug": "shield",
     "nome": "Dama Shield",
-    "breve": "Contro truffe e link falsi",
-    "frase": "Controlla link, messaggi, QR e numeri prima di fidarti.",
+    "breve": "Contro truffe e file pericolosi",
+    "frase": "Scansiona messaggi, link, QR e file prima che tu li apra.",
     "indirizzo": "https://dama-shield.up.railway.app",
     "manifest": "/manifest.webmanifest",
     "colori": [
@@ -188,15 +188,15 @@
     ],
     "chi": "Per tutti, gratis. La usi subito, anche senza profilo.",
     "cosa": [
-      "Incolli un messaggio e ti dice se è una truffa",
-      "Legge i QR prima di aprirli",
-      "Prova quanto è forte una password",
-      "Le truffe del momento, spiegate"
+      "Lo scudo con 11 controlli in pochi secondi",
+      "Riconosce messaggi, link e QR di truffa",
+      "Smaschera i file travestiti da documenti",
+      "Quarantena e cronologia, solo sul tuo telefono"
     ],
     "schermate": [
-      "Controlla prima di fidarti",
+      "Lo scudo dopo la scansione",
       "Il verdetto, con i motivi",
-      "Il telefono è protetto?"
+      "Le minacce in quarantena"
     ]
   }
 ]
