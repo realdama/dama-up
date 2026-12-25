@@ -20,6 +20,7 @@ Insieme.prepara({
   righe: () => [
     ...(inStaff() ? [{ ic: "altro", t: "Plancia", s: "Soci, tappe, ordini e messaggi", fai: () => app.vai("#/plancia") }] : [{ ic: "posta", t: "Messaggi", s: "Scrivi al Presidente", fai: () => app.vai("#/messaggi") }]),
     { ic: "persona", t: "I tuoi dati", s: "Nome, telefono e notifiche", fai: () => app.vai("#/profilo") },
+    { ic: "scudo", t: "Privacy e assistenza", s: "App di proprietà di Dama Group", fai: () => window.Gruppo.apri() },
   ],
   rientrato: async () => { S.D = null; await app.carica(); app.vai("#/", true); }, // con il codice si entra subito
 });
@@ -35,7 +36,7 @@ export function segui() {
   const id = io()?.id || ""; if (id === prima) return; prima = id;
   if (id) { // chi entra su un telefono usato da più persone non trova, e non si porta via, le cose di chi c'era prima: sono già nel cloud di ognuno
     const p = memo("persona"); if (p !== id) { memo("persona", id); if (p) for (const k of Object.keys(localStorage)) if (k.startsWith("d10.") && k !== "d10.colori") localStorage.removeItem(k); }
-    Colori.di(id); avvisiQui();
+    Colori.di(id); avvisiQui(); window.Gruppo.aggiorna();
   }
   Insieme.entrato();
 }

@@ -16,14 +16,15 @@ const id = () => { const a = crypto.getRandomValues(new Uint8Array(12)); return 
 const U = { oggi, num, it, eur, mancano, data, scade, piuGiorni, mese, wa, mappa };
 
 window.DamaCassetta = { U, crea(C) {
-  /* C: {app, titolo, tema, chi:()=>({id,nome,capo}), api:(corpo|null, da)=>Promise, attrezzi:[...]} */
+  /* C: {app, titolo, tema, chi:()=>({id,nome,capo}), api:(corpo|null, da)=>Promise, attrezzi:[...]}
+     facoltativi, per le voci in comune scritte dagli altri: pulito(testo), nascosto(riga)=>true se la persona è bloccata, segnala({id,chi,nome,cosa}) */
   const K = () => `cas.${C.app}.${C.chi()?.id || "x"}`;
   const L = { leggi(k, d) { try { return JSON.parse(localStorage.getItem(K() + k)) ?? d; } catch { return d; } }, scrivi(k, v) { try { localStorage.setItem(K() + k, JSON.stringify(v)); } catch {} } };
   let righe = new Map(), seq = 0, coda = [], chiave = "", inCorso = false, stato = "", pag = "", forma = null, filtro = "", timer = 0;
   const T = Object.fromEntries(C.attrezzi.map((t) => [t.id, t]));
   function carica() { if (chiave === K()) return; chiave = K(); righe = new Map(L.leggi("", { r: [] }).r.map((x) => [x.id, x])); seq = L.leggi("", { s: 0 }).s || 0; coda = L.leggi(".coda", []); }
-  const salva = () => { L.scrivi("", { s: seq, r: [...righe.values()] }); L.scrivi(".coda", coda); };
-  const di = (t) => [...righe.values()].filter((r) => r.tool === t && !r.del);
+  const salva = () => { if (chiave !== K()) return; L.scrivi("", { s: seq, r: [...righe.values()] }); L.scrivi(".coda", coda); }; // se intanto è entrata un'altra persona, le voci di prima non finiscono tra le sue
+  const di = (t) => [...righe.values()].filter((r) => r.tool === t && !r.del && !C.nascosto?.(r));
 
   /* i dati delle funzioni 10.0, che stavano solo su questo telefono, viaggiano anche loro nel cloud */
   function ponte() {
@@ -88,18 +89,21 @@ window.DamaCassetta = { U, crea(C) {
   }
   const puo = (r) => r.mio !== false || C.chi()?.capo;
   function riga(a, r) {
+    const p = (x) => e(r.mio === false && C.pulito ? C.pulito(String(x ?? "")) : x), segna = a.comune && r.chi && r.mio === false && C.segnala ? `<button class="b" data-x="segnala" data-id="${r.id}">Segnala</button>` : "";
     const d = r.dati, av = a.avviso?.(d), io = C.chi()?.id, tot = a.sondaggio ? Object.keys(d.voti || {}).length : 0;
-    return `<div class="r ${a.fatto && d[a.fatto] ? "f" : ""}">${a.fatto ? `<button class="c" role="checkbox" aria-checked="${!!d[a.fatto]}" data-x="spunta" data-id="${r.id}" aria-label="Fatto: ${e(a.titolo(d))}">✓</button>` : ""}<${puo(r) ? `button data-x="modifica" data-id="${r.id}"` : "div"} class="m"><b>${e(a.titolo(d))}</b>${(a.sotto?.(d, ctx) || []).filter(Boolean).map((x) => `<small>${e(x)}</small>`).join("")}${av ? `<small class="z">${e(av)}</small>` : ""}${a.comune && r.da ? `<small>di ${e(r.da)}</small>` : ""}</${puo(r) ? "button" : "div"}>${a.barra ? `<div class="l"><i style="width:${Math.max(0, Math.min(100, a.barra(d)))}%"></i></div>` : ""}${a.sondaggio ? `<div style="width:100%">${String(d.opzioni || "").split(/[,\n]/).map((x) => x.trim()).filter(Boolean).slice(0, 8).map((o, i) => { const n = Object.values(d.voti || {}).filter((v) => v === i).length; return `<button class="y" style="--w:${tot ? (n / tot) * 100 : 0}%" data-x="vota" data-id="${r.id}" data-n="${i}" aria-pressed="${d.voti?.[io] === i}">${e(o)} · ${n}</button>`; }).join("")}</div>` : ""}${a.azioni ? `<div class="q">${a.azioni.map((z, i) => (z.se && !z.se(d, r) ? "" : z.href ? `<a class="b" href="${e(z.href(d))}" target="_blank" rel="noopener">${e(z.n)}</a>` : puo(r) ? `<button class="b" data-x="azione" data-id="${r.id}" data-n="${i}">${e(typeof z.n === "function" ? z.n(d) : z.n)}</button>` : "")).join("")}</div>` : ""}</div>`;
+    return `<div class="r ${a.fatto && d[a.fatto] ? "f" : ""}">${a.fatto ? `<button class="c" role="checkbox" aria-checked="${!!d[a.fatto]}" data-x="spunta" data-id="${r.id}" aria-label="Fatto: ${e(a.titolo(d))}">✓</button>` : ""}<${puo(r) ? `button data-x="modifica" data-id="${r.id}"` : "div"} class="m"><b>${p(a.titolo(d))}</b>${(a.sotto?.(d, ctx) || []).filter(Boolean).map((x) => `<small>${p(x)}</small>`).join("")}${av ? `<small class="z">${e(av)}</small>` : ""}${a.comune && r.da ? `<small>di ${p(r.da)}</small>` : ""}</${puo(r) ? "button" : "div"}>${a.barra ? `<div class="l"><i style="width:${Math.max(0, Math.min(100, a.barra(d)))}%"></i></div>` : ""}${a.sondaggio ? `<div style="width:100%">${String(d.opzioni || "").split(/[,\n]/).map((x) => x.trim()).filter(Boolean).slice(0, 8).map((o, i) => { const n = Object.values(d.voti || {}).filter((v) => v === i).length; return `<button class="y" style="--w:${tot ? (n / tot) * 100 : 0}%" data-x="vota" data-id="${r.id}" data-n="${i}" aria-pressed="${d.voti?.[io] === i}">${p(o)} · ${n}</button>`; }).join("")}</div>` : ""}${a.azioni || segna ? `<div class="q">${(a.azioni || []).map((z, i) => (z.se && !z.se(d, r) ? "" : z.href ? `<a class="b" href="${e(z.href(d))}" target="_blank" rel="noopener">${e(z.n)}</a>` : puo(r) ? `<button class="b" data-x="azione" data-id="${r.id}" data-n="${i}">${e(typeof z.n === "function" ? z.n(d) : z.n)}</button>` : "")).join("")}${segna}</div>` : ""}</div>`;
   }
   const leggiForma = (a, f) => { const o = {}; for (const c of a.campi) { const x = f.elements[c.k]; if (!x) continue; const v = x.value.trim(); o[c.k] = ["num", "euro"].includes(c.t) ? (v === "" ? "" : num(v)) : v; } return o; };
   function conto(a) { const f = M.querySelector("form"), v = leggiForma(a, f); let r = []; try { r = a.risultato(v, U) || []; } catch {} $("#ris").innerHTML = r.map(([n, x]) => `<div><small>${e(n)}</small><b>${e(x)}</b></div>`).join(""); return v; }
-  const testo = (a) => `${a.nome}\n` + di(a.id).sort((x, y) => (a.ordina ? a.ordina(x.dati, y.dati) : 0)).map((r) => "• " + [a.titolo(r.dati), ...(a.sotto?.(r.dati, ctx) || [])].filter(Boolean).join(", ")).join("\n");
+  const breve = (a, r) => [a.titolo(r.dati), ...(a.sotto?.(r.dati, ctx) || [])].filter(Boolean).join(", ");
+  const testo = (a) => `${a.nome}\n` + di(a.id).sort((x, y) => (a.ordina ? a.ordina(x.dati, y.dati) : 0)).map((r) => "• " + breve(a, r)).join("\n");
   const X = {
     chiudi: () => D.close(), dietro: () => { if (forma) forma = null; else pag = ""; filtro = forma ? filtro : ""; disegna(); }, apri: (b) => { pag = b.dataset.i; filtro = ""; disegna(); }, filtra: (b) => { filtro = b.dataset.f; disegna(); },
     nuovo: () => { forma = { dati: {} }; disegna(); }, idea: (b) => { forma = { dati: { ...T[pag].idee[+b.dataset.n] } }; disegna(); }, modifica: (b) => { forma = { id: b.dataset.id, dati: { ...righe.get(b.dataset.id).dati } }; disegna(); },
     elimina: () => { if (!confirm("Elimino questa voce?")) return; metti({ ...righe.get(forma.id), del: true }); righe.delete(forma.id); salva(); forma = null; disegna(); avvisa("Eliminata"); sincronizza(); },
     spunta: (b) => { const r = righe.get(b.dataset.id), a = T[pag], v = !r.dati[a.fatto]; metti({ ...r, dati: { ...r.dati, [a.fatto]: v, ...(v && a.quandoFatto ? a.quandoFatto(r.dati, U) : {}) } }); disegna(); sincronizza(); },
     azione: (b) => { const r = righe.get(b.dataset.id), z = T[pag].azioni[+b.dataset.n], n = z.fa(r.dati, U); if (!n) return; metti({ ...r, dati: { ...r.dati, ...n } }); disegna(); avvisa(z.detto || "Fatto"); sincronizza(); },
+    segnala: (b) => { const r = righe.get(b.dataset.id), a = T[pag]; if (r) C.segnala({ id: r.id, chi: r.chi, nome: r.da, cosa: `${a.nome}: ${breve(a, r)}` }); },
     vota: async (b) => { try { await C.api({ voto: { id: b.dataset.id, scelta: +b.dataset.n } }); await sincronizza(); disegna(); avvisa("Voto registrato"); } catch (x) { avvisa(x.message); } },
     manda: async () => { const x = testo(T[pag]); try { navigator.share ? await navigator.share({ text: x }) : (await navigator.clipboard.writeText(x), avvisa("Elenco copiato")); } catch {} },
     csv: () => { const a = T[pag], q = (v) => `"${String(typeof v === "number" ? String(v).replace(".", ",") : v ?? "").replace(/^([=+@-])/, "'$1").replace(/"/g, '""')}"`, s = "\uFEFF" + [a.campi.map((c) => q(c.n)), ...di(a.id).map((r) => a.campi.map((c) => q(r.dati[c.k])))].map((r) => r.join(";")).join("\r\n"), l = document.createElement("a"); l.href = URL.createObjectURL(new Blob([s], { type: "text/csv;charset=utf-8" })); l.download = `${C.app}-${a.id}.csv`; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 30000); },
@@ -111,6 +115,8 @@ window.DamaCassetta = { U, crea(C) {
   D.addEventListener("close", () => { pag = ""; forma = null; C.chiuso?.(); });
   const apri = (x = "") => { if (!C.chi()?.id) return C.senza?.(); carica(); pag = T[x] ? x : ""; forma = null; if (!D.open) D.showModal(); disegna(); $("h2").focus(); sincronizza(); };
   document.addEventListener("click", (ev) => { const b = ev.target.closest?.("[data-cassetta]"); if (b) { ev.preventDefault(); ev.stopPropagation(); apri(b.dataset.cassetta); } }, true);
-  return { apri, avvisi, sincronizza, di: ctx.di };
+  /** chi ha scritto le voci in comune, anche se è bloccato: serve all'elenco delle persone bloccate */
+  const persone = () => [...righe.values()].filter((r) => r.chi && r.mio === false).map((r) => ({ id: r.chi, nome: r.da }));
+  return { apri, avvisi, sincronizza, di: ctx.di, persone, ridisegna: () => { if (aperto() && !forma) disegna(); C.conto?.(avvisi()); } };
 } };
 })();

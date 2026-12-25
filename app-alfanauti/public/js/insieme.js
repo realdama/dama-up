@@ -20,7 +20,7 @@
   const indirizzo = () => noti()?.vero || C.indirizzo;
   const ic = (n, s = 24) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DIS[n] || DIS.altro}</svg>`;
   const iniziali = (n) => String(n || "").trim().split(/\s+/).slice(0, 2).map((x) => [...x][0] || "").join("").toUpperCase() || "?";
-  const cerchio = (u) => (u?.foto ? `<img src="${e(u.foto)}" alt="" decoding="async">` : `<b>${e(u?.iniziali || iniziali(u?.nome))}</b>`);
+  const cerchio = (u) => (u?.foto ? `<img src="${e(u.foto)}" alt="" decoding="sync">` : `<b>${e(u?.iniziali || iniziali(u?.nome))}</b>`);
 
   /* ================= suoni al tocco: brevi, piano, fatti al momento (nessun file da scaricare) ================= */
   let ctx = null, uscita = null, ultimo = 0, giraMusica = null, brano = null, spento = 0, zitta = false;
@@ -227,7 +227,9 @@ ${C.esci ? `<div class="fila"><button type="button" class="b w" data-esci>${ic("
       const via = () => { vera(); disegna(); }; if (document.body) via(); else addEventListener("DOMContentLoaded", via); return this;
     },
     /** quando si sa chi è entrato (e a ogni accesso o uscita) */
-    entrato() { clearInterval(giro); disegna(); if (C.io()) { aggiorna(); giro = setInterval(() => document.hidden || aggiorna(), 9e4); } else S = null; return this; },
+    entrato() { clearInterval(giro); disegna(); if (C.io()) { aggiorna(); giro = setInterval(() => document.hidden || aggiorna(), 9e4); } else { S = null; if (W?.D.open && ["profilo", "foto", "ritaglio", "telefoni", "cambia", "richieste", "accesso"].includes(vista)) W.chiudi(); } return this; }, // chi è stato scollegato da lontano non resta con le sue finestre aperte
+    /** l'indirizzo da scrivere quando si condivide l'app: il dominio tuo, se c'è */
+    get indirizzo() { return indirizzo(); },
     /** da mandare con l'accesso: serve a riconoscere un telefono già usato */
     get telefono() { return leggi("tel") || ""; },
     /** sotto il PIN, nella pagina d'ingresso */

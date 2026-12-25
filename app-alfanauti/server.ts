@@ -5,8 +5,11 @@ import { cartellino } from "./cartellino.ts";
 import { notifiche } from "./notifiche.ts";
 import { insieme, passwordDebole, apparecchio, emailOk } from "./insieme.mjs";
 import { vocali, pulito, testata, testoVoce, MAX as VOCE_MAX } from "./vocali.mjs";
+import { scudo } from "./scudo.mjs";
+import { gruppo } from "./gruppo.mjs";
+import { TESTI, chiVede } from "./gruppo-testi.mjs";
 import { Database } from "bun:sqlite";
-import { mkdirSync, existsSync, readdirSync, statSync, unlinkSync, readFileSync } from "node:fs";
+import { mkdirSync, existsSync, readdirSync, statSync, unlinkSync, readFileSync, renameSync } from "node:fs";
 import { join, extname } from "node:path";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { TESSERE, EVENTI_INIZIALI, GADGET_INIZIALI, IMPOSTAZIONI_INIZIALI, PASSAPORTO } from "./public/js/club.js";
@@ -24,7 +27,7 @@ const DATA = Bun.env.DATA_DIR || (existsSync("/data") ? "/data" : join(ROOT, ".d
 const MEDIA = join(DATA, "media"), BACKUP = join(DATA, "backup");
 for (const d of [DATA, MEDIA, BACKUP]) mkdirSync(d, { recursive: true });
 
-const RELEASE = "10.4"; // la versione che si legge nell’app, in /health e nella Centrale
+const RELEASE = "1.0 definitiva"; // la versione che si legge nell’app, in /health e nella Centrale
 const DAY = 86400000, SESSIONE = 180 * DAY, STARTED = Date.now();
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
@@ -218,7 +221,7 @@ function dati(u: any) {
   const miei = u ? new Set(tutti("SELECT avviso FROM cuori WHERE utente=?", u.id).map((r) => r.avviso)) : new Set();
   const A = annoVero();
   const o: any = {
-    v: V, app: VERSIONE, release: RELEASE, oggi: oggi(), annoSociale: annoSociale(),
+    v: V, app: VERSIONE, release: RELEASE, gr: Number(metaGet("gruppo") || 0), oggi: oggi(), annoSociale: annoSociale(),
     conf: { paypal: IMP.paypal, iscrizioni: !!IMP.iscrizioni, quote: IMP.quote, sconti: IMP.sconti, benvenuto: IMP.benvenuto, cariche: (IMP.cariche || []).filter((c: any) => c[1]), titolare: IMP.titolare, contatto: IMP.contatto, presidente: !!metaGet("presidente"), push: PUSH.chiave },
     eventi: righe("eventi").map((e) => ({ ...e, iscritti: ade.get(e.id) || 0, io: mie.get(e.id) || 0, timbro: timbri.some((t) => t.evento === e.id) })),
     gadget: righe("gadget").filter((g) => g.attivo || st).map((g) => ({ ...g, prenotati: pren.get(g.id) || 0 })),
@@ -236,7 +239,7 @@ function dati(u: any) {
   o.timbri = timbri;
   o.ordini = tutti("SELECT * FROM ordini WHERE utente=? ORDER BY creato DESC", u.id);
   o.messaggi = conVoce(tutti("SELECT id, staff, testo, letto, creato FROM messaggi WHERE utente=? ORDER BY creato", u.id).slice(-200));
-  o.garage = tutti("SELECT g.*, u.nome AS un, u.sopra AS us FROM garage g JOIN utenti u ON u.id=g.utente ORDER BY g.creato DESC LIMIT 200").map((g) => ({ id: g.id, mio: g.utente === u.id, modello: g.modello, anno: g.anno, nome: g.nome, testo: g.testo, foto: g.foto, di: pubblico({ nome: g.un, sopra: g.us }), tipo: tipoDi(g.utente) }));
+  o.garage = tutti("SELECT g.*, u.nome AS un, u.sopra AS us FROM garage g JOIN utenti u ON u.id=g.utente ORDER BY g.creato DESC LIMIT 200").map((g) => ({ id: g.id, mio: g.utente === u.id, modello: g.modello, anno: g.anno, nome: g.nome, testo: g.testo, foto: g.foto, di: pubblico({ nome: g.un, sopra: g.us }), chi: g.utente, tipo: tipoDi(g.utente) }));
   o.classifica = tutti("SELECT u.id, u.nome, u.sopra, COUNT(*) AS n, MAX(t.creato) AS ult FROM timbri t JOIN utenti u ON u.id=t.utente WHERE u.classifica=1 AND t.creato>=? GROUP BY u.id ORDER BY n DESC, ult ASC LIMIT 20", Date.parse(A + "-01-01")).map((r) => ({ nome: pubblico(r), n: r.n, io: r.id === u.id }));
   o.quiz = { mio: uno("SELECT punti FROM quiz WHERE utente=?", u.id)?.punti ?? null, top: tutti("SELECT u.id, u.nome, u.sopra, q.punti FROM quiz q JOIN utenti u ON u.id=q.utente WHERE u.classifica=1 ORDER BY q.punti DESC, q.creato ASC LIMIT 10").map((r) => ({ nome: pubblico(r), punti: r.punti, io: r.id === u.id })) };
   if (st) o.plancia = plancia(u);
@@ -284,6 +287,7 @@ const idStaff = () => tutti("SELECT id FROM utenti WHERE ruolo IN ('staff','pres
 /* ---------------- password dimenticata, telefoni collegati, indirizzi dell'app (insieme.mjs è lo stesso file in tutte le app Dama) ---------------- */
 const nomeDi = (id: string) => (uno("SELECT nome FROM utenti WHERE id=?", id)?.nome || "") as string;
 const chiudi = (h: string) => { fai("DELETE FROM sessioni WHERE h=?", h); PUSH.chiudi(h); };
+const telNoto = (id: string, tel: any) => { const t = /^[a-z0-9]{8,40}$/i.test(String(tel || "")) ? sha(String(tel)).slice(0, 24) : ""; return t && uno("SELECT 1 AS n FROM in_telefoni WHERE uid=? AND tel=?", id, t) ? t : ""; };
 const INS = insieme({
   db, email: Bun.env.RESET_EMAIL, nome: nomeDi, utente: (id: string) => uno("SELECT email FROM utenti WHERE id=?", id)?.email || "",
   trova: (t: string) => { // l'e-mail dell'iscrizione; oppure il nome o il soprannome, se ce l'ha una persona sola
@@ -343,12 +347,13 @@ const LIBERE: Record<string, Az> = {
     return entra(x.req, x.url, id, b.dispositivo);
   },
   async accesso(b, _u, x) {
-    const mail = String(b.email || "").trim().toLowerCase().slice(0, 120);
-    if (bloccato("ip:" + x.ip, 12) || bloccato("u:" + mail, mail === "dama" ? 5 : 10)) no("Troppi tentativi. Riprova tra 15 minuti.", 429);
-    const u = uno("SELECT * FROM utenti WHERE email=?", mail);
+    const mail = String(b.email || "").trim().toLowerCase().slice(0, 120), u = uno("SELECT * FROM utenti WHERE email=?", mail);
+    // da un telefono già usato con questo profilo i tentativi si contano a parte: gli estranei che provano le password non lo chiudono fuori
+    const mio = u ? telNoto(u.id, b.dispositivo) : "", conti: [string, number][] = mio ? [["t:" + mio, 10]] : [["ip:" + x.ip, 12], ["u:" + mail, mail === "dama" ? 5 : 10]];
+    if (conti.some(([k, n]) => bloccato(k, n))) no("Troppi tentativi. Riprova tra 15 minuti.", 429);
     const ok = await Bun.password.verify(String(b.password || "").slice(0, 200), u?.pass || FINTA).catch(() => false);
-    if (!u || !ok) { conta("ip:" + x.ip); conta("u:" + mail); no("Nome utente o password non corretti", 401); }
-    fai("DELETE FROM tentativi WHERE k IN (?,?)", "ip:" + x.ip, "u:" + mail);
+    if (!u || !ok) { for (const [k] of conti) conta(k); no("Nome utente o password non corretti", 401); }
+    fai("DELETE FROM tentativi WHERE k IN (?,?,?)", "ip:" + x.ip, "u:" + mail, "t:" + mio);
     return entra(x.req, x.url, u.id, b.dispositivo);
   },
 };
@@ -579,7 +584,7 @@ const DASTAFF: Record<string, Az> = {
 };
 function cancellaUtente(id: string) {
   const u = uno("SELECT * FROM utenti WHERE id=?", id); if (!u) return;
-  CAS.cancella(id, true); PUSH.cancella(id); INS.dimentica(id); viaVoci(id); viaFoto(u.foto); for (const g of tutti("SELECT foto FROM garage WHERE utente=?", id)) viaFoto(g.foto);
+  CAS.cancella(id, true); PUSH.cancella(id); INS.dimentica(id); GRU.dimentica(id); viaVoci(id); viaFoto(u.foto); for (const g of tutti("SELECT foto FROM garage WHERE utente=?", id)) viaFoto(g.foto);
   db.transaction(() => {
     for (const t of ["sessioni", "adesioni", "timbri", "garage", "messaggi", "quiz", "recuperi", "cuori"]) fai(`DELETE FROM ${t} WHERE utente=?`, id);
     // quote e ordini pagati restano in cassa senza nome: servono al rendiconto del club
@@ -612,8 +617,7 @@ function libroCassa() {
 function copia(adesso = false) {
   try {
     const f = join(BACKUP, `alfanauti-${oggi()}.sqlite`);
-    if (adesso && existsSync(f)) unlinkSync(f);
-    if (!existsSync(f)) db.exec(`VACUUM INTO '${f.replaceAll("'", "''")}'`);
+    if (adesso || !existsSync(f)) { const n = join(BACKUP, "nuova.sqlite"); try { unlinkSync(n); } catch {} db.exec(`VACUUM INTO '${n.replaceAll("'", "''")}'`); renameSync(n, f); }
     const tutte = readdirSync(BACKUP).filter((x) => x.startsWith("alfanauti-")).sort(); while (tutte.length > 14) unlinkSync(join(BACKUP, tutte.shift()!));
     return tutte.at(-1);
   } catch (e) { console.error("Copia di sicurezza non riuscita", e); if (adesso) throw e; }
@@ -631,7 +635,8 @@ setInterval(() => { const n = Date.now(); fai("DELETE FROM tentativi WHERE reset
 const TIPI: Record<string, string> = { ".m4a": "audio/mp4", ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/manifest+json", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".txt": "text/plain; charset=utf-8" };
 const FILE = new Map<string, { b: Uint8Array | string; t: string; z?: Uint8Array }>();
 (function carica(d: string, p: string) { for (const f of readdirSync(d).sort()) { const x = join(d, f); if (statSync(x).isDirectory()) carica(x, p + f + "/"); else FILE.set(p + f, { b: readFileSync(x), t: TIPI[extname(f)] || "application/octet-stream" }); } })(PUB, "/");
-const h0 = createHash("sha256"); for (const [k, f] of FILE) { h0.update(k); h0.update(f.b as Uint8Array); } h0.update(readFileSync(import.meta.path));
+for (const n of ["gruppo.js", "gruppo.svg"]) FILE.set("/" + n, { b: readFileSync(join(ROOT, n)), t: TIPI[extname(n)] }); // le finestre di Dama Group: lo stesso file in tutte le app
+const h0 = createHash("sha256"); for (const [k, f] of FILE) { h0.update(k); h0.update(f.b as Uint8Array); } for (const f of readdirSync(ROOT).filter((x) => /\.(ts|mjs)$/.test(x)).sort()) h0.update(readFileSync(join(ROOT, f)));
 const VERSIONE = h0.digest("hex").slice(0, 12);
 for (const [, f] of FILE) if (/javascript|css|html|manifest/.test(f.t)) { f.b = new TextDecoder().decode(f.b as Uint8Array).replaceAll("__VERSIONE__", VERSIONE).replaceAll("__ORIGINE__", Bun.env.RAILWAY_PUBLIC_DOMAIN ? "https://" + Bun.env.RAILWAY_PUBLIC_DOMAIN : ""); f.z = Bun.gzipSync(enc.encode(f.b)); }
 try { JSON.parse(FILE.get("/manifest.json")!.b as string); } catch { console.error("ERRORE: manifest.json non valido"); }
@@ -679,8 +684,33 @@ function calendario(id: string) {
 function mioCartellino() { // per la Centrale delle app dentro Stelvio: solo numeri
   const g = Date.now() - DAY, n = (q: string, ...p: any[]) => Number(uno(q, ...p)?.n || 0), copie = readdirSync(BACKUP).filter((x) => x.startsWith("alfanauti-")).sort();
   return { app: "alfanauti", versione: RELEASE, avviato: STARTED, indirizzo: INS.indirizzi().vero, archivio: n("SELECT 1 AS n") === 1, sincronia: 10, profili: n("SELECT COUNT(*) AS n FROM utenti"), maxProfili: Number(IMP.massimo) || 20, attivi24h: n("SELECT COUNT(*) AS n FROM utenti WHERE visto>?", g), ultimaAttivita: n("SELECT MAX(visto) AS n FROM utenti"),
-    fa: [["Soci con tessera attiva", n("SELECT COUNT(DISTINCT utente) AS n FROM tessere WHERE stato='attiva' AND tipo<>'friend' AND anno>=?", annoVero())], ["Richieste da vedere", n("SELECT COUNT(*) AS n FROM tessere WHERE stato IN ('attesa','verifica')")], ["Messaggi da leggere", n("SELECT COUNT(*) AS n FROM messaggi WHERE staff=0 AND letto=0")], ["Voci in Officina e club", CAS.conta()], ["Collegati adesso", ascolto.size]], errori24h: ERRORI.filter((e) => e.t > g).length, ultimaCopia: copie.at(-1) || null, copie: copie.length };
+    fa: [["Soci con tessera attiva", n("SELECT COUNT(DISTINCT utente) AS n FROM tessere WHERE stato='attiva' AND tipo<>'friend' AND anno>=?", annoVero())], ["Richieste da vedere", n("SELECT COUNT(*) AS n FROM tessere WHERE stato IN ('attesa','verifica')")], ["Messaggi da leggere", n("SELECT COUNT(*) AS n FROM messaggi WHERE staff=0 AND letto=0")], ["Voci in Officina e club", CAS.conta()], ["Collegati adesso", ascolto.size], ["Richieste sospette fermate, 24 ore", SCUDO.conto().fermate]], errori24h: ERRORI.filter((e) => e.t > g).length, ultimaCopia: copie.at(-1) || null, copie: copie.length,
+    accessiNo24h: SCUDO.conto().accessiNo24h, bloccati24h: SCUDO.conto().bloccati24h, scudo: SCUDO.conto() };
 }
+/** per l'app Dama Group: che cosa succede oggi e che cosa c'è da fare. Solo numeri, mai nomi, telefoni o incassi. */
+function perGruppo() {
+  const g = oggi(), n = (q: string, ...p: any[]) => Number(uno(q, ...p)?.n || 0), da = Date.parse(romaUtc(g, "00:00").replace(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/, "$1-$2-$3T$4:$5:$6Z"));
+  const prossima = righe("eventi").filter((e: any) => e.data && e.data >= g).sort((a: any, b: any) => (a.data < b.data ? -1 : 1))[0];
+  return { ...mioCartellino(), oggi: [["Nuovi iscritti oggi", n("SELECT COUNT(*) AS n FROM utenti WHERE creato>=?", da)], ["Messaggi di oggi", n("SELECT COUNT(*) AS n FROM messaggi WHERE creato>=?", da)], ["Ordini di oggi", n("SELECT COUNT(*) AS n FROM ordini WHERE creato>=?", da)], ["Persone alla prossima tappa", prossima ? n("SELECT SUM(persone) AS n FROM adesioni WHERE evento=?", prossima.id) : 0]],
+    fare: ([["Tessere da controllare", n("SELECT COUNT(*) AS n FROM tessere WHERE stato IN ('attesa','verifica')"), "/#/plancia"], ["Ordini da controllare", n("SELECT COUNT(*) AS n FROM ordini WHERE stato='verifica'"), "/#/plancia/ordini"], ["Messaggi da leggere", n("SELECT COUNT(*) AS n FROM messaggi WHERE staff=0 AND letto=0"), "/#/plancia/messaggi"], ["Password dimenticate", INS.richieste().length, "/#/profilo/richieste"]] as [string, number, string][]).filter((x) => x[1] > 0) };
+}
+/* ---------------- Dama Shield e Dama Group (scudo.mjs, gruppo.mjs, gruppo.js e gruppo.svg sono gli stessi file in tutte le app Dama) ---------------- */
+// lo scudo ferma chi manda troppe richieste; chi è già entrato ha un conto tutto suo e continua a usare l'app
+const CHIAVE_C = sha(Bun.env.CENTRALE_KEY || randomBytes(16).toString("hex")), CHIAVE_G = sha(Bun.env.GRUPPO_KEY || randomBytes(16).toString("hex"));
+const SCUDO = scudo({
+  nome: "Alfanauti Club", flussi: /^\/api\/flusso$/, pesanti: /^\/api\/(accesso|iscrizione|password|elimina-account|presidente|tessera\/collega|insieme\/(dimenticato|nuovo))$/,
+  corpi: [[/^\/api\/foto$/, 4_100_000], [/^\/api\/vocale$/, 2_600_000], [/^\/api\/cassetta$/, 950_000], [/./, 70_000]],
+  gettone: (h: any) => /(?:^|;\s*)ac_s=([a-f0-9]{64})/.exec(h("cookie") || "")?.[1] || /^Bearer (\S{20,200})$/.exec(h("authorization") || "")?.[1] || "",
+  persona: (g: string) => { const k = sha(g); return k === CHIAVE_C ? "centrale" : k === CHIAVE_G ? "gruppo" : uno("SELECT utente FROM sessioni WHERE h=? AND scade>?", k, Date.now())?.utente || null; },
+  avvisa: ({ fermate }: any) => PUSH.a(idStaff(), { titolo: "Traffico insolito", testo: `Lo scudo ha fermato ${fermate} richieste in un minuto. Chi è già entrato continua a usare l’app.`, url: "/#/plancia", tag: "scudo" }),
+});
+// di chi è l'app, privacy, condizioni, segnalazioni, persone bloccate, avvisi e collegamento con l'app che le gestisce tutte
+const GRU = gruppo({
+  app: "alfanauti", nome: "Alfanauti Club", db, chiave: Bun.env.GRUPPO_KEY || "", cartella: DATA, archivi: [join(DATA, "alfanauti.sqlite")], scudo: SCUDO, dati: perGruppo, copia: () => copia(true), riavvia: () => ferma(1),
+  testi: { ...TESTI, get vede() { return chiVede(IMP.titolare, IMP.contatto); } },
+  avvisa: (titolo: string, t: string) => PUSH.a(idStaff(), { titolo, testo: t, url: "/#/plancia", tag: "gruppo" }), avvisaLui: (id: string, titolo: string, t: string) => PUSH.a([id], { titolo, testo: t, url: "/#/profilo/segnalazioni", tag: "gruppo" }),
+  novita: () => { metaSet("gruppo", String(Number(metaGet("gruppo") || 0) + 1)); cambia(); }, // i telefoni aperti rileggono avvisi e risposte
+});
 async function api(req: Request, url: URL, srv: any): Promise<Response> {
   const p = url.pathname.slice(5), u = chi(req), IP = ip(req, srv), casa = req.headers.get("host") || "", lui = u && { uid: u.id, h: u.h, capo: staff(u) };
   if (req.method === "GET") {
@@ -766,13 +796,14 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
 
 const ERRORI: { t: number; p: string; m: string }[] = [];
 const server = Bun.serve({
-  port: PORT, idleTimeout: 120,
-  async fetch(req, srv) {
+  port: PORT, idleTimeout: 120, maxRequestBodySize: 4_200_000,
+  fetch: SCUDO.bun(async (req: Request, srv: any) => {
     const url = new URL(req.url), p = url.pathname;
     try {
       if (p === "/health") return json({ ok: true, release: RELEASE, versione: VERSIONE, avviato: new Date(STARTED).toISOString() });
       if (p === "/version.json") return json({ versione: VERSIONE });
       if (p === "/api/centrale") return await cartellino(req, Bun.env.CENTRALE_KEY, mioCartellino, () => copia(true));
+      if (GRU.mia(p) && !FILE.has(p)) { const u = p.startsWith("/api/") ? chi(req) : null, r = await GRU.bun(req, { chi: u && { uid: u.id, nome: u.nome }, ip: ip(req, srv), sec: SEC }); if (r) return r; }
       if (p.startsWith("/api/")) return await api(req, url, srv);
       if (p.startsWith("/media/")) {
         const n = p.slice(7), f = Bun.file(join(MEDIA, n)); if (!/^[a-f0-9]{32}\.(webp|jpg|png)$/.test(n) || !(await f.exists())) return new Response("Foto non trovata", { status: 404, headers: SEC });
@@ -787,7 +818,8 @@ const server = Bun.serve({
       console.error("Errore", p, e); ERRORI.push({ t: Date.now(), p: p.slice(0, 60), m: String(e?.message || e).slice(0, 160) }); if (ERRORI.length > 200) ERRORI.shift();
       return json({ errore: "Qualcosa non ha funzionato. Riprova." }, 500);
     }
-  },
+  }),
 });
 console.info(`Alfanauti Club ${VERSIONE} su :${server.port} · dati in ${DATA} · ${uno("SELECT COUNT(*) AS n FROM utenti").n} iscritti · timbri per il premio: ${PASSAPORTO.timbri}`);
-for (const s of ["SIGTERM", "SIGINT"] as const) process.on(s, () => { try { db.exec("PRAGMA wal_checkpoint(TRUNCATE)"); db.close(); } catch {} process.exit(0); });
+function ferma(codice: number) { try { db.exec("PRAGMA wal_checkpoint(TRUNCATE)"); db.close(); } catch {} process.exit(codice); }
+for (const s of ["SIGTERM", "SIGINT"] as const) process.on(s, () => ferma(0));

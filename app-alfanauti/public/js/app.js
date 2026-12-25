@@ -6,6 +6,7 @@ import { ic, esc } from "./grafica.js?v=__VERSIONE__";
 import { strada } from "./strada.js?v=__VERSIONE__";
 import { QUIZ } from "./storia.js?v=__VERSIONE__";
 import { Insieme, usa, segui, finestraAperta, apriFinestra } from "./profilo.js?v=__VERSIONE__";
+import { Gruppo, collega, segna } from "./societa.js?v=__VERSIONE__";
 
 const vista = $("#vista"), foglio = $("#foglio"), domanda = $("#domanda"), fermo = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const aspetta = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -30,7 +31,7 @@ const ROTTE = {
   "": [() => V.home(), ""], tappe: [() => V.leTappe(), "Le tappe"], tessera: [() => V.laMia(), "Tessera"], tessere: [(a) => (a ? V.unaTessera(a) : V.tessere()), "Le tessere"], richiedi: [(a) => V.richiedi(a), "Richiedi la tessera"], collega: [(a) => V.collega(a), "Collega la tessera"],
   gadget: [() => V.gadget(), "Gadget e divise"], ordini: [() => V.ordini(), "Prenotazioni"], storia: [(a) => (CAPITOLI.includes(a) ? V[a]() : V.storia()), "Storia Alfa Romeo"], passaporto: [() => V.passaporto(), "Passaporto"], vantaggi: [() => V.vantaggi(), "Vantaggi"],
   garage: [() => V.garage(), "Garage"], bacheca: [() => V.bacheca(), "Bacheca"], club: [() => V.club(), "Il club"], messaggi: [() => V.messaggi(), "Messaggi"], profilo: [() => V.profilo(), "Profilo"], accesso: [(a, b) => V.accesso(a, b), "Accesso"],
-  installa: [() => V.installa(), "L’app sul telefono"], privacy: [() => V.privacy(), "Privacy"], plancia: [(a, b) => P.plancia(a, b), "Plancia"], verifica: [() => V.verifica(S.verifica), "Verifica tessera"],
+  installa: [() => V.installa(), "L’app sul telefono"], privacy: [() => V.home(), "Privacy"], plancia: [(a, b) => P.plancia(a, b), "Plancia"], verifica: [() => V.verifica(S.verifica), "Verifica tessera"],
 };
 const TAB = { "": "", tappe: "tappe", tessera: "tessera", collega: "tessera", tessere: "tessera", richiedi: "tessera", gadget: "gadget", ordini: "gadget", storia: "storia" };
 const PADRE = (r) => (r.k === "verifica" ? (inStaff() ? "#/plancia" : "#/") : r.k === "richiedi" ? "#/tessere/" + (r.a || "") : r.k === "ordini" ? "#/gadget" : r.k === "tessere" ? (r.a ? "#/tessere" : io() ? "#/tessera" : "#/") : r.k === "storia" || r.k === "plancia" ? (r.b ? `#/${r.k}/${r.a === "presenze" ? "tappe" : r.a}` : r.a ? `#/${r.k}` : r.k === "plancia" ? "#/profilo" : "#/") : "#/");
@@ -79,9 +80,11 @@ function disegna() {
   if (!S.D) return; const r = rotta(), nuova = !ora || ora.id !== r.id, [f, nome] = ROTTE[r.k];
   document.body.classList.toggle("in-home", r.k === ""); document.title = nome ? `${nome} | Alfanauti Club` : "Alfanauti Club";
   testata(r); requestAnimationFrame(scorsa); const cambiata = metti(vista, S.copia && ["plancia","verifica","messaggi"].includes(r.k) ? '<section class="pag"><h1>Connessione richiesta</h1><p>Appena torni online carico i dati aggiornati.</p><a class="b due" href="#/">Torna al club</a></section>' : f(r.a, r.b), nuova); ora = r;
-  $("#rete").hidden = S.rete; if (cambiata) { attacca(nuova); Insieme.disegna(); }
+  $("#rete").hidden = S.rete; if (cambiata) { attacca(nuova); Insieme.disegna(); } segna();
   if (r.k === "accesso" && r.a === "recupero") { vai("#/accesso", true); if (!io()) Insieme.apri("dimenticato"); } // vecchio indirizzo di «Password dimenticata»
   if (r.k === "profilo" && ["richieste", "telefoni"].includes(r.a) && io() && !S.copia) { vai("#/profilo", true); apriFinestra(r.a); } // dalle notifiche
+  if (r.k === "profilo" && r.a === "segnalazioni" && io() && !S.copia) { vai("#/profilo", true); Gruppo.aggiorna().then(() => Gruppo.apri("mie")); } // «Dama Group ti ha risposto»
+  if (r.k === "privacy") { vai("#/", true); Gruppo.apri("privacy"); } // vecchio indirizzo dell’informativa
   const g = foglioDi(r); if (g) { if (S.foglio?.r !== r.k + r.foglio) apri(g, r.k + r.foglio); else aggiornaFoglio(); } else if (S.foglio?.r) chiudi(true); else aggiornaFoglio();
 }
 function attacca(nuova) { // strada, quadro strumenti, chat
@@ -134,7 +137,7 @@ function carica() { if (inCorso) { daCapo = true; return inCorso; } inCorso = (a
 async function leggi() {
   let d; try { d = await api("dati"); } catch (e) { S.rete = e.rete ? false : S.rete; if (!S.D) { S.D = daCopia(); S.copia = !!S.D; } if (S.D) disegna(); else if (!S.D) $("#vista").innerHTML = `<div class="avvio"><img src="/img/logo-512.webp" width="220" height="220" alt="Alfanauti Club"><p>${esc(e.message)}</p><button class="b" data-fa="riprova">Riprova</button></div>`; return; }
   if(periodico && S.rete && !S.copia && S.D && S.D.app === VERSIONE && JSON.stringify(S.D) === JSON.stringify(d)) return;
-  const p = S.D; S.rete = true; S.copia = false; S.D = d; inCopia(d); segui(); novita(p, d);
+  const p = S.D; S.rete = true; S.copia = false; S.D = d; inCopia(d); segui(); novita(p, d); if (p && p.gr !== d.gr) Gruppo.aggiorna();
   if (d.app !== VERSIONE && memo("ricaricata") !== d.app) { S.nuova = d.app; if (!occupato()) return ricarica(); } disegna();
 }
 const occupato = () => foglio.open || domanda.open || finestraAperta() || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName) || !!S.quiz;
@@ -188,7 +191,7 @@ const FA = {
   async timbra(b) { await manda("plancia/timbro", { evento: b.dataset.evento, utente: b.dataset.utente }, "Timbro messo"); if (ora.k === "verifica") cercaTessera(ora.a); },
   ...P.FA,
 };
-const menu = () => ({ titolo: "Tutto il club", corpo: `<nav class="righe" aria-label="Tutte le sezioni">${[...(inStaff() ? [["plancia", "ingr", "Plancia del Presidente"]] : []), ["passaporto", "passaporto", "Passaporto dei raduni"], ["tessere", "tessera", "Le sette tessere"], ["vantaggi", "mano", "Vantaggi e partner"], ["garage", "auto", "Garage dei soci"], ["bacheca", "bacheca", "Bacheca"], ["storia/quiz", "coppa", "Quiz dell’alfista"], ["club", "persone", "Il club e le regole"], ["messaggi", "busta", "Scrivi al Presidente"], ["installa", "scarica", "App e suoneria del club"], ["privacy", "documento", "Privacy"]].map(([h, i, t]) => `<a href="#/${h}" data-chiude>${ic(i)}<b class="t">${t}</b>${ic("avanti")}</a>`).join("")}</nav>` });
+const menu = () => ({ titolo: "Tutto il club", corpo: `<nav class="righe" aria-label="Tutte le sezioni">${[...(inStaff() ? [["plancia", "ingr", "Plancia del Presidente"]] : []), ["passaporto", "passaporto", "Passaporto dei raduni"], ["tessere", "tessera", "Le sette tessere"], ["vantaggi", "mano", "Vantaggi e partner"], ["garage", "auto", "Garage dei soci"], ["bacheca", "bacheca", "Bacheca"], ["storia/quiz", "coppa", "Quiz dell’alfista"], ["club", "persone", "Il club e le regole"], ["messaggi", "busta", "Scrivi al Presidente"], ["installa", "scarica", "App e suoneria del club"]].map(([h, i, t]) => `<a href="#/${h}" data-chiude>${ic(i)}<b class="t">${t}</b>${ic("avanti")}</a>`).join("")}<button type="button" data-gruppo="proprieta">${ic("documento")}<b class="t">Privacy e assistenza</b>${ic("avanti")}</button></nav>` });
 
 document.addEventListener("click", async (ev) => {
   const a = ev.target.closest("a[href]"); if (a) { const h = a.getAttribute("href"); if (h.startsWith("#/")) { cliccato = true; ritorno = a.hasAttribute("data-ritorno"); if (S.foglio && !S.foglio.r) chiudi(true); if (h === location.hash || (h === "#/" && !location.hash && location.pathname === "/")) { ev.preventDefault(); scrollTo({ top: 0, behavior: fermo ? "auto" : "smooth" }); } } return; }
@@ -199,6 +202,12 @@ document.addEventListener("click", async (ev) => {
 });
 
 /* ---------- moduli ---------- */
+/** l'iscrizione non c'è più: su questo telefono non resta niente di quella persona e l'app riparte dalla Home */
+async function eliminata() {
+  try { const r = await navigator.serviceWorker?.getRegistration(), s = await r?.pushManager?.getSubscription(); await s?.unsubscribe(); } catch {}
+  S.D = null; inCopia(null); try { for (const k of Object.keys(localStorage)) if (/^(alfanauti\.|cas\.alfanauti\.|insieme\.alfanauti\.|gruppo\.|(di\.)?d10\.)/.test(k)) localStorage.removeItem(k); sessionStorage.setItem("alfanauti.detto", "Iscrizione eliminata"); } catch {}
+  location.replace("/");
+}
 const leggiModulo = (f) => { const o = {}; for (const e of f.elements) { if (!e.name || e.disabled) continue; if (e.type === "checkbox") o[e.name] = e.checked; else if (e.type === "radio") { if (e.checked) o[e.name] = e.value; } else o[e.name] = e.value; } return o; };
 // vocali: senza "dove" vanno al club, con "dove" sono la risposta dello staff a quel socio
 window.Vocali?.inizia({ invia: ({ testo, ...vocale }, utente) => manda(utente ? "plancia/messaggio" : "messaggio", { vocale, ...(utente && { utente }) }) });
@@ -208,7 +217,7 @@ const MODULI = {
   async collega(d) { await manda("tessera/collega", d); vai("#/tessera", true); avviso("Tessera collegata. Benvenuto a bordo."); },
   async richiedi(d, f) { await manda("tessera/richiedi", { ...d, tipo: f.dataset.tipo }); vai("#/tessera", true); }, async presidente(d) { await manda("presidente", d, "Benvenuto a bordo, Presidente"); vai("#/plancia"); },
   profilo: (d) => manda("profilo", d, "Profilo salvato"),
-  async elimina(d) { if (!(await chiedi("Elimino la tua iscrizione e tutti i tuoi dati?", "Sì, elimina"))) return; await api("elimina-account", d); inCopia(null); S.D = null; await carica(); vai("#/", true); avviso("Iscrizione eliminata"); },
+  async elimina(d) { if (!(await chiedi("Elimino la tua iscrizione e tutti i tuoi dati?", "Sì, elimina"))) return; await api("elimina-account", d); await eliminata(); },
   async messaggio(d, f) { const t = f.elements.testo.value; f.reset(); try { await manda("messaggio", d); } catch (e) { f.elements.testo.value = t; throw e; } },
   async prenota(d, f) { await manda("ordine", { gadget: f.dataset.id, taglia: d.taglia || "", qta: Number($("#persone", foglio).value) }); chiudi(); avviso("Prenotato. Lo trovi nelle tue prenotazioni."); },
   async auto(d, f) { await manda("garage", { ...d, id: f.dataset.id }); chiudi(); avviso("Parcheggiata in garage"); },
@@ -243,13 +252,14 @@ for (const t of ["pointerup", "pointercancel"]) document.addEventListener(t, (e)
 /* ---------- avvio ---------- */
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); S.installa = e; if (ora?.k === "installa") disegna(); });
 P.collega({ avviso, apri, chiudi, manda, disegna, vai, chiedi, carica });
-usa({ avviso, vai, carica, occupato, esci: () => FA.esci().catch((e) => avviso(e.message, true)) });
+usa({ avviso, vai, carica, occupato, esci: () => FA.esci().catch((e) => avviso(e.message, true)) }); collega({ avviso, disegna, eliminata });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 (async () => {
   const c = daCopia(), r = rotta(); if (r.k === "accesso" && r.b) S.invito = r.b;
   if(c?.io && !c.messaggi)c.messaggi=[]; if (c) { S.D = c; S.copia = true; S.rete = navigator.onLine; } // subito la copia salvata, poi i dati veri
   if (r.k === "verifica") cercaTessera(r.a); else if (c) disegna();
   await carica(); ascolta(); await aspetta(0); if (S.D && !ora) disegna();
+  try { const t = sessionStorage.getItem("alfanauti.detto"); if (t) { sessionStorage.removeItem("alfanauti.detto"); avviso(t); } } catch {}
 })();
 
 // iPhone: il pizzico ignora user-scalable=no, lo fermiamo qui

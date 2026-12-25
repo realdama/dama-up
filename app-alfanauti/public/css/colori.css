@@ -18,3 +18,6 @@ button.ins-av[data-n]::after{top:-3px;right:-3px;border:0;min-width:20px;height:
 .msg.mio{background:var(--mie,var(--rosso));color:var(--su-mie,var(--su-rosso,inherit))}.msg.mio small{color:var(--su-mie,var(--su-rosso,#fff))}
 /* il tuo profilo */
 .io-foto{display:flex;align-items:center;gap:18px}.io-foto button.ins-av{width:92px;height:92px}.io-foto button.ins-av b{font-size:32px}.io-foto button.ins-av[data-n]::after{display:none}
+/* Dama Group: di chi è l'app, messaggi e voci da segnalare (le finestre sono in /gruppo.js) */
+footer .gr-riga,.gr-dove .gr-riga{margin:4px 0 0 -10px}.gr-dove{margin-top:20px;color:var(--nebbia)}
+.msg[role=button]{cursor:pointer}.msg small u{text-underline-offset:3px;white-space:nowrap}

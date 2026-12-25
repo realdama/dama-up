@@ -3,7 +3,7 @@
 import { S, $, api, io, inStaff, eur, ts, tsg, giorno, plur, maiu, tappe, passata, quandoBreve, nomeTessera, eti, testi } from "./base.js?v=__VERSIONE__";
 import { TESSERE, tessera, CONVENZIONI, MESI } from "./club.js?v=__VERSIONE__";
 import { esc, ic, icTappa, numero, cartaFronte } from "./grafica.js?v=__VERSIONE__";
-import { campoFoto, accesso } from "./viste.js?v=__VERSIONE__";
+import { campoFoto, accesso, opzioni } from "./viste.js?v=__VERSIONE__";
 
 let A = {}; export const collega = (x) => (A = x);
 const pres = () => io()?.ruolo === "presidente";
@@ -112,7 +112,7 @@ function conversazioni() {
 }
 function conversazione(id) {
   const x = P().soci.find((s) => s.id === id), M = P().messaggi.filter((m) => m.utente === id); if (!x) return conversazioni();
-  return `<div class="pag" style="max-width:680px"><section class="sez" style="margin-top:18px"><h1 style="font-size:36px">${esc(x.nome)}</h1><p class="tenue"><a href="#/plancia/soci/${id}">${tesseraDi(x)}</a></p></section><div class="chat" aria-live="polite">${M.map((m) => `<div class="msg ${m.staff ? "mio" : ""}">${m.vocale && window.Vocali ? window.Vocali.html(m.vocale, !m.staff) : testi(m.testo)}<small>${ts(m.creato)}${m.staff && m.letto ? ", letto" : ""}</small></div>`).join("") || '<p class="tenue" style="padding:18px 0">Scrivi il primo messaggio: lo trova nell’app.</p>'}</div><form class="scrivi" data-modulo="risposta" data-id="${id}"><label style="flex:1"><span hidden>Messaggio</span><textarea name="testo" rows="1" maxlength="1000" required placeholder="Il tuo messaggio" style="width:100%"></textarea></label><button aria-label="Invia">${ic("invia")}</button>${window.Vocali?.tasto("", id) || ""}</form></div>`;
+  return `<div class="pag" style="max-width:680px"><section class="sez" style="margin-top:18px"><h1 style="font-size:36px">${esc(x.nome)}</h1><p class="tenue"><a href="#/plancia/soci/${id}">${tesseraDi(x)}</a></p></section><div class="chat" aria-live="polite">${M.map((m) => `<div class="msg ${m.staff ? "mio" : ""}" ${m.staff ? "" : opzioni(m, x.nome)}>${m.vocale && window.Vocali ? window.Vocali.html(m.vocale, !m.staff) : testi(m.staff ? m.testo : window.Gruppo.pulito(m.testo))}<small>${ts(m.creato)}${m.staff ? (m.letto ? ", letto" : "") : " · <u>Opzioni</u>"}</small></div>`).join("") || '<p class="tenue" style="padding:18px 0">Scrivi il primo messaggio: lo trova nell’app.</p>'}</div><form class="scrivi" data-modulo="risposta" data-id="${id}"><label style="flex:1"><span hidden>Messaggio</span><textarea name="testo" rows="1" maxlength="1000" required placeholder="Il tuo messaggio" style="width:100%"></textarea></label><button aria-label="Invia">${ic("invia")}</button>${window.Vocali?.tasto("", id) || ""}</form></div>`;
 }
 
 /* ---------- partner, impostazioni, registro ---------- */

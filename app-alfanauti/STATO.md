@@ -31,6 +31,9 @@ Il deposito è pubblico: mai password, codici, dati dei soci o variabili in ques
 | `public/js/lettore.js`, `jsqr.js` | Lettore dei QR con la fotocamera |
 | `public/css/app.css` | Stile. Colori dal logo e dal tramonto della foto di Dama |
 | `public/sw.js` | Funzionamento senza rete |
+| `scudo.mjs`, `gruppo.mjs`, `gruppo.js`, `gruppo.svg` | Dama Shield e Dama Group: gli stessi file in tutte le app Dama, non si cambiano solo qui |
+| `gruppo-testi.mjs` | I testi della privacy e delle condizioni che valgono solo per il club |
+| `public/js/societa.js` | Collega le finestre di Dama Group al club |
 
 Le modifiche fatte dall'app (tappe, prezzi, quote, testi, partner) stanno nell'archivio sul volume: i file `club.js` servono solo alla prima accensione.
 
@@ -81,6 +84,8 @@ Dal 23/12/2026. Ognuno le attiva dal Profilo («Notifiche sul telefono», con «
 
 Cartella `prove/`: `avvia.sh <porta> <cartella dati>` accende un server di prova; `flusso.mjs` e `flusso2.mjs` provano tutto con Presidente e soci dal vivo; `safari.mjs` usa il motore di Safari; `lettore.mjs` usa una fotocamera finta; `accessibile.mjs` controlla la leggibilità; `notifiche.mjs` prova le notifiche con un finto servizio push che controlla la firma e decifra (avvio: `PUSH_PROVA=http://localhost:4399/ prove/avvia.sh 4330 <cartella vuota>`). Servono Playwright e Chrome.
 
+`node prove/societa.mjs` (circa 5 secondi, accende da solo il suo server) prova scudo, pagine di Dama Group, avvisi, segnalazioni, persone bloccate, iscrizione eliminata e riavvio.
+
 Le password e il codice scritti nelle prove valgono solo sul server di prova.
 
 ## Idee per dopo
@@ -101,3 +106,14 @@ File comuni a tutte le app Dama, da non cambiare solo qui: `insieme.mjs` (server
 - **Password dimenticata**: la persona scrive chi è e l'email dove vuole le istruzioni; lo staff riceve una notifica (`#/profilo/richieste`), tocca «Prepara le istruzioni» e trova l'email già scritta con un codice che vale 2 giorni e una volta sola. L'app non spedisce email da sola. Chi risponde sta nella variabile Railway `RESET_EMAIL`, mai nel deposito. Lo staff non può ripristinare il profilo del Presidente: ci pensa il Presidente da un suo telefono, o il codice di emergenza (`RIENTRO_HASH`, sha256 del codice di 8 caratteri in maiuscolo senza trattino).
 - **Sicurezza**: password facili rifiutate, avviso a ogni accesso da un telefono nuovo, elenco dei telefoni con Scollega (toglie anche le notifiche di quel telefono), avviso prima di aprire siti sconosciuti, avviso rosso sulle copie dell'app.
 - `RELEASE` in cima a `server.ts` è la versione che si legge ovunque.
+
+## 1.0 definitiva (25/12/2026)
+
+La numerazione riparte da qui perché l'app è finita: i telefoni si aggiornano guardando l'impronta dei file, non il numero.
+
+- **Dama Shield** (`scudo.mjs`): ferma chi manda troppe richieste o prova password a raffica; chi è già entrato ha un conto suo e continua. Da un telefono già usato con quel profilo i tentativi si contano a parte, così un estraneo non può chiudere fuori un socio. Troppe richieste ferme in un minuto: notifica allo staff.
+- **Dama Group** (`gruppo.mjs`, `gruppo.js`): pagine `/privacy`, `/condizioni`, `/assistenza` (anche da fuori) e finestra «App di proprietà di Dama Group» in fondo alle pagine, nel menu, nel Profilo e in `#/profilo`. Il vecchio `#/privacy` apre la finestra. I testi del club sono in `gruppo-testi.mjs`; titolare e contatto scritti in Plancia compaiono lì.
+- **Segnala e blocca**: auto del garage e voci di «Officina e club» degli altri si segnalano e la persona si può bloccare (sparisce solo per chi la blocca). I messaggi tra socio e club si copiano e si segnalano, senza blocco. Le parole offensive diventano asterischi, si può spegnere. La risposta di Dama Group arriva in «Le mie segnalazioni» (`#/profilo/segnalazioni`).
+- **Elimina l'iscrizione**: dal Profilo o dalla finestra, con la password. Spariscono tutte le righe della persona, foto, vocali e quello che resta sul telefono; resta solo l'importo delle quote. Il Presidente non si elimina da qui.
+- **Collegamento con l'app Dama Group**: `/api/gruppo` con la variabile Railway `GRUPPO_KEY` (senza chiave risponde 404). Solo numeri, mai nomi; da lì si possono chiedere copia, riavvio, scudo forte e avvisi a tutti.
+- La copia di sicurezza si scrive prima in un file provvisorio e poi prende il suo nome: se si interrompe, quella di prima resta buona.
