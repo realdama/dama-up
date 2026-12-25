@@ -1,3 +1,35 @@
+diff --git a/app-dama-group/STATO.md b/app-dama-group/STATO.md
+index 6d8f991..2dbd277 100644
+--- a/app-dama-group/STATO.md
++++ b/app-dama-group/STATO.md
+@@ -35,10 +35,19 @@ Il deposito è pubblico: mai codici, chiavi, PIN, nomi di persone o variabili in
+   scambiano le modifiche ogni minuto e subito dopo ogni salvataggio; vince l'ultima modifica.
+ - Per aggiungere un'app: una riga in `APP` di `centro.ts`, l'icona in `public/img/app/`, le sue voci in `store.ts`, `GRUPPO_KEY` nel suo servizio.
+ 
++## Uffici: gli agenti
++- Quattro agenti con un volto e un ufficio, più quelli che il responsabile assume: Vittoria (direzione), Leo (social), Rita (segreteria), Ivan (sicurezza).
++- Ognuno ha dei compiti. Per ogni compito il responsabile sceglie: lo fa da solo, lo prepara e chiede, oppure spento; e l'ora. Cambia anche nome, volto, ufficio, carattere e orario di lavoro.
++- Quello che preparano aspetta in «Per te». I messaggi WhatsApp li manda sempre la persona, con un tocco.
++- Senza chiave fanno i compiti e rispondono alle domande pronte. Con una chiave Gemini, scritta dal responsabile in fondo a «Uffici», capiscono anche le frasi libere: a Google arrivano sigle al posto di nomi, telefoni ed email.
++- `agenti.mjs` (motore), `agenti-squadra.mjs` (chi sono e che cosa fanno qui), `public/js/agenti.js` (pagina), `public/agenti/` (volti e uffici). Motore, pagina e immagini sono uguali in tutte le app: si cambiano in `agenti-ai/` sul ramo `claude/fervent-meitner-wyuynl` e si copiano con `node agenti-ai/porta.mjs`.
++- Da qui si aprono anche gli uffici di Dama Zampa, Dama Sea Trade e DamaLog (elenco `UFFICI` in `server.ts`): si leggono e si comandano al momento con la chiave comune, su `/api/agenti/gruppo`, e qui non si salva niente. Dell’altra app basta l’impronta sha256 della chiave (`GRUPPO_HASH`): si legge nel registro di avvio di questo servizio.
++- La chiave Gemini scritta qui vale per tutti gli uffici collegati.
++
+ ## Variabili su Railway (solo i nomi)
+ `GRUPPO_KEY` (uguale in tutte le app, almeno 24 lettere), `STATUS_KEY` (per il resoconto ogni 3 ore, `/api/stato?k=`), `ATTIVA` (codice per il
+ primo responsabile, vale una volta; cambiandolo si rimette il PIN a un responsabile), `DATA_DIR` = `/data`, facoltativa `RESET_EMAIL`.
+-`APP_PROVA` e `GIRO_PROVA` servono solo alle prove in locale.
++`APP_PROVA`, `UFFICI_PROVA` e `GIRO_PROVA` servono solo alle prove in locale.
+ 
+ ## Sicurezza
+ - Scudo contro le raffiche: limiti per indirizzo, per rete IPv6 e per tutti insieme; chi è già entrato ha un conto suo e continua a usare l'app.
+@@ -46,5 +55,5 @@ primo responsabile, vale una volta; cambiandolo si rimette il PIN a un responsab
+ - Pagine senza codice esterno (CSP stretta), HSTS, niente incorniciature. Copia del database ogni giorno, si tengono le ultime 14.
+ 
+ ## Prove
+-- `bun prove/server.mjs`: 101 controlli in circa 20 secondi, accende da sé cinque app finte (`prove/finte.mjs`). `bun prove/social.mjs`: 46, senza rete.
++- `bun prove/agenti.mjs` e `bun prove/agenti-squadra.mjs`: gli uffici. `bun prove/server.mjs`: 119 controlli in circa 20 secondi, accende da sé cinque app finte (`prove/finte.mjs`). `bun prove/social.mjs`: 46, senza rete.
+ - A occhio: telefono 390, 375 e 320, tablet 820, computer 1280, chiaro e scuro, senza rete, con un'app ferma.
 diff --git a/app-dama-group/prove/finte.mjs b/app-dama-group/prove/finte.mjs
 index 01c01b4..d9225d7 100644
 --- a/app-dama-group/prove/finte.mjs
@@ -173,7 +205,7 @@ index cacaa77..f3cb70d 100644
  export function notifiche() {
    const d = D.dati, a = { social: !(d.io.ruolo === "capo" && d.social.collegata), ...d.io.pref.avvisi }, l = (k, t, s) => `<label class="leva"><span>${t}<small>${s}</small></span><input type="checkbox" role="switch" data-avviso="${k}"${a[k] === false ? "" : " checked"}></label>`;
 diff --git a/app-dama-group/server.ts b/app-dama-group/server.ts
-index 09254d1..a4f89c3 100644
+index 09254d1..ab6765e 100644
 --- a/app-dama-group/server.ts
 +++ b/app-dama-group/server.ts
 @@ -8,11 +8,13 @@ import { centro, giorno, APP, type App } from "./centro.ts";
@@ -252,3 +284,10 @@ index 09254d1..a4f89c3 100644
    return [n, { dato, gz: testuale ? Bun.gzipSync(dato, { level: 9 }) : null, tipo: TIPI[est] || "application/octet-stream", et: `"${sha(dato.toString("latin1")).slice(0, 16)}"` }];
  }));
  function servi(req: Request, via: string) {
+@@ -290,5 +309,5 @@ function mattina() {
+ }
+ setInterval(mattina, MIN);
+ CENTRO.avvia(); SOCIAL.avvia();
+-console.info(`Dama Group ${RELEASE} (${VERSIONE}) su :${server.port} · dati in ${DATA} · ${quante()} persone · chiave del gruppo: ${env.GRUPPO_KEY ? "sì" : "no"}`);
++console.info(`Dama Group ${RELEASE} (${VERSIONE}) su :${server.port} · dati in ${DATA} · ${quante()} persone · chiave del gruppo: ${env.GRUPPO_KEY ? "sì, impronta " + sha(env.GRUPPO_KEY) : "no"}`); // l'impronta serve a collegare un'app nuova (GRUPPO_HASH) senza copiare la chiave
+ for (const s of ["SIGTERM", "SIGINT"] as const) process.on(s, () => { try { db.exec("PRAGMA wal_checkpoint(TRUNCATE)"); db.close(); } catch {} process.exit(0); });

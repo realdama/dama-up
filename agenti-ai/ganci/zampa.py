@@ -36,4 +36,17 @@ patch('gruppo-testi.mjs', [
 ('Dama Group vede solo numeri sul funzionamento e le segnalazioni che le mandi."', 'Dama Group vede numeri sul funzionamento e le segnalazioni che le mandi. Il suo responsabile può anche aprire gli uffici degli agenti e leggere le cose preparate, con nomi e importi: le vede al momento, Dama Group non le salva."'),
 ('il numero scelto e il testo che vedi prima di mandarlo"]],', '''il numero scelto e il testo che vedi prima di mandarlo"], ["Google Gemini", "solo se il responsabile accende l’intelligenza artificiale in «Uffici»: quello che scrive agli agenti e i dati che servono per rispondere. I nomi salvati nell’app, i telefoni e le email diventano sigle prima di partire"]],'''),
 ])
+p = os.path.join(A, 'STATO.md'); t = open(p).read()
+if '## Uffici: gli agenti' not in t: open(p, 'w').write(t.rstrip('\n') + '''
+
+## Uffici: gli agenti
+- Quattro agenti con un volto e un ufficio, più quelli che il responsabile assume: Giada (segreteria), Marco (clienti), Sara (conti e scorte), Nico (addestramento).
+- Ognuno ha dei compiti. Per ogni compito il responsabile sceglie: lo fa da solo, lo prepara e chiede, oppure spento; e l'ora. Cambia anche nome, volto, ufficio, carattere e orario di lavoro.
+- Quello che preparano aspetta in «Per te». I messaggi WhatsApp li manda sempre la persona, con un tocco.
+- Senza chiave fanno i compiti e rispondono alle domande pronte. Con una chiave Gemini, scritta dal responsabile in fondo a «Uffici», capiscono anche le frasi libere: a Google arrivano sigle al posto di nomi, telefoni ed email.
+- `agenti.mjs` (motore), `agenti-squadra.mjs` (chi sono e che cosa fanno qui), `public/agenti.js` e `public/uffici.js` (pagina), `public/agenti/` (volti e uffici). Motore, pagina e immagini sono uguali in tutte le app: si cambiano in `agenti-ai/` sul ramo `claude/fervent-meitner-wyuynl` e si copiano con `node agenti-ai/porta.mjs`.
+- Dama Group apre questi uffici con la chiave comune su `/api/agenti/gruppo`.
+- Si vedono solo con il ruolo amministratore. Il colore del palazzo in Dama Group è l'opzione `colore` di `AGENTI` in `server.ts`.
+''')
+p = os.path.join(A, 'server.ts'); t = open(p).read(); open(p, 'w').write(t.replace('const RELEASE = "10.6";', 'const RELEASE = "10.7";'))
 shutil.copy(os.path.join(qui, 'zampa-uffici.js'), os.path.join(A, 'public/uffici.js')); print('Dama Zampa: uffici collegati')
