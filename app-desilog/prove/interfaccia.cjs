@@ -20,7 +20,7 @@ const IPHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, is
     await premi(c, '#fab'); await c.fill('#f-cliente [name=nome]', n); await c.selectOption('#f-cliente [name=tipo]', tipo); await c.fill('#f-cliente [name=indirizzo]', ind); await c.fill('#f-cliente [name=citta]', cit); await c.fill('#f-cliente [name=telefono]', tel); await c.fill('#f-cliente [name=orari]', 'lun-sab 5:00-11:00'); await premi(c, '#f-cliente [type=submit]'); await c.waitForTimeout(200);
   }
   await foto(c, '04-clienti');
-  await c.goto(BASE + '/#squadra'); await c.waitForSelector('[data-invito="membro"]'); await c.click('[data-invito="membro"]'); await c.waitForSelector('#codice-inv .codice'); const codice = (await c.textContent('#codice-inv .codice')).trim(); await foto(c, '05-squadra'); console.log('invito:', codice);
+  await c.goto(BASE + '/#squadra'); await c.waitForSelector('#v-squadra details:has([data-invito]) summary'); await c.click('#v-squadra details:has([data-invito]) summary'); await c.click('[data-invito="membro"]'); await c.waitForSelector('#codice-inv .codice'); const codice = (await c.textContent('#codice-inv .codice')).trim(); await foto(c, '05-squadra'); console.log('invito:', codice);
   // ---------- l'autista entra con l'invito ----------
   const { ctx: ca, p: a } = await pagina('autista');
   await a.goto(BASE + '/', { waitUntil: 'networkidle' }); await a.waitForSelector('#f-entra'); await foto(a, '06-entra');

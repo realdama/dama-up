@@ -3,14 +3,14 @@
    sessioni sicure nel cookie, notifiche (in app e push), file dell'app, copie di sicurezza, cartellino per la Centrale.
    Proprietà di Dama Group. */
 import { Database } from "bun:sqlite";
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual, randomInt } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync } from "node:fs";
 import { extname, join, normalize, sep } from "node:path";
 import webpush from "web-push";
 import { insieme, pinDebole, apparecchio } from "./insieme.mjs";
 import { cartellino } from "./cartellino.ts";
 
-export type Utente = { id: string; nome: string; ruolo: "capo" | "membro"; colore: string; creato: number };
+export type Utente = { id: string; nome: string; ruolo: "capo" | "membro"; colore: string; creato: number; provvisorio?: number };
 export type Chi = Utente & { h: string };
 export type Config = {
   app: string; nome: string; versione: string; dataDir: string; pubblico: string; cookie: string; maxProfili: number;
@@ -82,8 +82,10 @@ export function base(cfg: Config) {
   const avvisaCapi = (titolo: string, corpo: string, link = "") => { for (const u of capi()) avvisa(u, titolo, corpo, link); };
 
   /* ---------------- profili e sessioni ---------------- */
-  const utente = (uid: string) => uno<Utente>("SELECT id, nome, ruolo, colore, creato FROM utenti WHERE id=?", uid);
+  const utente = (uid: string) => uno<Utente>("SELECT id, nome, ruolo, colore, creato, provvisorio FROM utenti WHERE id=?", uid);
   const nUtenti = () => uno<{ n: number }>("SELECT COUNT(*) AS n FROM utenti")!.n;
+  if (!tutti<{ name: string }>("PRAGMA table_info(utenti)").some((x) => x.name === "provvisorio")) db.exec("ALTER TABLE utenti ADD COLUMN provvisorio INTEGER NOT NULL DEFAULT 0");
+  const pinCaso = () => { let p = ""; do p = String(randomInt(0, 1_000_000)).padStart(6, "0"); while (pinDebole(p)); return p; };
   const pinOk = (s: string) => (!/^\d{6}$/.test(s) ? "Il PIN deve avere 6 cifre" : pinDebole(s) ? "Questo PIN è troppo facile da indovinare: scegline un altro" : "");
   const I = insieme({
     db, email: cfg.email,
@@ -112,7 +114,7 @@ export function base(cfg: Config) {
     return `${cfg.cookie}=${t}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${180 * 86400}`;
   }
   const esci = `${cfg.cookie}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`;
-  const vista = (u: Utente) => ({ id: u.id, nome: u.nome, ruolo: u.ruolo, colore: u.colore, foto: I.fotoDi(u.id), creato: u.creato });
+  const vista = (u: Utente) => ({ id: u.id, nome: u.nome, ruolo: u.ruolo, colore: u.colore, foto: I.fotoDi(u.id), creato: u.creato, provvisorio: !!u.provvisorio });
 
   /* ---------------- risposte e sicurezza ---------------- */
   const SICURE: Record<string, string> = {
@@ -234,12 +236,21 @@ export function base(cfg: Config) {
     /* da qui serve essere entrati */
     const c = chi(req); if (!c) return json({ errore: "Entra per continuare" }, 401);
     if (via === "/api/io" && m === "POST") { const b = await corpo(req); if (typeof b.colore === "string" && /^(#[0-9a-f]{6})?$/i.test(b.colore)) fai("UPDATE utenti SET colore=? WHERE id=?", b.colore, c.id); return json({ ok: true, io: vista(utente(c.id)!) }); }
-    if (via === "/api/profili" && m === "GET") return json({ profili: tutti<Utente>("SELECT id, nome, ruolo, colore, creato FROM utenti ORDER BY creato").map(vista) });
+    if (via === "/api/profili" && m === "GET") return json({ profili: tutti<Utente>("SELECT id, nome, ruolo, colore, creato, provvisorio FROM utenti ORDER BY creato").map(vista) });
+    if (via === "/api/profili" && m === "POST") { // chi gestisce crea il profilo di un'altra persona: il PIN è provvisorio e al primo accesso lei sceglie il suo
+      serveCapo(req); const b = await corpo(req), nome = riga(b.nome, 40); if (nome.length < 2) return json({ errore: "Scrivi il nome della persona" }, 400);
+      if (nUtenti() >= cfg.maxProfili) return json({ errore: `Ci sono già ${cfg.maxProfili} profili` }, 409);
+      if (uno("SELECT 1 FROM utenti WHERE chiave=?", chiaveNome(nome))) return json({ errore: "Questo nome c’è già: aggiungi l’iniziale del cognome" }, 409);
+      const pin = String(b.pin || "") || pinCaso(), male = pinOk(pin); if (male) return json({ errore: male }, 400);
+      const uid = id(8), ruolo = b.ruolo === "capo" ? "capo" : "membro"; fai("INSERT INTO utenti(id,nome,chiave,ruolo,pin,colore,creato,provvisorio) VALUES(?,?,?,?,?,?,?,1)", uid, nome, chiaveNome(nome), ruolo, await Bun.password.hash(pin, { algorithm: "argon2id" }), "", Date.now());
+      registra(c.id, "profilo-creato", nome); return json({ ok: true, profilo: vista(utente(uid)!), pin });
+    }
     if (via === "/api/pin" && m === "POST") {
-      const b = await corpo(req), r = uno<{ pin: string }>("SELECT pin FROM utenti WHERE id=?", c.id)!;
-      if (!(await Bun.password.verify(String(b.vecchio || ""), r.pin))) { if (fAccesso.conta(ip)) anomalia("pin-sbagliati", "Cambio PIN con tanti tentativi sbagliati"); return json({ errore: "Il PIN attuale è sbagliato" }, 401); }
+      const b = await corpo(req), r = uno<{ pin: string; provvisorio: number }>("SELECT pin, provvisorio FROM utenti WHERE id=?", c.id)!;
+      if (!r.provvisorio && !(await Bun.password.verify(String(b.vecchio || ""), r.pin))) { if (fAccesso.conta(ip)) anomalia("pin-sbagliati", "Cambio PIN con tanti tentativi sbagliati"); return json({ errore: "Il PIN attuale è sbagliato" }, 401); }
       const male = pinOk(String(b.nuovo || "")); if (male) return json({ errore: male }, 400);
-      fai("UPDATE utenti SET pin=? WHERE id=?", await Bun.password.hash(String(b.nuovo), { algorithm: "argon2id" }), c.id); fai("DELETE FROM sessioni WHERE uid=? AND h<>?", c.id, c.h); registra(c.id, "pin-cambiato");
+      if (r.provvisorio && (await Bun.password.verify(String(b.nuovo), r.pin))) return json({ errore: "Scegli un PIN diverso da quello provvisorio" }, 400);
+      fai("UPDATE utenti SET pin=?, provvisorio=0 WHERE id=?", await Bun.password.hash(String(b.nuovo), { algorithm: "argon2id" }), c.id); fai("DELETE FROM sessioni WHERE uid=? AND h<>?", c.id, c.h); registra(c.id, "pin-cambiato");
       return json({ ok: true });
     }
     if (via === "/api/avvisi" && m === "GET") return json({ avvisi: tutti("SELECT id, titolo, testo, link, quando, letto FROM avvisi WHERE uid=? ORDER BY quando DESC LIMIT 60", c.id) });
@@ -260,7 +271,12 @@ export function base(cfg: Config) {
     const mp = via.match(/^\/api\/profili\/([a-f0-9]{16})$/);
     if (mp && (m === "DELETE" || m === "POST")) {
       serveCapo(req); const u = utente(mp[1]); if (!u) return json({ errore: "Profilo non trovato" }, 404);
-      if (m === "POST") { const b = await corpo(req); const ruolo = b.ruolo === "capo" ? "capo" : "membro"; if (u.ruolo === "capo" && ruolo === "membro" && capi().length <= 1) return json({ errore: "Serve almeno un profilo che gestisce l’app" }, 409); fai("UPDATE utenti SET ruolo=? WHERE id=?", ruolo, u.id); return json({ ok: true }); }
+      if (m === "POST") { const b = await corpo(req);
+        if (b.pinNuovo) { // PIN dimenticato: chi gestisce ne dà uno provvisorio (solo ai profili che non gestiscono) e i telefoni collegati escono
+          if (u.ruolo === "capo") return json({ errore: "Il PIN di chi gestisce lo cambia solo lui, dal suo profilo" }, 403);
+          const pin = pinCaso(); fai("UPDATE utenti SET pin=?, provvisorio=1, sbagli=0, blocco=0 WHERE id=?", await Bun.password.hash(pin, { algorithm: "argon2id" }), u.id); fai("DELETE FROM sessioni WHERE uid=?", u.id); registra(c.id, "pin-provvisorio", u.nome); return json({ ok: true, pin });
+        }
+        const ruolo = b.ruolo === "capo" ? "capo" : "membro"; if (u.ruolo === "capo" && ruolo === "membro" && capi().length <= 1) return json({ errore: "Serve almeno un profilo che gestisce l’app" }, 409); fai("UPDATE utenti SET ruolo=? WHERE id=?", ruolo, u.id); return json({ ok: true }); }
       if (u.ruolo === "capo" && capi().length <= 1) return json({ errore: "Non puoi eliminare l’unico profilo che gestisce l’app" }, 409);
       fai("DELETE FROM sessioni WHERE uid=?", u.id); fai("DELETE FROM push WHERE uid=?", u.id); fai("DELETE FROM avvisi WHERE uid=?", u.id); fai("DELETE FROM utenti WHERE id=?", u.id); I.dimentica(u.id); registra(c.id, "profilo-eliminato", u.nome);
       return json({ ok: true });

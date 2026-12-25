@@ -67,7 +67,10 @@ h3 { font: 400 18px/1.2 var(--titolo); letter-spacing: .04em; margin: 0 0 8px; t
 .riga { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .riga.fra { justify-content: space-between; }
 .griglia { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-.due-c { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.due-c { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
+@media (max-width: 345px) { .due-c { grid-template-columns: minmax(0, 1fr); } }
+.due-c > * { min-width: 0; }
+.due-c input[type="date"], .due-c input[type="datetime-local"], .due-c input[type="time"] { padding-inline: 10px; }
 .tre-c { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 8px; }
 .etichetta { display: inline-flex; align-items: center; gap: 5px; font: 800 11.5px/1 var(--font); letter-spacing: .1em; text-transform: uppercase; padding: 5px 8px; border-radius: 7px; background: var(--piano3); color: var(--testo); white-space: nowrap; }
 .etichetta.lime { background: var(--main); color: var(--su-main); }
@@ -395,7 +398,7 @@ table.conti tr.tot td { border-top: 2px solid var(--linea2); font-weight: 900; }
 .foglio-stampa .num b { display: block; font: 400 18px/1.1 var(--titolo); }
 .foglio-stampa .cliente { margin: 18px 0 8px; padding: 10px 12px; border-left: 4px solid #8fbf00; background: #f6f8f2; }
 .foglio-stampa .cliente small { display: block; color: #666; text-transform: uppercase; letter-spacing: .1em; font-size: 10.5px; font-weight: 800; }
-.foglio-stampa h2 { font-size: 15px; margin: 18px 0 6px; text-transform: uppercase; letter-spacing: .08em; }
+.foglio-stampa h2 { color: #111; font-size: 15px; margin: 18px 0 6px; text-transform: uppercase; letter-spacing: .08em; }
 .foglio-stampa table { width: 100%; border-collapse: collapse; }
 .foglio-stampa th, .foglio-stampa td { text-align: left; vertical-align: top; padding: 6px 4px; border-bottom: 1px solid #ddd; }
 .foglio-stampa th { width: 28%; color: #555; font-weight: 700; }
@@ -407,7 +410,8 @@ table.conti tr.tot td { border-top: 2px solid var(--linea2); font-weight: 900; }
 
 /* ---------- stampa: foglio di viaggio ---------- */
 @media print {
-  body { background: #fff !important; color: #000; padding: 0; font-size: 12pt; }
+  html, body { background: #fff !important; color: #000; }
+  body { padding: 0; font-size: 12pt; }
   .cima, nav.sotto-barra, .fab, .no-stampa, .non-stampa, dialog { display: none !important; }
   .foglio-stampa { box-shadow: none !important; padding: 0 !important; border-radius: 0; font-size: 11pt; }
   @page { size: A4; margin: 16mm 14mm; }
@@ -424,3 +428,90 @@ table.conti tr.tot td { border-top: 2px solid var(--linea2); font-weight: 900; }
 .interruttore:has(> small) > small { grid-column: 1; grid-row: 2; }
 .interruttore:has(> small) > input { grid-column: 2; grid-row: 1 / span 2; }
 @media (max-width: 420px) { .cima .marchio small { letter-spacing: .07em; font-size: 10px; gap: 5px; } }
+
+/* telefoni molto stretti: la scritta DamaLog resta intera */
+@media (max-width: 350px) { .cima { gap: 6px; padding-inline: 10px; } .cima .marchio { gap: 8px; } .cima .marchio img { width: 36px; height: 36px; } .cima .marchio b { font-size: 19px; letter-spacing: .03em; } .cima .tondo { width: 40px; height: 40px; } }
+/* tema chiaro: icone e scritte colorate abbastanza scure */
+[data-aspetto="chiaro"] .voce .ic { color: color-mix(in srgb, var(--c, var(--main)) 48%, #000000); }
+[data-aspetto="chiaro"] .turno-stato { color: color-mix(in srgb, var(--colore, var(--main)) 48%, #000000); }
+[data-aspetto="chiaro"] .tab.in-turno svg { color: var(--main-t); filter: none; }
+
+/* il foglio «Installa l’app» (installa.js, uguale in tutte le app Dama) */
+dama-installa { --i-titolo: Titolo; --i-colore: var(--main); --i-su: var(--su-main); --i-sfondo: var(--piano); --i-testo: var(--testo); --i-bordo: var(--linea2); --i-filo: 1px; }
+
+/* ---------- 1.3: controlli dei mezzi, danni, problemi, incidenti ---------- */
+.veloci { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.veloci .b { flex: 1 1 30%; flex-direction: column; gap: 4px; min-height: 74px; padding: 8px 4px; font-size: 13.5px; }
+.due-tasti { display: grid; gap: 10px; margin-bottom: 14px; }
+@media (min-width: 620px) { .due-tasti { grid-template-columns: 1fr 1fr; } }
+.kpi .male b { color: var(--rosso); }
+.gruppo-v { margin: 0 0 16px; }
+.gruppo-v > .riga { flex-wrap: nowrap; margin-bottom: 8px; }
+.gruppo-v > .riga .b { flex: none; }
+.gruppo-v > .riga small { white-space: nowrap; }
+.voce-c > span:first-child { min-width: 0; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+@media (max-width: 350px) { .voce-c { padding: 9px 9px 9px 11px; gap: 8px; font-size: 15px; } .voce-c .tre { gap: 4px; } .voce-c .tre button { width: 40px; } }
+.voce-c .tre button { display: grid; place-items: center; padding: 0; }
+.voce-c.male { background: color-mix(in srgb, var(--male) 13%, var(--piano2)); }
+.voce-c .in { grid-column: 1 / -1; margin-top: 0; min-height: 46px; background: var(--piano); }
+.rotta { display: flex; align-items: center; gap: 12px; padding: 10px 0 0; margin-top: 10px; border-top: 1px solid var(--linea); }
+.rotta .tx { flex: 1; min-width: 0; }
+.rotta .tx b { display: block; line-height: 1.25; }
+.rotta .tx small { color: var(--testo2); font-size: 14px; }
+.rotta .b, .rotta .etichetta { flex: none; }
+details.carta summary small { margin-left: auto; font-weight: 700; font-size: 14px; color: var(--testo2); text-align: right; }
+.passi { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: passo; display: grid; gap: 10px; }
+.passi li { counter-increment: passo; position: relative; padding-left: 40px; min-height: 28px; line-height: 1.4; }
+.passi li::before { content: counter(passo); position: absolute; left: 0; top: -1px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--main); color: var(--su-main); font-weight: 900; font-size: 15px; }
+.prima-persone { border-color: color-mix(in srgb, var(--male) 60%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--male) 16%, var(--piano)), var(--piano)); }
+.prima-persone .passi { margin-bottom: 14px; }
+.passo summary { min-height: 30px; }
+.passo summary small { color: var(--giallo); max-width: 56%; }
+.passo summary small.si { color: var(--verde); }
+.corpo-passo { margin-top: 14px; }
+#inc-foto { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px 12px; }
+.foto-tipo { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+.foto-tipo > b { font-size: 15px; line-height: 1.25; }
+.mini-foto a { display: block; width: 100%; height: 100%; }
+.altro-v + .altro-v { border-top: 1px solid var(--linea2); padding-top: 14px; margin-top: 4px; }
+.allegato.firma-vista { display: block; width: 180px; max-height: 80px; object-fit: contain; background: #f7f8f2; border-radius: 10px; margin-bottom: 8px; }
+.pin-nuovo { margin: 14px 0 0; }
+.pin-nuovo .codice { display: block; font-size: 30px; letter-spacing: .16em; margin: 4px 0 8px; }
+
+/* il disegno del mezzo */
+.sagoma { display: block; width: 100%; height: auto; }
+.sagoma-box { border: 1px solid var(--linea2); border-radius: 14px; background: var(--piano2); padding: 12px 8px; margin: 0 0 8px; cursor: crosshair; }
+.sagoma-box .sagoma { max-height: 300px; touch-action: manipulation; }
+.sag-c { fill: var(--piano3); stroke: var(--testo2); stroke-width: 2.6; }
+.sag-v { fill: color-mix(in srgb, var(--cielo) 20%, var(--piano)); stroke: var(--cielo-t); stroke-width: 2.4; }
+.sag-l { fill: none; stroke: color-mix(in srgb, var(--testo2) 70%, transparent); stroke-width: 2; }
+.sag-r { fill: var(--fondo); stroke: var(--testo2); stroke-width: 2.6; }
+.sag-m { fill: color-mix(in srgb, var(--testo2) 30%, var(--piano)); stroke: var(--testo2); stroke-width: 1.6; }
+.sag-f { fill: color-mix(in srgb, var(--forse) 30%, transparent); stroke: var(--forse); stroke-width: 2; }
+.sag-p circle { fill: #ffffff; stroke: #0a0c0a; stroke-width: 3; }
+.sag-p text { font: 800 20px/1 var(--font); text-anchor: middle; fill: #0a0c0a; }
+.sag-p.nuovo circle { fill: var(--male); stroke: #ffffff; }
+.sag-p.nuovo text { fill: #ffffff; }
+.danni-visti { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0; }
+.danni-visti figure { margin: 0; padding: 10px 8px 6px; border-radius: 12px; background: var(--piano2); display: flex; flex-direction: column; justify-content: space-between; min-width: 0; max-width: 330px; }
+.danni-visti figcaption { text-align: center; font-size: 13px; font-weight: 700; color: var(--testo2); margin-top: 6px; }
+.danni-visti .sagoma { max-height: 150px; }
+.danni-l { margin: 10px 0 0; padding-left: 24px; display: grid; gap: 6px; }
+.danni-l li::marker { font-weight: 800; }
+.danni-l.scrivi { padding: 0; list-style: none; counter-reset: danno; gap: 10px; }
+.danni-l.scrivi li { counter-increment: danno; display: grid; grid-template-columns: 1fr auto; gap: 0 6px; align-items: center; }
+.danni-l.scrivi li > span::before { content: counter(danno) ". "; font-weight: 800; }
+.danni-l.scrivi li > span { grid-column: 1 / -1; }
+.danni-l.scrivi .in { margin-top: 4px; min-height: 46px; }
+
+/* il rapporto: foglio bianco */
+.rapporto .firma-foglio { display: block; height: 60px; max-width: 200px; object-fit: contain; object-position: left bottom; border-bottom: 1px solid #111; width: 100%; }
+.rapporto ol { margin: 8px 0 0; padding-left: 22px; }
+.sagoma-foglio { max-width: 620px; margin: 6px auto 0; }
+.sagoma-foglio .sag-c { fill: #ffffff; stroke: #222; } .sagoma-foglio .sag-v { fill: #eef3f6; stroke: #555; } .sagoma-foglio .sag-l { stroke: #999; } .sagoma-foglio .sag-r { fill: #ddd; stroke: #222; } .sagoma-foglio .sag-m { fill: #fff; stroke: #777; } .sagoma-foglio .sag-f { fill: #eee; stroke: #777; }
+.sagoma-foglio .sag-p circle { fill: #c3102c; stroke: #fff; } .sagoma-foglio .sag-p text { fill: #fff; }
+.foto-foglio { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.foto-foglio figure { margin: 0; break-inside: avoid; }
+.foto-foglio img { display: block; width: 100%; height: 150px; object-fit: contain; background: #f3f4f2; }
+.foto-foglio figcaption { font-size: 12px; color: #444; margin-top: 4px; }
+@media print { .foto-foglio { grid-template-columns: 1fr 1fr; } .foto-foglio img { height: 62mm; } .rapporto h2, .rapporto tr, .sagoma-foglio, .rapporto footer { break-inside: avoid; } .rapporto h2 { break-after: avoid; } }

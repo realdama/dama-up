@@ -1,7 +1,7 @@
-/* DamaLog · i registri: rifornimenti, spese, temperature (catena del freddo), controlli dei mezzi, problemi, bacheca,
+/* DamaLog · i registri: rifornimenti, spese, temperature (catena del freddo), bacheca (controlli, problemi e incidenti: v-controlli.js),
    piano dei turni, richieste di ferie e permessi, riepilogo con i numeri ed esportazione in Excel. */
 import { $, e, st, capo, ic, lista, doc, metti, togli, oggiG, spostaG, gData, dataBella, dataCorta, oraHM, euro, leggiEuro, centIn, kmF, apriFoglio, chiudiFoglio, campo, sel, inp, area, opz, mezziOpz, mezzoNome, datiDi, brindisi, vai, nomeDi, persone, kmAttuali, imgA, campoFoto, fotoDa, dovesono, mappaPos, leggiNum, numIn, quando, dtLocale, daDtLocale } from "./base.js";
-import { SPESE, CARBURANTI, PAGAMENTI, VOCI, PROBLEMI, RICHIESTE, PIANO, FREDDO } from "./voci.js";
+import { SPESE, CARBURANTI, PAGAMENTI, VOCI, TIPI_CONTROLLO, PARTIRE, SERBATOIO, PROBLEMI, STATI_PROBLEMA, INCIDENTI, FERITI, STATI_INCIDENTE, RICHIESTE, PIANO, FREDDO } from "./voci.js";
 import { aperto, turniDi, etichettaPiano, esitiDi } from "./v-turno.js";
 import { conta, pezzi, durata, inizioSettimana, ORA, orario, lavoroTra, notturneTra, settimaneLavoro, ORARIO } from "./tempi.js";
 import { tariffe, numeriPrev, prevs } from "./v-prev.js";
@@ -89,66 +89,6 @@ function foglioTemp(id, mezzo) {
   f.mezzo.onchange = lim; lim();
   f.querySelector("[data-elimina]")?.addEventListener("click", () => { if (confirm("Eliminare la misura?")) { togli(id); chiudiFoglio(); } });
   f.onsubmit = (x) => { x.preventDefault(); const g = leggiNum(f.gradi.value); if (g === null || g < -40 || g > 40) { brindisi("Scrivi i gradi", "male"); return; } const m = datiDi(f.mezzo.value); metti("temperatura", { ora: daDtLocale(f.ora.value) || Date.now(), mezzo: f.mezzo.value, giro: d.giro || "", gradi: g, nota: f.nota.value.trim() }, id || undefined); chiudiFoglio(); brindisi(m?.frigo && (g > m.tmax || g < m.tmin) ? "Fuori dai limiti: avvisato chi gestisce" : "Temperatura salvata", m?.frigo && (g > m.tmax || g < m.tmin) ? "male" : ""); };
-}
-
-/* ================= CONTROLLI DEL MEZZO ================= */
-export function vistaControlli(q) {
-  const v = $("#v-controlli"), l = lista("controllo").sort((a, b) => b.dati.ora - a.dati.ora);
-  v.innerHTML = `<h1 id="t-controlli">Controlli <em>del mezzo</em></h1><p class="sotto">Prima di partire: luci, gomme, freni, liquidi, frigo, documenti. Se qualcosa non va, chi gestisce lo sa subito.</p>
-  <button class="b primo largo grande" type="button" data-nuovo-contr style="margin-bottom:14px">${ic("spunta", 24)} Nuovo controllo</button>
-  ${l.length ? `<div class="elenco">${l.slice(0, 150).map((c) => { const no = Object.entries(c.dati.voci).filter(([, x]) => x === "no").map(([k]) => VOCI[k]); return `<button class="voce" type="button" data-contr="${e(c.id)}" style="--c:${no.length ? "var(--male)" : "var(--ok)"}"><span class="ic">${ic(no.length ? "avviso" : "spunta")}</span><span class="tx"><b>${e(mezzoNome(c.dati.mezzo) || "Mezzo")}</b><small class="uno">${e(dataCorta(gData(c.dati.ora)))} ${oraHM(c.dati.ora)}${chiE(c)} · ${no.length ? e(no.join(", ")) : "tutto a posto"}</small></span></button>`; }).join("")}</div>` : ""}`;
-  if (q?.get("nuovo")) { togliQ("#controlli"); foglioContr(null, q.get("mezzo")); }
-}
-function foglioContr(id, mezzo) {
-  const r = id ? doc(id) : null; if (r && !puo(r)) return; const m0 = mezzo || mezzoOra(), d = r?.dati || { ora: Date.now(), mezzo: m0, voci: {}, km: m0 ? kmAttuali(m0) || 0 : 0, note: "", foto: [] }; const voci = { ...d.voci };
-  const elenco = () => Object.entries(VOCI).filter(([k]) => k !== "frigo" || datiDi($("#f-contr")?.mezzo.value || d.mezzo)?.frigo);
-  apriFoglio("Controllo del mezzo", `<form id="f-contr">
-    <div class="due-c">${campo("Mezzo", sel("mezzo", mezziOpz("Scegli"), d.mezzo, "required"))}${campo("Km", inp("km", d.km || "", 'inputmode="numeric" maxlength="8"'))}</div>
-    <div class="riga fra" style="margin-bottom:8px"><b>Voci</b><button class="b piccolo sole" type="button" data-tutto-ok>Tutto ok</button></div>
-    <div class="voci-controllo" id="voci-c"></div>
-    ${campo("Note", area("note", d.note, 'maxlength="300" placeholder="Che cosa non va?"'), "", "")}
-    ${campoFoto(d.foto, 4, "Foto")}
-    <div class="azioni riga"><button class="b primo grande" style="flex:1" type="submit">Salva il controllo</button>${id ? `<button class="b rosso" type="button" data-elimina aria-label="Elimina">${ic("cestino", 22)}</button>` : ""}</div></form>`);
-  const f = $("#f-contr"), disegna = () => { $("#voci-c").innerHTML = elenco().map(([k, n]) => `<div class="voce-c"><span><b>${e(n)}</b></span><span class="tre">${[["ok", "✓"], ["no", "✗"], ["na", "—"]].map(([val, s]) => `<button type="button" data-v="${val}" data-k="${k}" aria-pressed="${voci[k] === val}" aria-label="${e(n)}: ${val === "ok" ? "a posto" : val === "no" ? "da sistemare" : "non serve"}">${s}</button>`).join("")}</span></div>`).join(""); };
-  disegna(); f.mezzo.onchange = () => { if (!f.km.value) f.km.value = kmAttuali(f.mezzo.value) || ""; disegna(); };
-  f.addEventListener("click", (x) => { const b = x.target.closest("[data-k]"); if (b) { voci[b.dataset.k] = b.dataset.v; disegna(); } if (x.target.closest("[data-tutto-ok]")) { for (const [k] of elenco()) if (!voci[k]) voci[k] = "ok"; disegna(); } if (x.target.closest("[data-elimina]") && confirm("Eliminare il controllo?")) { togli(id); chiudiFoglio(); } });
-  f.onsubmit = (x) => {
-    x.preventDefault(); if (!f.mezzo.value) { brindisi("Scegli il mezzo", "male"); return; } const mancano = elenco().filter(([k]) => !voci[k]); if (mancano.length) { brindisi(`Manca: ${mancano[0][1]}`, "male"); return; }
-    const no = Object.values(voci).filter((y) => y === "no").length; if (no && !f.note.value.trim()) { brindisi("Scrivi nelle note che cosa non va", "male"); f.note.focus(); return; }
-    metti("controllo", { ora: d.ora, mezzo: f.mezzo.value, voci, km: +f.km.value || 0, note: f.note.value.trim(), foto: fotoDa(f) }, id || undefined); chiudiFoglio(); brindisi(no ? "Salvato: chi gestisce è avvisato" : "Controllo salvato: buon viaggio");
-  };
-}
-
-/* ================= PROBLEMI ================= */
-let probFiltro = "aperti";
-export function vistaProblemi(q) {
-  const v = $("#v-problemi"), tutti = lista("problema").sort((a, b) => b.dati.ora - a.dati.ora), l = tutti.filter((p) => (probFiltro === "aperti" ? p.dati.stato !== "risolto" : p.dati.stato === "risolto"));
-  v.innerHTML = `<h1 id="t-problemi"><em>Problemi</em></h1><p class="sotto">Guasti, incidenti, ritardi, merce: chi gestisce riceve subito la notifica.</p>
-  <button class="b primo largo grande" type="button" data-nuovo-prob style="margin-bottom:14px">${ic("avviso", 24)} Segnala un problema</button>
-  <div class="filtri"><button type="button" data-pf="aperti" aria-pressed="${probFiltro === "aperti"}">Aperti · ${tutti.filter((p) => p.dati.stato !== "risolto").length}</button><button type="button" data-pf="risolti" aria-pressed="${probFiltro === "risolti"}">Risolti</button></div>
-  ${l.length ? `<div class="elenco">${l.map((p) => `<button class="voce" type="button" data-prob="${e(p.id)}" style="--c:${p.dati.stato === "risolto" ? "var(--ok)" : p.dati.gravita === "alta" ? "var(--male)" : "var(--forse)"}"><span class="ic">${ic(p.dati.stato === "risolto" ? "spunta" : "avviso")}</span><span class="tx"><b>${e(PROBLEMI[p.dati.tipo])}${p.dati.gravita === "alta" && p.dati.stato !== "risolto" ? ` <span class="etichetta no">Urgente</span>` : ""}</b><small>${e(p.dati.testo)}</small><small>${e(quando(p.dati.ora))} · ${e(nomeDi(p.autore))}${p.dati.mezzo ? " · " + e(mezzoNome(p.dati.mezzo)) : ""}</small></span></button>`).join("")}</div>` : `<div class="vuoto">${ic("spunta", 34)}${probFiltro === "aperti" ? "Nessun problema aperto." : "Nessun problema risolto."}</div>`}`;
-  v.onclick = (x) => { const b = x.target.closest("[data-pf]"); if (b) { probFiltro = b.dataset.pf; vistaProblemi(); } };
-  if (q?.get("nuovo")) { togliQ("#problemi"); foglioProb(null, q.get("mezzo")); }
-}
-function foglioProb(id, mezzo) {
-  const r = id ? doc(id) : null, d = r?.dati || { ora: Date.now(), tipo: "guasto", gravita: "media", mezzo: mezzo || mezzoOra(), giro: giroOra(), testo: "", foto: [], pos: null, stato: "aperto", risposta: "" }, scrive = puo(r);
-  apriFoglio(id ? PROBLEMI[d.tipo] : "Segnala un problema", `<form id="f-prob">
-    ${scrive ? `<div class="scelte">${opz(PROBLEMI).map(([k, n]) => `<button type="button" data-tipo="${k}" aria-pressed="${d.tipo === k}">${n}</button>`).join("")}</div>
-    <div class="campo">Quanto è grave?<div class="scelte">${[["bassa", "Si può aspettare"], ["media", "Da sistemare presto"], ["alta", "Urgente: sono fermo"]].map(([k, n]) => `<button type="button" data-grav="${k}" aria-pressed="${d.gravita === k}">${n}</button>`).join("")}</div></div>
-    ${campo("Mezzo", sel("mezzo", mezziOpz(), d.mezzo))}
-    ${campo("Che cosa succede?", area("testo", d.testo, 'maxlength="500" required placeholder="Descrivi in breve: dove sei, che cosa è successo, che cosa serve"'))}
-    ${campoFoto(d.foto, 4, "Foto")}` : `<p><b>${e(nomeDi(r.autore))}</b> · ${e(quando(d.ora))}</p><p>${e(d.testo)}</p>${d.foto.length ? `<div class="galleria">${d.foto.map((f) => imgA(f)).join("")}</div>` : ""}`}
-    ${d.pos ? `<p><a class="b piccolo" href="${e(mappaPos(d.pos))}" target="_blank" rel="noopener">${ic("pin", 18)} Dov’era</a></p>` : ""}
-    ${id && capo() ? `${campo("Risposta o soluzione", area("risposta", d.risposta, 'maxlength="300"'))}<label class="interruttore">Risolto<input type="checkbox" name="risolto" ${d.stato === "risolto" ? "checked" : ""}></label>` : d.risposta ? `<p class="nota lime">${e(d.risposta)}</p>` : ""}
-    ${scrive || capo() ? `<div class="azioni riga"><button class="b primo grande" style="flex:1" type="submit">${id ? "Salva" : "Invia a chi gestisce"}</button>${id && capo() ? `<button class="b rosso" type="button" data-elimina aria-label="Elimina">${ic("cestino", 22)}</button>` : ""}</div>` : ""}</form>`);
-  const f = $("#f-prob"); let tipo = d.tipo, grav = d.gravita;
-  f.addEventListener("click", (x) => { const b = x.target.closest("[data-tipo]"), g = x.target.closest("[data-grav]"); if (b) { tipo = b.dataset.tipo; f.querySelectorAll("[data-tipo]").forEach((y) => y.setAttribute("aria-pressed", String(y === b))); } if (g) { grav = g.dataset.grav; f.querySelectorAll("[data-grav]").forEach((y) => y.setAttribute("aria-pressed", String(y === g))); } if (x.target.closest("[data-elimina]") && confirm("Eliminare la segnalazione?")) { togli(id); chiudiFoglio(); } });
-  f.onsubmit = async (x) => {
-    x.preventDefault(); const n = { ...d };
-    if (scrive) { if (!f.testo.value.trim()) { brindisi("Descrivi il problema", "male"); return; } Object.assign(n, { tipo, gravita: grav, mezzo: f.mezzo.value, testo: f.testo.value.trim(), foto: fotoDa(f) }); if (!id) n.pos = await dovesono(); }
-    if (id && capo()) { n.risposta = f.risposta.value.trim(); n.stato = f.risolto.checked ? "risolto" : "aperto"; }
-    metti("problema", n, id || undefined); chiudiFoglio(); brindisi(id ? "Salvato" : "Inviato: chi gestisce riceve la notifica");
-  };
 }
 
 /* ================= BACHECA ================= */
@@ -300,7 +240,7 @@ export function vistaRiepilogo() {
 /* ================= ESPORTA ================= */
 export function vistaEsporta() {
   $("#v-esporta").innerHTML = `<h1 id="t-esporta"><em>Esporta</em></h1><p class="sotto">File CSV che si aprono con Excel, Numbers o Google Fogli. ${capo() ? "Contengono i dati di tutta la squadra." : "Contengono i tuoi dati."}</p>
-  <div class="menu">${[[`presenze:${oggiG().slice(0, 7)}`, "calendario", "Foglio presenze di questo mese", "Giorno per giorno: ore di lavoro, notturne, assenze e straordinari per settimana"], [`presenze:${spostaG(oggiG().slice(0, 7) + "-01", -1).slice(0, 7)}`, "calendario", "Foglio presenze del mese scorso", "Per le buste paga"], ...(capo() ? [["preventivi", "documento", "Preventivi", "Numero, cliente, percorso, stato, importi e margine"]] : []), ["turni", "orologio", "Turni e ore", "Inizio, fine, guida, pause, km: anche per le buste paga e Dama Work"], ["giri", "rotta", "Giri e consegne", "Tappe con esito, ora, chi ha firmato, incassi"], ["rifornimenti", "pompa", "Rifornimenti", "Litri, importi, km, pieni"], ["spese", "scontrino", "Spese", "Pedaggi, parcheggi, lavaggi, traghetti"], ["temperature", "termometro", "Temperature", "Registro della catena del freddo"], ["clienti", "clienti", "Clienti e fornitori", "L’anagrafica completa"]].map(([k, i, t, s]) => `<button class="menu-voce" type="button" data-csv="${k}"><span class="ic">${ic(i)}</span><span>${t}<small>${s}</small></span><span class="freccia">${ic("scarica", 20)}</span></button>`).join("")}</div>
+  <div class="menu">${[[`presenze:${oggiG().slice(0, 7)}`, "calendario", "Foglio presenze di questo mese", "Giorno per giorno: ore di lavoro, notturne, assenze e straordinari per settimana"], [`presenze:${spostaG(oggiG().slice(0, 7) + "-01", -1).slice(0, 7)}`, "calendario", "Foglio presenze del mese scorso", "Per le buste paga"], ...(capo() ? [["preventivi", "documento", "Preventivi", "Numero, cliente, percorso, stato, importi e margine"]] : []), ["turni", "orologio", "Turni e ore", "Inizio, fine, guida, pause, km: anche per le buste paga e Dama Work"], ["giri", "rotta", "Giri e consegne", "Tappe con esito, ora, chi ha firmato, incassi"], ["rifornimenti", "pompa", "Rifornimenti", "Litri, importi, km, pieni"], ["spese", "scontrino", "Spese", "Pedaggi, parcheggi, lavaggi, traghetti"], ["temperature", "termometro", "Temperature", "Registro della catena del freddo"], ["controlli", "spunta", "Controlli dei mezzi", "Voci da sistemare, km, carburante, danni"], ["problemi", "avviso", "Problemi", "Che cosa, quando, chi, come è finito"], ["incidenti", "sirena", "Incidenti", "Dati, altri veicoli e stato della pratica"], ["clienti", "clienti", "Clienti e fornitori", "L’anagrafica completa"]].map(([k, i, t, s]) => `<button class="menu-voce" type="button" data-csv="${k}"><span class="ic">${ic(i)}</span><span>${t}<small>${s}</small></span><span class="freccia">${ic("scarica", 20)}</span></button>`).join("")}</div>
   <div class="carta" style="margin-top:14px"><h3>Copia di tutti i dati</h3><p class="piccolo">Un file con tutto quello che vedi in DamaLog. I dati sono già al sicuro nel cloud di Dama Group con una copia ogni giorno: questa è in più, per te.</p><button class="b" type="button" data-json>${ic("scarica", 20)} Scarica la copia</button></div>`;
 }
 function scarica(nome, testo, tipo) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([testo], { type: tipo })); a.download = nome; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
@@ -313,6 +253,9 @@ function csv(k) {
   if (k === "rifornimenti") { testa = ["Data", "Persona", "Mezzo", "Tipo", "Litri", "Importo", "Km", "Pieno", "Dove", "Pagamento"]; righe = lista("rifornimento").sort((a, b) => a.dati.data.localeCompare(b.dati.data)).map((x) => [x.dati.data, nomeDi(x.autore), mezzoNome(x.dati.mezzo), CARBURANTI[x.dati.tipo], num(x.dati.litri), num(x.dati.importo / 100), x.dati.km || "", x.dati.pieno ? "sì" : "", x.dati.luogo, PAGAMENTI[x.dati.pagamento]]); }
   if (k === "spese") { testa = ["Data", "Persona", "Tipo", "Importo", "Pagamento", "Mezzo", "Nota"]; righe = lista("spesa").sort((a, b) => a.dati.data.localeCompare(b.dati.data)).map((x) => [x.dati.data, nomeDi(x.autore), SPESE[x.dati.tipo], num(x.dati.importo / 100), PAGAMENTI[x.dati.pagamento], mezzoNome(x.dati.mezzo), x.dati.nota]); }
   if (k === "temperature") { testa = ["Data e ora", "Mezzo", "°C", "Minima", "Massima", "Fuori limite", "Persona", "Nota"]; righe = lista("temperatura").sort((a, b) => a.dati.ora - b.dati.ora).map((x) => { const m = datiDi(x.dati.mezzo); return [dt(x.dati.ora), mezzoNome(x.dati.mezzo), num(x.dati.gradi, 1), m ? num(m.tmin, 1) : "", m ? num(m.tmax, 1) : "", fuori(x) ? "SÌ" : "", nomeDi(x.autore), x.dati.nota]; }); }
+  if (k === "controlli") { testa = ["Data e ora", "Mezzo", "Persona", "Tipo", "Da sistemare", "Sistemate", "Può partire", "Km", "Carburante", "°C", "Danni segnati", "Note"]; righe = lista("controllo").sort((a, b) => a.dati.ora - b.dati.ora).map((x) => { const d = x.dati, no = Object.entries(d.voci || {}).filter(([, y]) => y === "no").map(([y]) => y); return [dt(d.ora), mezzoNome(d.mezzo), nomeDi(x.autore), TIPI_CONTROLLO[d.tipo || "partenza"], no.map((y) => VOCI[y] + (d.nv?.[y] ? ` (${d.nv[y]})` : "")).join(", "), no.filter((y) => d.sistemate?.[y]).map((y) => VOCI[y]).join(", "), PARTIRE[d.partire] || "", d.km || "", d.carburante === null || d.carburante === undefined ? "" : SERBATOIO[d.carburante], d.gradi === null || d.gradi === undefined ? "" : num(d.gradi, 1), d.danni?.length || "", d.note]; }); }
+  if (k === "problemi") { testa = ["Data e ora", "Tipo", "Gravità", "Persona", "Mezzo", "Descrizione", "Stato", "Se ne occupa", "Risposta"]; righe = lista("problema").sort((a, b) => a.dati.ora - b.dati.ora).map((x) => { const d = x.dati; return [dt(d.ora), PROBLEMI[d.tipo], { bassa: "Bassa", media: "Media", alta: "Urgente" }[d.gravita], nomeDi(x.autore), mezzoNome(d.mezzo), d.testo, STATI_PROBLEMA[d.stato], d.presoDa ? nomeDi(d.presoDa) : "", d.risposta]; }); }
+  if (k === "incidenti") { testa = ["Data e ora", "Tipo", "Luogo", "Mezzo", "Guidava", "Feriti", "Altri veicoli", "Testimoni", "Danni", "Stato della pratica", "Sinistro", "Importo", "Racconto"]; righe = lista("incidente").sort((a, b) => a.dati.ora - b.dati.ora).map((x) => { const d = x.dati; return [dt(d.ora), INCIDENTI[d.tipo], d.luogo, mezzoNome(d.mezzo), nomeDi(x.autore), FERITI[d.feriti], d.altri.map((y) => [y.targa, y.conducente, y.assicurazione].filter(Boolean).join(" ")).join(", "), d.testimoni.map((y) => [y.nome, y.telefono].filter(Boolean).join(" ")).join(", "), d.danniTesto, STATI_INCIDENTE[d.stato], d.numero, d.importo ? num(d.importo / 100) : "", d.testo]; }); }
   if (k.startsWith("presenze:")) {
     const mese = k.slice(9), nGiorni = new Date(+mese.slice(0, 4), +mese.slice(5, 7), 0).getDate(), contratto = (tariffe().orarioSettimanale || 39) * ORA;
     testa = ["Persona", "Data", "Giorno", "Inizio", "Fine", "Ore turno", "Ore lavoro", "Ore guida", "Ore altro lavoro", "Ore pausa", "Ore disponibilità", "Ore notturne", "Km", "Assenza o piano", "Lavoro della settimana", "Straordinari della settimana"];
@@ -339,10 +282,6 @@ document.addEventListener("click", (x) => {
   if ((b = t("[data-rif]"))) foglioRif(b.dataset.rif);
   else if ((b = t("[data-spesa]"))) foglioSpesa(b.dataset.spesa);
   else if ((b = t("[data-temp]"))) foglioTemp(b.dataset.temp);
-  else if ((b = t("[data-contr]"))) foglioContr(b.dataset.contr);
-  else if (t("[data-nuovo-contr]")) foglioContr(null);
-  else if ((b = t("[data-prob]"))) foglioProb(b.dataset.prob);
-  else if (t("[data-nuovo-prob]")) foglioProb(null);
   else if ((b = t("[data-bach]"))) foglioBach(b.dataset.bach);
   else if (t("[data-nuovo-bach]")) foglioBach(null);
   else if ((b = t("[data-piano]"))) foglioPiano(b.dataset.piano);
@@ -350,6 +289,6 @@ document.addEventListener("click", (x) => {
   else if ((b = t("[data-rich]"))) foglioRich(b.dataset.rich);
   else if (t("[data-nuova-rich]")) foglioRich(null);
   else if ((b = t("[data-csv]"))) csv(b.dataset.csv);
-  else if (t("[data-json]")) scarica(`damalog-copia-${oggiG()}.json`, JSON.stringify({ app: "DamaLog", proprietario: "Dama Group", creato: new Date().toISOString(), dati: ["cliente", "mezzo", "giro", "esito", "turno", "piano", "richiesta", "rifornimento", "spesa", "controllo", "problema", "temperatura", "bacheca", "preventivo", "tariffe"].flatMap((k) => lista(k)) }, null, 1), "application/json");
+  else if (t("[data-json]")) scarica(`damalog-copia-${oggiG()}.json`, JSON.stringify({ app: "DamaLog", proprietario: "Dama Group", creato: new Date().toISOString(), dati: ["cliente", "mezzo", "giro", "esito", "turno", "piano", "richiesta", "rifornimento", "spesa", "controllo", "problema", "incidente", "temperatura", "bacheca", "preventivo", "tariffe"].flatMap((k) => lista(k)) }, null, 1), "application/json");
 });
-export { foglioTemp, foglioContr, foglioProb, foglioBach, foglioPiano, foglioRich };
+export { foglioTemp, foglioBach, foglioPiano, foglioRich };

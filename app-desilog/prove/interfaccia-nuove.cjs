@@ -37,7 +37,7 @@ const finto = http.createServer((q, r) => {
     await c.goto(BASE + '/', { waitUntil: 'networkidle' }); await c.waitForSelector('#f-attiva');
     await c.fill('#f-attiva [name=codice]', 'PROVA-1234'); await c.fill('#f-attiva [name=nome]', 'Direzione'); await c.fill('#f-attiva [name=pin]', '482916'); await c.click('#f-attiva [type=submit]'); await c.waitForSelector('[data-inizia]');
     ok('intestazione DamaLog con la scritta Logistics sotto', (await testo(c, '.cima .marchio b')) === 'DamaLog' && (await testo(c, '#rete-t')).toLowerCase() === 'logistics', (await testo(c, '.cima .marchio')));
-    await c.goto(BASE + '/#squadra'); await premi(c, '[data-invito="membro"]'); await c.waitForSelector('#codice-inv .codice'); const codice = (await c.textContent('#codice-inv .codice')).trim();
+    await c.goto(BASE + '/#squadra'); await premi(c, '#v-squadra details:has([data-invito]) summary'); await premi(c, '[data-invito="membro"]'); await c.waitForSelector('#codice-inv .codice'); const codice = (await c.textContent('#codice-inv .codice')).trim();
     const { p: a } = await pagina('anna');
     await a.goto(BASE + '/', { waitUntil: 'networkidle' }); await a.waitForSelector('#f-entra'); await a.click('details.carta summary');
     await a.fill('#f-invito [name=codice]', codice); await a.fill('#f-invito [name=nome]', 'Anna Verdi'); await a.fill('#f-invito [name=pin]', '739154'); await a.click('#f-invito [type=submit]'); await a.waitForSelector('[data-inizia]');

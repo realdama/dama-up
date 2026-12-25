@@ -2,7 +2,7 @@
    tempi di guida e pause, rifornimenti, spese, controlli dei mezzi, temperature del vano frigo, piano dei turni, ferie, bacheca.
    Ogni cosa è un «documento» con un numero di sequenza: il telefono chiede solo quello che è cambiato e lavora anche senza rete.
    Chi gestisce vede e modifica tutto. Ogni autista ha il suo profilo, non amministratore: vede i dati comuni (clienti,
-   fornitori, mezzi, piano dei turni, controlli, problemi, bacheca) e i suoi (giri assegnati, turni, rifornimenti, spese).
+   fornitori, mezzi, piano dei turni, controlli, problemi, bacheca) e i suoi (giri assegnati, turni, rifornimenti, spese, incidenti).
    Preventivi e tariffe sono solo di chi gestisce: i dati da internet (indirizzi, km, gasolio, meteo, partite IVA) li chiede
    il server (dati.ts). Chi gestisce può dare a Dama Work una chiave di sola lettura per leggere turni e ore.
    Direzione: ognuno scrive alla direzione (messaggi per argomento) e riceve i suoi documenti (buste paga, CU, contratti):
@@ -12,12 +12,12 @@ import { existsSync } from "node:fs";
 import { randomBytes, createHash } from "node:crypto";
 import { base, riga, testo, sbaglio, no, type Chi } from "./base.ts";
 import { conta, durata, LIMITI, STATI, orario as orarioLavoro, ORARIO } from "./public/js/tempi.js";
-import { SCADENZE, VOCI, MOTIVI, PROBLEMI, RICHIESTE, PIANO, SPESE, CARBURANTI, PAGAMENTI, TIPI_MEZZO, TIPI_TAPPA, TIPI_CLIENTE, STATI_PREV, MODI_PREZZO, CLASSI, RITORNI, EXTRA, IVA, FREDDO, ARGOMENTI, CATEGORIE_DOC } from "./public/js/voci.js";
+import { SCADENZE, VOCI, TIPI_CONTROLLO, PARTIRE, DANNI, SERVE, CAMMINA, STATI_PROBLEMA, INCIDENTI, FERITI, AUTORITA, MODULO_BLU, MERCE, STATI_INCIDENTE, FOTO_INCIDENTE, MOTIVI, PROBLEMI, RICHIESTE, PIANO, SPESE, CARBURANTI, PAGAMENTI, TIPI_MEZZO, TIPI_TAPPA, TIPI_CLIENTE, STATI_PREV, MODI_PREZZO, CLASSI, RITORNI, EXTRA, IVA, FREDDO, ARGOMENTI, CATEGORIE_DOC } from "./public/js/voci.js";
 import { scadenzaPrev } from "./public/js/calcolo.js";
 import { dati } from "./dati.ts";
 
 process.env.TZ ||= "Europe/Rome";
-const VERSIONE = "1.2.0";
+const VERSIONE = "1.3.0";
 const DATI = process.env.DATA_DIR || "/data";
 if (!process.env.DATA_DIR && !existsSync("/data") && process.env.NODE_ENV === "production") { console.error("Manca il volume /data: senza, i dati sparirebbero. Il server non parte."); process.exit(1); }
 const SHIELD = process.env.SHIELD_URL || "https://dama-shield.up.railway.app";
@@ -47,7 +47,7 @@ let SEQ = uno<{ s: number }>("SELECT MAX(COALESCE((SELECT MAX(seq) FROM doc),0),
 
 /* ---------------- controlli sui dati ---------------- */
 type Riga = { autore: string; per: string; agg: number; tipo: string; via: number; dati: string };
-const TIPI = ["cliente", "mezzo", "giro", "esito", "turno", "piano", "richiesta", "rifornimento", "spesa", "controllo", "problema", "temperatura", "bacheca", "preventivo", "tariffe", "messaggio", "documento", "direzione"];
+const TIPI = ["cliente", "mezzo", "giro", "esito", "turno", "piano", "richiesta", "rifornimento", "spesa", "controllo", "problema", "temperatura", "bacheca", "preventivo", "tariffe", "messaggio", "documento", "direzione", "incidente"];
 const ID_DIREZIONE = "direzione-contatti", ID_TARIFFE = "tariffe-ditta";
 const COMUNI = ["cliente", "mezzo", "piano", "controllo", "problema", "bacheca", "direzione"]; // li vedono tutti i profili
 const TIPI_FILE = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
@@ -67,6 +67,8 @@ const posizione = (x: any) => (x && Number.isFinite(+x.lat) && Number.isFinite(+
 const cent = (x: any, max = 1e9) => intero(x, 0, max, 0);
 const targa = (x: any) => String(x ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
 const idTappa = (x: any) => (typeof x === "string" && /^[a-z0-9]{4,16}$/.test(x) ? x : "");
+/** i punti segnati sul disegno del mezzo: posizione da 0 a 1000, tipo di danno, nota e giorno in cui è stato visto la prima volta */
+const punti = (x: any, n = 30) => (Array.isArray(x) ? x : []).slice(0, n).filter((p: any) => Number.isFinite(+p?.x) && Number.isFinite(+p?.y)).map((p: any) => ({ x: intero(p.x, 0, 1000), y: intero(p.y, 0, 1000), t: scelta(p.t, chiavi(DANNI), "graffio"), n: riga(p.n, 60), g: giorno(p.g) || oggiRoma() }));
 const mese = (x: any) => (typeof x === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(x) ? x : "");
 
 function pulisci(tipo: string, d: any): any {
@@ -75,7 +77,7 @@ function pulisci(tipo: string, d: any): any {
     case "cliente": return { nome: riga(d.nome, 60) || no(400, "Scrivi il nome"), tipo: scelta(d.tipo, chiavi(TIPI_CLIENTE), "cliente"), indirizzo: riga(d.indirizzo, 120), citta: riga(d.citta, 60), cap: riga(d.cap, 10), provincia: riga(d.provincia, 4).toUpperCase(), telefono: riga(d.telefono, 30), email: riga(d.email, 80), referente: riga(d.referente, 60), orari: riga(d.orari, 80), piva: riga(d.piva, 20), note: testo(d.note, 400), pos: posizione(d.pos) };
     case "mezzo": {
       let tmin = numero(d.tmin, -30, 25, 1) ?? 0, tmax = numero(d.tmax, -30, 25, 1) ?? 4; if (tmin > tmax) [tmin, tmax] = [tmax, tmin];
-      return { nome: riga(d.nome, 40) || no(400, "Scrivi il nome del mezzo"), targa: targa(d.targa), tipo: scelta(d.tipo, chiavi(TIPI_MEZZO), "furgone"), frigo: !!d.frigo, tmin, tmax, km: intero(d.km, 0, 5e6), tagliandoKm: intero(d.tagliandoKm, 0, 5e6), portata: intero(d.portata, 0, 60000), scadenze: Object.fromEntries(chiavi(SCADENZE).map((k) => [k, giorno(d.scadenze?.[k])])), freddo: d.frigo ? scelta(d.freddo, chiavi(FREDDO), "" as any) : "", note: testo(d.note, 300), attivo: d.attivo !== false };
+      return { nome: riga(d.nome, 40) || no(400, "Scrivi il nome del mezzo"), targa: targa(d.targa), tipo: scelta(d.tipo, chiavi(TIPI_MEZZO), "furgone"), frigo: !!d.frigo, tmin, tmax, km: intero(d.km, 0, 5e6), tagliandoKm: intero(d.tagliandoKm, 0, 5e6), portata: intero(d.portata, 0, 60000), scadenze: Object.fromEntries(chiavi(SCADENZE).map((k) => [k, giorno(d.scadenze?.[k])])), freddo: d.frigo ? scelta(d.freddo, chiavi(FREDDO), "" as any) : "", assicurazione: riga(d.assicurazione, 60), polizza: riga(d.polizza, 40), soccorso: riga(d.soccorso, 30), note: testo(d.note, 300), attivo: d.attivo !== false };
     }
     case "giro": {
       const visti = new Set<string>();
@@ -105,8 +107,26 @@ function pulisci(tipo: string, d: any): any {
       return { data: giorno(d.data) || no(400, "Data non valida"), mezzo: rif(d.mezzo), tipo: scelta(d.tipo, chiavi(CARBURANTI), "gasolio"), litri, importo, km: intero(d.km, 0, 5e6), pieno: !!d.pieno, luogo: riga(d.luogo, 60), pagamento: scelta(d.pagamento, chiavi(PAGAMENTI), "carta"), foto: foto(d.foto, 2) };
     }
     case "spesa": { const importo = cent(d.importo, 1e7); if (!importo) no(400, "Scrivi l’importo"); return { data: giorno(d.data) || no(400, "Data non valida"), tipo: scelta(d.tipo, chiavi(SPESE), "altro"), importo, mezzo: rif(d.mezzo), giro: rif(d.giro), nota: riga(d.nota, 120), pagamento: scelta(d.pagamento, chiavi(PAGAMENTI), "carta"), foto: foto(d.foto, 2) }; }
-    case "controllo": return { ora: istante(d.ora, Date.now()), mezzo: rif(d.mezzo) || no(400, "Scegli il mezzo"), voci: Object.fromEntries(chiavi(VOCI).map((k) => [k, scelta(d.voci?.[k], ["ok", "no", "na"] as const, "" as any)])), km: intero(d.km, 0, 5e6), note: testo(d.note, 300), foto: foto(d.foto) };
-    case "problema": return { ora: istante(d.ora, Date.now()), tipo: scelta(d.tipo, chiavi(PROBLEMI), "altro"), gravita: scelta(d.gravita, ["bassa", "media", "alta"] as const, "media"), mezzo: rif(d.mezzo), giro: rif(d.giro), testo: testo(d.testo, 500) || no(400, "Descrivi il problema"), foto: foto(d.foto), pos: posizione(d.pos), stato: scelta(d.stato, ["aperto", "risolto"] as const, "aperto"), risposta: testo(d.risposta, 300) };
+    case "controllo": {
+      const voci = Object.fromEntries(chiavi(VOCI).map((k) => [k, scelta(d.voci?.[k], ["ok", "no", "na"] as const, "" as any)]).filter(([, v]) => v)), male = chiavi(voci).filter((k) => voci[k] === "no");
+      if (!chiavi(voci).length) no(400, "Segna almeno una voce del controllo");
+      return {
+        ora: istante(d.ora, Date.now()), tipo: scelta(d.tipo, chiavi(TIPI_CONTROLLO), "partenza"), modo: scelta(d.modo, ["veloce", "completo"] as const, "veloce"), mezzo: rif(d.mezzo) || no(400, "Scegli il mezzo"), voci,
+        nv: Object.fromEntries(male.map((k) => [k, riga(d.nv?.[k], 120)]).filter(([, v]) => v)), sistemate: Object.fromEntries(male.map((k) => [k, istante(d.sistemate?.[k])]).filter(([, v]) => v)),
+        km: intero(d.km, 0, 5e6), carburante: numero(d.carburante, 0, 8, 0), gradi: numero(d.gradi, -40, 40, 1), partire: scelta(d.partire, chiavi(PARTIRE), male.length ? "attenzione" : "si"),
+        danni: punti(d.danni), note: testo(d.note, 300), foto: foto(d.foto, 8), firma: allegato(d.firma),
+      };
+    }
+    case "problema": return { ora: istante(d.ora, Date.now()), tipo: scelta(d.tipo, chiavi(PROBLEMI), "altro"), gravita: scelta(d.gravita, ["bassa", "media", "alta"] as const, "media"), serve: [...new Set((Array.isArray(d.serve) ? d.serve : []).filter((x: any) => x in SERVE))].slice(0, 7), cammina: scelta(d.cammina, chiavi(CAMMINA), "" as any), mezzo: rif(d.mezzo), giro: rif(d.giro), testo: testo(d.testo, 500) || no(400, "Descrivi il problema"), foto: foto(d.foto, 6), pos: posizione(d.pos), stato: scelta(d.stato, chiavi(STATI_PROBLEMA), "aperto"), presoDa: d.presoDa ? uidOk(d.presoDa) : "", presoIl: istante(d.presoIl), risposta: testo(d.risposta, 300) };
+    case "incidente": return {
+      ora: istante(d.ora, Date.now()), tipo: scelta(d.tipo, chiavi(INCIDENTI), "altro"), luogo: riga(d.luogo, 140), pos: posizione(d.pos), mezzo: rif(d.mezzo), giro: rif(d.giro), testo: testo(d.testo, 1500),
+      feriti: scelta(d.feriti, chiavi(FERITI), "no"), nFeriti: intero(d.nFeriti, 0, 99), autorita: scelta(d.autorita, chiavi(AUTORITA), "nessuna"), verbale: riga(d.verbale, 60),
+      altri: (Array.isArray(d.altri) ? d.altri : []).slice(0, 4).map((x: any) => ({ targa: targa(x?.targa), veicolo: riga(x?.veicolo, 60), conducente: riga(x?.conducente, 60), telefono: riga(x?.telefono, 30), assicurazione: riga(x?.assicurazione, 60), polizza: riga(x?.polizza, 40), danni: riga(x?.danni, 200) })),
+      testimoni: (Array.isArray(d.testimoni) ? d.testimoni : []).slice(0, 3).map((x: any) => ({ nome: riga(x?.nome, 60), telefono: riga(x?.telefono, 30) })),
+      modulo: scelta(d.modulo, chiavi(MODULO_BLU), "" as any), danni: punti(d.danni), danniTesto: testo(d.danniTesto, 500), cammina: scelta(d.cammina, chiavi(CAMMINA), "" as any), carro: !!d.carro, merce: scelta(d.merce, chiavi(MERCE), "" as any), merceTesto: testo(d.merceTesto, 300),
+      foto: (Array.isArray(d.foto) ? d.foto : []).map((x: any) => ({ id: allegato(x?.id), k: scelta(x?.k, chiavi(FOTO_INCIDENTE), "scena") })).filter((x: any) => x.id).slice(0, 16), firma: allegato(d.firma),
+      stato: scelta(d.stato, chiavi(STATI_INCIDENTE), "aperto"), numero: riga(d.numero, 40), importo: cent(d.importo, 1e9), note: testo(d.note, 1000),
+    };
     case "temperatura": { const g = numero(d.gradi, -40, 40, 1); if (g === null) no(400, "Scrivi i gradi"); return { ora: istante(d.ora, Date.now()), mezzo: rif(d.mezzo) || no(400, "Scegli il mezzo"), giro: rif(d.giro), gradi: g, nota: riga(d.nota, 100) }; }
     case "bacheca": return { titolo: riga(d.titolo, 80) || no(400, "Scrivi il titolo"), testo: testo(d.testo, 800), importante: !!d.importante, scade: giorno(d.scade) };
     case "preventivo": {
@@ -190,6 +210,19 @@ function puoi(c: Chi, tipo: string, prima: Riga | null, x: any) {
       if (!x.via && x.dati) x.dati.risposta = "";
       return;
     }
+    // un incidente lo scrive e lo completa chi c'era; la pratica con l'assicurazione la segue chi gestisce
+    case "incidente": {
+      if (!mio) no(403, "Questo incidente è di un altro profilo"); if (x.via) no(403, "Un incidente lo può eliminare solo chi gestisce");
+      const p = prima ? JSON.parse(prima.dati) : null; if (p?.stato === "chiuso") no(403, "La pratica è chiusa: per cambiarla chiedi a chi gestisce");
+      if (x.dati && typeof x.dati === "object") Object.assign(x.dati, { stato: p?.stato || "aperto", numero: p?.numero || "", importo: p?.importo || 0, note: p?.note || "" });
+      return;
+    }
+    case "controllo": if (!mio) no(403, "Questo controllo è di un altro profilo"); if (!x.via && x.dati && typeof x.dati === "object") x.dati.sistemate = prima ? JSON.parse(prima.dati).sistemate || {} : {}; return;
+    case "problema": {
+      if (!mio) no(403, "Questa segnalazione è di un altro profilo"); const p = prima ? JSON.parse(prima.dati) : null;
+      if (!x.via && x.dati && typeof x.dati === "object") Object.assign(x.dati, { stato: x.dati.stato === "risolto" ? "risolto" : p?.stato || "aperto", presoDa: p?.presoDa || "", presoIl: p?.presoIl || 0, risposta: p?.risposta || "" });
+      return;
+    }
     case "turno": if (!mio) no(403, "Questo turno è di un altro profilo"); if (x.via) no(403, "Per togliere un turno chiedi a chi gestisce"); return;
     default: if (!mio) no(403, "Questo è di un altro profilo");
   }
@@ -234,11 +267,27 @@ function reagisci(c: Chi, tipo: string, id: string, d: any, vecchio: any, autore
       if (gd.tappe.length && gd.tappe.every((x: any) => fatte.has(x.id)) && prendi(`giro-fine:${d.giro}`)) { const ok = esiti.filter((e) => e.stato === "fatto").length; B.avvisaCapi("Giro finito", `${gd.nome}: ${ok} su ${gd.tappe.length} tappe fatte (${nome(autore)}).`, "#giro?id=" + d.giro); }
       break;
     }
-    case "problema":
-      if (!vecchio) B.avvisaCapi(`${d.gravita === "alta" ? "URGENTE · " : ""}${PROBLEMI[d.tipo as keyof typeof PROBLEMI]}`, `${nome(autore)}${mezzoNome(d.mezzo)}: ${d.testo}`, "#problemi");
-      else if (vecchio.stato !== "risolto" && d.stato === "risolto" && autore !== c.id) B.avvisa(autore, "Problema risolto", `${PROBLEMI[d.tipo as keyof typeof PROBLEMI]}${d.risposta ? ": " + d.risposta : ""}`, "#problemi");
+    case "problema": {
+      const t = PROBLEMI[d.tipo as keyof typeof PROBLEMI], serve = (d.serve || []).filter((k: string) => k !== "informare").map((k: string) => SERVE[k as keyof typeof SERVE].toLowerCase()).join(", ");
+      if (!vecchio) B.avvisaCapi(`${d.gravita === "alta" ? "URGENTE · " : ""}${t}`, `${nome(autore)}${mezzoNome(d.mezzo)}: ${d.testo}${serve ? ` Serve: ${serve}.` : ""}${d.cammina === "no" ? " Il mezzo è fermo." : ""}`, "#problemi");
+      else if (autore !== c.id && vecchio.stato !== d.stato && d.stato === "preso") B.avvisa(autore, "Ci stiamo pensando", `${t}: ${nome(c.id)} se ne sta occupando.${d.risposta ? " " + d.risposta : ""}`, "#problemi");
+      else if (autore !== c.id && vecchio.stato !== "risolto" && d.stato === "risolto") B.avvisa(autore, "Problema risolto", `${t}${d.risposta ? ": " + d.risposta : ""}`, "#problemi");
       break;
-    case "controllo": { const male = Object.entries(d.voci).filter(([, v]) => v === "no").map(([k]) => VOCI[k as keyof typeof VOCI]); if (male.length && !vecchio) B.avvisaCapi("Controllo del mezzo", `${nome(autore)}${mezzoNome(d.mezzo)}: da sistemare ${male.join(", ")}.`, "#mezzo?id=" + d.mezzo); break; }
+    }
+    case "incidente": {
+      const t = INCIDENTI[d.tipo as keyof typeof INCIDENTI], peso: Record<string, number> = { no: 0, lievi: 1, gravi: 2 }, feriti = d.feriti === "no" ? "" : ` ${FERITI[d.feriti as keyof typeof FERITI]}${d.nFeriti ? " (" + d.nFeriti + ")" : ""}.`;
+      if (!vecchio) B.avvisaCapi("URGENTE · Incidente", `${nome(autore)}${mezzoNome(d.mezzo)}: ${t}${d.luogo ? ", " + d.luogo : ""}.${feriti}`, "#incidente?id=" + id);
+      else if (peso[d.feriti] > (peso[vecchio.feriti] || 0)) B.avvisaCapi("URGENTE · Ci sono feriti", `${nome(autore)}${mezzoNome(d.mezzo)}:${feriti}`, "#incidente?id=" + id);
+      if (vecchio && vecchio.stato !== d.stato && autore !== c.id) B.avvisa(autore, "Il tuo incidente", `${t}: ${STATI_INCIDENTE[d.stato as keyof typeof STATI_INCIDENTE].toLowerCase()}.`, "#incidente?id=" + id);
+      break;
+    }
+    case "controllo": {
+      if (vecchio) break; const male = chiavi(d.voci).filter((k) => d.voci[k] === "no").map((k) => VOCI[k as keyof typeof VOCI] + (d.nv?.[k] ? ` (${d.nv[k]})` : ""));
+      const prec = uno<{ dati: string }>("SELECT dati FROM doc WHERE tipo='controllo' AND via=0 AND id<>? AND json_extract(dati,'$.mezzo')=? AND json_extract(dati,'$.ora')<=? AND json_extract(dati,'$.danni') IS NOT NULL ORDER BY json_extract(dati,'$.ora') DESC LIMIT 1", id, d.mezzo, d.ora);
+      const primaDanni: any[] = prec ? JSON.parse(prec.dati).danni : [], nuovi = prec ? d.danni.filter((p: any) => !primaDanni.some((q) => q.x === p.x && q.y === p.y)).length : 0;
+      if (male.length || nuovi || d.partire === "no") B.avvisaCapi(d.partire === "no" ? "URGENTE · Il mezzo resta fermo" : "Controllo del mezzo", `${nome(autore)}${mezzoNome(d.mezzo)}: ${[male.length ? "da sistemare " + male.join(", ") : "", nuovi ? (nuovi === 1 ? "un danno nuovo" : nuovi + " danni nuovi") + " sulla carrozzeria" : ""].filter(Boolean).join("; ") || d.note || "da vedere"}.`, "#mezzo?id=" + d.mezzo);
+      break;
+    }
     case "temperatura": { const m = datoDi(d.mezzo, "mezzo"); if (!vecchio && m?.frigo && (d.gradi > m.tmax || d.gradi < m.tmin)) { const x = `${m.nome}: ${gradi(d.gradi)}, deve stare tra ${gradi(m.tmin)} e ${gradi(m.tmax)}.`; B.avvisaCapi("Temperatura fuori dai limiti", `${nome(autore)} · ${x}`, "#temperature"); } break; }
     case "piano": if (d.persona && d.persona !== c.id && prendi(`piano:${d.persona}:${d.data}:${Math.floor(Date.now() / (10 * MIN))}`)) B.avvisa(d.persona, vecchio ? "Turno cambiato" : "Nuovo turno in calendario", `${dataIt(d.data)}: ${PIANO[d.tipo as keyof typeof PIANO]}${d.dalle ? ` ${d.dalle}–${d.alle}` : ""}${mezzoNome(d.mezzo)}`, "#piano"); break;
     case "richiesta":
@@ -290,6 +339,11 @@ function ronda() {
     const d = JSON.parse(r.dati), ore = (Date.now() - d.inizio) / ORA;
     if (ore >= 12 && prendi(`aperto12:${r.id}`)) B.avvisa(r.autore, "Turno ancora aperto", `Hai iniziato alle ${oraIt(d.inizio)}: se hai finito, chiudi il turno.`, "#turno");
     if (ore >= 16 && prendi(`aperto16:${r.id}`)) B.avvisaCapi("Turno aperto da tanto", `${nome(r.autore)} ha un turno aperto dalle ${oraIt(d.inizio)} (${durata(Date.now() - d.inizio)}).`, "#riepilogo");
+  }
+  // incidenti ancora da seguire: l'avviso all'assicurazione va dato entro 3 giorni (art. 1913 del codice civile)
+  for (const r of tutti<{ id: string; dati: string }>("SELECT id, dati FROM doc WHERE tipo='incidente' AND via=0 AND json_extract(dati,'$.stato')='aperto'")) {
+    const d = JSON.parse(r.dati), ore = (Date.now() - d.ora) / ORA; if (d.tipo === "quasi" || ore < 20 || ore > 30 * 24) continue;
+    if (prendi(`sinistro:${r.id}:${ore < 72 ? "presto" : "tardi"}`)) B.avvisaCapi(ore < 72 ? "Avvisa l’assicurazione" : "Incidente ancora da seguire", `${INCIDENTI[d.tipo as keyof typeof INCIDENTI]} del ${dataIt(new Date(d.ora).toLocaleDateString("sv-SE", { timeZone: ROMA }))}${mezzoNome(d.mezzo)}: ${ore < 72 ? "l’avviso va dato entro 3 giorni" : "sono passati più di 3 giorni"}. Quando è fatto, cambia lo stato nella scheda.`, "#incidente?id=" + r.id);
   }
   // la sera prima: promemoria del turno di domani
   if (oraDiRoma() >= ORA_PROMEMORIA) {
@@ -357,6 +411,8 @@ async function allegati(req: Request, via: string): Promise<Response | null> {
     const docs = docDelFile(lettura[1]), privato = docs.length > 0 || r.tipo === "application/pdf", capo = c.ruolo === "capo";
     const mio = docs.find((d) => d.per === c.id) || docs.find((d) => d.per === "");
     if (privato && !capo && !mio && r.autore !== c.id) return json({ errore: "File non trovato" }, 404); // a chi non tocca non diciamo neppure che esiste
+    // le foto di un incidente (targhe, documenti, persone) le vedono solo chi l'ha segnalato e chi gestisce
+    if (!capo && r.autore !== c.id && uno("SELECT 1 FROM doc WHERE tipo='incidente' AND via=0 AND autore<>? AND instr(dati, ?)>0", c.id, lettura[1])) return json({ errore: "File non trovato" }, 404);
     if (mio && !capo) { fai("INSERT OR IGNORE INTO visti(doc,uid,quando) VALUES(?,?,?)", mio.id, c.id, Date.now()); }
     const h: Record<string, string> = { ...B.SICURE, "Content-Type": r.tipo, "Cache-Control": privato ? "private, no-store" : "private, max-age=31536000, immutable" };
     if (privato) { const d0 = docs[0] ? JSON.parse(docs[0].dati) : null; h["Content-Disposition"] = `inline; filename="${nomeFile(d0?.nomeFile || d0?.titolo || "documento", r.tipo)}"`; }

@@ -66,7 +66,7 @@ export function vistaTurno() {
       <div class="contatori" style="margin-top:12px"><div><b>${durata(sett)}</b><small>Settimana</small></div><div><b>${durata(due)}</b><small>2 settimane</small></div><div><b>${riposo ? durata(riposo) : "—"}</b><small>Riposo prima</small></div></div>
       <button class="b rosso largo grande" type="button" data-fine>${ic("stop", 24)} Fine turno</button>
     </div>
-    <div class="griglia" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px">${[["#controlli?nuovo=1", "spunta", "Controllo"], ["#rifornimenti?nuovo=1", "pompa", "Pieno"], ["#temperature?nuovo=1", "termometro", "Gradi"], ["#problemi?nuovo=1", "avviso", "Problema"]].map(([hh, i, n]) => `<a class="b" href="${hh}" style="flex-direction:column;gap:4px;min-height:74px;padding:8px 4px;font-size:13px">${ic(i, 24)}${n}</a>`).join("")}</div>`;
+    <div class="veloci">${[["#controlli?nuovo=1", "spunta", "Controllo"], ["#rifornimenti?nuovo=1", "pompa", "Pieno"], ["#temperature?nuovo=1", "termometro", "Gradi"], ["#spese?nuovo=1", "scontrino", "Spesa"], ["#problemi?nuovo=1", "avviso", "Problema"], ["#incidente?nuovo=1", "sirena", "Incidente"]].map(([hh, i, n]) => `<a class="b" href="${hh}">${ic(i, 24)}${n}</a>`).join("")}</div>`;
     if (giri.length) h += giri.map(cartaGiroOggi).join("");
   }
   if (capo()) h += cartaSquadra();
