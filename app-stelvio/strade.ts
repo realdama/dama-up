@@ -107,7 +107,7 @@ const STRADE_VERE = `^(motorway|trunk|primary|secondary|tertiary|unclassified|re
 const qLavori = (f: string, tutto = true) => `[out:json][timeout:50];(way["highway"="construction"]${f};way["highway"]["construction"~"^(yes|minor)$"]${f};way["highway"~"${STRADE_VERE}"]["access"="no"]${f};nwr["hazard"]${f};node["ford"="yes"]${f};${tutto ? `node["railway"="level_crossing"]${f};` : ""});out tags center qt;`;
 const UA = { "User-Agent": "StelvioConcierge/1 (assistente personale, poche richieste)", "Accept-Language": "it" };
 
-type Opz = { db: any; cartella: string; leggi: (k: string, d: any) => any; scrivi: (k: string, v: any) => void; basi?: Partial<Record<"overpass" | "osrm" | "nominatim" | "meteo", string>> };
+type Opz = { db: any; bloccati?: (uid: string) => string[]; cartella: string; leggi: (k: string, d: any) => any; scrivi: (k: string, v: any) => void; basi?: Partial<Record<"overpass" | "osrm" | "nominatim" | "meteo", string>> };
 export function strade(o: Opz) {
   const { db } = o, F = join(o.cartella, "strade"), FILE = join(F, "italia.json"), basi = o.basi || {};
   const SPECCHI = basi.overpass ? [basi.overpass] : ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
@@ -139,7 +139,8 @@ export function strade(o: Opz) {
     try { return await celle.get(k)!; } catch (e) { if (r) return JSON.parse(r.dati); throw e; }
   }
   const DURA: Record<string, number> = { a: 365 * GIORNO, z: 365 * GIORNO, l: 30 * GIORNO, x: 7 * GIORNO, p: 30 * GIORNO, i: 4 * ORA };
-  const mie = (u: { uid: string; admin: boolean }) => (db.query("SELECT id,uid,nome,t,la,lo,nota,ts,fino FROM strade_mie WHERE fino>? ORDER BY id DESC LIMIT 500").all(Date.now()) as any[]).map((r) => ({ id: r.id, t: r.t, la: r.la, lo: r.lo, nota: r.nota, da: r.nome, ts: r.ts, fino: r.fino, mia: r.uid === u.uid || u.admin }));
+  // chi: di quale altra persona è, per segnalarla o bloccarla; il telefono nasconde da sé quelle delle persone bloccate
+  const mie = (u: { uid: string; admin: boolean }) => (db.query("SELECT id,uid,nome,t,la,lo,nota,ts,fino FROM strade_mie WHERE fino>? ORDER BY id DESC LIMIT 500").all(Date.now()) as any[]).map((r) => ({ id: r.id, t: r.t, la: r.la, lo: r.lo, nota: r.nota, da: r.nome, ts: r.ts, fino: r.fino, mia: r.uid === u.uid || u.admin, chi: r.uid === u.uid ? "" : r.uid }));
   const coord = (p: any) => { const la = Number(p?.la), lo = Number(p?.lo); return la >= 35 && la <= 48 && lo >= 6 && lo <= 19 ? { la: r5(la), lo: r5(lo) } : null; };
   const prendi = async (u: string, ms = 15000) => { const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(ms) }); if (!r.ok) { await r.body?.cancel().catch(() => {}); throw new Error("errore " + r.status); } return r.json() as Promise<any>; };
   const cercati = new Map<string, any[]>(); let ultimaRicerca = 0;
@@ -154,7 +155,7 @@ export function strade(o: Opz) {
     const j = await prendi(`${basi.meteo || "https://api.open-meteo.com"}/v1/forecast?latitude=${a}&longitude=${b}&hourly=temperature_2m,precipitation,snowfall,visibility,wind_gusts_10m&forecast_hours=12&timezone=Europe%2FRome`), v = rischiMeteo(j.hourly); if (meteoCache.size > 300) meteoCache.clear(); meteoCache.set(k, { ts: Date.now(), v }); return v;
   }
   async function posto(x: any) { const c = coord(x); if (c) return { ...c, nome: testo(x.nome, 110) || "La tua posizione" }; const l = await cerca(typeof x === "string" ? x : x?.nome || ""); if (!l.length) no(`Non trovo «${testo(typeof x === "string" ? x : x?.nome, 60)}»: prova ad aggiungere la città`, 404); return l[0]; }
-  async function percorso(b: any) {
+  async function percorso(b: any, u: { uid: string; admin: boolean }) {
     const da = await posto(b.da), a = await posto(b.a);
     const j = await inFila(() => prendi(`${basi.osrm || "https://router.project-osrm.org"}/route/v1/driving/${da.lo},${da.la};${a.lo},${a.la}?overview=full&geometries=geojson&steps=false&alternatives=false`, 25000)).catch(() => no("Il calcolo della strada non risponde: riprova tra poco", 503));
     const r = (j as any).routes?.[0]; if (!r) no("Non trovo una strada in auto tra questi due posti", 404);
@@ -166,7 +167,7 @@ export function strade(o: Opz) {
     // lavori, chiusure e pericoli proprio lungo la strada
     let lavori: Punto[] = [], lavoriOk = true; let tol = 10, corda = semplifica(linea, tol); while (corda.length > 140) { tol *= 1.7; corda = semplifica(linea, tol); } // la corda resta a meno di `tol` metri dalla strada vera
     try { lavori = leggiLavori(await inFila(() => chiedi(qLavori(`(around:${Math.round(tol + 40)},${corda.map((p) => p.join(",")).join(",")})`, false), 55_000))); } catch { lavoriOk = false; }
-    const T = [...L.trovati, ...lungo(linea, lavori, 45).trovati, ...lungo(linea, mie({ uid: "", admin: false }).map((m) => [m.la, m.lo, m.t, 0, m.nota || "Segnalato da " + m.da, "m" + m.id] as Punto), 60).trovati].sort((x, y) => x.km - y.km);
+    const T = [...L.trovati, ...lungo(linea, lavori, 45).trovati, ...lungo(linea, mie(u).filter((m) => !m.chi || !(o.bloccati?.(u.uid) || []).includes(m.chi)).map((m) => [m.la, m.lo, m.t, 0, m.nota || "Segnalato da " + m.da, "m" + m.id] as Punto), 60).trovati].sort((x, y) => x.km - y.km);
     const meta = linea[Math.floor(linea.length / 2)], M = await Promise.all([[da.la, da.lo, "partenza"], [meta[0], meta[1], "a metà strada"], [a.la, a.lo, "arrivo"]].map(([x, y, d]) => meteo(x as number, y as number).then((v) => v.map((q: any) => ({ ...q, dove: d }))).catch(() => [])));
     return { da, a, km: Math.round(r.distance / 100) / 10, minuti: Math.round(r.duration / 60), linea: linea.length > 900 ? semplifica(piena, 25) : linea, trovati: T.slice(0, 300).map((x) => ({ km: x.km, t: x.p[2], v: x.p[3], n: x.p[4], la: x.p[0], lo: x.p[1] })), ztl, meteo: M.flat().filter((x, i, l) => l.findIndex((y) => y.tipo === x.tipo) === i), lavoriOk, dati: D.ts };
   }
@@ -174,13 +175,16 @@ export function strade(o: Opz) {
   const J = (v: any, s = 200) => ({ v, s });
   return {
     aggiorna, stato: () => ({ punti: D.punti.length, zone: D.zone.length, aggiornati: D.ts, ...(errore ? { errore } : {}) }), tutteLeMie: () => db.query("SELECT * FROM strade_mie").all(),
+    /** quelle di una persona, per la copia dei suoi dati */
+    di: (uid: string) => (db.query("SELECT t,la,lo,nota,ts FROM strade_mie WHERE uid=? ORDER BY id").all(uid) as any[]).map((r) => ({ tipo: r.t, la: r.la, lo: r.lo, nota: r.nota, quando: new Date(r.ts).toISOString() })),
+    dimentica: (uid: string) => { db.query("DELETE FROM strade_mie WHERE uid=?").run(uid); },
     avvia() { let t = 0; const passo = async () => { const vecchi = Date.now() - D.ts > 7 * GIORNO; if (!vecchi || Date.now() < t) return; try { await aggiorna(); } catch { t = Date.now() + (D.punti.length ? 6 * ORA : 30 * MIN); } }; setTimeout(passo, 20_000); setInterval(passo, 10 * MIN); setInterval(() => { db.query("DELETE FROM strade_mie WHERE fino<?").run(Date.now() - 30 * GIORNO); db.query("DELETE FROM strade_celle WHERE ts<?").run(Date.now() - 60 * GIORNO); }, 6 * ORA); },
     punti: (req: Request, h: Record<string, string>) => (req.headers.get("if-none-match") === et ? new Response(null, { status: 304, headers: { ...h, ETag: et } }) : new Response(gz as any, { headers: { ...h, "Content-Type": "application/json", "Content-Encoding": "gzip", "Cache-Control": "no-cache", ETag: et } })),
     async api(via: string, m: string, q: URLSearchParams, b: any, u: { uid: string; nome: string; admin: boolean }): Promise<{ v: any; s: number }> {
       if (m === "GET" && via === "vivo") { const k = [...new Set((q.get("c") || "").split(",").filter((x) => /^\d{2,3}_\d{2,3}$/.test(x)))].slice(0, 4); if (k.length) freno("c:" + u.uid, 60, 10 * MIN); const r = await Promise.allSettled(k.map(zona)); return J({ celle: Object.fromEntries(k.map((x, i) => [x, r[i].status === "fulfilled" ? (r[i] as any).value : null])), mie: mie(u) }); }
       if (m === "GET" && via === "cerca") { freno("q:" + u.uid, 20, MIN); return J({ posti: await cerca(q.get("q") || "") }); }
       if (m === "GET" && via === "meteo") { const c = coord({ la: q.get("la"), lo: q.get("lo") }) || no("Posizione fuori dall’Italia"); return J({ rischi: await meteo(c.la, c.lo).catch(() => no("Il meteo non risponde: riprova tra poco", 503)) }); }
-      if (m === "POST" && via === "percorso") { freno("p:" + u.uid, 8, 5 * MIN); return J(await percorso(b)); }
+      if (m === "POST" && via === "percorso") { freno("p:" + u.uid, 8, 5 * MIN); return J(await percorso(b, u)); }
       if (m === "POST" && via === "segnala") { const c = coord(b) || no("Posizione fuori dall’Italia"), t = String(b.t || ""); if (!DURA[t]) no("Scegli che cosa segnalare"); freno("s:" + u.uid, 20, ORA); db.query("INSERT INTO strade_mie(uid,nome,t,la,lo,nota,ts,fino) VALUES(?,?,?,?,?,?,?,?)").run(u.uid, testo(u.nome, 40), t, c.la, c.lo, testo(b.nota, 100), Date.now(), Date.now() + DURA[t]); return J({ mie: mie(u) }); }
       if (m === "POST" && via === "togli") { const r = db.query("SELECT uid FROM strade_mie WHERE id=?").get(Number(b.id) || 0) as any; if (!r || (r.uid !== u.uid && !u.admin)) no("Puoi togliere solo le tue segnalazioni", 403); db.query("UPDATE strade_mie SET fino=0 WHERE id=?").run(Number(b.id)); return J({ mie: mie(u) }); }
       if (m === "POST" && via === "aggiorna") { if (!u.admin) no("Lo può fare solo chi gestisce Stelvio", 403); freno("a", 3, ORA); await aggiorna().catch((e) => no(e.message, 503)); return J({ ...{ punti: D.punti.length, zone: D.zone.length, aggiornati: D.ts } }); }

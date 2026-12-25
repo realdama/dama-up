@@ -8,7 +8,7 @@ export function cassetta(db: any, attrezzi: Record<string, "p" | "c" | "a">) {
   return {
     leggi(u: U, da: number) {
       const r = db.query("SELECT * FROM cassetta WHERE seq>? AND (spazio='tutti' OR spazio=?) ORDER BY seq LIMIT 4000").all(Math.max(0, da | 0), u.id) as any[];
-      return { seq: r.length === 4000 ? r[3999].seq : seq, righe: r.map((x) => ({ id: x.id, tool: x.tool, dati: JSON.parse(x.dati), del: !!x.del, da: x.spazio === "tutti" ? x.da : "", ts: x.ts, mio: A[x.tool] !== "a" || x.uid === u.id })) };
+      return { seq: r.length === 4000 ? r[3999].seq : seq, righe: r.map((x) => ({ id: x.id, tool: x.tool, dati: JSON.parse(x.dati), del: !!x.del, da: x.spazio === "tutti" ? x.da : "", ts: x.ts, mio: A[x.tool] !== "a" || x.uid === u.id, ...(x.spazio === "tutti" && { chi: x.uid }) })) }; // chi: per segnalare o bloccare una persona
     },
     scrivi(u: U, b: any) {
       if (b?.voto) { const r = db.query("SELECT * FROM cassetta WHERE id=? AND del=0 AND spazio='tutti'").get(String(b.voto.id)) as any, d = r && JSON.parse(r.dati), n = Number(b.voto.scelta); if (!d?.opzioni || !Number.isInteger(n) || n < 0 || n > 7) throw new Error("Sondaggio non trovato."); d.voti = { ...(d.voti || {}), [u.id]: n }; db.query("UPDATE cassetta SET dati=?, seq=? WHERE id=?").run(JSON.stringify(d), ++seq, r.id); return { seq }; }

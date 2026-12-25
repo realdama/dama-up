@@ -45,8 +45,8 @@
 
   /* ---- dai pochi colori scelti a tutti quelli che servono ---- */
   function ruoli(v, scuro, C) {
-    const P = tav(v, C), [, , Hs] = lch(okHex(v.f) && buio(v.f) ? v.f : P.s);
-    const sf = (vuoi) => { if (okHex(v.f)) { if (buio(v.f) === vuoi) return pieno(v.f, 4.6, vuoi ? BIANCO : INK); const [, Cf, Hf] = lch(v.f); return vuoi ? fa(0.29, Math.min(Cf, 0.12), Hf) : fa(0.93, Math.min(Cf, 0.075), okHex(v.a) ? lch(v.a)[2] : Hf); } return vuoi ? P.s : P.c; };
+    const P = tav(v, C), [, , Hs] = lch(okHex(v.f) && buio(v.f) ? v.f : P.s); // C.min: quanto deve staccare il bianco dallo sfondo scuro, per le app con veli chiari sopra
+    const sf = (vuoi) => { if (okHex(v.f)) { if (buio(v.f) === vuoi) return pieno(v.f, (vuoi && C.min) || 4.6, vuoi ? BIANCO : INK); const [, Cf, Hf] = lch(v.f); return vuoi ? fa(0.29, Math.min(Cf, 0.12), Hf) : fa(0.93, Math.min(Cf, 0.075), okHex(v.a) ? lch(v.a)[2] : Hf); } return vuoi ? P.s : P.c; };
     const fondo = sf(scuro), notte = sf(true), [L, Cr, H] = lch(fondo), [Ln, Cn, Hn] = lch(notte), r = { fondo };
     r.k = scuro ? fa(Math.min(0.15, L * 0.5), Math.min(Cr * 0.45, 0.05), H) : INK;
     if (scuro) {

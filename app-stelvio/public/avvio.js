@@ -48,20 +48,20 @@
   const profili = () => { if (!S.utenti && S.stato?.utente?.admin && !S.load.ut) caricaUtenti().then(() => Insieme.aggiorna()); return (S.utenti?.utenti || []).map((u) => ({ id: u.id, nome: "@" + u.utente + (u.nome ? " · " + u.nome : "") })); };
   Insieme.prepara({
     app: "stelvio", nome: "Stelvio", indirizzo: "stelvio-production.up.railway.app", segreto: "PIN", chi: "Il tuo nome utente",
-    sorelle: ["app-production-4073aa21.up.railway.app", "dama-work-production.up.railway.app", "dama-home.up.railway.app", "alfanauti-club.up.railway.app", "dama-group.up.railway.app", "dama-sea-trade.up.railway.app", "dama-shield.up.railway.app", "desilog.up.railway.app"], fidati: ["copilot.microsoft.com"],
+    sorelle: ["app-production-4073aa21.up.railway.app", "dama-work-production.up.railway.app", "dama-home.up.railway.app", "alfanauti-club.up.railway.app", "dama-group.up.railway.app", "dama-sea-trade.up.railway.app", "dama-shield.up.railway.app", "damalog.up.railway.app", "desilog.up.railway.app"], fidati: ["copilot.microsoft.com"],
     io, api: (metodo, via, corpo) => api(via, metodo === "POST" ? corpo || {} : undefined),
     musica: { acceso: () => pref().musica, metti: (si) => { voluta = si; if (si) preparaAudio(); salvaSuoni({ musica: si, sigla: si }); } },
     tocchi: { acceso: () => pref().tasti, metti: (si) => salvaSuoni({ tasti: si }), suona: (n) => blip({ tocco: "tap", vai: "nav", si: "ok", no: "stop", via: "via", fatto: "ok" }[n]) },
     muto: () => !!S.rec || parlando(), occupato: () => altre() || !!document.querySelector("#sheet.on,#boot") || !!document.activeElement?.matches?.("input,textarea,select"),
     foto: { salva: (b) => foto("/api/foto", b), togli: () => foto("/api/foto/via") }, cambia: (vecchio, nuovo) => api("/api/pin", { vecchio, nuovo }), esci: () => ACT.esci(), dice: (t) => toast(t), chiuso: () => { if (S.reloadDopo) checkVersion(); },
-    profili, righe: () => [{ ic: "altro", t: "Impostazioni", s: "Nome, voce, notifiche, AI e copia dei dati", fai: () => go("impostazioni") }],
+    profili, righe: () => [{ ic: "altro", t: "Impostazioni", s: "Nome, voce, notifiche, AI e copia dei dati", fai: () => go("impostazioni") }, { ic: "scudo", t: "Privacy e Dama Group", s: "I tuoi dati, segnalazioni, permesso per l’AI, elimina account", fai: () => Gruppo.apri() }],
     rientrato: (r) => { if (TOKEN || !r.utente) return; S.utente = r.utente; LS.set("utente", r.utente); S.modo = ""; renderLogin(); },
   });
 
   /** chi entra su un telefono usato da più persone non trova, e non si porta via, le cose di chi c'era prima: sono già nel cloud di ognuno */
   window.entraPersona = () => {
     const prima = LS.get("persona", ""); if (prima !== S.utente) { LS.set("persona", S.utente); if (prima) for (const k of Object.keys(localStorage)) if (k.startsWith("d10.") && k !== "d10.colori") localStorage.removeItem(k); }
-    Colori.di(S.utente); Insieme.entrato();
+    Colori.di(S.utente); Insieme.entrato(); Societa.entrato();
   };
 
   /* le notifiche «PIN dimenticato» portano qui: si apre l'elenco delle richieste */

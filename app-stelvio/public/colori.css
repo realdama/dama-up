@@ -52,3 +52,8 @@ html[data-aspetto=chiaro]:not(#_) .login .card .err{color:var(--rosso)}
 html[data-aspetto=chiaro]:not(#_) .ce-ore i.cosi{background:#e0a100}html[data-aspetto=chiaro]:not(#_) .ce-ore i.si{background:#24b45c}html[data-aspetto=chiaro]:not(#_) .ce-ore i.no{background:#e0364f}
 html[data-aspetto=chiaro]:not(#_) :focus-visible{outline-color:var(--k)}
 html[data-aspetto=chiaro]:not(#_) :is(.hero,.login,#tabs,.composer,.chat-h) :focus-visible{outline-color:#fff}
+/* di chi è l'app: in fondo all'ingresso e ad Altro */
+html:not(#_) .login .gr-riga{color:#fff;font:600 16px/1.2 R,sans-serif;margin-top:4px;text-shadow:0 1px 0 #0b0440,0 0 7px #0b0440}
+html:not(#_) .gr-piede{text-align:center;margin:16px 14px -8px}
+html:not(#_) .gr-piede .gr-riga{font:600 17px/1.2 R,sans-serif;color:var(--testo)}
+html:not(#_) .row .ico>img[src="/gruppo.svg"]{display:block}

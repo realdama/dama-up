@@ -12,7 +12,7 @@ const DAMA: App[] = [
   { id: "gruppo", nome: "Dama Group", url: "https://dama-group.up.railway.app", icona: "🏢", mia: true, solo: true },
   { id: "seatrade", nome: "Dama Sea Trade", url: "https://dama-sea-trade.up.railway.app", icona: "🐟", mia: true, solo: true },
   { id: "shield", nome: "Dama Shield", url: "https://dama-shield.up.railway.app", icona: "🛡️", mia: true, solo: true },
-  { id: "desilog", nome: "DesiLog", url: "https://desilog.up.railway.app", icona: "🚚", mia: true, solo: true },
+  { id: "desilog", nome: "DamaLog", url: "https://damalog.up.railway.app", icona: "🚚", mia: true, solo: true },
 ];
 const MIN = 60_000, ORA = 3600_000, GIORNO = 24 * ORA, GIU = 3; // tre controlli andati male di fila prima di dare l'allarme: così un aggiornamento non fa scattare nulla
 /** Cartellino di un'app per la Centrale: solo numeri, mai dati personali. POST: copia o riavvio. */
@@ -46,7 +46,7 @@ export function centrale(o: { db: any; leggi: (k: string, d: any) => any; scrivi
       const c = await leggi("/api/centrale", auth); let j: any = null; try { j = JSON.parse(c.t); } catch {}
       if (c.s === 200 && j) return fine({ ok: j.ok !== false, errore: j.errore, info: j });
       const h = await leggi("/health"); let g: any = null; try { g = JSON.parse(h.t); } catch {}
-      return fine({ ok: h.s === 200 && g?.ok !== false, errore: h.s === 200 ? undefined : `Risponde con l'errore ${h.s}`, info: g ? { versione: g.release || g.versione || g.v, avviato: g.avviato, ...Object.fromEntries(["archivio", "errori24h", "ultimaCopia", "copie", "salute", "strade"].filter((k) => g[k] != null).map((k) => [k, g[k]])) } : null });
+      return fine({ ok: h.s === 200 && g?.ok !== false, errore: h.s === 200 ? undefined : `Risponde con l'errore ${h.s}`, info: g ? { versione: g.release || g.versione || g.v, avviato: g.avviato, ...Object.fromEntries(["indirizzo", "archivio", "errori24h", "ultimaCopia", "copie", "salute", "strade"].filter((k) => g[k] != null).map((k) => [k, g[k]])) } : null });
     } catch (e: any) { return fine({ errore: /timeout|timed/i.test(String(e)) ? "Non risponde entro 12 secondi" : "Non si riesce a raggiungerla" }); }
   }
   let corso: Promise<void> | null = null;

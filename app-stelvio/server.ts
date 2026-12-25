@@ -18,6 +18,9 @@ import { anomalie, pulito } from "./anomalie.ts";
 import { strade } from "./strade.ts";
 import { social } from "./social.ts";
 import { insieme, pinDebole, apparecchio } from "./insieme.mjs";
+import { scudo } from "./scudo.mjs";
+import { gruppo } from "./gruppo.mjs";
+import { TESTI } from "./gruppo-testi.mjs";
 
 const pronuncia = (globalThis as any).Pronuncia as (t: string) => string;
 
@@ -41,6 +44,7 @@ const TZ = "Europe/Rome";
 /* Novità: la prima riga è la versione attuale. A ogni aggiornamento si aggiunge una voce in cima
    e l'app manda il messaggio "Stelvio aggiornato" con le novità. */
 const CHANGELOG = [
+  {v:"1.0 definitiva",data:"2026-12-25",novita:["Stelvio è pronto: da qui la versione definitiva riparte da 1.0. I tuoi dati restano dove sono e gli aggiornamenti continuano ad arrivare da soli.","Scudo contro i sovraccarichi: chi manda troppe richieste viene fermato, chi è già entrato continua a usare Stelvio. Se qualcuno sbaglia il PIN da un altro telefono, il tuo non resta più bloccato.","Prima di usare l’AI di un’altra società ti chiedo il permesso, e ti dico che cosa riceve. Puoi cambiare idea quando vuoi.","Nuova pagina «Privacy e Dama Group», in Altro: che cosa sa Stelvio di te, condizioni, segnalazioni, persone bloccate ed eliminazione dell’account.","Mappa strade: puoi segnalare o bloccare chi scrive cose sbagliate o offensive."]},
   {v:"11.0",data:"2026-12-24",novita:["Social: il calendario dei tuoi post, con profili, numeri, foto e risposte pronte. All’ora giusta ti avviso, copio il testo e apro il social. La scheda Analisi dice che cosa funziona e quando pubblicare: chiedimi anche «come vanno i social?». Chi gestisce Stelvio usa lo stesso calendario anche in Dama Group.","Mappa strade: autovelox, tutor, semafori con telecamera, ZTL, lavori e pericoli, più quello che segnali tu. In viaggio ti avviso a voce prima di ogni controllo.","Anomalie, per chi gestisce Stelvio: ti dico da solo che cosa non va in tutte le app Dama e come si sistema. Le cose gravi arrivano subito come notifica."]},
   {v:"10.5",data:"2026-12-23",novita:["Colori a scelta: tocca la tua immagine in alto in Oggi, poi Colori. Ci sono tavolozze pronte, chiaro o scuro, e un colore per ogni sezione.","Il tuo profilo: metti la tua foto, guarda i telefoni collegati e scollega quelli che non usi. Se entra un telefono nuovo, ti avviso.","Musica e suoni al tocco partono da soli. Il pulsante con la nota, in alto in Oggi, li spegne e li riaccende.","PIN dimenticato? Dalla schermata di accesso lasci la tua email e ricevi le istruzioni. I PIN troppo facili da indovinare non si possono più scegliere."]},
   {v:"10.4",data:"2026-12-23",novita:["Rifiniture ovunque: i testi non passano più dietro l’orologio, i titoli restano interi anche sui telefoni piccoli, i moduli stanno tutti nello schermo.","Regolazioni della voce più chiare: cursori colorati e menu che si leggono bene.","Nella Centrale c’è Dama Work al posto di Dama Ore, con la versione."]},
@@ -1056,7 +1060,7 @@ async function conversaAI(testo: string, immagine?: { media: string; data: strin
 async function aggiornaMemoria(): Promise<string> {
   const ultimo = Number(metaGet(ukey("memoria_chat")) || 0);
   const rows = db.query("SELECT id, ruolo, testo FROM chat WHERE uid=? AND id>? ORDER BY id LIMIT 80").all(UID(), ultimo) as any[];
-  if (rows.length < 2 || statoAI().stato !== "ok") return "";
+  if (rows.length < 2 || statoAI().stato !== "ok" || !permessoAI()) return "";
   const attuale = metaGet(ukey("memoria")) || "(vuota)";
   const conv = rows.map((r) => `[${r.ruolo === "utente" ? "utente" : "Stelvio"}] ${String(r.testo).slice(0, 600)}`).join("\n");
   try {
@@ -1349,14 +1353,23 @@ async function parlaSocial(testo: string): Promise<{ testo: string; azioni: stri
   const a = /\b(?:come|analisi|andamento|analizza\w*|numeri)\b/.test(low) ? comeVanno() : ""; if (a) return { testo: [a, mioSocial().frase].filter(Boolean).join(" "), azioni: [] };
   const r = mioSocial(), p = r.prossimo; return { testo: r.frase || p ? [r.frase, p && !r.oggi ? `Il prossimo post è ${quandoIt(romeDay(p.quando))} alle ${romeHM(p.quando)}${p.marchio ? ", " + p.marchio : ""}: «${p.testo}».` : ""].filter(Boolean).join(" ") : "Nei social non c’è niente in programma. Apri Social e tocca «Nuovo post», oppure dimmi «segna un’idea per un post: …».", azioni: [] };
 }
-async function rispondi(testo: string, immagine: { media: string; data: string } | undefined, fonte: string) {
+/* Le domande libere e le foto vanno all'AI di un'altra società: ognuno deve dire di sì, una volta sola, e può cambiare idea in «App di proprietà di Dama Group».
+   "si" = permesso dato · "prima" = usava già Stelvio prima della 1.0, glielo chiede l'app alla prima apertura · "no" = ha detto di no · "" = non gliel'abbiamo ancora chiesto */
+const rispostaPermesso = (uid = UID()) => (GRU.consenso(uid, "ai") ? "si" : metaGet(ukey("ai_prima", uid)) ? "prima" : metaGet(ukey("ai_no", uid)) ? "no" : "");
+const permessoAI = (uid = UID()) => ["si", "prima"].includes(rispostaPermesso(uid));
+type Risposta = { testo: string; azioni: string[]; via: string; permesso?: boolean };
+async function rispondi(testo: string, immagine: { media: string; data: string } | undefined, fonte: string): Promise<Risposta> {
   testo = text(testo, 2000);
-  db.query("INSERT INTO chat(uid,ts,ruolo,testo,info) VALUES(?,?,?,?,?)").run(UID(), Date.now(), "utente", testo + (immagine ? " 📷" : ""), JSON.stringify({ fonte }));
-  const aiOk = statoAI().stato === "ok";
+  const riga = db.query("INSERT INTO chat(uid,ts,ruolo,testo,info) VALUES(?,?,?,?,?)").run(UID(), Date.now(), "utente", testo + (immagine ? " 📷" : ""), JSON.stringify({ fonte })).lastInsertRowid;
+  const cera = statoAI().stato === "ok", perm = cera ? rispostaPermesso() : "", aiOk = cera && ["si", "prima"].includes(perm);
   let r: { testo: string; azioni: string[] } | null = null, via = "locale";
   if (!immagine && io()?.admin && /\banomali[ae]\b|\b(?:come (?:stanno|vanno)|stato delle|controlla|funzionano|tutto a posto con|problemi (?:con|nelle|alle|delle)) (?:tutte )?(?:le |tutte le )?(?:mie )?app(?:licazioni)?\b/.test(fold(testo)) && !/\b(?:ricordami|aggiungi|segna|nota)\b/.test(fold(testo))) r = { testo: ANOM.racconto(), azioni: [] };
   if (!r && !immagine) r = await parlaSocial(testo);
   if (!r && !immagine) r = comandoLocale(testo, aiOk);
+  if (!r && cera && !perm) { // l'AI c'è, ma questa persona non ha ancora detto se vuole usarla
+    if (fonte !== "siri") { db.query("DELETE FROM chat WHERE id=?").run(riga); return { testo: T("Per questa domanda uso l'AI di un'altra società: mi serve il suo permesso.", "Per questa domanda uso l'AI di un'altra società: mi serve il tuo permesso."), azioni: [], via: "permesso", permesso: true }; }
+    r = { testo: T("Per questa domanda uso l'intelligenza artificiale di un'altra società e mi serve il suo permesso. Apra Stelvio, me la ripeta da lì e tocchi Va bene.", "Per questa domanda uso l'intelligenza artificiale di un'altra società e mi serve il tuo permesso. Apri Stelvio, ripetimela da lì e tocca Va bene."), azioni: [] };
+  }
   if (!r && aiOk) {
     try { const c = await conversaAI(testo, immagine); r = c; via = c.via; }
     catch (e: any) {
@@ -1366,7 +1379,7 @@ async function rispondi(testo: string, immagine: { media: string; data: string }
     }
   }
   if (!r) {
-    if (immagine) r = { testo: "Per leggere le foto mi serve l'AI attiva. " + testoStatoAI(statoAI().stato), azioni: [] };
+    if (immagine) r = { testo: perm === "no" ? T("Per leggere le foto mi serve l'AI di un'altra società, e mi ha detto di non usarla. Se cambia idea: Altro, «App di proprietà di Dama Group».", "Per leggere le foto mi serve l'AI di un'altra società, e mi hai detto di non usarla. Se cambi idea: Altro, «App di proprietà di Dama Group».") : "Per leggere le foto mi serve l'AI attiva. " + testoStatoAI(statoAI().stato), azioni: [] };
     else {
       const motivo = via.startsWith("ripiego:") ? testoStatoAI(via.slice(8)) : "";
       const azione = /^(?:aggiungi|metti|segna|cancella|elimina|sposta|ricordami|ricorda|crea|imposta|ordina|prenota|invia|salva|fissa|chiama|manda|pianifica|modifica|aggiorna|sveglia)\b/.test(norm(testo));
@@ -1698,6 +1711,8 @@ function nuovaSessione(uid: string, device: string) {
   db.query("UPDATE users SET ultimo=? WHERE id=?").run(now, uid);
   return token;
 }
+/** Il segno del telefono, se quella persona ci è già entrata: i suoi errori si contano a parte, e chi prova da fuori non può chiuderla fuori. */
+const telNoto = (uid: string, tel: any) => { const t = /^[a-z0-9]{8,40}$/i.test(String(tel || "")) ? sha(String(tel)).slice(0, 24) : ""; return t && db.query("SELECT 1 AS n FROM in_telefoni WHERE uid=? AND tel=?").get(uid, t) ? t : ""; };
 // ogni accesso riuscito: se il telefono è nuovo, gli altri telefoni della stessa persona ricevono un avviso
 function accedi(req: Request, uid: string, b: any) {
   const nome = apparecchio(String(req.headers.get("user-agent") || b.device || "")), token = nuovaSessione(uid, nome);
@@ -1758,11 +1773,11 @@ async function creaUtente(utente: string, pin: string, admin: boolean, nome: any
   return id;
 }
 function eliminaUtente(uid: string) {
-  CAS.cancella(uid); I.dimentica(uid); SOCIAL.dimentica(uid);
+  CAS.cancella(uid); I.dimentica(uid); SOCIAL.dimentica(uid); STRADE.dimentica(uid); GRU.dimentica(uid);
   db.query("DELETE FROM items WHERE uid=?").run(uid);
   for (const [id, it] of ITEMS) if (it.uid === uid) ITEMS.delete(id);
   for (const t of ["chat", "messaggi", "push", "sessions"]) db.query(`DELETE FROM ${t} WHERE uid=?`).run(uid);
-  for (const k of ["impostazioni", "tokens", "memoria", "memoria_chat", "versione_annunciata", "musica105"]) metaDel(ukey(k, uid));
+  for (const k of ["impostazioni", "tokens", "memoria", "memoria_chat", "versione_annunciata", "musica105", "preferenze51", "ai_prima", "ai_no"]) metaDel(ukey(k, uid));
   db.query("DELETE FROM users WHERE id=?").run(uid);
 }
 
@@ -1796,11 +1811,11 @@ try { pacVoce = JSON.parse(readFileSync(join(VOCE_DIR, "pacchetto.json"), "utf8"
 const voceValida = (x: any): string => (pacVoce?.voci?.some((v: any) => v.id === x) ? String(x) : pacVoce?.voci?.[0]?.id || "stelvio");
 const volumeVoce = (id: string) => Number(pacVoce?.voci?.find((v: any) => v.id === id)?.volume || 1);
 const fileVoce = new Map<string, string>(pacVoce ? Object.keys(pacVoce.file).map((n) => [pacVoce.file[n].id, n]) : []);
-const VERSION = sha(indexSrc + swSrc + manifest + serverSrc + CERVELLO + pubFiles.map((f) => f + ":" + sha(readFileSync(join(PUB, f)).toString("latin1"))).join("|")).slice(0, 12);
+const VERSION = sha(indexSrc + swSrc + manifest + serverSrc + CERVELLO + ["gruppo.js", "gruppo.svg"].map((f) => readFileSync(join(ROOT, f), "utf8")).join("") + pubFiles.map((f) => f + ":" + sha(readFileSync(join(PUB, f)).toString("latin1"))).join("|")).slice(0, 12);
 const HTML = indexSrc.replaceAll("__VERSION__", VERSION).replaceAll("__LABEL__", APP_LABEL);
 const SW = swSrc.replaceAll("__VERSION__", VERSION);
 const SEC: Record<string, string> = {
-  "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY",
+  "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY", "Strict-Transport-Security": "max-age=31536000",
   // pagina isolata: permette alla voce sul telefono di usare più di un processore
   "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp", "Cross-Origin-Resource-Policy": "same-origin",
   "Permissions-Policy": "camera=(self), microphone=(self), geolocation=(self), screen-wake-lock=(self)",
@@ -1824,8 +1839,8 @@ function statoApp() {
   const ai = statoAI(), sm = spesaMese(), a = impApp(), u = io();
   const nonLetti = (db.query("SELECT COUNT(*) AS n FROM messaggi WHERE uid=? AND letto=0").get(u.id) as any).n;
   return {
-    voceServer: vocePronta, neurale: vocePronta, cpu:disponibileCPU, ai: { stato: ai.stato, testo: testoAI(!!u.admin), via: ai.via, primo: catena()[0], prov: PROVIDER.map((p) => ({ id: p, nome: NOME_PROV[p], chiave: !!chiaveProv(p), stato: statoProv(p).stato })), modello: a.modello, spesa: u.admin ? Math.round(sm.usd * 10000) / 10000 : null, richieste: u.admin ? sm.n : null, budget: u.admin ? a.budget : null },
-    impostazioni: { ...imp(), ...a }, nonLetti, anomalie: u.admin ? ANOM.conto() : null, social: (({ oggi, ritardo }) => ({ oggi, ritardo }))(mioSocial()), versione: APP_LABEL, build: VERSION,
+    voceServer: vocePronta, neurale: vocePronta, cpu:disponibileCPU, ai: { stato: ai.stato, permesso: rispostaPermesso(u.id), testo: testoAI(!!u.admin), via: ai.via, primo: catena()[0], prov: PROVIDER.map((p) => ({ id: p, nome: NOME_PROV[p], chiave: !!chiaveProv(p), stato: statoProv(p).stato })), modello: a.modello, spesa: u.admin ? Math.round(sm.usd * 10000) / 10000 : null, richieste: u.admin ? sm.n : null, budget: u.admin ? a.budget : null },
+    impostazioni: { ...imp(), ...a }, nonLetti, anomalie: u.admin ? ANOM.conto() : null, social: (({ oggi, ritardo }) => ({ oggi, ritardo }))(mioSocial()), versione: APP_LABEL, build: VERSION, gruppo: Number(metaGet("gruppo") || 0),
     push: (db.query("SELECT COUNT(*) AS n FROM push WHERE uid=?").get(u.id) as any).n,
     utente: { nome: u.utente, admin: !!u.admin, archivio:sha("offline:"+u.id).slice(0,24), foto: I.fotoDi(u.id) }, vocali: vocaliAttivi(),
   };
@@ -1836,14 +1851,41 @@ const bad = (e: any) => { if (e instanceof Bad) return json({ error: e.message }
 const CAS = cassetta(db, Object.fromEntries(["abitudini", "spese", "risparmi", "veicoli", "prestiti", "dove", "regali", "garanzie", "valigia", "luoghi", "whatsapp"].map((k) => [k, "p" as const])));
 let errori: { t: number; dove: string; cosa: string }[] = []; // per il cartellino: quando e dove, mai i dati
 const disco = () => { try { const d = statfsSync(DATA); return { usato: (d.blocks - d.bavail) * d.bsize, totale: d.blocks * d.bsize }; } catch { return undefined; } };
+/* ---------------- Dama Shield e Dama Group (scudo.mjs, gruppo.mjs, gruppo.js e gruppo.svg sono gli stessi file in tutte le app Dama) ---------------- */
+function ferma(codice: number) { try { db.exec("PRAGMA wal_checkpoint(TRUNCATE)"); db.close(); } catch {} process.exit(codice); }
+for (const s of ["SIGTERM", "SIGINT"] as const) process.on(s, () => ferma(0));
+// lo scudo ferma chi manda troppe richieste; chi è già entrato ha un conto tutto suo e continua a usare Stelvio
+const CHIAVE_C = sha(Bun.env.CENTRALE_KEY || tok(16)), CHIAVE_G = sha(Bun.env.GRUPPO_KEY || tok(16));
+const SCUDO = scudo({
+  nome: "Stelvio", pesanti: /^\/api\/(entra|attiva|registra|nuovopin|pin|elimina-account|insieme\/(dimenticato|nuovo))$/,
+  corpi: [[/^\/api\/chat$/, 5_400_000], [/^\/api\/vocale$/, 4_600_000], [/^\/api\/social\/foto$/, 1_650_000], [/^\/api\/cassetta$/, 950_000], [/^\/api\/foto$/, 420_000], [/./, 150_000]],
+  gettone: (h: any) => /^Bearer\s+(\S{10,200})$/i.exec(h("authorization") || "")?.[1] || "",
+  persona: (g: string) => { const k = sha(g); return k === CHIAVE_C ? "centrale" : k === CHIAVE_G ? "gruppo" : /^[a-f0-9]{64}$/.test(g) ? (db.query("SELECT uid FROM sessions WHERE h=? AND exp>?").get(k, Date.now()) as any)?.uid || null : utenteDaToken("siri", g)?.id || null; },
+  avvisa: ({ fermate }: any) => avvisoAdmin("🛡️ Traffico insolito", `Lo scudo ha fermato ${fermate} richieste in un minuto. Chi è già entrato continua a usare Stelvio.`, "/#centrale"),
+});
+// di chi è l'app, privacy, condizioni, segnalazioni, persone bloccate, permesso per l'AI, avvisi e collegamento con l'app che le gestisce tutte
+const GRU = gruppo({
+  app: "stelvio", nome: "Stelvio", db, chiave: Bun.env.GRUPPO_KEY || "", cartella: DATA, archivi: [join(DATA, "stelvio.sqlite")], scudo: SCUDO, dati: () => perGruppo(), copia: () => copiaDati(), riavvia: () => ferma(1), testi: TESTI,
+  avvisa: (t: string, x: string) => avvisoAdmin(t, x, "/#oggi"), avvisaLui: (uid: string, t: string, x: string) => { if (utenteDa(uid)) conUtente(uid, () => avviso(t, x, "/#segnalazioni")); },
+  novita: () => metaSet("gruppo", String(Number(metaGet("gruppo") || 0) + 1)), // i telefoni aperti rileggono avvisi e risposte
+});
+// chi c'era prima della 1.0 continua a usare l'AI come prima: il permesso glielo chiede l'app alla prossima apertura
+if (!metaGet("permesso_ai10")) { for (const u of utenti()) metaSet(ukey("ai_prima", u.id), "1"); metaSet("permesso_ai10", "1"); }
+
 function mioCartellino() { // solo numeri: niente contenuti
   const n = (q: string, ...p: any[]) => (db.query(q).get(...p) as any).n as number, g = Date.now() - DAY, copie = readdirSync(BACKUP).filter((f) => f.startsWith("stelvio-") && f.endsWith(".json")).sort();
   errori = errori.filter((x) => x.t > g);
   return { app: "stelvio", versione: APP_LABEL, avviato: STARTED, indirizzo: I.indirizzi().vero, archivio: n("SELECT 1 AS n") === 1, sincronia: 10, profili: utenti().length, maxProfili: MAX_UTENTI, attivi24h: n("SELECT COUNT(DISTINCT uid) AS n FROM sessions WHERE seen>?", g), ultimaAttivita: n("SELECT COALESCE(MAX(updated),0) AS n FROM items"),
-    fa: [["Elementi salvati", n("SELECT COUNT(*) AS n FROM items WHERE del=0")], ["Modifiche nelle ultime 24 ore", n("SELECT COUNT(*) AS n FROM items WHERE updated>?", g)], ["Messaggi in chat, 24 ore", n("SELECT COUNT(*) AS n FROM chat WHERE ts>?", g)], ["Voci negli attrezzi", CAS.conta()], ["Telefoni con le notifiche", n("SELECT COUNT(*) AS n FROM push")]], errori24h: errori.length, errori: errori.slice(-3).reverse().map((e) => ({ quando: e.t, dove: e.dove, cosa: e.cosa })), salute: { disco: disco() }, strade: STRADE.stato(), ultimaCopia: copie.at(-1) || null, copie: copie.length };
+    fa: [["Elementi salvati", n("SELECT COUNT(*) AS n FROM items WHERE del=0")], ["Modifiche nelle ultime 24 ore", n("SELECT COUNT(*) AS n FROM items WHERE updated>?", g)], ["Messaggi in chat, 24 ore", n("SELECT COUNT(*) AS n FROM chat WHERE ts>?", g)], ["Voci negli attrezzi", CAS.conta()], ["Telefoni con le notifiche", n("SELECT COUNT(*) AS n FROM push")], ["Richieste sospette fermate, 24 ore", SCUDO.conto().fermate]], accessiNo24h: SCUDO.conto().accessiNo24h, bloccati24h: SCUDO.conto().bloccati24h, scudo: SCUDO.conto(), errori24h: errori.length, errori: errori.slice(-3).reverse().map((e) => ({ quando: e.t, dove: e.dove, cosa: e.cosa })), salute: { disco: disco() }, strade: STRADE.stato(), ultimaCopia: copie.at(-1) || null, copie: copie.length };
+}
+/** per l'app Dama Group: che cosa succede oggi e che cosa c'è da fare. Solo numeri, mai nomi o contenuti. */
+function perGruppo() {
+  const t = romeDay(), da = romeToTs(t, "00:00"), n = (q: string, ...p: any[]) => Number((db.query(q).get(...p) as any)?.n || 0), A = ANOM.conto();
+  return { ...mioCartellino(), oggi: [["Persone che l'hanno usata oggi", n("SELECT COUNT(DISTINCT uid) AS n FROM sessions WHERE seen>=?", da)], ["Cose salvate oggi", n("SELECT COUNT(*) AS n FROM items WHERE created>=? AND del=0 AND kind<>'presa'", da)], ["Domande a Stelvio oggi", n("SELECT COUNT(*) AS n FROM chat WHERE ruolo='utente' AND ts>=?", da)], ["Segnalazioni sulle strade oggi", n("SELECT COUNT(*) AS n FROM strade_mie WHERE ts>=?", da)]],
+    fare: ([["PIN dimenticati", I.richieste().length, "/#dimenticati"], ["Anomalie gravi", A.gravi, "/#anomalie"], ["Anomalie da guardare", A.attenzione, "/#anomalie"]] as [string, number, string][]).filter((x) => x[1] > 0) };
 }
 const CENTRALE = centrale({ db, leggi: jget, scrivi: jset, chiave: Bun.env.CENTRALE_KEY, avvisa: (t, x) => avvisoAdmin(t, x, "/#centrale"), mio: mioCartellino, miaCopia: () => copiaDati(), dopo: () => ANOM.giro(), riavviata: (id) => ANOM.chiesto(id), prova: Bun.env.CENTRALE_PROVA ? JSON.parse(Bun.env.CENTRALE_PROVA) : undefined });
-const STRADE = strade({ db, cartella: DATA, leggi: jget, scrivi: jset, basi: Bun.env.PROVA_STRADE ? JSON.parse(Bun.env.PROVA_STRADE) : undefined });
+const STRADE = strade({ db, cartella: DATA, leggi: jget, scrivi: jset, bloccati: (uid) => GRU.bloccati(uid), basi: Bun.env.PROVA_STRADE ? JSON.parse(Bun.env.PROVA_STRADE) : undefined });
 STRADE.avvia();
 /* chi amministra usa il calendario di Dama, lo stesso di Dama Group se le due app sono collegate; gli altri hanno il loro, privato */
 const SOCIAL = social({ db, cartella: DATA, sede: (Bun.env.DAMA_GROUP_URL || "https://dama-group.up.railway.app").replace(/\/$/, ""), ogni: Number(Bun.env.PROVA_SOCIAL) || undefined, ai: (s, r) => chiediTesto(s, r, 1600),
@@ -1908,6 +1950,7 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
   if (p === "/api/social" || p.startsWith("/api/social/")) {
     const s = sessione(req); if (!s) return json({ error: "Sessione scaduta: entri di nuovo" }, 401); const via = p.slice(12), peso = Number(req.headers.get("content-length") || 0);
     if (peso > (via === "foto" ? 1_600_000 : 60_000)) return json({ error: "Troppi dati insieme" }, 413);
+    if (m === "POST" && (via === "idee" || via === "parere") && statoAI().stato === "ok" && !permessoAI(s.uid)) return json({ error: "Per questo uso l'AI di un'altra società: serve il tuo permesso", permesso: true }, 403);
     try {
       const r = await SOCIAL.api(via, m, url.searchParams, m === "POST" ? (via === "foto" ? new Uint8Array(await req.arrayBuffer()) : await req.json().catch(() => ({}))) : null, { spazio: spazioSocial(s.uid, !!s.admin), nome: nomeDi(s.uid) || s.utente, scrive: true, capo: !!s.admin });
       return r instanceof Uint8Array ? new Response(r, { headers: { ...SEC, "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=31536000, immutable" } }) : json(r);
@@ -1960,14 +2003,14 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
     const ip = clientIp(req, srv);
     const b: any = await req.json().catch(() => ({}));
     const nome = String(b.utente ?? "").trim().toLowerCase().slice(0, 40);
-    if (blocked("ip:" + ip, 10) || blocked("pin:*", 60) || (nome && blocked("u:" + nome, 8))) return json({ error: "Troppi tentativi: riprovi tra 15 minuti" }, 429);
+    const u = nome ? utenteNome(nome) : null, suo = u ? telNoto(u.id, b.tel) : "", conti: [string, number][] = suo ? [["t:" + suo, 10]] : [["ip:" + ip, 10], ["pin:*", 60], ...(nome ? [["u:" + nome, 8] as [string, number]] : [])];
+    if (conti.some(([k, n]) => blocked(k, n))) return json({ error: "Troppi tentativi: riprovi tra 15 minuti" }, 429);
     if (!utenti().length) return json({ error: "Stelvio non è ancora attivato" }, 409);
     if (!nome) return json({ error: "Scriva il nome utente" }, 400);
-    const u = utenteNome(nome);
     if (u && !u.pin) return json({ error: "Per questo utente serve un PIN nuovo", nuovoPin: true, admin: !!u.admin }, 409);
     const ok = validPin(b.pin) && (await Bun.password.verify(b.pin, u?.pin || PIN_FINTO));
-    if (!u || !ok) { failed("ip:" + ip); failed("pin:*"); failed("u:" + nome); return json({ error: "Nome utente o PIN non corretti" }, 401); }
-    db.query("DELETE FROM attempts WHERE k=? OR k=?").run("ip:" + ip, "u:" + nome);
+    if (!u || !ok) { for (const [k] of conti) failed(k); return json({ error: "Nome utente o PIN non corretti" }, 401); }
+    for (const [k] of conti) if (k !== "pin:*") db.query("DELETE FROM attempts WHERE k=?").run(k);
     return json({ token: accedi(req, u.id, b), epoch: EPOCH, utente: u.utente });
   }
 
@@ -2115,7 +2158,7 @@ async function apiUtente(req: Request, url: URL, s: { h: string; uid: string; ut
     const t = text(b.testo, 2000);
     if (!t && !img) return json({ error: "Scriva un messaggio" }, 400);
     const r = await rispondi(t, img, "app");
-    return json({ risposta: r.testo, azioni: r.azioni, via: r.via, seq: SEQ, stato: statoApp() });
+    return json({ risposta: r.testo, azioni: r.azioni, via: r.via, permesso: r.permesso, seq: SEQ, stato: statoApp() });
   }
   if (p === "/api/vocale" && m === "POST") {
     if (!vocaliAttivi()) return json({ error: "I vocali non sono attivi su questo server: usi il microfono della tastiera" }, 503);
@@ -2133,7 +2176,7 @@ async function apiUtente(req: Request, url: URL, s: { h: string; uid: string; ut
     try { testo = await trascrivi(voce); } catch (e) { console.error("Vocale", e); return json({ error: "Non sono riuscito ad ascoltare il vocale: riprovi" }, 500); }
     if (!testo) return json({ error: "Non ho capito le parole: riprovi parlando un po' più vicino al telefono", vuoto: true }, 422);
     const r = await rispondi(testo, undefined, "vocale");
-    return json({ trascrizione: testo, risposta: r.testo, azioni: r.azioni, via: r.via, seq: SEQ, stato: statoApp() });
+    return json({ trascrizione: testo, risposta: r.testo, azioni: r.azioni, via: r.via, permesso: r.permesso, seq: SEQ, stato: statoApp() });
   }
   if (p === "/api/chat/svuota" && m === "POST") { db.query("DELETE FROM chat WHERE uid=?").run(uid); metaSet(ukey("memoria_chat"), "0"); return json({ ok: true }); }
 
@@ -2232,6 +2275,17 @@ async function apiUtente(req: Request, url: URL, s: { h: string; uid: string; ut
     return json({ ok: true });
   }
 
+  // via per sempre, con il PIN. Chi gestisce Stelvio no: senza di lui si ferma per tutti
+  if (p === "/api/elimina-account" && m === "POST") {
+    if (admin) return json({ error: "Gestisci tu Stelvio per tutti: il tuo account non si elimina da qui" }, 403);
+    if (blocked("cambio:" + uid, 8)) return json({ error: "Troppi tentativi: riprova tra 15 minuti" }, 429);
+    const b = await body();
+    if (!validPin(b.pin) || !(await Bun.password.verify(b.pin, io()?.pin || PIN_FINTO))) { failed("cambio:" + uid); return json({ error: "Il PIN non è corretto" }, 401); }
+    eliminaUtente(uid);
+    avvisoAdmin("👤 Un posto libero", `@${s.utente} ha eliminato il suo account. I suoi dati sono stati cancellati.`, "/#utenti");
+    return json({ ok: true });
+  }
+
   // utenti (solo amministratore)
   if (p === "/api/utenti" && m === "GET") {
     if (!admin) return soloAdmin();
@@ -2286,7 +2340,8 @@ async function apiUtente(req: Request, url: URL, s: { h: string; uid: string; ut
     return json({ inviate: n });
   }
   if (p === "/api/backup" && m === "GET") {
-    return new Response(JSON.stringify(esporta(), null, 1), { headers: { ...NOSTORE, "Content-Type": "application/json; charset=utf-8", "Content-Disposition": `attachment; filename="stelvio-${s.utente}-${romeDay()}.json"` } });
+    const tutto = { ...esporta(), attrezzi: CAS.leggi({ id: uid, nome: s.utente, capo: false }, 0).righe.filter((r: any) => !r.del).map((r: any) => ({ attrezzo: r.tool, ...r.dati })), strade: STRADE.di(uid) };
+    return new Response(JSON.stringify(tutto, null, 1), { headers: { ...NOSTORE, "Content-Type": "application/json; charset=utf-8", "Content-Disposition": `attachment; filename="stelvio-${s.utente}-${romeDay()}.json"` } });
   }
   return json({ error: "Non trovato" }, 404);
 }
@@ -2343,16 +2398,22 @@ for (const u of utenti()) if(u.admin && u.utente==="dama" && !metaGet(ukey("pref
 });
 // 10.5: musica e suoni al tocco accesi per tutti, una volta sola; poi ognuno li spegne con il pulsante
 for (const u of utenti()) if (!metaGet(ukey("musica105", u.id))) conUtente(u.id, () => { const i = imp(); i.suoni = { ...DEF_SUONI, ...i.suoni, musica: true, tasti: true }; salvaImp(i); metaSet(ukey("musica105"), "1"); });
+const salute = () => { const c = readdirSync(BACKUP).filter((f) => f.startsWith("stelvio-") && f.endsWith(".json")).sort(), g = Date.now() - DAY; return { indirizzo: I.indirizzi().vero, archivio: !!db.query("SELECT 1 AS n").get(), errori24h: errori.filter((x) => x.t > g).length, copie: c.length, ultimaCopia: c.at(-1) || null }; };
 const server = Bun.serve({
   port: PORT,
-  idleTimeout: 180,
-  async fetch(req, srv) {
+  idleTimeout: 180, maxRequestBodySize: 6_000_000,
+  fetch: SCUDO.bun(async (req: Request, srv: any) => {
     const url = new URL(req.url);
     const p = url.pathname;
     try {
-      if (p === "/health") return json({ ok: true, release:APP_LABEL, voce: vocePronta, voci: pacVoce?.voci?.length || 0, cpu: disponibileCPU, versione: APP_LABEL, build: VERSION, avviato: new Date(STARTED).toISOString(), strade: STRADE.stato() });
+      if (p === "/health") return json({ ok: true, release:APP_LABEL, voce: vocePronta, voci: pacVoce?.voci?.length || 0, cpu: disponibileCPU, versione: APP_LABEL, build: VERSION, avviato: new Date(STARTED).toISOString(), strade: STRADE.stato(), ...salute() });
       if (p === "/version.json") return json({ version: VERSION, label: APP_LABEL });
       if (p === "/api/centrale") return await cartellino(req, Bun.env.CENTRALE_KEY, mioCartellino, () => copiaDati());
+      if (GRU.mia(p)) {
+        const s = p.startsWith("/api/") ? sessione(req) : null, r = await GRU.bun(req, { chi: s && { uid: s.uid, nome: nomeDi(s.uid) || s.utente }, ip: clientIp(req, srv), sec: SEC });
+        if (r && s && p === "/api/gruppo/consenso" && r.ok) { metaDel(ukey("ai_prima", s.uid)); if (GRU.consenso(s.uid, "ai")) metaDel(ukey("ai_no", s.uid)); else metaSet(ukey("ai_no", s.uid), "1"); }
+        if (r) return r;
+      }
       if (p === "/api/siri") return await siri(req, url, srv);
       if (p.startsWith("/api/")) return await api(req, url, srv);
       if (p.startsWith("/cal/")) {
@@ -2379,7 +2440,7 @@ const server = Bun.serve({
       errori.push({ t: Date.now(), dove: p.slice(0, 60), cosa: pulito((e as any)?.message || e) }); if (errori.length > 200) errori.shift(); console.error("Errore", p, e);
       return json({ error: "Errore del server" }, 500);
     }
-  },
+  }),
 });
 
 // annuncio della nuova versione a ogni utente (dopo ogni aggiornamento con una voce nuova nelle novità)

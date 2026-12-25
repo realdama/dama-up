@@ -10,6 +10,7 @@ const verso=(a,b,c,d)=>{const y=Math.sin((d-b)*RAD)*Math.cos(c*RAD),x=Math.cos(a
 const lontano=m=>m<950?`${Math.max(10,Math.round(m/(m<200?10:50))*(m<200?10:50))} m`:`${(m/1000).toLocaleString("it-IT",{maximumFractionDigits:m<9950?1:0})} km`;
 const dico=m=>m<950?`${Math.max(50,Math.round(m/50)*50)} metri`:m<1500?"un chilometro":`${Math.round(m/1000)} chilometri`;
 let D=null,griglia=new Map(),celle=new Map(),mie=[],pos=null,map=null,strato=null,forme=null,io=null,rotta=null,el=null,filtri=new Set(),viaggio=null,giro=null,meteo=null,errGps="",caricati=0,sceltaS="a",attesaL=null;
+const viste=()=>{const b=Gruppo.bloccati();return b.length?mie.filter(s=>!b.includes(s.chi)):mie};/* le segnalazioni delle persone bloccate non si vedono e non avvisano */
 const vivo=t=>F.some(f=>filtri.has(f[0])&&f[3].includes(t));
 const chiaro=()=>document.documentElement.dataset.aspetto==="chiaro";
 /* ---------- dati ---------- */
@@ -26,19 +27,19 @@ async function chiediCelle(ks){ks=ks.filter(k=>!celle.has(k)).slice(0,4);if(!nav
  try{const j=await api("/api/strade/vivo?c="+ks.join(","));mie=j.mie;for(const k of ks){if(j.celle[k])celle.set(k,j.celle[k]);else setTimeout(()=>celle.delete(k),6e4)}disegna();vicini()}catch{ks.forEach(k=>celle.delete(k))}}
 const intorno=(la,lo,m)=>{const dy=m/111000,dx=dy/Math.cos(la*RAD),out=[];if(D)for(let y=Math.floor((la-dy)/C);y<=Math.floor((la+dy)/C);y++)for(let x=Math.floor((lo-dx)/C);x<=Math.floor((lo+dx)/C);x++)for(const i of griglia.get(y+"_"+x)||[])out.push(D.punti[i]);
  for(let y=Math.floor((la-dy)*4);y<=Math.floor((la+dy)*4);y++)for(let x=Math.floor((lo-dx)*4);x<=Math.floor((lo+dx)*4);x++)for(const p of celle.get(y+"_"+x)||[])out.push(p);
- for(const s of mie)out.push([s.la,s.lo,s.t,0,s.nota||"Segnalato da "+s.da,"m"+s.id]);
+ for(const s of viste())out.push([s.la,s.lo,s.t,0,Gruppo.pulito(s.nota)||"Segnalato da "+s.da,"m"+s.id]);
  return out.map(p=>({p,m:dist(la,lo,p[0],p[1])})).filter(x=>x.m<=m&&vivo(x.p[2])).sort((a,b)=>a.m-b.m)};
 const zoneVicine=(la,lo,m)=>filtri.has("z")&&D?D.zone.filter(z=>{const d=m/111000;return la>z.box[0]-d&&la<z.box[2]+d&&lo>z.box[1]-d*1.4&&lo<z.box[3]+d*1.4}).map(z=>{let q=1e9,dn=false;for(const f of z.forma)for(let i=0,j=f.length-1;i<f.length;j=i++){if(f[i][0]>la!==f[j][0]>la&&lo<(f[j][1]-f[i][1])*(la-f[i][0])/(f[j][0]-f[i][0])+f[i][1])dn=!dn;const c=Math.cos(la*RAD)*111195,ax=(f[j][1]-lo)*c,ay=(f[j][0]-la)*111195,bx=(f[i][1]-lo)*c-ax,by=(f[i][0]-la)*111195-ay,l=bx*bx+by*by,u=l?Math.max(0,Math.min(1,-(ax*bx+ay*by)/l)):0;q=Math.min(q,Math.hypot(ax+u*bx,ay+u*by))}return{z,m:dn?0:q}}).filter(x=>x.m<=m).sort((a,b)=>a.m-b.m):[];
 /* ---------- mappa ---------- */
 const segno=p=>{const t=p[2],v=p[3];return v&&(t==="a"||t==="t")?`<span class="stk-l">${v}</span>`:`<span class="stk-e">${(T[t]||T.p)[0]}</span>`};
 const icona=p=>L.divIcon({className:"",html:`<div class="stk stk-${p[2]}">${segno(p)}</div>`,iconSize:[36,36],iconAnchor:[18,18]});
-const nota=p=>{const s=mie.find(x=>"m"+x.id===p[5]),d=pos?dist(pos.la,pos.lo,p[0],p[1]):0;return`<b>${esc((T[p[2]]||T.p)[1])}</b>${p[3]?`<i>Limite ${p[3]} km/h</i>`:""}${p[4]?`<span>${esc(p[4])}</span>`:""}${d?`<span>A ${lontano(d)} da te</span>`:""}${s?`<span>${esc(s.da)}, ${daQuanto(s.ts)}</span>${s.mia?`<button class="btn sm danger" data-st="togli" data-id="${s.id}">Togli</button>`:""}`:""}`};
+const nota=p=>{const s=mie.find(x=>"m"+x.id===p[5]),d=pos?dist(pos.la,pos.lo,p[0],p[1]):0;return`<b>${esc((T[p[2]]||T.p)[1])}</b>${p[3]?`<i>Limite ${p[3]} km/h</i>`:""}${p[4]?`<span>${esc(Gruppo.pulito(p[4]))}</span>`:""}${d?`<span>A ${lontano(d)} da te</span>`:""}${s?`<span>${esc(s.da)}, ${daQuanto(s.ts)}</span>${s.mia?`<button class="btn sm danger" data-st="togli" data-id="${s.id}">Togli</button>`:""}${s.chi?`<button class="btn sm sec" data-gruppo="messaggio" data-id="${s.id}" data-chi="${esc(s.chi)}" data-nome="${esc(s.da)}" data-cosa="${esc(`${(T[s.t]||T.p)[1]} sulla Mappa strade${s.nota?": "+s.nota:""}`)}">Segnala</button>`:""}`:""}`};
 function disegna(){
  if(!map||!strato)return;const b=map.getBounds().pad(.15),z=map.getZoom();strato.clearLayers();forme.clearLayers();
  if(D&&filtri.has("z")&&z>=9)for(const q of D.zone)if(b.intersects([[q.box[0],q.box[1]],[q.box[2],q.box[3]]]))for(const f of q.forma)L.polygon(f,{color:q.tipo==="lez"?"#2BE8FF":"#FF3DB4",weight:3,fillOpacity:.2}).bindPopup(`<b>${esc(q.nome)}</b><i>${q.tipo==="lez"?"Limiti per le auto più inquinanti":"Zona a traffico limitato"}</i><span>${q.orari?"Orari: "+esc(q.orari):"Controlla gli orari sui cartelli"}</span>`,{closeButton:false}).addTo(forme);
  const l=[];if(D)for(const p of D.punti)if(vivo(p[2])&&b.contains([p[0],p[1]]))l.push(p);
  if(z>=10)for(const c of celle.values())for(const p of c)if(vivo(p[2])&&b.contains([p[0],p[1]]))l.push(p);
- for(const s of mie)if(vivo(s.t)&&b.contains([s.la,s.lo]))l.push([s.la,s.lo,s.t,0,s.nota,"m"+s.id]);
+ for(const s of viste())if(vivo(s.t)&&b.contains([s.la,s.lo]))l.push([s.la,s.lo,s.t,0,s.nota,"m"+s.id]);
  if(z>=14||l.length<=40&&z>=11)return l.slice(0,400).forEach(p=>L.marker([p[0],p[1]],{icon:icona(p)}).bindPopup(()=>nota(p),{closeButton:false,offset:[0,-12]}).addTo(strato));
  const g=new Map();for(const p of l){const q=map.project([p[0],p[1]],z),k=Math.floor(q.x/62)+"_"+Math.floor(q.y/62),x=g.get(k)||g.set(k,{n:0,x:0,y:0,p}).get(k);x.n++;x.x+=q.x;x.y+=q.y}
  for(const x of g.values()){if(x.n===1){L.marker([x.p[0],x.p[1]],{icon:icona(x.p)}).bindPopup(()=>nota(x.p),{closeButton:false,offset:[0,-12]}).addTo(strato);continue}
@@ -130,5 +131,8 @@ return{
  vista:()=>`${back()}<div class="head"><h1 class="h1">Mappa strade</h1></div><div id="strade"></div>`,
  monta(){const q=document.querySelector("#strade");if(!q)return;const nuova=!el;if(nuova)pagina();if(el.parentNode!==q&&!viaggio)q.append(el);if(nuova){quanti();vicini();esito()}mappa().then(()=>{rispetta();if(nuova&&LS.get("strade_gps"))trovami(true)});dati();if(nuova||Date.now()-(Strade.v||0)>6e4){Strade.v=Date.now();if(navigator.onLine)api("/api/strade/vivo").then(j=>{mie=j.mie;disegna()}).catch(()=>{})}},
  esci(){ferma();if(map){map.remove();map=null}io=rotta=strato=forme=null;el=null;D=null;pos=null;giro=null;mie=[];celle.clear()},
+ /** chi ha segnalato qualcosa sulla mappa: serve all’elenco delle persone bloccate */
+ persone:()=>mie.filter(s=>s.chi).map(s=>({id:s.chi,nome:s.da})),
+ ricarica(){if(!el)return;map?.closePopup();disegna();vicini()},
  inViaggio:()=>!!viaggio,_:{dist,verso,lontano,dico}};
 })();
