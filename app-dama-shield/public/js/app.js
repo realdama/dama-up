@@ -1,8 +1,9 @@
 /* Dama Shield · l'app. Controlli anche senza rete (motore.js), profilo facoltativo, gestione per chi amministra. */
 import { analizza, analizzaPassword, analizzaLink, generaPassword, DAMA } from "./motore.js";
+import { controllaFile } from "./file.js";
 
 export const HOST = "dama-shield.up.railway.app";
-const VERSIONE = "1.0.1";
+const VERSIONE = "1.1.0";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const e = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -15,6 +16,9 @@ const P = {
   ingranaggio: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M4.2 6.7l2.2 2M17.6 15.3l2.2 2M2.5 12h3M18.5 12h3M4.2 17.3l2.2-2M17.6 8.7l2.2-2"/>', persona: '<circle cx="12" cy="8" r="4"/><path d="M4.5 21c.6-4.5 3.5-7 7.5-7s6.9 2.5 7.5 7"/>',
   colori: '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2.2-.6-1.5.4-2.8 2-2.8H18a3 3 0 0 0 3-3c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="12" r="1"/><circle cx="10" cy="7.7" r="1"/><circle cx="15" cy="7.7" r="1"/>', campana: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
   telefono: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>', privacy: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>', esci: '<path d="M14 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h8M10 12h11m-4-4 4 4-4 4"/>',
+  file: '<path d="M14 2.5H7A2.5 2.5 0 0 0 4.5 5v14A2.5 2.5 0 0 0 7 21.5h10a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 2.5V8h5.5M8.5 13h7M8.5 17h5"/>', lente: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
+  orologio: '<circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.5 2"/>', scatola: '<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/>', musica: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  radar: '<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><path d="M12 12 18.5 5.5"/>', play: '<path d="M7 4.5v15l12-7.5z"/>', stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>', dx: '<path d="m9 5 7 7-7 7"/>', cestino: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>', torna: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
   ok: '<circle cx="12" cy="12" r="9.5"/><path d="m7.5 12.3 3 3 6-6.3"/>', forse: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.5"/>', male: '<circle cx="12" cy="12" r="9.5"/><path d="m8.5 8.5 7 7m0-7-7 7"/>', occhio: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
 };
 const ic = (n, s = 24, w = 2.3) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || P.altro}</svg>`;
@@ -31,12 +35,13 @@ function brindisi(t) { $(".brindisi")?.remove(); const d = document.createElemen
 const vai = (h) => { if (location.hash !== h) location.hash = h; else mostra(); };
 
 /* ---------------- barra in basso ---------------- */
-const TABS = [["controlla", "Controlla", "scudo"], ["password", "Password", "chiave"], ["qr", "QR", "qr"], ["segnala", "Segnala", "megafono"], ["altro", "Altro", "altro"]];
-function tabs(att) { $("#tabs").innerHTML = TABS.map(([k, n, i]) => `<a class="tab" href="#${k}"${att === k || (k === "altro" && !TABS.some((t) => t[0] === att)) ? ' aria-current="page"' : ""}>${ic(i, 24)}<span>${n}</span></a>`).join(""); }
+const TABS = [["protezione", "Protezione", "scudo"], ["controlla", "Controlla", "lente"], ["qr", "QR", "qr"], ["file", "File", "file"], ["altro", "Altro", "altro"]];
+const PADRE = { password: "controlla", segnala: "controlla", allerta: "controlla", quarantena: "protezione", storia: "protezione", sicurezza: "protezione" };
+function tabs(att) { const su = PADRE[att] || (TABS.some((t) => t[0] === att) ? att : "altro"); $("#tabs").innerHTML = TABS.map(([k, n, i]) => `<a class="tab" href="#${k}"${su === k ? ' aria-current="page"' : ""}>${ic(i, 24)}<span>${n}</span></a>`).join(""); }
 
 /* ---------------- verdetto ---------------- */
 const TITOLI = { sicuro: ["Nessun pericolo trovato", "Non vediamo segnali di truffa"], attenzione: ["Attenzione", "Ci sono segnali sospetti"], pericolo: ["Pericolo!", "Sembra proprio una truffa"] };
-const TIPI = { link: "link", messaggio: "messaggio", numero: "numero di telefono", iban: "IBAN", password: "password" };
+const TIPI = { link: "link", messaggio: "messaggio", numero: "numero di telefono", iban: "IBAN", password: "password", file: "file" };
 function verdetto(r, azioni = true) {
   const [t, s] = TITOLI[r.livello] || TITOLI.attenzione, icona = { sicuro: "ok", attenzione: "forse", pericolo: "male" }[r.livello];
   const sub = r.trovati ? [...r.trovati.link.map((x) => [x, x.host || "link"]), ...r.trovati.numeri.map((x) => [x, x.numero]), ...r.trovati.iban.map((x) => [x, "IBAN " + (x.paese || "")])] : [];
@@ -48,11 +53,184 @@ function verdetto(r, azioni = true) {
   ${motivi.length ? `<h3>Che cosa abbiamo visto</h3><ul class="motivi">${motivi.map((m) => `<li>${e(m)}</li>`).join("")}</ul>` : ""}
   ${sub.length ? `<h3>Dentro al messaggio</h3>${sub.map(([x, n]) => `<div class="mini ${e(x.livello)}"><i class="bollo"></i><div><b>${e(TITOLI[x.livello]?.[0] || "")}</b><br><code>${e(n)}</code></div></div>`).join("")}` : ""}
   ${(r.consigli || []).length ? `<h3 style="margin-top:14px">Cosa fare</h3><div class="consigli">${r.consigli.map((c) => `<p>${e(c)}</p>`).join("")}</div>` : ""}
-  ${azioni ? `<div class="riga" style="margin-top:14px">${r.tipo === "link" && r.livello === "sicuro" && /^https:\/\//i.test(r.input || "") ? `<a class="b primo" href="${e(r.input)}" target="_blank" rel="noopener noreferrer" data-sicuro>Apri il link</a>` : ""}${r.livello !== "sicuro" ? `<a class="b sole" href="#segnala" data-prefill>Segnala</a>` : ""}${navigator.share ? `<button class="b" type="button" data-condividi>Avvisa qualcuno</button>` : ""}</div>` : ""}
+  ${r.quarantena ? `<p class="nota" style="margin-top:12px">${ic("scatola", 18)} Messo in <a href="#quarantena">quarantena</a> su questo telefono.</p>` : ""}
+  ${azioni ? azioniVerdetto(r) : ""}
   </div></div>`;
+}
+function azioniVerdetto(r) {
+  const link = r.tipo === "link" && /^https?:\/\//i.test(r.input || "") ? r.input : "";
+  const apri = !link ? "" : r.livello === "sicuro" && /^https:/i.test(link) ? `<a class="b primo" href="${e(link)}" target="_blank" rel="noopener noreferrer" data-sicuro>Apri il link</a>`
+    : r.livello === "attenzione" ? `<a class="b" href="${e(link)}" target="_blank" rel="noopener noreferrer" data-rischio="${PROT.blocca ? 1 : 0}">Apri comunque</a>`
+    : r.livello === "pericolo" && !PROT.blocca ? `<a class="b rosso" href="${e(link)}" target="_blank" rel="noopener noreferrer" data-rischio="1">Apri comunque</a>` : "";
+  const bloccato = link && r.livello === "pericolo" && PROT.blocca ? `<p class="nota forte" style="margin-top:12px"><b>Link bloccato.</b> Dama Shield non lo apre. Se sei sicuro che sia affidabile puoi togliere il blocco in <a href="#protezione">Protezione</a>.</p>` : "";
+  return `${bloccato}<div class="riga" style="margin-top:14px">${apri}${r.livello !== "sicuro" ? `<a class="b sole" href="#segnala" data-prefill>Segnala</a>` : ""}${navigator.share ? `<button class="b" type="button" data-condividi>Avvisa qualcuno</button>` : ""}</div>`;
 }
 /** il risultato locale ha la stessa forma di quello del server */
 const comeServer = (r) => ({ ...r, motivi: (r.motivi || []).filter((m) => m.testo).map((m) => m.testo), trovati: r.trovati ? { link: r.trovati.link.map(comeServer), numeri: r.trovati.numeri.map(comeServer), iban: r.trovati.iban.map(comeServer) } : undefined });
+
+/* ================= MEMORIA DEL TELEFONO: protezioni, cronologia, quarantena (non escono dal telefono) ================= */
+const GIORNO = 864e5;
+const MEM = { leggi(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } }, scrivi(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const PROTEZIONI = [
+  ["auto", "Scansione automatica", "Quando apri l’app ricontrolla il telefono, se l’ultima scansione è di più di 12 ore fa."],
+  ["blocca", "Blocca i link pericolosi", "Niente tasto «Apri» per i link pericolosi; per quelli sospetti chiede conferma."],
+  ["quarantena", "Quarantena automatica", "Link, messaggi, QR e file pericolosi finiscono in quarantena, così te li ricordi."],
+  ["storia", "Ricorda i controlli", "La cronologia dei controlli resta su questo telefono, per ricontrollarli quando vuoi."],
+  ["appunti", "Controlla anche gli appunti", "Durante «Scansiona ora» guarda quello che hai copiato. Si legge solo qui e non si salva."],
+];
+let PROT = { auto: true, blocca: true, quarantena: true, storia: true, appunti: false, ...MEM.leggi("shield.protezioni", {}) };
+const TIPO_IC = { link: "lente", messaggio: "megafono", numero: "telefono", iban: "chiave", file: "file", qr: "qr" };
+const ORIGINI = { controlla: "Controllo", qr: "QR", file: "File", appunti: "Appunti" };
+function registra(r, testo, origine) {
+  if (!r || !r.livello || r.tipo === "vuoto") return;
+  const voce = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), quando: Date.now(), origine, tipo: r.tipo, livello: r.livello, testo: String(testo || "").slice(0, 600), motivo: String((r.motivi || [])[0] || "").slice(0, 200), host: r.host || "", nome: r.nome || "", sha256: r.sha256 || "" };
+  if (PROT.storia && origine !== "appunti") { const l = MEM.leggi("shield.storia", []); l.unshift(voce); MEM.scrivi("shield.storia", l.slice(0, 150)); }
+  if (r.livello === "pericolo" && PROT.quarantena) { const q = MEM.leggi("shield.quarantena", []).filter((x) => x.testo !== voce.testo || x.sha256 !== voce.sha256); q.unshift(voce); MEM.scrivi("shield.quarantena", q.slice(0, 100)); r.quarantena = true; }
+}
+document.addEventListener("click", (x) => { const a = x.target.closest('[data-rischio="1"]'); if (a && !confirm("Dama Shield ha trovato segnali di pericolo in questo link. Vuoi aprirlo lo stesso?")) x.preventDefault(); });
+
+/* ================= PROTEZIONE: lo scudo e la scansione (solo controlli veri) ================= */
+const SCUDO = `<svg class="scudo" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8 18 22v30c0 29 18 49 42 60 24-11 42-31 42-60V22z" fill="#fff" stroke="#0b1020" stroke-width="6" stroke-linejoin="round"/><path d="M60 20 29 30.5V53c0 21.5 13 37 31 46 18-9 31-24.5 31-46V30.5z" fill="var(--colore)" stroke="#0b1020" stroke-width="4" stroke-linejoin="round"/><path class="segno" d="m43 60 12 12 23-26" fill="none" stroke="#0b1020" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const STATI_P = { ok: ["Protetto", "Nessun problema trovato"], forse: ["Da sistemare", "Qualcosa si può migliorare"], male: ["A rischio", "C’è un problema da risolvere subito"], mai: ["Prima scansione", "Controlliamo il telefono in pochi secondi"], gira: ["Scansione…", "Controllo in corso"] };
+const statoDi = (l) => (l.some((x) => x.stato === "male") ? "male" : l.some((x) => x.stato === "forse") ? "forse" : "ok");
+const esito = (stato, testo, azione) => ({ stato, testo, azione });
+const numV = (re) => { const m = navigator.userAgent.match(re); return m ? parseInt(m[1], 10) : 0; };
+/** la versione «di adesso» stimata dal calendario di uscita (Chrome e Firefox escono ogni 4-5 settimane) */
+const versioneAttesa = (v0, giorno0, giorni) => v0 + Math.floor((Date.now() - Date.parse(giorno0)) / GIORNO / giorni);
+async function controlloSistema() {
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), vecchi = [], nomi = [];
+  let android = 0; try { if (navigator.userAgentData?.platform === "Android") android = parseInt((await navigator.userAgentData.getHighEntropyValues(["platformVersion"])).platformVersion, 10) || 0; } catch {}
+  if (!android && /Android/.test(ua)) { const a = numV(/Android (\d+)/); if (a && a !== 10) android = a; } // Chrome scrive sempre «Android 10»: da solo non vuol dire niente
+  const chrome = numV(/(?:Chrome|CriOS)\/(\d+)/), firefox = numV(/(?:Firefox|FxiOS)\/(\d+)/), safari = /(?:Chrome|CriOS|FxiOS|EdgiOS|Edg|OPR|Firefox)\//.test(ua) ? 0 : numV(/Version\/(\d+)/);
+  if (ios) { const v = Math.max(numV(/OS (\d+)_\d+/), safari >= 26 ? safari : 0); if (v) { nomi.push(`iOS ${v}`); if (v < 17) vecchi.push(`iOS ${v} non riceve più gli aggiornamenti di sicurezza: aggiorna da Impostazioni › Generali › Aggiornamento software`); } }
+  if (android) { nomi.push(`Android ${android}`); if (android < 13) vecchi.push(`Android ${android} è una versione vecchia: guarda in Impostazioni › Sistema › Aggiornamenti`); }
+  if (chrome) { nomi.push(`Chrome ${chrome}`); if (chrome < versioneAttesa(120, "2023-12-05", 31.7) - 10) vecchi.push(`Chrome ${chrome} è vecchio di più di un anno: aggiornalo dal Play Store o dall’App Store`); }
+  else if (firefox) { nomi.push(`Firefox ${firefox}`); if (firefox < versioneAttesa(120, "2023-11-21", 28.5) - 20) vecchi.push(`Firefox ${firefox} è molto vecchio: aggiornalo`); }
+  else if (safari) { nomi.push(`Safari ${safari}`); if (!ios && safari < 17) vecchi.push(`Safari ${safari} è vecchio: aggiorna il Mac`); }
+  if (vecchi.length) return esito("forse", vecchi.join(". ") + ".");
+  return nomi.length ? esito("ok", `${nomi.join(" · ")}: nessuna versione vecchia. Tieni accesi gli aggiornamenti automatici.`) : esito("info", "Non riesco a leggere la versione del sistema: tieni accesi gli aggiornamenti automatici.");
+}
+const CONTROLLI = [
+  ["Connessione protetta", async () => (isSecureContext ? esito("ok", "Dama Shield usa una connessione cifrata: nessuno in mezzo può leggere o cambiare i controlli.") : esito("male", "La connessione non è cifrata: apri Dama Shield dall’indirizzo https."))],
+  ["Motore antitruffa aggiornato", async () => { try { const r = await fetch("/version.json", { cache: "no-store" }), v = (await r.json()).versione; return v === VERSIONE ? esito("ok", `Versione ${VERSIONE}, la più recente.`) : esito("forse", `C’è la versione ${v}: tocca Aggiorna.`, ["#aggiorna", "Aggiorna"]); } catch { return esito("info", "Senza rete: uso il motore salvato sul telefono, che funziona lo stesso."); } }],
+  ["Blocco del telefono", async () => { try { if (!window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable) return esito("info", "Questo browser non lo dice: controlla di avere un codice di blocco e Face ID o impronta.", ["#sicurezza", "Come si fa"]); return (await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()) ? esito("ok", "Il telefono ha un blocco con verifica (Face ID, impronta o codice): chi lo trova non entra.") : esito("forse", "Non risulta un blocco con Face ID, impronta o codice: attivalo nelle impostazioni.", ["#sicurezza", "Come si fa"]); } catch { return esito("info", "Non riesco a saperlo: controlla di avere un codice di blocco."); } }],
+  ["Sistema e browser aggiornati", controlloSistema],
+  ["Funziona anche senza rete", async () => (navigator.serviceWorker?.controller ? esito("ok", "Il motore è salvato sul telefono: i controlli funzionano anche senza internet.") : esito("info", "Dalla prossima apertura i controlli funzioneranno anche senza internet."))],
+  ["App ufficiali Dama", async () => { try { const { app } = await api("GET", "/api/shield/stato"), l = app.filter((a) => a.ok !== null), giu = l.filter((a) => !a.ok); if (!l.length) return esito("info", "Il controllo delle app è appena partito: riprova tra un minuto."); const su = l.length - giu.length; return giu.length ? esito("info", `${su} app su ${l.length} ${su === 1 ? "risponde" : "rispondono"}. ${giu.length === 1 ? "Adesso non risponde" : "Adesso non rispondono"}: ${giu.map((a) => a.nome).join(", ")}.`, ["#app", "Vedi le app"]) : esito("ok", l.length === 1 ? "L’app di Dama Group controllata è accesa e risponde all’indirizzo ufficiale." : `Tutte le ${l.length} app di Dama Group sono accese e rispondono all’indirizzo ufficiale.`, ["#app", "Vedi le app"]); } catch { return esito("info", "Senza rete non posso controllarle adesso."); } }],
+  ["Allarmi sul telefono", async () => { if (!("Notification" in window)) return esito("info", /iPhone|iPad/.test(navigator.userAgent) ? "Su iPhone gli allarmi arrivano dopo aver messo Dama Shield nella schermata Home." : "Questo browser non ha le notifiche.", ["#installa", "Come si fa"]); const p = Notification.permission; return p === "granted" ? esito("ok", "Gli allarmi arrivano anche ad app chiusa.") : p === "denied" ? esito("forse", "Le notifiche sono bloccate: riattivale nelle impostazioni del telefono per ricevere gli allarmi.") : esito("info", "Attivale per sapere subito di truffe e problemi.", [IO ? "#avvisi" : "#entra", IO ? "Attiva" : "Entra per attivarle"]); }],
+  ["App nella schermata Home", async () => (matchMedia("(display-mode: standalone)").matches || navigator.standalone ? esito("ok", "Dama Shield si apre come un’app, sempre a portata di mano.") : esito("info", "Mettila nella schermata Home: la apri con un tocco e ricevi gli allarmi.", ["#installa", "Come si fa"]))],
+  ["Lista di sicurezza", async () => { const d = MEM.leggi("shield.lista", {}), n = LISTA.filter(([k]) => d[k]).length; return n >= 10 ? esito("ok", `Hai fatto ${n} cose su ${LISTA.length}. Benissimo.`, ["#sicurezza", "Apri la lista"]) : esito("forse", `Hai fatto ${n} cose su ${LISTA.length}: con le altre fermi quasi tutte le truffe.`, ["#sicurezza", "Completa la lista"]); }],
+  ["Quarantena", async () => { const n = MEM.leggi("shield.quarantena", []).length; return n ? esito("info", `${n} ${n === 1 ? "minaccia fermata" : "minacce fermate"}: decidi tu se cancellarle.`, ["#quarantena", "Apri la quarantena"]) : esito("ok", "Vuota: nessuna minaccia in sospeso."); }],
+  ["Ultimi 30 giorni", async () => { const l = MEM.leggi("shield.storia", []).filter((x) => Date.now() - x.quando < 30 * GIORNO), p = l.filter((x) => x.livello === "pericolo").length, a = l.filter((x) => x.livello === "attenzione").length; return p || a ? esito("info", `Hai fatto ${l.length} controlli: ${p} pericolosi e ${a} sospetti fermati in tempo.`, ["#storia", "Cronologia"]) : esito("ok", l.length ? `${l.length} controlli, nessuna minaccia.` : "Nessuna minaccia trovata."); }],
+];
+let scansioneInCorso = false, esitiOra = [], controlloOra = "";
+const rigaAttesa = (t) => `<div class="esito attesa" id="es-attesa"><span class="bollo-e">${ic("radar", 20)}</span><div><b>${e(t)}</b><small>Controllo…</small></div></div>`;
+async function scansiona(gesto) {
+  if (scansioneInCorso) return; scansioneInCorso = true; esitiOra = []; controlloOra = "";
+  // gli appunti si leggono subito, finché vale il tocco su «Scansiona ora»
+  let appunti = null;
+  if (gesto && PROT.appunti && navigator.clipboard?.readText) appunti = Promise.race([navigator.clipboard.readText(), new Promise((_, no) => setTimeout(() => no(new Error("tempo")), 9000))]).catch(() => null);
+  const esiti = esitiOra;
+  const lista = [...CONTROLLI, ...(PROT.appunti ? [["Appunti", async () => { const t = appunti ? ((await appunti) || "").trim() : null; if (t === null) return esito("info", gesto ? "Non ho il permesso di leggere gli appunti: puoi incollare tu nella scheda Controlla." : "Tocca «Scansiona ora» per controllare anche quello che hai copiato."); if (!t) return esito("ok", "Negli appunti non c’è niente."); const r = comeServer(analizza(t.slice(0, 6000))); registra(r, t, "appunti"); return r.livello === "pericolo" ? esito("male", `Hai copiato ${TIPI[r.tipo] ? "un " + TIPI[r.tipo] : "qualcosa"} pericoloso: ${r.motivi[0] || ""} Non aprirlo e non mandarlo a nessuno.`, ["#quarantena", "Quarantena"]) : r.livello === "attenzione" ? esito("forse", `Quello che hai copiato è sospetto: ${r.motivi[0] || ""}`, ["#controlla?t=" + encodeURIComponent(t.slice(0, 1500)), "Vedi il controllo"]) : esito("ok", "Quello che hai copiato non ha segnali di truffa."); }]] : [])];
+  if ($("#scudo")) { $("#scudo").className = "scudo-grande gira"; $("#sc-titolo").textContent = STATI_P.gira[0]; $("#scansiona").disabled = true; $("#sc-esiti").innerHTML = `<div class="carta esiti" id="es-lista"></div>`; }
+  for (const [t, fai] of lista) {
+    controlloOra = t; $("#es-lista")?.insertAdjacentHTML("beforeend", rigaAttesa(t));
+    const so = $("#sc-sotto"); if (so) so.textContent = `${esiti.length + 1} di ${lista.length} · ${t}`;
+    let x; try { x = await fai(); } catch { x = esito("info", "Non sono riuscito a controllarlo."); } x.t = t; esiti.push(x); controlloOra = "";
+    const a = $("#es-attesa"); if (a) a.outerHTML = rigaEsito(x); await new Promise((ok) => setTimeout(ok, 160));
+  }
+  const ris = { quando: Date.now(), esiti }; MEM.scrivi("shield.scansione", ris); scansioneInCorso = false;
+  if ($("#scudo")) { const st = statoDi(esiti); $("#scudo").className = "scudo-grande " + st; $("#sc-titolo").textContent = STATI_P[st][0]; $("#sc-sotto").textContent = `${STATI_P[st][1]} · ${esiti.filter((x) => x.stato === "ok").length} controlli su ${esiti.length} a posto`; $("#scansiona").disabled = false; navigator.vibrate?.(st === "ok" ? 40 : [60, 60, 60]); }
+}
+const IC_ESITO = { ok: "ok", forse: "forse", male: "male", info: "radar" };
+const rigaEsito = (x) => `<div class="esito ${x.stato}"><span class="bollo-e">${ic(IC_ESITO[x.stato] || "radar", 20)}</span><div><b>${e(x.t)}</b><small>${e(x.testo)}</small>${x.azione ? `<a href="${e(x.azione[0])}">${e(x.azione[1])} ›</a>` : ""}</div></div>`;
+function vistaProtezione() {
+  const ult = MEM.leggi("shield.scansione", null), st = ult?.esiti?.length ? statoDi(ult.esiti) : "mai", [t, s] = STATI_P[scansioneInCorso ? "gira" : st];
+  const q = MEM.leggi("shield.quarantena", []).length, storia = MEM.leggi("shield.storia", []), fermate = storia.filter((x) => x.livello === "pericolo" && Date.now() - x.quando < 30 * GIORNO).length, lista = MEM.leggi("shield.lista", {}), nl = LISTA.filter(([k]) => lista[k]).length;
+  $("#v-protezione").innerHTML = `<h1 id="t-protezione" class="sr">Protezione</h1>
+  <div class="scudo-grande ${scansioneInCorso ? "gira" : st}" id="scudo"><div class="anello"><div class="radar"></div>${SCUDO}</div><b id="sc-titolo">${t}</b><span id="sc-sotto">${ult ? `${e(s)} · ultima scansione ${e(quando(ult.quando))}` : e(s)}</span><button class="b sole grande" type="button" id="scansiona"${scansioneInCorso ? " disabled" : ""}>${ic("radar", 26)} Scansiona ora</button></div>
+  <div id="sc-esiti">${scansioneInCorso ? `<div class="carta esiti" id="es-lista">${esitiOra.map(rigaEsito).join("")}${controlloOra ? rigaAttesa(controlloOra) : ""}</div>` : ult?.esiti?.length ? `<details class="carta esiti"${st !== "ok" ? " open" : ""}><summary><b>Risultati dell’ultima scansione</b></summary>${ult.esiti.map(rigaEsito).join("")}</details>` : ""}</div>
+  <div class="tessere"><a class="tessera" href="#quarantena"><span class="ic">${ic("scatola")}</span><b>${q}</b><small>In quarantena</small></a><a class="tessera" href="#storia"><span class="ic">${ic("orologio")}</span><b>${fermate}</b><small>Minacce fermate in 30 giorni</small></a><a class="tessera" href="#file"><span class="ic">${ic("file")}</span><b>File</b><small>Controlla un allegato</small></a><a class="tessera" href="#sicurezza"><span class="ic">${ic("lista")}</span><b>${nl}/${LISTA.length}</b><small>Lista di sicurezza</small></a></div>
+  <h2>Protezioni</h2><div class="carta" style="padding:4px 2px">${PROTEZIONI.map(([k, n, d]) => `<label class="spunta interr"><span>${e(n)}<small>${e(d)}</small></span><input type="checkbox" role="switch" data-p="${k}"${PROT[k] ? " checked" : ""}></label>`).join("")}</div>
+  <p class="nota">Dama Shield controlla link, messaggi, numeri, IBAN, QR e file con le regole usate dagli esperti di sicurezza, e le impostazioni del telefono che un’app web può leggere. Non è un antivirus che scansiona tutto il telefono: iPhone e Android non lo permettono alle app web, e nessuna app seria può prometterlo.</p>
+  <p class="piede-dama"><b>Dama Shield</b> · un’app di Dama Group · versione ${VERSIONE}</p>`;
+  $("#scansiona").onclick = () => scansiona(true);
+  $("#v-protezione").onchange = (x) => { const k = x.target.dataset.p; if (!k) return; PROT[k] = x.target.checked; MEM.scrivi("shield.protezioni", PROT); brindisi(`${PROTEZIONI.find((p) => p[0] === k)[1]}: ${PROT[k] ? "acceso" : "spento"}`); };
+  if (!scansioneInCorso && PROT.auto && (!ult || Date.now() - ult.quando > 12 * 3600e3)) scansiona(false);
+}
+
+/* ================= QUARANTENA ================= */
+function vistaQuarantena() {
+  const q = MEM.leggi("shield.quarantena", []);
+  $("#v-quarantena").innerHTML = `<h1 id="t-quarantena">Quarantena</h1><p class="sotto">Le minacce fermate da Dama Shield. L’elenco resta solo su questo telefono.</p>
+  ${q.length ? `<div class="elenco">${q.map((x) => `<div class="voce" data-id="${e(x.id)}"><span class="ic rosso">${ic(TIPO_IC[x.tipo] || "allarme")}</span><div class="tx"><b>${e(x.nome || x.host || x.testo.slice(0, 90))}</b><small>${e(x.motivo)}</small><small>${e(quando(x.quando))} · ${e(ORIGINI[x.origine] || "Controllo")}</small><div class="azioni-v"><button class="b mini-b" type="button" data-q="via">${ic("cestino", 18)} Elimina</button><button class="b mini-b sole" type="button" data-q="segnala">${ic("megafono", 18)} Segnala</button><button class="b mini-b" type="button" data-q="torna">${ic("torna", 18)} Ripristina</button></div></div></div>`).join("")}</div><button class="b largo" type="button" id="q-svuota" style="margin-top:14px">${ic("cestino", 20)} Svuota la quarantena</button>`
+  : `<div class="carta vuoto-bello">${ic("ok", 46)}<b>Quarantena vuota</b><p>Quando Dama Shield trova un link, un messaggio, un QR o un file pericoloso, lo mette qui.</p></div>`}
+  <p class="nota" style="margin-top:14px">Dama Shield non può cancellare messaggi o file dentro le altre app: è un elenco per ricordarti che cosa evitare. Cancellali tu da WhatsApp, SMS, email o dalla cartella Download.</p>`;
+  $("#v-quarantena").onclick = (x) => {
+    if (x.target.closest("#q-svuota")) { if (confirm("Svuotare la quarantena?")) { MEM.scrivi("shield.quarantena", []); vistaQuarantena(); } return; }
+    const b = x.target.closest("[data-q]"); if (!b) return; const idq = b.closest("[data-id]").dataset.id, l = MEM.leggi("shield.quarantena", []), v = l.find((y) => y.id === idq); if (!v) return;
+    if (b.dataset.q === "segnala") { sessionStorage.setItem("shield.segnala", JSON.stringify({ testo: (v.nome ? `File: ${v.nome}${v.sha256 ? " · SHA-256 " + v.sha256 : ""}\n` : "") + v.testo, livello: v.livello, tipo: v.tipo === "file" ? "virus" : "" })); vai("#segnala"); return; }
+    MEM.scrivi("shield.quarantena", l.filter((y) => y.id !== idq));
+    if (b.dataset.q === "torna") brindisi("Tolto dalla quarantena: decidi tu se fidarti"); else brindisi("Eliminato dalla quarantena");
+    vistaQuarantena();
+  };
+}
+
+/* ================= CRONOLOGIA ================= */
+let filtroStoria = "tutti";
+function vistaStoria() {
+  const l = MEM.leggi("shield.storia", []), F = [["tutti", "Tutti"], ["pericolo", "Pericolosi"], ["attenzione", "Sospetti"], ["sicuro", "Sicuri"]], vis = l.filter((x) => filtroStoria === "tutti" || x.livello === filtroStoria);
+  $("#v-storia").innerHTML = `<h1 id="t-storia">Cronologia</h1><p class="sotto">I tuoi ultimi controlli. Restano solo su questo telefono.</p>${PROT.storia ? "" : `<p class="nota">La cronologia è spenta: si accende in <a href="#protezione">Protezione</a>.</p>`}
+  <div class="scelte" role="group" aria-label="Filtro">${F.map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${filtroStoria === k}">${n} · ${k === "tutti" ? l.length : l.filter((x) => x.livello === k).length}</button>`).join("")}</div>
+  ${vis.length ? `<div class="elenco">${vis.slice(0, 100).map((x) => `<div class="voce"><span class="ic">${ic(TIPO_IC[x.tipo] || "lente")}</span><div class="tx"><b>${e(x.nome || x.host || x.testo.slice(0, 90))}</b><small><i class="punto ${x.livello === "sicuro" ? "ok" : x.livello === "pericolo" ? "no" : "forse"}"></i>${e(TITOLI[x.livello]?.[0] || "")} · ${e(quando(x.quando))} · ${e(ORIGINI[x.origine] || "Controllo")}</small>${x.tipo !== "file" ? `<div class="azioni-v"><a class="b mini-b" href="#controlla?t=${encodeURIComponent(x.testo.slice(0, 1500))}">${ic("torna", 18)} Ricontrolla</a></div>` : ""}</div></div>`).join("")}</div><button class="b largo" type="button" id="s-svuota" style="margin-top:14px">${ic("cestino", 20)} Cancella la cronologia</button>` : `<p class="vuoto" style="color:#fff">Nessun controllo${filtroStoria !== "tutti" ? " di questo tipo" : ""}.</p>`}`;
+  $("#v-storia").onclick = (x) => { const f = x.target.closest("[data-f]"); if (f) { filtroStoria = f.dataset.f; vistaStoria(); } if (x.target.closest("#s-svuota") && confirm("Cancellare tutta la cronologia?")) { MEM.scrivi("shield.storia", []); vistaStoria(); } };
+}
+
+/* ================= FILE ================= */
+const peso = (n) => (n < 1024 ? `${n} byte` : n < 1048576 ? `${(n / 1024).toFixed(1).replace(".", ",")} KB` : `${(n / 1048576).toFixed(1).replace(".", ",")} MB`);
+function schedaFile(r) {
+  const v = { ...r, motivi: r.motivi.map((m) => m.testo), input: r.nome };
+  return `<div class="file-blocco"><p class="etichetta" style="margin:8px 0 10px">${e(r.nome)}</p>${verdetto(v)}<div class="carta piatta"><table class="tab-dati dettagli-file">
+  <tr><th>Che cos’è</th><td>${e(r.descrizione)}</td></tr><tr><th>Grandezza</th><td>${peso(r.dimensione)}</td></tr>
+  ${r.dentro.length ? `<tr><th>Dentro</th><td>${r.dentro.slice(0, 15).map((n) => `<code>${e(n)}</code>`).join("<br>")}${r.dentro.length > 15 ? `<br><span class="piccolo">e altri ${r.dentro.length - 15}</span>` : ""}</td></tr>` : ""}
+  ${r.linkControllati?.length ? `<tr><th>Link</th><td>${r.linkControllati.map((l) => `<div class="mini ${e(l.livello)}" style="margin-top:4px"><i class="bollo"></i><code>${e(l.host || l.link)}</code></div>`).join("")}</td></tr>` : ""}
+  ${r.sha256 ? `<tr><th>SHA-256</th><td><code class="impronta">${e(r.sha256)}</code><br><a href="https://www.virustotal.com/gui/file/${e(r.sha256)}" target="_blank" rel="noopener noreferrer">Cerca su VirusTotal ›</a><br><span class="piccolo">Manda solo l’impronta, non il file.</span></td></tr>` : ""}
+  </table>${r.nota ? `<p class="nota" style="margin-top:10px">${e(r.nota)}</p>` : ""}${r.letto ? `<p class="piccolo" style="margin-top:8px">${e(r.letto)}</p>` : ""}</div></div>`;
+}
+function vistaFile() {
+  $("#v-file").innerHTML = `<h1 id="t-file">Controlla un file</h1><p class="sotto">Allegati di email, WhatsApp o Telegram: PDF, documenti, archivi, app. Il file resta sul telefono: non lo carichiamo da nessuna parte.</p>
+  <label class="carta zona-file" for="f-file" id="zona"><span class="ic">${ic("file", 40)}</span><b>Scegli un file</b><small>o trascinalo qui · anche più di uno</small></label><input type="file" id="f-file" class="sr" multiple>
+  <div id="file-esito"></div>
+  <div class="carta"><h3>Che cosa guardiamo</h3><ul class="motivi neutro"><li>Se è un programma o un’app, anche con il nome cambiato</li><li>Doppie estensioni come «fattura.pdf.exe» e nomi scritti al contrario</li><li>Se il contenuto è diverso da quello che dice il nome</li><li>Macro e collegamenti nascosti nei documenti Office</li><li>Codice nei PDF, nelle pagine HTML e nelle immagini SVG</li><li>Archivi ZIP con programmi dentro o con la password</li><li>I link scritti dentro il file</li></ul><p class="piccolo">Non è un antivirus completo: non conosce le «firme» di ogni virus. Per questo ti diamo l’impronta SHA-256 del file: la puoi cercare su VirusTotal, che la confronta con decine di antivirus, senza caricare il file.</p></div>`;
+  const prendi = async (files) => {
+    if (!files.length) return; const out = $("#file-esito"); out.innerHTML = `<p class="nota">Controllo ${files.length === 1 ? "il file" : files.length + " file"}…</p>`; const schede = [];
+    for (const f of files.slice(0, 10)) { try { const r = await controllaFile(f); const v = { ...r, motivi: r.motivi.map((m) => m.testo) }; registra(v, `File: ${r.nome}`, "file"); r.quarantena = v.quarantena; schede.push([r.punteggio, schedaFile(r)]); ultimo = { r: v, t: `File: ${r.nome}${r.sha256 ? " · SHA-256 " + r.sha256 : ""}` }; } catch { schede.push([0, `<p class="nota forte">Non riesco a leggere «${e(f.name)}».</p>`]); } }
+    out.innerHTML = schede.sort((a, b) => b[0] - a[0]).map((x) => x[1]).join(""); out.scrollIntoView({ behavior: "smooth", block: "start" }); $("#f-file").value = "";
+  };
+  $("#f-file").onchange = (x) => prendi([...(x.target.files || [])]);
+  const z = $("#zona"); z.ondragover = (x) => { x.preventDefault(); z.classList.add("sopra"); }; z.ondragleave = () => z.classList.remove("sopra"); z.ondrop = (x) => { x.preventDefault(); z.classList.remove("sopra"); prendi([...(x.dataTransfer?.files || [])]); };
+}
+
+/* ================= MUSICA ROCK (la stessa di tutte le app Dama) ================= */
+let eqGiro = 0;
+function vistaMusica() {
+  const M = window.DamaMusica, v = $("#v-musica"); cancelAnimationFrame(eqGiro);
+  if (!M) { v.innerHTML = `<h1 id="t-musica">Musica rock</h1><div class="carta">La musica non è disponibile su questo browser.</div>`; return; }
+  const s = M.stato();
+  v.innerHTML = `<h1 id="t-musica">Musica rock</h1><p class="sotto">Rock originale suonato dal telefono, sempre diverso: niente da scaricare, nessun brano di altri. Si ferma quando chiudi l’app e si spegne con ♪ in alto.</p>
+  <div class="carta musica-carta"><div class="riga" style="justify-content:space-between"><div><b id="mu-nome" style="font:400 24px/1.1 var(--titolo)">${e(s.suona ? s.nome : "Spenta")}</b><br><small class="piccolo" id="mu-info">${s.suona && s.bpm ? `${s.bpm} battiti al minuto · in ${e(s.tono)}` : "Tocca Accendi"}</small></div><button class="b primo" type="button" id="mu-si" aria-pressed="${s.suona}">${ic(s.suona ? "stop" : "play", 22)} ${s.suona ? "Spegni" : "Accendi"}</button></div>
+  <div class="eq" id="mu-eq" aria-hidden="true">${"<i></i>".repeat(16)}</div><button class="b largo" type="button" id="mu-salta">${ic("dx", 20)} Un altro brano</button></div>
+  <div class="carta"><h3>Stile</h3><div class="scelte" role="group" aria-label="Stile">${[["auto", "Automatico"], ...Object.entries(s.stili)].map(([k, n]) => `<button type="button" data-stile="${k}" aria-pressed="${s.stile === k}">${e(n)}</button>`).join("")}</div>
+  <label class="campo">Volume<input type="range" id="mu-vol" min="0.05" max="1" step="0.01" value="${s.vol}" aria-label="Volume della musica"></label></div>
+  <p class="piccolo" style="color:#fff">La musica è generata nel telefono con il Web Audio: è originale, senza diritti da pagare. Su iPhone rispetta il tasto silenzioso. La stessa musica c’è in DamaLog e nelle altre app di Dama Group.</p>`;
+  $("#mu-si").onclick = async () => { if (M.stato().suona) M.spegni(); else await M.accendi(); vistaMusica(); };
+  $("#mu-salta").onclick = async () => { if (!M.stato().suona) await M.accendi(); M.salta(); setTimeout(vistaMusica, 250); };
+  $("#mu-vol").oninput = (x) => M.imposta({ vol: +x.target.value });
+  v.querySelectorAll("[data-stile]").forEach((b) => { b.onclick = () => { M.imposta({ stile: b.dataset.stile }); setTimeout(vistaMusica, 250); }; });
+  const barre = [...v.querySelectorAll("#mu-eq i")], giro = () => { if (!$("#v-musica").classList.contains("su") || document.hidden) return; const l = M.livelli(16); barre.forEach((b, i) => { b.style.transform = `scaleY(${0.06 + l[i] * 0.94})`; }); eqGiro = requestAnimationFrame(giro); };
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) giro();
+}
+addEventListener("load", () => window.DamaMusica?.suCambio(() => { const n = $("#mu-nome"); if (n && $("#v-musica").classList.contains("su")) { const s = window.DamaMusica.stato(); n.textContent = s.suona ? s.nome : "Spenta"; $("#mu-info").textContent = s.suona && s.bpm ? `${s.bpm} battiti al minuto · in ${s.tono}` : "Tocca Accendi"; } }));
 
 /* ================= CONTROLLA ================= */
 const ESEMPI = [
@@ -67,10 +245,10 @@ function vistaControlla() {
   $("#v-controlla").innerHTML = `<h1 id="t-controlla">Controlla prima di fidarti</h1><p class="sotto">Link, SMS, WhatsApp, email, numeri e IBAN: ti diciamo se ci sono segnali di truffa.</p>
   <div class="carta"><label class="campo" for="testo">Incolla qui quello che hai ricevuto<small>Resta sul tuo telefono: per il controllo non serve il profilo.</small></label>
   <textarea class="in" id="testo" placeholder="Per esempio: «Il tuo conto è sospeso, accedi qui…»" maxlength="6000" autocomplete="off" autocapitalize="off" spellcheck="false">${e(pre)}</textarea>
-  <div class="riga" style="margin-top:12px"><button class="b" type="button" id="incolla">Incolla</button><button class="b primo grande" style="flex:1" type="button" id="vai">${ic("scudo", 26)} Controlla</button></div>
+  <div class="riga" style="margin-top:12px"><button class="b" type="button" id="incolla">Incolla</button><button class="b primo grande" style="flex:1" type="button" id="vai">${ic("lente", 26)} Controlla</button></div>
   <p class="piccolo" style="margin:12px 0 4px">Prova con un esempio:</p><div class="scelte">${ESEMPI.map(([n], i) => `<button type="button" data-es="${i}">${e(n)}</button>`).join("")}</div></div>
   <div id="esito"></div>
-  <div class="griglia">${[["#qr", "qr", "Scansiona un QR", "Prima di aprirlo"], ["#password", "chiave", "Password", "È forte? È stata rubata?"], ["#allerta", "allarme", "Truffe del momento", "Come riconoscerle"], ["#sicurezza", "lista", "Il tuo telefono", "È protetto bene?"]].map(([h, i, t, s]) => `<a class="menu-voce" href="${h}"><span class="ic">${ic(i)}</span><span>${t}<small>${s}</small></span></a>`).join("")}</div>
+  <div class="griglia">${[["#password", "chiave", "Password", "È forte? È stata rubata?"], ["#segnala", "megafono", "Segnala", "Truffe, siti falsi, virus"], ["#allerta", "allarme", "Truffe del momento", "Come riconoscerle"], ["#storia", "orologio", "Cronologia", "I tuoi ultimi controlli"]].map(([h, i, t, s]) => `<a class="menu-voce" href="${h}"><span class="ic">${ic(i)}</span><span>${t}<small>${s}</small></span></a>`).join("")}</div>
   <p class="piede-dama"><b>Dama Shield</b> · un’app di Dama Group · versione ${VERSIONE}</p>`;
   $("#vai").onclick = controlla; $("#incolla").onclick = async () => { try { const t = await navigator.clipboard.readText(); if (t) { $("#testo").value = t; controlla(); } else brindisi("Non c’è niente da incollare"); } catch { brindisi("Tieni premuto nel riquadro e scegli «Incolla»"); $("#testo").focus(); } };
   $("#v-controlla").addEventListener("click", (x) => { const b = x.target.closest("[data-es]"); if (b) { $("#testo").value = ESEMPI[+b.dataset.es][1]; controlla(); } });
@@ -78,9 +256,9 @@ function vistaControlla() {
 }
 async function controlla() {
   const t = $("#testo").value.trim(); if (!t) { brindisi("Incolla prima un link o un messaggio"); $("#testo").focus(); return; }
-  const b = $("#vai"); b.disabled = true; b.innerHTML = `${ic("scudo", 26)} Controllo…`; let r;
+  const b = $("#vai"); b.disabled = true; b.innerHTML = `${ic("lente", 26)} Controllo…`; let r;
   try { r = await api("POST", "/api/shield/controlla", { testo: t }); } catch { r = comeServer(analizza(t)); r.locale = true; }
-  r.input = r.input || t; ultimo = { r, t }; b.disabled = false; b.innerHTML = `${ic("scudo", 26)} Controlla`;
+  r.input = r.input || t; registra(r, t, "controlla"); ultimo = { r, t }; b.disabled = false; b.innerHTML = `${ic("lente", 26)} Controlla`;
   $("#esito").innerHTML = verdetto(r) + (r.locale ? `<p class="nota">Controllo fatto sul telefono, senza rete.</p>` : ""); $("#esito").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 document.addEventListener("click", async (x) => {
@@ -142,7 +320,7 @@ async function avviaQR() {
 async function letto(dato) {
   fermaQR(); $("#qr-box") && ($("#qr-box").hidden = true); $("#qr-via") && ($("#qr-via").hidden = false); navigator.vibrate?.(60); let r;
   try { r = await api("POST", "/api/shield/controlla", { testo: dato }); } catch { r = comeServer(analizza(dato)); }
-  r.input = r.input || dato; ultimo = { r, t: dato };
+  r.input = r.input || dato; registra(r, dato, "qr"); ultimo = { r, t: dato };
   $("#qr-esito").innerHTML = `<div class="carta piatta"><b>Il QR contiene:</b><br><code style="word-break:break-all">${e(dato.slice(0, 500))}</code></div>` + verdetto(r);
 }
 
@@ -158,6 +336,7 @@ async function vistaSegnala() {
   <label class="campo">Come ti ricontattiamo? <small>Facoltativo: email o telefono, solo se vuoi una risposta.</small><input class="in" name="contatto" maxlength="80" autocomplete="email"></label>
   <button class="b primo largo grande" type="submit">${ic("megafono", 26)} Manda la segnalazione</button></form><div id="mie"></div>`;
   let tipo = "sms"; const f = $("#f-segnala");
+  if (pre?.tipo && TIPI_S.some(([k]) => k === pre.tipo)) { tipo = pre.tipo; $$("[data-tipo]", f).forEach((y) => y.setAttribute("aria-pressed", String(y.dataset.tipo === tipo))); }
   f.addEventListener("click", (x) => { const b = x.target.closest("[data-tipo]"); if (!b) return; tipo = b.dataset.tipo; $$("[data-tipo]", f).forEach((y) => y.setAttribute("aria-pressed", String(y === b))); $("#riga-app").hidden = tipo !== "app-dama"; });
   f.onsubmit = async (x) => {
     x.preventDefault(); const d = Object.fromEntries(new FormData(f)); if ((d.testo || "").trim().length < 4 && !d.link) { brindisi("Scrivi che cosa è successo"); return; }
@@ -268,13 +447,13 @@ async function vistaGestione() {
 
 /* ================= ENTRA ================= */
 function vistaEntra() {
-  const v = $("#v-entra"); if (IO) { v.innerHTML = `<div class="ingresso"><img class="logo-grande" src="/img/logo.svg" alt=""><h1 id="t-entra" style="text-align:center">Ciao ${e(IO.nome)}!</h1><div class="carta"><p>Sei dentro Dama Shield.</p><a class="b primo largo" href="#controlla">Vai ai controlli</a></div></div>`; return; }
+  const v = $("#v-entra"); if (IO) { v.innerHTML = `<div class="ingresso"><img class="logo-grande" src="/img/logo.svg" alt=""><h1 id="t-entra" style="text-align:center">Ciao ${e(IO.nome)}!</h1><div class="carta"><p>Sei dentro Dama Shield.</p><a class="b primo largo" href="#protezione">Vai alla protezione</a></div></div>`; return; }
   v.innerHTML = `<div class="ingresso"><img class="logo-grande" src="/img/logo.svg" alt="Dama Shield"><h1 id="t-entra" style="text-align:center">${ATTIVA ? "Attiva Dama Shield" : "Entra"}</h1>
   <p class="sotto" style="text-align:center">Per controllare non serve il profilo. Serve per salvare la tua lista di sicurezza, seguire le tue segnalazioni e ricevere avvisi.</p>
   ${ATTIVA ? `<form class="carta" id="f-attiva"><p>Primo accesso: crea il profilo di chi gestisce l’app con il codice di attivazione.</p><label class="campo">Codice di attivazione<input class="in" name="codice" autocomplete="off" autocapitalize="characters" required></label><label class="campo">Il tuo nome<input class="in" name="nome" autocomplete="name" maxlength="40" required></label><label class="campo">Scegli un PIN di 6 cifre<input class="in pin" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" type="password" autocomplete="new-password" required></label><button class="b primo largo grande" type="submit">Attiva</button></form>`
   : `<form class="carta" id="f-entra"><label class="campo">Il tuo nome<input class="in" name="nome" autocomplete="username" maxlength="40" required></label><label class="campo">PIN<input class="in pin" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" type="password" autocomplete="current-password" required></label><button class="b primo largo grande" type="submit">Entra</button>${window.Insieme ? Insieme.piede() : ""}</form>
   <details class="carta"><summary><b>Hai un codice d’invito?</b></summary><form id="f-invito" style="margin-top:12px"><label class="campo">Codice d’invito<input class="in" name="codice" autocomplete="off" autocapitalize="characters" required placeholder="ABCD-EFGH"></label><label class="campo">Il tuo nome<input class="in" name="nome" autocomplete="name" maxlength="40" required></label><label class="campo">Scegli un PIN di 6 cifre<input class="in pin" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" type="password" autocomplete="new-password" required></label><button class="b sole largo" type="submit">Crea il profilo</button></form></details>`}</div>`;
-  const invia = (via) => async (x) => { x.preventDefault(); const f = x.target, b = f.querySelector("[type=submit]"); b.disabled = true; try { const r = await api("POST", via, { ...Object.fromEntries(new FormData(f)), tel: window.Insieme?.telefono || "" }); IO = r.io; ATTIVA = false; await entrato(); brindisi(`Ciao ${IO.nome}!`); vai("#controlla"); } catch (er) { brindisi(er.message); b.disabled = false; } };
+  const invia = (via) => async (x) => { x.preventDefault(); const f = x.target, b = f.querySelector("[type=submit]"); b.disabled = true; try { const r = await api("POST", via, { ...Object.fromEntries(new FormData(f)), tel: window.Insieme?.telefono || "" }); IO = r.io; ATTIVA = false; await entrato(); brindisi(`Ciao ${IO.nome}!`); vai("#protezione"); } catch (er) { brindisi(er.message); b.disabled = false; } };
   $("#f-attiva")?.addEventListener("submit", invia("/api/attiva")); $("#f-entra")?.addEventListener("submit", invia("/api/entra")); $("#f-invito")?.addEventListener("submit", invia("/api/inviti/usa"));
 }
 
@@ -307,22 +486,24 @@ function vistaInstalla() {
 
 /* ================= ALTRO ================= */
 function vistaAltro() {
-  const voci = [["#sicurezza", "lista", "Il tuo telefono", "Lista di sicurezza e punteggio"], ["#allerta", "allarme", "Truffe del momento", "Come riconoscerle e cosa fare"], ["#app", "app", "App ufficiali Dama", "Riconosci quelle vere"],
+  const voci = [["#password", "chiave", "Password", "Forte? Rubata? Te ne creo una"], ["#segnala", "megafono", "Segnala", "Truffe, siti falsi, virus, problemi nelle app"], ["#quarantena", "scatola", "Quarantena", "Le minacce fermate"], ["#storia", "orologio", "Cronologia", "I tuoi ultimi controlli"], ["#sicurezza", "lista", "Il tuo telefono", "Lista di sicurezza e punteggio"], ["#allerta", "allarme", "Truffe del momento", "Come riconoscerle e cosa fare"], ["#app", "app", "App ufficiali Dama", "Riconosci quelle vere"],
     ...(IO?.ruolo === "capo" ? [["#gestione", "ingranaggio", "Gestione", "Segnalazioni, anomalie, stato delle app"]] : []), [IO ? "#avvisi" : "#entra", "campana", "Avvisi e notifiche", IO ? "Le ultime notizie per te" : "Entra per riceverli"],
-    [IO ? "#profilo" : "#entra", "persona", IO ? "Il tuo profilo" : "Entra o crea il profilo", IO ? "Foto, PIN, telefoni collegati" : "Facoltativo"], ["#colori", "colori", "Colori", "Chiaro, scuro e tavolozze"], ["#installa", "telefono", "Metti l’app sul telefono", "iPhone e Android"], ["/privacy.html", "privacy", "Privacy", "Che cosa sappiamo di te: quasi niente"],
+    [IO ? "#profilo" : "#entra", "persona", IO ? "Il tuo profilo" : "Entra o crea il profilo", IO ? "Foto, PIN, telefoni collegati" : "Facoltativo"], ["#musica", "musica", "Musica rock", "Rock originale mentre usi l’app"], ["#colori", "colori", "Colori", "Chiaro, scuro e tavolozze"], ["#installa", "telefono", "Metti l’app sul telefono", "iPhone e Android"], ["/privacy.html", "privacy", "Privacy", "Che cosa sappiamo di te: quasi niente"],
     ...(IO ? [["#esci", "esci", "Esci", "Da questo telefono"]] : [])];
   $("#v-altro").innerHTML = `<h1 id="t-altro">Altro</h1><div class="menu">${voci.map(([h, i, t, s]) => `<a class="menu-voce" href="${h}"><span class="ic">${ic(i)}</span><span>${t}<small>${s}</small></span></a>`).join("")}</div><p class="piede-dama"><b>Dama Shield</b> · proprietà di Dama Group · versione ${VERSIONE}</p>`;
 }
 
 /* ================= navigazione ================= */
-const VISTE = { controlla: vistaControlla, password: vistaPassword, qr: vistaQR, segnala: vistaSegnala, altro: vistaAltro, sicurezza: vistaSicurezza, allerta: vistaAllerta, app: vistaApp, gestione: vistaGestione, entra: vistaEntra, avvisi: vistaAvvisi, installa: vistaInstalla };
+const VISTE = { protezione: vistaProtezione, file: vistaFile, quarantena: vistaQuarantena, storia: vistaStoria, musica: vistaMusica, controlla: vistaControlla, password: vistaPassword, qr: vistaQR, segnala: vistaSegnala, altro: vistaAltro, sicurezza: vistaSicurezza, allerta: vistaAllerta, app: vistaApp, gestione: vistaGestione, entra: vistaEntra, avvisi: vistaAvvisi, installa: vistaInstalla };
 function mostra() {
-  const k = location.hash.slice(1).split("?")[0] || "controlla";
+  const k = location.hash.slice(1).split("?")[0] || "protezione";
+  if (k === "aggiorna") { history.replaceState(null, "", "#protezione"); navigator.serviceWorker?.getRegistration().then((r) => r?.update()).catch(() => {}).finally(() => location.reload()); return; }
   if (k === "profilo") { history.replaceState(null, "", "#altro"); if (IO) { Insieme.apri("profilo"); Insieme.aggiorna(); } else vai("#entra"); return mostra(); }
   if (k === "colori") { history.replaceState(null, "", "#altro"); Colori.apri(); return mostra(); }
   if (k === "esci") { esci(); return; }
   if (k !== "qr") fermaQR();
-  const v = VISTE[k] ? k : "controlla"; $$(".vista").forEach((s) => s.classList.toggle("su", s.id === "v-" + v)); tabs(v); VISTE[v](); scrollTo(0, 0);
+  if (k !== "musica") cancelAnimationFrame(eqGiro);
+  const v = VISTE[k] ? k : "protezione"; $$(".vista").forEach((s) => s.classList.toggle("su", s.id === "v-" + v)); tabs(v); VISTE[v](); scrollTo(0, 0);
 }
 addEventListener("hashchange", mostra);
 
@@ -335,7 +516,7 @@ async function entrato() {
   avatar(); Insieme.entrato();
   if (IO) try { const { avvisi } = await api("GET", "/api/avvisi"); $("#avvisi-tasto .pallino").hidden = !avvisi.some((a) => !a.letto); } catch {}
 }
-async function esci() { try { await api("POST", "/api/esci", {}); } catch {} IO = null; avatar(); Insieme.entrato(); brindisi("Sei uscito"); vai("#controlla"); }
+async function esci() { try { await api("POST", "/api/esci", {}); } catch {} IO = null; avatar(); Insieme.entrato(); brindisi("Sei uscito"); vai("#protezione"); }
 async function salvaFoto(dati) {
   let r; try { r = await fetch("/api/foto", { method: dati ? "POST" : "DELETE", headers: { "X-Dama": "1", "Content-Type": "image/jpeg" }, body: dati || undefined, credentials: "same-origin" }); } catch { throw new Error("Sei senza connessione: riprova dopo."); }
   const o = await r.json().catch(() => ({})); if (!r.ok) throw new Error(o.errore || "La foto non è stata salvata"); IO.foto = o.foto; avatar();
@@ -351,6 +532,9 @@ Colori.collega({ salva: () => {} });
 $("#io-tasto").onclick = () => { if (IO) { Insieme.apri("profilo"); Insieme.aggiorna(); } else vai("#entra"); };
 $("#avvisi-tasto").onclick = () => vai("#avvisi");
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+window.DamaMusica?.prepara({ app: "shield", tasto: "#musica-tasto", dice: brindisi });
+{ const q = new URLSearchParams(location.search), t = [q.get("testo"), q.get("link")].filter(Boolean).join(" ").trim() || q.get("titolo") || "";
+  if (t) history.replaceState(null, "", "/#controlla?t=" + encodeURIComponent(t.slice(0, 3000))); else if (location.search) history.replaceState(null, "", "/" + location.hash); }
 (async () => {
   try { const r = await api("GET", "/api/io"); IO = r.io || null; PUSH = r.push || ""; ATTIVA = !!r.attiva; } catch {}
   await entrato(); mostra();
