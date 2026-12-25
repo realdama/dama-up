@@ -1,0 +1,32 @@
+# collega gli uffici degli agenti a Dama Zampa: python3 -I zampa.py CARTELLA_APP  (si può rilanciare: salta quello che c'è già)
+import sys, os, shutil
+A = sys.argv[1]; qui = os.path.dirname(os.path.abspath(__file__))
+def patch(f, coppie):
+    p = os.path.join(A, f); s = open(p).read()
+    for vecchio, nuovo in coppie:
+        if nuovo in s: continue
+        assert s.count(vecchio) == 1, (f, s.count(vecchio), vecchio[:110]); s = s.replace(vecchio, nuovo)
+    open(p, 'w').write(s)
+patch('server.ts', [
+('import { gruppo } from "./gruppo.mjs";\n', 'import { gruppo } from "./gruppo.mjs";\nimport { agenti } from "./agenti.mjs"; import { squadra } from "./agenti-squadra.mjs";\n'),
+('const server = Bun.serve({\n', '''// Agenti: quattro persone nei loro uffici. agenti.mjs è lo stesso in tutte le app Dama, agenti-squadra.mjs è di questa
+const cambiaAg = (c: any, chi: string) => { const r = applyChanges([c], "agente:" + chi, true); if (r.bad.length) throw Object.assign(new Error("Non riesco a salvarlo"), { stato: 409 }); };
+const AGENTI: any = agenti({ db, app: "zampa", nome: "Dama Zampa", gruppo: Bun.env.GRUPPO_KEY || "", chiave: () => Bun.env.GEMINI_API_KEY || "", squadra: squadra({ tutte: allOf, scrivi: (c: string, id: string, p: any, chi: string) => cambiaAg({ k: id, c, id, p, full: true }, chi), togli: (c: string, id: string, chi: string) => cambiaAg({ k: id, c, id, del: true }, chi) }) });
+const server = Bun.serve({
+'''),
+('      if (p.startsWith("/api/")) return await api(req, url, srv);\n', '''      if (p === "/api/agenti" || p.startsWith("/api/agenti/")) { const s = p === "/api/agenti/gruppo" ? null : session(req, url), r = await AGENTI.rispondi({ metodo: req.method, via: p, cerca: url.searchParams, corpo: () => req.json(), chi: s && { uid: s.user, nome: s.nome, capo: s.ruolo === "admin" }, testa: (n: string) => req.headers.get(n) || "" }); return json(r.corpo.errore ? { ...r.corpo, error: r.corpo.errore } : r.corpo, r.stato); }
+      if (/^\\/agenti\\/[a-z-]{3,24}\\.webp$/.test(p) && existsSync(join(PUB, p))) return file(join(PUB, p), "public, max-age=2592000");
+      if (p.startsWith("/api/")) return await api(req, url, srv);
+'''),
+])
+patch('index.html', [
+('<script src="/gruppo.js?v=__VERSION__"></script>\n', '<script src="/gruppo.js?v=__VERSION__"></script>\n<script src="/public/agenti.js?v=__VERSION__"></script>\n'),
+('<script src="/public/attrezzi.js?v=__VERSION__"></script>\n', '<script src="/public/attrezzi.js?v=__VERSION__"></script><script src="/public/uffici.js?v=__VERSION__"></script>\n'),
+('const view=()=>{const h=location.hash.slice(1);', "const view=()=>{const h=location.hash.slice(1).split('/')[0];"),
+('AUTH.user&&AUTH.user.id===id?AUTH.user:null);', "AUTH.user&&AUTH.user.id===id?AUTH.user:String(id).startsWith('agente:')?{id,nome:id.slice(7),colore:'#38c6f4'}:null);"),
+])
+patch('sw.js', [
+('const CORE = ["/",', 'const CORE = ["/","/public/agenti.js?v="+V,"/public/uffici.js?v="+V,'),
+('if (p.startsWith("/media/")) {', 'if (p.startsWith("/media/") || p.startsWith("/agenti/")) {'),
+])
+shutil.copy(os.path.join(qui, 'zampa-uffici.js'), os.path.join(A, 'public/uffici.js')); print('Dama Zampa: uffici collegati')

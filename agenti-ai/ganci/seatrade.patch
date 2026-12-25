@@ -1,0 +1,154 @@
+diff --git a/app-dama-sea-trade/prove/server.mjs b/app-dama-sea-trade/prove/server.mjs
+index bcc6c20..7ef5141 100644
+--- a/app-dama-sea-trade/prove/server.mjs
++++ b/app-dama-sea-trade/prove/server.mjs
+@@ -35,6 +35,11 @@ await prova('storia e ripristino', async () => { await sinc(capo, [cam('lo1', nu
+ await prova('copia da scaricare e reimportare', async () => { const r = await api('GET', '/api/copia', undefined, capo); assert.equal(r.s, 200); const testo = JSON.stringify(r); assert.ok(!testo.includes(PIN) && !/sale|impronta|hash/i.test(Object.keys(r).join()), 'niente PIN nella copia'); await sinc(capo, [cam('lo1', null)]); const c = { ...r }; delete c.s; delete c.h; const i = await api('POST', '/api/importa', c, capo); assert.equal(i.s, 200, JSON.stringify(i).slice(0, 200)); });
+ await prova('numeri per il resoconto e per la Centrale: solo conteggi', async () => { assert.equal((await api('GET', '/api/stato?k=sbagliata')).s, 403); const r = await api('GET', '/api/stato?k=' + env.STATUS_KEY); assert.equal(r.s, 200); assert.equal((await api('GET', '/api/centrale')).s, 404); const c = await api('GET', '/api/centrale', undefined, env.CENTRALE_KEY); assert.equal(c.s, 200); for (const x of [r, c]) assert.ok(!/Marina|Nino|Gino|Alici|Chiamare/.test(JSON.stringify(x)), 'niente dati personali'); console.log('   stato', JSON.stringify(r).slice(0, 420)); console.log('   centrale', JSON.stringify(c).slice(0, 420)); });
+ await prova('Dama Group: chiave giusta sì, sbagliata no', async () => { const r = await api('GET', '/api/gruppo', undefined, 'x'.repeat(30)); assert.ok([401, 403, 404].includes(r.s)); const b = await api('GET', '/api/gruppo', undefined, env.GRUPPO_KEY); assert.equal(b.s, 200, JSON.stringify(b).slice(0, 200)); });
++await prova('uffici: solo il responsabile, solo da qui', async () => { assert.equal((await api('GET', '/api/agenti')).s, 401); assert.equal((await api('GET', '/api/agenti', undefined, ord)).s, 403); const r = await api('GET', '/api/agenti', undefined, capo); assert.deepEqual(r.agenti.map(x => x.nome), ['Salvo', 'Elena', 'Tito', 'Noemi']); assert.equal((await api('POST', '/api/agenti/lavora', {}, capo, { 'Sec-Fetch-Site': 'cross-site' })).s, 403); assert.equal((await api('GET', '/api/agenti/boh', undefined, capo)).s, 404); });
++await prova('uffici: l’agente prepara, io approvo, si torna indietro', async () => { await sinc(capo, [cam('ag1', ric({ specie: 'Spigola', g: 7000, consegna: g(1) }))]); let r = await api('POST', '/api/agenti/lavora', { id: 'salvo' }, capo); assert.equal(r.s, 200, JSON.stringify(r)); assert.deepEqual(r.compiti.filter(x => x.errore).map(x => x.id + ': ' + x.errore), []); const c = r.cose.find(x => /Spigola/.test(x.titolo + x.testo) && x.tipo === 'fai'); assert.ok(c, JSON.stringify(r.cose));
++  r = await api('POST', '/api/agenti/cosa', { id: c.id, si: true }, capo); assert.equal(r.s, 200, JSON.stringify(r)); const lotti = async () => (await sinc(capo)).righe.filter(x => x[2]?.cosa === 'lotto' && x[2].specie === 'Spigola'); assert.equal((await lotti()).length, 1); assert.ok((await api('GET', '/api/storia', undefined, capo)).lista.some(x => x.chi === 'agente:Salvo')); r = await api('POST', '/api/agenti/annulla', { id: c.id }, capo); assert.equal(r.s, 200, JSON.stringify(r)); assert.equal((await lotti()).length, 0); });
++await prova('uffici: nome, compiti e volto li scelgo io', async () => { const r = await api('POST', '/api/agenti/salva', { id: 'tito', nome: 'Totò', volto: 'ivan', giorni: [0, 1, 2] }, capo); assert.equal(r.s, 200, JSON.stringify(r)); assert.equal(r.agente.nome, 'Totò'); assert.equal((await api('GET', '/api/agenti', undefined, capo)).agenti.find(x => x.id === 'tito').volto, 'ivan'); for (const x of ['salvo', 'elena', 'tito', 'noemi']) { const y = await api('POST', '/api/agenti/lavora', { id: x }, capo); assert.deepEqual(y.compiti.filter(k => k.errore).map(k => k.id + ': ' + k.errore), [], x); } });
++await prova('uffici: Dama Group entra con la sua chiave', async () => { const b = { metodo: 'GET', via: '', cerca: '', chi: 'Responsabile' }; assert.ok([401, 403, 404].includes((await api('POST', '/api/agenti/gruppo', b)).s)); assert.ok([401, 403, 404].includes((await api('POST', '/api/agenti/gruppo', b, 'x'.repeat(30))).s)); const r = await api('POST', '/api/agenti/gruppo', b, env.GRUPPO_KEY); assert.equal(r.s, 200, JSON.stringify(r)); assert.equal(r.agenti.length, 4); });
+ await prova('richieste malfatte', async () => { assert.equal((await api('POST', '/api/entra', 'non è json')).s, 400); assert.equal((await api('POST', '/api/sinc', 'x'.repeat(3e6), capo).catch(() => ({ s: 413 }))).s, 413); assert.equal((await api('GET', '/api/boh', undefined, capo)).s, 404); assert.equal((await api('DELETE', '/')).s, 405); assert.equal((await api('POST', '/api/entra', { pin: PIN }, undefined, { 'Sec-Fetch-Site': 'cross-site' })).s, 403); });
+ await prova('spento e riacceso: dati e accessi restano, copia del giorno fatta', async () => { await spegni(); await accendi(); const r = await sinc(capo); assert.equal(r.s, 200); assert.ok(cose(r).includes('richiesta')); assert.ok(fs.readdirSync(path.join(DIR, 'copie')).includes(g() + '.sqlite')); });
+ await prova('svuotare chiede il PIN e fa prima una copia', async () => { assert.notEqual((await api('POST', '/api/svuota', { cosa: 'lavoro', pin: '222333' }, capo)).s, 200); const r = await api('POST', '/api/svuota', { cosa: 'lavoro', pin: PIN }, capo); assert.equal(r.s, 200, JSON.stringify(r)); assert.ok(fs.readdirSync(path.join(DIR, 'copie')).some(x => /^prima-/.test(x))); assert.ok(!cose(await sinc(capo)).includes('richiesta')); });
+diff --git a/app-dama-sea-trade/public/index.html b/app-dama-sea-trade/public/index.html
+index 68a07ee..70c6f74 100644
+--- a/app-dama-sea-trade/public/index.html
++++ b/app-dama-sea-trade/public/index.html
+@@ -23,6 +23,7 @@
+ <script src="/js/insieme.js"></script>
+ <script src="/js/avvio.js"></script>
+ <script src="/gruppo.js"></script>
++<script src="/js/agenti.js"></script>
+ </head>
+ <body data-versione="__VERSIONE__">
+ <div id="app"><div class="carico"><img src="/img/icona.svg" width="96" height="96" alt="Dama Sea Trade"></div></div>
+diff --git a/app-dama-sea-trade/public/js/altro.js b/app-dama-sea-trade/public/js/altro.js
+index 9bf7323..2036632 100644
+--- a/app-dama-sea-trade/public/js/altro.js
++++ b/app-dama-sea-trade/public/js/altro.js
+@@ -7,7 +7,7 @@ const blocco = (t, r) => { const l = r.filter(Boolean); return l.length ? `<sect
+ viste.altro = () => {
+   const q = nonLetti(), n = capo() ? D.richieste.length : 0;
+   return testata('Altro') + blocco('Lavoro', [vede('conti') && riga({ i: 'conti', t: 'Conti', s: 'Registro, scadenze, provvigioni', href: '#conti' }), vedeQualcosa() && riga({ i: 'gente', t: 'Rubrica', s: 'Clienti, fornitori, trasporti, gruppi WhatsApp', href: '#contatti' }), riga({ i: 'pesce', t: 'Pesci', s: 'Foto, codici FAO, taglie minime', href: '#pesci' }), riga({ i: 'targa', t: 'Etichetta', s: 'Le informazioni obbligatorie per il banco', href: '#etichetta' }), riga({ i: 'perc', t: 'Prezzo di vendita', s: 'Scarto, ricarico, margine e IVA', href: '#calcolo' })])
+-  + blocco('Squadra', [riga({ i: 'chat', t: 'Chat', s: q ? plur(q, 'messaggio nuovo', 'messaggi nuovi') : 'Messaggi tra chi usa l’app', href: '#chat' }), vedeQualcosa() && riga({ i: 'nota', t: 'Note', s: 'Promemoria con giorno e ora', href: '#note' }), capo() && riga({ i: 'chiave', t: 'Profili e accessi', s: n ? plur(n, 'persona aspetta la conferma', 'persone aspettano la conferma') : 'Crea profili e scegli chi vede che cosa', href: '#accessi' })])
++  + blocco('Squadra', [capo() && riga({ i: 'gente', t: 'Uffici', s: 'I tuoi agenti: aste, ordini, prezzi e conti', href: '#agenti' }), riga({ i: 'chat', t: 'Chat', s: q ? plur(q, 'messaggio nuovo', 'messaggi nuovi') : 'Messaggi tra chi usa l’app', href: '#chat' }), vedeQualcosa() && riga({ i: 'nota', t: 'Note', s: 'Promemoria con giorno e ora', href: '#note' }), capo() && riga({ i: 'chiave', t: 'Profili e accessi', s: n ? plur(n, 'persona aspetta la conferma', 'persone aspettano la conferma') : 'Crea profili e scegli chi vede che cosa', href: '#accessi' })])
+   + blocco('Archivio', [capo() && riga({ i: 'storia', t: 'Modifiche recenti', s: 'Rivedi e rimetti com’era', href: '#storia' }), capo() && riga({ i: 'nuvola', t: 'Copie e dati', s: 'Scarica, reimporta, svuota', href: '#copie' })])
+   + blocco('App', [riga({ i: 'gente', t: 'Il mio profilo', s: 'Foto, musica, telefoni, PIN', fai: 'mioProfilo' }), riga({ i: 'tema', t: 'Colori', s: 'Scegli quelli che ti piacciono', fai: 'colori' }), riga({ i: 'campana', t: 'Avvisi', s: 'La mattina, prima delle aste e per le note', href: '#avvisi' }), riga({ i: 'giuso', t: 'Questo telefono', s: 'Installazione e aggiornamenti', href: '#telefono' }), riga({ i: 'manda', t: 'Condividi l’app', s: 'Manda il link', fai: 'condividi' }), riga({ i: 'uscita', t: 'Esci', fai: 'escidaqui' })])
+   + `<div class="tutta fondo-gruppo">${window.Gruppo.riga()}</div>`;
+@@ -37,7 +37,7 @@ const detto = v => { switch (v?.cosa) { case 'lotto': return pesce(v) + (v.battu
+ viste.storia = solo(() => sotto('Modifiche recenti', 'Le ultime 150. Se qualcosa è stato tolto per sbaglio, lo rimetti com’era.', attesa));
+ lontano('storia', async () => {
+   const { lista } = await api('GET', '/api/storia'); if (!lista.length) return `<div class="vuoto">${ic('storia')}<b>Ancora nessuna modifica</b></div>`; const l = lista.filter(r => ['mare', 'scheda'].includes(r.tipo) && (r.prima || r.dopo));
+-  return `<div class="lista">${l.map(r => { const v = r.dopo || r.prima, tit = r.tipo === 'scheda' ? 'Profilo: ' + (v.nome || '') : (DETTO[v.cosa] || 'Voce') + (detto(v) ? ': ' + detto(v) : ''), chi = r.chi === 'capo' ? 'responsabile' : r.chi === 'avvio' ? 'primo avvio' : r.chi === 'copia' ? 'copia reimportata' : scheda(r.chi)?.nome || ''; return `<div><span class="seg" style="--c:${!r.prima ? '#3fe07a' : !r.dopo ? '#ff8a7a' : '#ffd400'}"></span><span class="t"><b>${h(tit)}</b><span>${[!r.prima ? 'Aggiunto' : !r.dopo ? 'Tolto' : 'Cambiato', chi && 'da ' + h(chi), h(quandoT(r.ts))].filter(Boolean).join(', ')}</span></span>${r.chi === 'avvio' ? '' : `<button type="button" class="b mini" data-fai="ripristina:${r.n}">${r.prima ? 'Rimetti' : 'Togli'}</button>`}</div>`; }).join('')}</div>`;
++  return `<div class="lista">${l.map(r => { const v = r.dopo || r.prima, tit = r.tipo === 'scheda' ? 'Profilo: ' + (v.nome || '') : (DETTO[v.cosa] || 'Voce') + (detto(v) ? ': ' + detto(v) : ''), chi = r.chi === 'capo' ? 'responsabile' : r.chi === 'avvio' ? 'primo avvio' : r.chi === 'copia' ? 'copia reimportata' : r.chi?.startsWith('agente:') ? r.chi.slice(7) + ', agente' : scheda(r.chi)?.nome || ''; return `<div><span class="seg" style="--c:${!r.prima ? '#3fe07a' : !r.dopo ? '#ff8a7a' : '#ffd400'}"></span><span class="t"><b>${h(tit)}</b><span>${[!r.prima ? 'Aggiunto' : !r.dopo ? 'Tolto' : 'Cambiato', chi && 'da ' + h(chi), h(quandoT(r.ts))].filter(Boolean).join(', ')}</span></span>${r.chi === 'avvio' ? '' : `<button type="button" class="b mini" data-fai="ripristina:${r.n}">${r.prima ? 'Rimetti' : 'Togli'}</button>`}</div>`; }).join('')}</div>`;
+ });
+ azioni.ripristina = async n => { await api('POST', '/api/ripristina', { n: +n }); await sinc(); avviso('Rimesso com’era.'); ridisegna(); };
+ 
+diff --git a/app-dama-sea-trade/public/js/app.js b/app-dama-sea-trade/public/js/app.js
+index 3736024..24c3360 100644
+--- a/app-dama-sea-trade/public/js/app.js
++++ b/app-dama-sea-trade/public/js/app.js
+@@ -2,7 +2,7 @@
+ import { D, carica, quando, sinc, entra, richiesta, chiediProfilo, controllaProfilo } from './dati.js'; import * as C from './calcoli.js';
+ import { $, $$, h, ic, avviso, vibra, chiedi, aperti, inCima } from './ui.js';
+ import { V, azioni, viste, vede, nonLetti } from './comune.js';
+-import './oggi.js'; import './aste-pagine.js'; import './ordini.js'; import './conti.js'; import './mappa.js'; import './pesci.js'; import './altro.js'; import './profilo.js';
++import './oggi.js'; import './aste-pagine.js'; import './ordini.js'; import './conti.js'; import './mappa.js'; import './pesci.js'; import './altro.js'; import './profilo.js'; import './uffici.js';
+ 
+ const R = $('#app');
+ 
+@@ -18,6 +18,7 @@ export function disegna(forza) {
+   if (!R.classList.contains('dentro')) { R.className = 'dentro'; R.innerHTML = `<header class="cima"><a class="marchio" href="#oggi" aria-label="Dama Sea Trade"><img src="/img/icona.svg" alt=""><span>Dama <b>Sea Trade</b></span></a><span class="spazio"></span><button type="button" class="nuvola" data-fai="sincOra"><i></i><span></span></button><button type="button" class="ins-au" data-insieme="audio"></button><button type="button" class="ins-av" data-insieme="profilo"></button></header><nav class="barra" aria-label="Menu"></nav><main id="vista"></main>`; }
+   const nav = $('.barra'), vv = voci(), sa = vv.map(x => x ? x[0] : '+').join(); if (nav.dataset.i !== sa) { nav.dataset.i = sa; nav.style.setProperty('--n', vv.length); nav.innerHTML = vv.map(v => v ? `<a href="#${v[0]}" data-v="${v[0]}">${ic(v[2])}<span>${v[1]}</span></a>` : `<button type="button" class="piu" data-fai="nuovo"><span>${ic('piu', 30)}</span>Nuovo</button>`).join(''); }
+   if (!forza && chiave === ultima && scrivendo()) { sporca = true; return nuvola(); } sporca = false;
++  if (n === 'agenti' && $('#vista dama-agenti')) { ultima = chiave; return nuvola(); } // la pagina degli uffici si aggiorna da sola
+   const v = $('#vista'), y = scrollY, stessa = chiave === ultima, fuoco = stessa && document.activeElement?.id; v.innerHTML = viste[n](a); v.className = DUE.includes(n) ? 'due' : ''; ultima = chiave; v.dataset.v = casa(n); v.dataset.n = n; window.Insieme.disegna();
+   viste[n].dopo?.(a, v, stessa); $$('.barra [data-v]').forEach(x => { x.dataset.v === casa(n) ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'); });
+   const al = $('.barra [data-v=altro]'), q = nonLetti() + (D.richieste.length || 0); $('.pallino', al)?.remove(); if (q) al.insertAdjacentHTML('beforeend', `<span class="pallino" aria-label="${q} novità">${q > 99 ? '99+' : q}</span>`);
+diff --git a/app-dama-sea-trade/public/js/oggi.js b/app-dama-sea-trade/public/js/oggi.js
+index 2f61433..f0c5f24 100644
+--- a/app-dama-sea-trade/public/js/oggi.js
++++ b/app-dama-sea-trade/public/js/oggi.js
+@@ -27,7 +27,7 @@ viste.oggi = () => {
+   if (!vedeQualcosa()) return testa + vuoto('ancora', 'Ci sei quasi', 'Il responsabile deve ancora scegliere che cosa puoi vedere. Intanto puoi scrivere in chat.', '<a class="b pieno" href="#chat">Apri la chat</a>');
+   const t = T(), G = A.giornata(t, g, conf()), ap = tutti('richiesta').filter(M.aperto), val = ap.reduce((a, r) => a + M.valore(r), 0), sc = vede('conti') ? M.scadenze(t) : [], S = x => sc.filter(y => y.tipo === x).reduce((a, y) => a + y.importo, 0), da = cose(), dom = C.piu(g, 1), cons = vede('vendite') ? M.ordini(t).filter(x => x.consegna <= dom) : [], note = tutti('nota').filter(x => !x.fatta && x.giorno > g && x.giorno <= C.piu(g, 7)).sort((a, b) => (a.giorno + a.ora).localeCompare(b.giorno + b.ora));
+   const kp = [vede('aste') && ['Speso all’asta', G.speso ? eur(G.speso) : '—', G.presi.length ? plur(G.presi.length, 'lotto', 'lotti') + (G.g ? ', ' + kg(G.g) : '') : G.seguire.length ? plur(G.seguire.length, 'lotto da battere', 'lotti da battere') : 'Oggi ancora niente', '#aste'], vede('vendite') && ['Ordini aperti', val ? eur(val) : String(ap.length), plur(ap.length, 'riga', 'righe'), '#ordini'], vede('conti') && ['Da incassare', S('entrata') ? eur(S('entrata')) : '—', S('uscita') ? 'da pagare ' + eur(S('uscita')) : 'Niente da pagare', '#conti/scadenze']].filter(Boolean);
+-  return testa + chiEntra() + `<nav class="oblo tutta" aria-label="Scorciatoie">${[vede('aste') && ['#aste', 'pesce', 'Aste'], vede('vendite') && ['#ordini/listino', 'righe', 'Listino'], ['#pesci', 'lente', 'Pesci'], ['#mappa', 'mappa', 'Mappa'], !vede('vendite') && ['#note', 'nota', 'Note'], !vede('aste') && ['#calcolo', 'perc', 'Prezzi']].filter(Boolean).slice(0, 4).map(([a, i, n]) => `<a href="${a}"><span>${ic(i, 30)}</span>${n}</a>`).join('')}</nav>
++  return testa + chiEntra() + (capo() ? '<dama-agenti-scheda class="tutta"></dama-agenti-scheda>' : '') + `<nav class="oblo tutta" aria-label="Scorciatoie">${[vede('aste') && ['#aste', 'pesce', 'Aste'], vede('vendite') && ['#ordini/listino', 'righe', 'Listino'], ['#pesci', 'lente', 'Pesci'], ['#mappa', 'mappa', 'Mappa'], !vede('vendite') && ['#note', 'nota', 'Note'], !vede('aste') && ['#calcolo', 'perc', 'Prezzi']].filter(Boolean).slice(0, 4).map(([a, i, n]) => `<a href="${a}"><span>${ic(i, 30)}</span>${n}</a>`).join('')}</nav>
+   <div class="numeri tutta n${kp.length}">${kp.map(([k, v, s, a]) => `<a href="${a}"><span class="k">${k}</span><b class="num">${v}</b><small>${h(s)}</small></a>`).join('')}</div>
+   <section class="sez"><header><h2>Da fare</h2>${bott('notaN', 'Nota', 'mini')}</header>${da.length ? `<div class="lista">${da.slice(0, 8).map(x => { const i = x.fai?.startsWith('nota:') ? x.fai.slice(5) : ''; return i ? `<div class="danota"><button type="button" class="spunta" data-fai="notaFatta:${i}" aria-label="Fatta"></button><button type="button" class="t" data-fai="nota:${i}"><b>${h(x.breve)}</b><span class="${x.u === 2 ? 'tardi' : ''}">${h(x.s)}</span></button></div>` : riga({ i: x.i, t: Gr(x.breve), s: x.s, ...(x.fai ? { fai: x.fai } : { href: x.href }) }); }).join('')}</div>` : `<div class="quadro calma">${ic('ok', 30)}<p><b>Mare calmo</b>Niente in sospeso per oggi.</p></div>`}</section>
+   ${vede('vendite') ? `<section class="sez"><header><h2>Consegne</h2><a href="#ordini">Tutti gli ordini</a></header>${cons.length ? `<div class="lista">${cons.slice(0, 6).map(x => riga({ i: 'camion', t: x.nome || 'Senza cliente', s: Gr(quandoG(x.consegna)) + ', ' + plur(x.righe.length, 'riga', 'righe'), d: x.g ? kg(x.g) : '', fai: 'apriOrdine:' + x.consegna + '~' + (x.cliente || '-') })).join('')}</div>` : `<div class="lista"><button type="button" data-fai="ordine"><span class="ico">${ic('piu')}</span><span class="t"><b>Nessuna consegna tra oggi e domani</b><span>Tocca per scrivere un ordine</span></span>${ic('dx')}</button></div>`}</section>` : ''}
+diff --git a/app-dama-sea-trade/public/mare.css b/app-dama-sea-trade/public/mare.css
+index e798148..653e732 100644
+--- a/app-dama-sea-trade/public/mare.css
++++ b/app-dama-sea-trade/public/mare.css
+@@ -204,3 +204,6 @@ figure.grande img{display:block;width:100%;height:auto;border:3px solid var(--k)
+ @media (min-width:1100px){.pesci{grid-template-columns:repeat(4,minmax(0,1fr))}}
+ @media (max-width:439px){.cima .nuvola[data-s=ok] span{display:none}}
+ @media (max-width:359px){.gr2>.b svg{display:none}.foglio>footer{gap:9px;padding-inline:14px}.foglio>footer .b{font-size:15.5px}.foglio>footer .b svg{width:19px;height:19px}.cima .marchio{font-size:19px;gap:7px}.cima .marchio img{width:34px;height:34px}.barra a{font-size:11.5px}.barra .piu span{width:58px;height:58px}#vista .eroe h1{font-size:29px}#vista h1{font-size:33px}.letta{grid-template-columns:repeat(2,minmax(0,1fr)) 44px}}
++
++/* ---------- uffici degli agenti: la pagina è la stessa in tutte le app, con i colori di qui ---------- */
++dama-agenti,dama-agenti-scheda{--ag-testo:var(--testo);--ag-tenue:var(--testo2);--ag-carta:var(--piano);--ag-carta2:var(--piano2);--ag-campo:var(--piano2);--ag-bordo:var(--k);--ag-main:#0b4dff;--ag-su-main:#fff;--ag-sole:var(--sole);--ag-su-sole:#07143f;--ag-verde:var(--verde);--ag-rosso:var(--rosso);--ag-titoli:Fumetto,Archivo,sans-serif;--ag-peso-titoli:400;--ag-corpo:Archivo,system-ui,sans-serif;--ag-legno:#0a3fd0;--ag-pc:#07143f}
+diff --git a/app-dama-sea-trade/public/sw.js b/app-dama-sea-trade/public/sw.js
+index 31dfd9f..9fb09e9 100644
+--- a/app-dama-sea-trade/public/sw.js
++++ b/app-dama-sea-trade/public/sw.js
+@@ -6,7 +6,7 @@ self.addEventListener('fetch', e => {
+   const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/') || u.pathname.startsWith('/foto/') || u.pathname === '/health' || u.pathname === '/sw.js') return;
+   if (e.request.mode === 'navigate') { e.respondWith(Promise.race([fetch(e.request), new Promise((_, no) => setTimeout(no, 4000))]).then(r => { if (!r.ok) throw 0; const c = r.clone(); caches.open(V).then(x => x.put('/', c)); return r; }).catch(() => caches.match('/').then(r => r || fetch(e.request)))); return; }
+   // carta e foto dei pesci: pesano di più e cambiano poco, si tengono da parte quando servono la prima volta
+-  const lib = /^\/(lib|pesci)\//.test(u.pathname); e.respondWith(caches.open(lib ? LIB : V).then(async c => (await c.match(e.request)) || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; })));
++  const lib = /^\/(lib|pesci|agenti)\//.test(u.pathname); e.respondWith(caches.open(lib ? LIB : V).then(async c => (await c.match(e.request)) || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; })));
+ });
+ self.addEventListener('push', e => { let d = {}; try { d = e.data.json(); } catch {} e.waitUntil(self.registration.showNotification(d.titolo || 'Dama Sea Trade', { body: d.corpo || '', icon: '/img/icona-192.png', badge: '/img/icona-192.png', data: d.dove || '#oggi', tag: d.dove || 'ds' })); });
+ self.addEventListener('notificationclick', e => { e.notification.close(); const u = '/' + (e.notification.data || ''); e.waitUntil(self.clients.matchAll({ type: 'window' }).then(l => { for (const c of l) if ('focus' in c) { c.postMessage({ vai: e.notification.data }); return c.focus(); } return self.clients.openWindow(u); })); });
+diff --git a/app-dama-sea-trade/server.js b/app-dama-sea-trade/server.js
+index 4f6bb53..9dca089 100644
+--- a/app-dama-sea-trade/server.js
++++ b/app-dama-sea-trade/server.js
+@@ -200,7 +200,7 @@ const TIPO = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=u
+ const FILES = new Map();
+ (function leggi(d, base) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) leggi(p, base + f.name + '/'); else if (TIPO[f.name.split('.').pop()]) FILES.set(base + f.name, { b: fs.readFileSync(p), t: TIPO[f.name.split('.').pop()] }); } })(PUB, '/');
+ const VERSIONE = sha([...FILES].sort(([a], [b]) => a < b ? -1 : 1).map(([k, f]) => k + sha(f.b)).join()).slice(0, 12);
+-for (const k of ['/index.html', '/sw.js']) { const f = FILES.get(k); if (f) f.b = Buffer.from(f.b.toString().replaceAll('__VERSIONE__', VERSIONE).replaceAll('__FILE__', JSON.stringify([...FILES.keys()].filter(x => !/^\/(sw\.js|index\.html|lib\/|pesci\/|img\/(definitivo|orizzontale|icona-(512|masch))|.*\.txt)/.test(x)).concat('/gruppo.js', '/gruppo.svg')))); }
++for (const k of ['/index.html', '/sw.js']) { const f = FILES.get(k); if (f) f.b = Buffer.from(f.b.toString().replaceAll('__VERSIONE__', VERSIONE).replaceAll('__FILE__', JSON.stringify([...FILES.keys()].filter(x => !/^\/(sw\.js|index\.html|lib\/|pesci\/|agenti\/|img\/(definitivo|orizzontale|icona-(512|masch))|.*\.txt)/.test(x)).concat('/gruppo.js', '/gruppo.svg')))); }
+ for (const f of FILES.values()) { f.e = '"' + sha(f.b).slice(0, 20) + '"'; if (/text|javascript|json|svg/.test(f.t)) { f.br = zlib.brotliCompressSync(f.b, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }); f.gz = zlib.gzipSync(f.b); } }
+ const SICURO = { 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex, nofollow', 'Cross-Origin-Opener-Policy': 'same-origin', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Strict-Transport-Security': 'max-age=31536000', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=(self)',
+   'Content-Security-Policy': "default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" };
+@@ -330,6 +330,15 @@ function preparaGruppo(S, GG, T) {
+   GR = GG.gruppo({ app: 'seatrade', nome: 'Dama Sea Trade', db, chiave: process.env.GRUPPO_KEY || '', dati: cartellino, copia: async () => copia('prima-gruppo-' + Date.now()), scudo: SC, archivi: [FILE], cartella: DIR, avvisa: (t, x) => avvisaCapo(t, x, '#oggi'), avvisaLui: (uid, t, x) => { const [w, ...a] = DI(uid); for (const r of q('SELECT p.* FROM push p JOIN sessioni s ON s.tok=p.tok WHERE ' + w).all(...a)) manda(r, t, x, '#oggi'); }, novita: () => { nuovaSeq(); avvisa(); }, testi: T });
+ }
+ 
++/* ---------- agenti: quattro persone nei loro uffici. agenti.mjs è lo stesso in tutte le app Dama, agenti-squadra.mjs è di questa ---------- */
++let AG;
++const preparaAgenti = (motore, mia) => { AG = motore.agenti({ db, app: 'seatrade', nome: 'Dama Sea Trade', gruppo: process.env.GRUPPO_KEY || '', chiave: () => process.env.GEMINI_API_KEY || '', cambia: avvisa, avvisa: (t, x, dove) => avvisaCapo(t, x, dove),
++  squadra: mia.squadra({ M, A, oggi: () => C.oggi(), T: () => archivio(...Object.keys(M.DI)), scrivi(id, v, chi) { const p = v && pulisci.mare(v); if (v && !p) throw Object.assign(new Error('Questa voce non è valida.'), { stato: 400 }); insieme(() => scrivi('mare', id, p, Date.now(), 'agente:' + chi, true)); avvisa(); } }) }); };
++async function uffici(req, res, u) {
++  if (req.method === 'POST' && u.pathname !== '/api/agenti/gruppo' && req.headers['sec-fetch-site'] && !['same-origin', 'none'].includes(req.headers['sec-fetch-site'])) return json(res, { errore: 'Origine non ammessa.' }, 403);
++  const s = sessione(req), r = await AG.rispondi({ metodo: req.method, via: u.pathname, cerca: u.searchParams, corpo: () => corpo(req, 2e4), chi: s && { uid: uidDi(s), nome: nomeDi(uidDi(s)), capo: s.ruolo === 'capo' }, testa: n => req.headers[n.toLowerCase()] || '' }); json(res, r.corpo, r.stato);
++}
++
+ async function gestisci(req, res) {
+   const u = new URL(req.url, 'http://x'), p = u.pathname;
+   if (p === '/health') { const ok = q('SELECT 1 x').get().x === 1; return json(res, { ok, app: 'Dama Sea Trade', release: RELEASE, versione: VERSIONE, avviato: new Date(Date.now() - process.uptime() * 1000).toISOString(), archivio: ok, errori24h: errori.filter(t => t > Date.now() - G).length, copie: copie().length, ultimaCopia: ultimaCopia() }); } // solo numeri: serve alla Centrale di Stelvio
+@@ -338,6 +347,7 @@ async function gestisci(req, res) {
+   if (p === '/api/stato') return process.env.STATUS_KEY && uguale(sha(u.searchParams.get('k') || ''), sha(process.env.STATUS_KEY)) ? json(res, stato()) : json(res, { errore: 'Chiave non valida.' }, 403);
+   if (p === '/api/centrale') { const k = process.env.CENTRALE_KEY || '', b = String(req.headers.authorization || '').replace(/^Bearer /, ''); return k.length >= 24 && uguale(sha(b), sha(k)) ? json(res, cartellino()) : json(res, { errore: 'Non trovato.' }, 404); }
+   if (GR.mia(p)) { const s = sessione(req); if (await GR.node(req, res, { chi: s && { uid: uidDi(s), nome: nomeDi(uidDi(s)) }, ip: ipDi(req) })) return; }
++  if (p === '/api/agenti' || p.startsWith('/api/agenti/')) return uffici(req, res, u);
+   const a = API[req.method + ' ' + p], comune = p === '/api/insieme' || p.startsWith('/api/insieme/');
+   if ((a || comune) && req.headers['sec-fetch-site'] && !['same-origin', 'none'].includes(req.headers['sec-fetch-site'])) return json(res, { errore: 'Origine non ammessa.' }, 403);
+   if (comune) { const s = sessione(req), r = await I.rispondi(p, req.method, req.method === 'POST' ? await corpo(req, 4000) : null, s && { uid: uidDi(s), h: s.tok, capo: s.ruolo === 'capo' }, ipDi(req), req.headers.host); return r ? json(res, r) : json(res, { errore: 'Non trovato.' }, 404); }
+@@ -355,7 +365,7 @@ async function gestisci(req, res) {
+ }
+ 
+ (async () => {
+-  C = await import('./public/js/calcoli.js'); A = await import('./public/js/aste.js'); M = await import('./public/js/commercio.js'); preparaInsieme(await import('./insieme.mjs')); preparaGruppo(await import('./scudo.mjs'), await import('./gruppo.mjs'), (await import('./gruppo-testi.mjs')).default); primaVolta(); try { copia(); } catch (e) { console.error('copia', e.message); }
++  C = await import('./public/js/calcoli.js'); A = await import('./public/js/aste.js'); M = await import('./public/js/commercio.js'); preparaInsieme(await import('./insieme.mjs')); preparaGruppo(await import('./scudo.mjs'), await import('./gruppo.mjs'), (await import('./gruppo-testi.mjs')).default); preparaAgenti(await import('./agenti.mjs'), await import('./agenti-squadra.mjs')); primaVolta(); try { copia(); } catch (e) { console.error('copia', e.message); }
+   const srv = http.createServer((req, res) => gestisci(req, res).catch(e => { if (!e.stato) { errori.push(Date.now()); if (errori.length > 500) errori.splice(0, 100); console.error(req.method, req.url.split('?')[0], e); } if (!res.headersSent) json(res, { errore: e.stato ? e.message : 'Errore del server.' }, e.stato || 500); else res.end(); }));
+   srv.keepAliveTimeout = 65e3; srv.listen(PORTA, () => log('Dama Sea Trade', RELEASE, 'sulla porta', PORTA, 'versione', VERSIONE));
+   setInterval(() => { try { copia(); buongiorno(); promemoriaAste(); promemoriaNote(); q('DELETE FROM avvisati WHERE ts<?').run(Date.now() - 9 * G); q('DELETE FROM storia WHERE ts<?').run(Date.now() - 400 * G); q('DELETE FROM richieste WHERE quando<?').run(Date.now() - 30 * G); } catch (e) { console.error('giro', e.message); } }, 6e4).unref();

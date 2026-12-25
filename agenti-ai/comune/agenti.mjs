@@ -238,13 +238,16 @@ export function agenti(c) {
       }
       if (!chi) no('Entra per continuare', 401); if (!chi.capo) no('Solo il responsabile può farlo', 403); const b = q.metodo === 'POST' ? await q.corpo() : {}, app = String((q.metodo === 'POST' ? b.app : q.cerca?.get('app')) || '');
       if (c.altre) { // solo in Dama Group: tutti i piani del palazzo
-        if (via === 'piani') return { stato: 200, corpo: { piani: [{ ...palazzo(), qui: true }, ...await Promise.all(c.altre().map(async (x) => { try { return { ...(await oltre(x, { metodo: 'GET', via: '' })), app: x.id, nome: x.nome, url: x.url }; } catch (e) { return { app: x.id, nome: x.nome, url: x.url, agenti: [], spento: e.stato === 404 ? 'chiave' : 'fermo' }; } }))] } };
-        if (app && app !== c.app) { const x = c.altre().find((y) => y.id === app) || no('App non trovata', 404); return { stato: 200, corpo: await oltre(x, { metodo: q.metodo, via, cerca: q.cerca?.toString() || '', corpo: b, chi: chi.nome }) }; }
+        if (via === 'piani') return { stato: 200, corpo: { piani: [{ ...palazzo(), qui: true }, ...await Promise.all(c.altre().map(async (x) => { try { return { ...(await oltre(x, { metodo: 'GET', via: '' })), app: x.id, nome: x.nome, url: x.url }; } catch (e) { return { app: x.id, nome: x.nome, url: x.url, agenti: [], spento: [401, 403, 404, 405].includes(e.stato) ? 'chiave' : 'fermo' }; } }))] } };
+        if (app && app !== c.app) { const x = c.altre().find((y) => y.id === app) || no('App non trovata', 404); return { stato: 200, corpo: { ...await oltre(x, { metodo: q.metodo, via, cerca: q.cerca?.toString() || '', corpo: b, chi: chi.nome }), casa: x.nome, url: x.url } }; }
       }
       return { stato: 200, corpo: await comanda(q.metodo, via, q.cerca, b, chi) };
     } catch (x) { if (!x?.stato) console.error('agenti', x); const t = x?.stato ? x.message : 'Errore del server'; return { stato: x?.stato >= 400 ? x.stato : 500, corpo: { errore: t, error: t } }; }
   }
-  async function oltre(x, corpo) { if (!c.gruppo) no('Chiave non impostata', 404); let r, j; try { r = await fetch(x.url.replace(/\/$/, '') + '/api/agenti/gruppo', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + c.gruppo }, body: JSON.stringify(corpo), signal: AbortSignal.timeout(corpo.via === 'parla' ? 60_000 : 12_000), redirect: 'error' }); j = await r.json(); } catch { no(`${x.nome} non risponde`, 503); } if (!r.ok) no(riga(j?.errore, 200) || `${x.nome} non risponde`, r.status); return j; }
+  async function oltre(x, corpo) {
+    if (!c.gruppo) no('Chiave non impostata', 404); let r, j; try { r = await fetch(x.url.replace(/\/$/, '') + '/api/agenti/gruppo', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + c.gruppo }, body: JSON.stringify(corpo), signal: AbortSignal.timeout(corpo.via === 'parla' ? 60_000 : 12_000), redirect: 'error' }); } catch { no(`${x.nome} non risponde`, 503); }
+    j = await r.json().catch(() => null); if (r.ok && j) return j; if (r.status >= 500) no(riga(j?.errore, 200) || `${x.nome} non risponde`, r.status); no(riga(j?.errore, 200) || 'Uffici non collegati', r.ok ? 404 : r.status);
+  }
   /** solo in Dama Group: per le app che da sole non mandano avvisi al telefono (Dama Zampa) avvisa lei, di giorno */
   async function vicini() {
     if (!c.altre || !c.avvisa || !c.gruppo) return 0; const t = orologio(adesso()), v = conf('g:vicini') || {}; let n = 0; if (t.ora < '08:00' || t.ora >= '21:00') return 0;

@@ -1,0 +1,242 @@
+diff --git a/app-dama-group/prove/finte.mjs b/app-dama-group/prove/finte.mjs
+index 01c01b4..d9225d7 100644
+--- a/app-dama-group/prove/finte.mjs
++++ b/app-dama-group/prove/finte.mjs
+@@ -1,5 +1,5 @@
+ // Cinque app finte per le prove: rispondono come quelle vere, con numeri inventati. Uso: bun prove/finte.mjs  (porte 4611-4615, oppure da BASE in poi)
+-import { Database } from "bun:sqlite"; import { gruppo } from "../gruppo.mjs"; import { scudo } from "../scudo.mjs";
++import { Database } from "bun:sqlite"; import { gruppo } from "../gruppo.mjs"; import { scudo } from "../scudo.mjs"; import { agenti } from "../agenti.mjs";
+ const CHIAVE = process.env.GRUPPO_KEY || "chiave-di-prova-lunga-abbastanza-1234567890";
+ const oggi = new Date().toLocaleDateString("sv-SE"), F = {
+   zampa: ["Dama Zampa", "10.5", 2, 2, [["Animali in archivio", 128], ["Appuntamenti", 342], ["Vendite registrate", 57], ["Modifiche nelle ultime 24 ore", 19]], [["Appuntamenti di oggi", 6], ["Incasso di oggi", "184 €"]], [["Richieste di appuntamento", 2, "/#agenda"]]],
+@@ -8,13 +8,16 @@ const oggi = new Date().toLocaleDateString("sv-SE"), F = {
+   home: ["Dama Home", "11.3", 4, 3, [["Dispositivi collegati", 23], ["Automazioni attive", 7], ["Cose successe in casa, 24 ore", 212]], [["Luci accese", 4]], []],
+   stelvio: ["Stelvio", "10.5", 2, 1, [["Elementi salvati", 76], ["Messaggi in chat, 24 ore", 12]], [["Impegni di oggi", 3]], []],
+ };
++/** gli uffici di Dama Zampa, con un agente solo e un cliente inventato: le altre app finte non li hanno ancora */
++const UFFICI = agenti({ db: new Database(":memory:"), app: "zampa", nome: "Dama Zampa", colore: ["#7ac943", "#0b1020"], gruppo: CHIAVE, squadra: { agenti: [{ id: "giada", nome: "Giada", ruolo: "Segreteria", volto: "giada", ufficio: "reception", dalle: "00:00", alle: "23:59", giorni: [0, 1, 2, 3, 4, 5, 6], compiti: ["promemoria"] }], persone: () => [], trova: () => null, azioni: { segna: () => ({ testo: "Segnato" }) }, domande: [{ se: /quanti/, esempio: "Quanti appuntamenti?", dice: () => "Ne ho 6." }],
++  compiti: { promemoria: { nome: "Promemoria di domani", spiega: "Prova", modi: ["chiede", "spento"], modo: "chiede", ogni: 1, breve: ["promemoria pronto", "promemoria pronti"], fai: () => [{ chiave: "p1", titolo: "Rocky, domani alle 10:00", testo: "Ciao, ti aspettiamo domani.", azione: { tipo: "fai", cosa: "segna", dati: {}, bottone: "Segna" } }] } } } }); setTimeout(() => UFFICI.giro(), 200);
+ const stato = { giu: new Set(), errori: {}, copia: {}, riavvii: [] }; let porta = +(process.env.BASE || 4611);
+ for (const [id, [nome, v, profili, attivi, fa, og, fare]] of Object.entries(F)) {
+   const db = new Database(":memory:"), avviato = Date.now() - 3 * 864e5, S = scudo({ nome, gettone: () => "", persona: () => null, avvisa() {} });
+   const G = gruppo({ app: id, nome, db, chiave: CHIAVE, scudo: S, archivi: [], dati: () => ({ versione: v, avviato, profili, maxProfili: 60, attivi24h: attivi, ultimaAttivita: Date.now() - 6e5, fa, oggi: og, fare, errori24h: stato.errori[id] || 0, ultimaCopia: `${id}-${stato.copia[id] || oggi}.sqlite`, copie: 14, archivio: true }), copia: async () => { stato.copia[id] = oggi; }, riavvia: () => { stato.riavvii.push(id); }, avvisa() {}, testi: {} });
+   Bun.serve({ port: porta++, async fetch(req, srv) {
+     const u = new URL(req.url); if (u.pathname === "/prova") { const q = u.searchParams; if (q.has("giu")) q.get("giu") === "1" ? stato.giu.add(id) : stato.giu.delete(id); if (q.has("errori")) stato.errori[id] = +q.get("errori"); if (q.has("copia")) stato.copia[id] = q.get("copia"); if (q.has("segnala")) G.segnala({ tipo: "problema", testo: q.get("segnala"), contatto: "prova@example.com", dove: "#oggi" }, { uid: "u1", nome: "Persona di prova" }, "10.0.0.9"); return Response.json({ riavvii: stato.riavvii }); }
+-    if (stato.giu.has(id)) return new Response("ferma", { status: 503 }); if (u.pathname === "/health") return Response.json({ ok: true, app: nome, release: v }); if (G.mia(u.pathname)) { const r = await G.bun(req, { chi: null, ip: srv.requestIP(req)?.address, sec: {} }); if (r) return r; } return new Response(nome);
++    if (stato.giu.has(id)) return new Response("ferma", { status: 503 }); if (u.pathname === "/health") return Response.json({ ok: true, app: nome, release: v }); if (id === "zampa" && u.pathname === "/api/agenti/gruppo") { const o = await UFFICI.rispondi({ metodo: req.method, via: u.pathname, cerca: u.searchParams, corpo: () => req.json(), chi: null, testa: (n) => req.headers.get(n) }); return Response.json(o.corpo, { status: o.stato }); } if (G.mia(u.pathname)) { const r = await G.bun(req, { chi: null, ip: srv.requestIP(req)?.address, sec: {} }); if (r) return r; } return new Response(nome);
+   } });
+ }
+ console.log("finte pronte", CHIAVE.length);
+diff --git a/app-dama-group/prove/server.mjs b/app-dama-group/prove/server.mjs
+index 545e229..a444cce 100644
+--- a/app-dama-group/prove/server.mjs
++++ b/app-dama-group/prove/server.mjs
+@@ -5,7 +5,7 @@ const ok = (t, x, y = "") => { x ? si++ : (no++, console.log("  NO:", t, y)); },
+ const { APP } = await import("../centro.ts"), B = 4721, porte = { zampa: B, alfanauti: B + 1, work: B + 2, home: B + 3, stelvio: B + 4 }, prova = JSON.stringify(APP.map((a) => ({ ...a, url: "http://127.0.0.1:" + porte[a.id] })));
+ const figli = []; const via = (f, e = {}) => { const c = spawn("bun", [f], { cwd: QUI, env: { ...process.env, GRUPPO_KEY: K, ...e }, stdio: ["ignore", "pipe", "pipe"] }); c.log = ""; for (const s of [c.stdout, c.stderr]) s.on("data", (d) => (c.log += d)); figli.push(c); return c; };
+ via("prove/finte.mjs", { BASE: String(B) });
+-const accendi = (e = {}) => via("server.ts", { PORT: P, DATA_DIR: DATI, ATTIVA: "PROVA-PROVA-1234", STATUS_KEY: "stato-di-prova", GIRO_PROVA: "1500", APP_PROVA: prova, ...e }); let S = accendi();
++const accendi = (e = {}) => via("server.ts", { PORT: P, DATA_DIR: DATI, ATTIVA: "PROVA-PROVA-1234", STATUS_KEY: "stato-di-prova", GIRO_PROVA: "1500", APP_PROVA: prova, UFFICI_PROVA: JSON.stringify([{ id: "zampa", nome: "Dama Zampa", url: "http://127.0.0.1:" + porte.zampa }, { id: "seatrade", nome: "Dama Sea Trade", url: "http://127.0.0.1:" + porte.alfanauti }]), ...e }); let S = accendi();
+ const sveglio = async () => { for (let i = 0; i < 80; i++) { if (await fetch(U + "/health").then((r) => r.ok).catch(() => false)) return; await pausa(100); } throw Error("server spento: " + S.log); }; await sveglio();
+ let ipN = 1; const ip = () => `198.51.100.${ipN++}`;
+ const chi = (cookie = "", addr = ip()) => ({ cookie, addr, async f(m, v, b, h = {}) { const r = await fetch(U + v, { method: m, headers: { "x-real-ip": this.addr, "x-forwarded-for": this.addr, ...(this.cookie ? { cookie: this.cookie } : {}), ...(m === "POST" ? { "content-type": "application/json", origin: U } : {}), ...h }, body: m === "POST" ? (typeof b === "string" || b instanceof Uint8Array ? b : JSON.stringify(b ?? {})) : undefined, redirect: "manual" }); const c = r.headers.get("set-cookie"); if (c) this.cookie = c.split(";")[0]; let j = null; const t = await r.text(); try { j = JSON.parse(t); } catch {} return { s: r.status, j, t, h: r.headers }; } });
+@@ -49,6 +49,13 @@ for (const u of ["http://example.com", "https://localhost", "https://10.0.0.1",
+ r = await a.f("GET", "/api/storie?giorni=30"); ok("storie", r.j.storie.zampa.numeri["Persone attive"].length === 1 && r.j.storie.zampa.tempi.length === 1); const jpg = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, ...Array(400).fill(7)]); r = await a.f("POST", "/api/foto", jpg, { "content-type": "image/jpeg" }); ok("foto", r.s === 200 && /^\/foto\//.test(r.j.foto), r.t); ok("foto solo a chi è entrato", (await chi().f("GET", r.j.foto)).s === 404 && (await a.f("GET", r.j.foto)).s === 200); ok("finta foto rifiutata", (await a.f("POST", "/api/foto", new Uint8Array(500), { "content-type": "image/jpeg" })).s === 400);
+ ok("preferenze", (await a.f("POST", "/api/preferenze", { avvisi: { mattina: false, inventato: true }, colori: { p: "menta", q: 5 } })).s === 200 && (await a.f("GET", "/api/dati")).j.io.pref.avvisi.mattina === false && !("inventato" in (await a.f("GET", "/api/dati")).j.io.pref.avvisi));
+ { const fl = await fetch(U + "/api/flusso", { headers: { cookie: a.cookie } }), q = fl.body.getReader(), dec = new TextDecoder(); let t = dec.decode((await q.read()).value); a.f("POST", "/api/visto", { id: 0 }); const fine = Date.now() + 3000; let n = 0; while (Date.now() < fine && n < 1) { const x = await Promise.race([q.read(), pausa(3000)]); if (!x?.value) break; const y = dec.decode(x.value); if (/data: \d+/.test(y)) n++; t += y; } ok("il telefono sa subito delle novità", /event: ciao/.test(t) && n === 1, t); await q.cancel(); } ok("flusso solo a chi è entrato", (await chi().f("GET", "/api/flusso")).s === 401);
++// uffici degli agenti: i quattro di qui e quelli delle altre app, solo per il responsabile
++ok("uffici: senza accesso", (await chi().f("GET", "/api/agenti")).s === 401); ok("uffici: solo il responsabile", (await b.f("GET", "/api/agenti")).s === 403 && (await b.f("GET", "/api/agenti/piani")).s === 403); r = await a.f("GET", "/api/agenti"); ok("uffici: quattro agenti", r.j.agenti?.map((x) => x.nome).join() === "Vittoria,Leo,Rita,Ivan", r.t.slice(0, 200));
++r = await a.f("GET", "/api/agenti/piani"); ok("uffici: tutti i piani", r.j.piani?.length === 3 && r.j.piani[1].agenti[0].nome === "Giada" && r.j.piani[1].agenti[0].attesa === 1 && r.j.piani[2].spento === "chiave", r.t.slice(0, 600)); r = await a.f("GET", "/api/agenti/uno?id=giada&app=zampa"); ok("uffici: si entra in quello di un’altra app", r.j.cose?.[0].titolo === "Rocky, domani alle 10:00" && r.j.casa === "Dama Zampa" && /^http/.test(r.j.url), r.t.slice(0, 200));
++ok("uffici: da un altro sito no", (await a.f("POST", "/api/agenti/cosa", { app: "zampa", id: r.j.cose[0].id, si: true }, { origin: "https://example.com" })).s === 403); r = await a.f("POST", "/api/agenti/cosa", { app: "zampa", id: r.j.cose[0].id, si: true }); ok("uffici: si approva da qui", r.s === 200 && r.j.cosa.esito === "Segnato", r.t.slice(0, 200)); ok("uffici: la porta delle app vuole la chiave", (await chi().f("POST", "/api/agenti/gruppo", { via: "" })).s === 404);
++for (const id of ["vittoria", "leo", "rita", "ivan"]) { r = await a.f("POST", "/api/agenti/lavora", { id }); ok("uffici: lavora " + id, r.s === 200 && r.j.compiti.filter((k) => k.di === id).every((k) => !k.errore), JSON.stringify(r.j.compiti?.map((k) => [k.id, k.errore]).filter((k) => k[1]))); } r = await a.f("GET", "/api/agenti/uno?id=vittoria"); ok("uffici: rapporto con i numeri veri", /Tutte le 5 app sono online|Non risp/.test(r.j.cose[0]?.testo) && /appuntamenti di oggi 6/.test(r.j.cose[0]?.testo), JSON.stringify(r.j.cose));
++{ await chi().f("POST", "/api/gruppo/segnala", { tipo: "problema", testo: "Testo di una persona", contatto: "persona@example.com" }); r = await a.f("POST", "/api/agenti/lavora", { id: "rita" }); const c = r.j.cose.find((x) => x.compito === "segnalazioni"); ok("uffici: risposta preparata, senza dati della persona", /^Dama Group: un problema/.test(c?.titolo) && !/persona@|Testo di una/.test(r.t), r.t.slice(0, 400)); r = await a.f("POST", "/api/agenti/cosa", { id: c.id, si: true, testo: "Grazie, ci pensiamo noi." }); ok("uffici: risposta mandata", r.j.cosa?.esito === "Risposta mandata", r.t.slice(0, 200)); r = await a.f("GET", "/api/segnalazioni"); ok("uffici: la risposta arriva", r.j.segnalazioni.some((x) => x.risposta === "Grazie, ci pensiamo noi.")); }
++{ const m = (await a.f("POST", "/api/social/salva", { tipo: "marchio", dati: { nome: "Prova uffici", ritmo: 3 } })).j.riga; await a.f("POST", "/api/social/salva", { tipo: "post", dati: { marchio: m.id, testo: "Pronto da pubblicare", reti: ["instagram"], quando: Date.now() - 6e4, stato: "pronto" } }); r = await a.f("POST", "/api/agenti/lavora", { id: "leo" }); const c = r.j.cose.find((x) => x.compito === "uscite"); ok("uffici: post da pubblicare", c?.testo === "Pronto da pubblicare", r.t.slice(0, 300)); r = await a.f("POST", "/api/agenti/cosa", { id: c.id, si: true }); ok("uffici: segnato come pubblicato", (await a.f("GET", "/api/social")).j.righe.some((x) => x.dati.testo === "Pronto da pubblicare" && x.dati.stato === "fatto"), r.t.slice(0, 200)); }
+ // PIN, uscita, eliminazione
+ ok("cambio PIN: serve quello vecchio", (await b.f("POST", "/api/pin", { vecchio: "000001", nuovo: "615283" })).s === 401); ok("cambio PIN", (await b.f("POST", "/api/pin", { vecchio: "739154", nuovo: "615283" })).s === 200); ok("PIN nuovo", (await chi().f("POST", "/api/entra", { nome: "lucia", pin: "615283", tel: "b".repeat(32) })).s === 200); ok("unico responsabile non si elimina", (await a.f("POST", "/api/elimina", { segreto: "284613" })).s === 400); ok("elimina: PIN sbagliato", (await b.f("POST", "/api/elimina", { segreto: "111222" })).s === 401); ok("elimina il profilo", (await b.f("POST", "/api/elimina", { segreto: "615283" })).s === 200 && (await b.f("GET", "/api/dati")).s === 401 && !(await a.f("GET", "/api/dati")).j.persone.some((x) => x.nome === "Lucia"));
+ // spento e riacceso: i dati restano
+diff --git a/app-dama-group/public/css/app.css b/app-dama-group/public/css/app.css
+index 1577cab..063c8b6 100644
+--- a/app-dama-group/public/css/app.css
++++ b/app-dama-group/public/css/app.css
+@@ -231,6 +231,10 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
+ @media (prefers-reduced-motion: reduce) { .b.gira .ic { animation-duration: 3s; } }
+ @keyframes gira { to { transform: rotate(360deg); } }
+ 
++/* Uffici degli agenti: la pagina è la stessa in tutte le app, con i colori di qui */
++dama-agenti, dama-agenti-scheda { --ag-testo: var(--testo); --ag-tenue: var(--testo2); --ag-carta: var(--piano); --ag-carta2: var(--piano3); --ag-campo: var(--piano2); --ag-bordo: var(--k); --ag-main: var(--main); --ag-su-main: var(--su-main); --ag-sole: var(--sole-b); --ag-su-sole: var(--su-sole); --ag-verde: var(--verde); --ag-rosso: var(--rosso); --ag-titoli: var(--titolo); --ag-peso-titoli: 400; --ag-corpo: var(--corpo); --ag-legno: #1b2f7d; }
++dama-agenti-scheda { margin-top: 18px; }
++
+ /* Social: la pagina è la stessa di Stelvio, con i colori di qui */
+ dama-social { --so-testo: var(--testo); --so-tenue: var(--testo2); --so-carta: var(--piano); --so-carta2: var(--piano3); --so-accento: var(--main); --so-su: var(--su-main); --so-secondo: var(--sole-b); --so-su-secondo: var(--su-sole); --so-bordo: var(--k); --so-fondo: var(--fondo); --so-riga: var(--piano3); --so-forte: var(--sole-t); --so-ombra: var(--ombra); --so-verde: var(--verde); --so-rosso: var(--rosso); --so-font: var(--corpo); --so-titolo: var(--titolo); --so-titolo-peso: 400; }
+ @media (max-width: 374px) { #barra { padding-left: 4px; padding-right: 4px; } #barra div { gap: 2px; } #barra a { font-size: 13px; padding-left: 0; padding-right: 0; } }
+diff --git a/app-dama-group/public/index.html b/app-dama-group/public/index.html
+index 9b41f29..f07c913 100644
+--- a/app-dama-group/public/index.html
++++ b/app-dama-group/public/index.html
+@@ -37,6 +37,7 @@
+ <script src="/js/insieme.js?v=__VERSIONE__"></script>
+ <script src="/gruppo.js?v=__VERSIONE__"></script>
+ <script src="/js/social.js?v=__VERSIONE__"></script>
++<script src="/js/agenti.js?v=__VERSIONE__"></script>
+ <script type="module" src="/js/app.js?v=__VERSIONE__"></script>
+ </body>
+ </html>
+diff --git a/app-dama-group/public/js/app.js b/app-dama-group/public/js/app.js
+index 06555dd..1539e25 100644
+--- a/app-dama-group/public/js/app.js
++++ b/app-dama-group/public/js/app.js
+@@ -4,7 +4,7 @@ import { ic } from "./disegni.js?v=__VERSIONE__";
+ import * as V from "./viste.js?v=__VERSIONE__";
+ import { qrcode } from "./qr.js?v=__VERSIONE__";
+ 
+-const { Insieme, Colori, Gruppo, DamaSocial } = window, $ = (s, q = document) => q.querySelector(s), MIA = "__VERSIONE__", vista = $("#vista"), foglio = $("#foglio");
++const { Insieme, Colori, Gruppo, DamaSocial, DamaAgenti } = window, $ = (s, q = document) => q.querySelector(s), MIA = "__VERSIONE__", vista = $("#vista"), foglio = $("#foglio");
+ const FIDATI = []; let collegato = false, flusso = null, nuova = "", ultimo = 0, aspetta = null, porta = null, primoGiro = true;
+ 
+ /* ---- piccole cose ---- */
+@@ -19,8 +19,8 @@ const elencoLink = () => [...D.dati.app.map((a) => `${a.nome}\n${a.url}/`), `Dam
+ 
+ /* ---- pagina ---- */
+ const dove = () => { const [p, q] = decodeURIComponent(location.hash.replace(/^#\/?/, "")).split("/"); return [p || "scacchiera", q || ""]; };
+-const PAGINE = { social: (q) => { if (q) { history.replaceState(null, "", "#social"); DamaSocial.apri(q); } return V.social(); }, scacchiera: () => V.scacchiera(), app: (q) => V.unApp(q), avvisi: () => V.avvisi(), segnalazioni: () => V.segnalazioni(), numeri: () => V.numeri(), gruppo: () => V.gruppo(), notifiche: () => V.notifiche(), societa: () => V.societa(), annuncio: (q) => V.annuncio(q), persone: () => V.persone(), link: () => V.link(), marchio: () => V.marchio(), store: (q) => V.store(q), sicurezza: () => V.sicurezza() };
+-const SOTTO = { app: "scacchiera", segnalazioni: "avvisi", notifiche: "gruppo", societa: "gruppo", annuncio: "gruppo", persone: "gruppo", link: "gruppo", marchio: "gruppo", store: "gruppo", sicurezza: "gruppo" };
++const PAGINE = { agenti: () => V.agenti(), social: (q) => { if (q) { history.replaceState(null, "", "#social"); DamaSocial.apri(q); } return V.social(); }, scacchiera: () => V.scacchiera(), app: (q) => V.unApp(q), avvisi: () => V.avvisi(), segnalazioni: () => V.segnalazioni(), numeri: () => V.numeri(), gruppo: () => V.gruppo(), notifiche: () => V.notifiche(), societa: () => V.societa(), annuncio: (q) => V.annuncio(q), persone: () => V.persone(), link: () => V.link(), marchio: () => V.marchio(), store: (q) => V.store(q), sicurezza: () => V.sicurezza() };
++const SOTTO = { numeri: "gruppo", app: "scacchiera", segnalazioni: "avvisi", notifiche: "gruppo", societa: "gruppo", annuncio: "gruppo", persone: "gruppo", link: "gruppo", marchio: "gruppo", store: "gruppo", sicurezza: "gruppo" };
+ let mostrata = "";
+ /** ridisegna solo i blocchi cambiati e non tocca quello in cui si sta scrivendo */
+ function metti(blocchi, via) {
+@@ -29,13 +29,13 @@ function metti(blocchi, via) {
+   if (cambia) { scrollTo(0, 0); const t = $("h1", vista); if (!primoGiro) t?.focus({ preventScroll: true }); primoGiro = false; }
+ }
+ function disegna() {
+-  if (!D.dati) return porta && metti(V.entra(porta), "entra:" + JSON.stringify(porta)); let [p, q] = dove(); if (!PAGINE[p] || (p === "segnalazioni" && D.dati.io.ruolo === "ospite") || (p === "annuncio" && D.dati.io.ruolo === "ospite")) { p = "scacchiera"; q = ""; }
+-  metti(PAGINE[p](q), p + "/" + (p === "social" ? "" : q)); testata(SOTTO[p] || p); if (["app", "numeri"].includes(p)) storie(); if (p === "segnalazioni") leggiSegn(); if (p === "avvisi") passate();
++  if (!D.dati) return porta && metti(V.entra(porta), "entra:" + JSON.stringify(porta)); let [p, q] = dove(); if (!PAGINE[p] || (p === "segnalazioni" && D.dati.io.ruolo === "ospite") || (p === "annuncio" && D.dati.io.ruolo === "ospite") || (p === "agenti" && D.dati.io.ruolo !== "capo")) { p = "scacchiera"; q = ""; }
++  metti(PAGINE[p](q), p + "/" + (p === "social" || p === "agenti" ? "" : q)); testata(p === "numeri" && D.dati.io.ruolo !== "capo" ? p : SOTTO[p] || p); if (["app", "numeri"].includes(p)) storie(); if (p === "segnalazioni") leggiSegn(); if (p === "avvisi") passate();
+ }
+ let testaH = "", menuH = "";
+ function testata(sez) {
+   const h = `<div class="testa"><a class="marchio" href="#" aria-label="Dama Group, scacchiera"><img src="/img/marchio/riga-piccola-per-fondo-blu.svg" alt="Dama Group" width="250" height="40"></a><button type="button" class="tondo" data-controlla aria-label="Controlla adesso tutte le app">${ic("giro", 24)}</button><button type="button" class="tondo ins-av" data-insieme="profilo" aria-label="Profilo"></button></div>`; if (h !== testaH) { testaH = h; $("#alto").innerHTML = h; Insieme.disegna(); }
+-  const n = D.dati.anomalie.filter((x) => x.livello >= 2 && !x.vista).length, m = `<div>${[["scacchiera", "scacchi", "Scacchiera", "#"], ["avvisi", "campana", "Avvisi", "#avvisi", n], ["social", "social", "Social", "#social", D.dati.social?.ritardo], ["numeri", "numeri", "Numeri", "#numeri"], ["gruppo", "corona", "Gruppo", "#gruppo"]].map(([k, i, t, u, x]) => `<a href="${u}"${k === sez ? ' aria-current="page"' : ""}>${ic(i, 26)}${t}${x ? `<i aria-label="${x} da guardare">${x}</i>` : ""}</a>`).join("")}</div>`; if (m !== menuH) { menuH = m; const b = $("#barra"); b.innerHTML = m; b.hidden = false; }
++  const n = D.dati.anomalie.filter((x) => x.livello >= 2 && !x.vista).length, m = `<div>${[["scacchiera", "scacchi", "Scacchiera", "#"], ["avvisi", "campana", "Avvisi", "#avvisi", n], ["social", "social", "Social", "#social", D.dati.social?.ritardo], D.dati.io.ruolo === "capo" ? ["agenti", "agente", "Uffici", "#agenti", D.uffici ?? D.dati.uffici] : ["numeri", "numeri", "Numeri", "#numeri"], ["gruppo", "corona", "Gruppo", "#gruppo"]].map(([k, i, t, u, x]) => `<a href="${u}"${k === sez ? ' aria-current="page"' : ""}>${ic(i, 26)}${t}${x ? `<i aria-label="${x} da guardare">${x}</i>` : ""}</a>`).join("")}</div>`; if (m !== menuH) { menuH = m; const b = $("#barra"); b.innerHTML = m; b.hidden = false; }
+   if ("setAppBadge" in navigator) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
+ }
+ 
+@@ -82,6 +82,10 @@ const FOGLI = {
+ DamaSocial.avvia({ chi: () => D.dati?.io?.id || "", avviso, marchi: [["Dama Reservèe", "🦐", "#2BE8FF"], ["Dama Zampa", "🐾", "#FF6D00"], ["Alfanauti Club", "🏁", "#FF4F8B"], ["Dama Group", "👑", "#FFD21F"], ["Dama Work", "📦", "#35D07F"]],
+   async chiedi(metodo, via, corpo) { const b = corpo instanceof Blob, r = await fetch("/api/social" + via, { method: metodo, credentials: "same-origin", headers: corpo == null ? {} : { "Content-Type": b ? corpo.type : "application/json" }, body: corpo == null ? undefined : b ? corpo : JSON.stringify(corpo), signal: AbortSignal.timeout?.(b ? 90000 : 20000) }); if (r.status === 401) fuori(); return r; } });
+ 
++/* ---- agenti: i quattro di qui e gli uffici delle altre app ---- */
++DamaAgenti.avvia({ piani: true, avviso, versione: "1", async chiedi(metodo, via, corpo) { try { return await api(metodo, "/api/agenti" + via, corpo); } catch (x) { if (x.stato === 401) fuori(); throw x; } },
++  apri: (d, app, url) => (app && url ? open(url.replace(/\/$/, "") + "/" + d, "_blank", "noopener") : (location.hash = d)), contato(n) { if (n === null || D.uffici === n || !D.dati) return; D.uffici = n; const p = dove()[0]; testata(SOTTO[p] || p); } });
++
+ /* ---- notifiche ---- */
+ const byte = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+ async function push() {
+diff --git a/app-dama-group/public/js/disegni.js b/app-dama-group/public/js/disegni.js
+index e221f17..712bb94 100644
+--- a/app-dama-group/public/js/disegni.js
++++ b/app-dama-group/public/js/disegni.js
+@@ -10,6 +10,7 @@ const T = {
+   giro: '<path d="M20 11a8 8 0 0 0-14-4.500L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4.500L20 15M20 20v-5h-5"/>', copia: '<path d="M9 9h11v11H9z"/><path d="M5 15H4V4h11v1"/>', apri: '<path d="M13 5h6v6M19 5l-9 9"/><path d="M17 14v5H5V7h5"/>',
+   condividi: '<path d="M12 15V4M8 7.500 12 3.500l4 4"/><path d="M7 11H5v9h14v-9h-2"/>', qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.500v2.500H14zM20 14v2M14 20h2M19 19h1v1h-1z"/>',
+   scudo: '<path d="M12 3.500 19.500 6v6c0 4.700-3.200 7.300-7.500 8.700C7.700 19.300 4.500 16.700 4.500 12V6z"/><path d="m8.800 12 2.300 2.300 4.200-4.500"/>', salva: '<path d="M4 7c0-1.700 3.600-3 8-3s8 1.300 8 3-3.600 3-8 3-8-1.300-8-3z"/><path d="M4 7v10c0 1.700 3.600 3 8 3s8-1.300 8-3V7M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3"/>',
++  agente: '<circle cx="12" cy="9" r="3.800"/><path d="M4.500 21c0-4 3.300-6 7.500-6s7.500 2 7.500 6M5.800 10V9a6.200 6.200 0 0 1 12.400 0v1M18.200 10.500c0 2.500-1.700 3.500-4 3.500"/>',
+   persone: '<circle cx="9" cy="8.500" r="3.500"/><path d="M3 20c0-3.500 2.700-5.500 6-5.500s6 2 6 5.500M16 5.500a3.200 3.200 0 0 1 0 6M17.500 14.800c2.200.6 3.500 2.300 3.500 5.200"/>', persona: '<circle cx="12" cy="8.500" r="4"/><path d="M4.500 20.500c0-4 3.300-6 7.500-6s7.500 2 7.500 6"/>',
+   posta: '<path d="M3.500 6h17v12h-17z"/><path d="m4 7 8 6.500L20 7"/>', megafono: '<path d="M4 10v4h3l9 4.500v-13L7 10z"/><path d="M19 9.500v5M8 14.500l1 5h2.500l-1-4"/>', palazzo: '<path d="M5 20.500V4h9v16.500M14 9h5v11.500M3.500 20.500h17"/><path d="M8 8h3M8 12h3M8 16h3"/>',
+   tavolozza: '<path d="M12 3.500a8.500 8.500 0 1 0 0 17c1.500 0 2-1 1.600-2.200-.6-1.700.4-3 2.200-3h2c1.700 0 2.700-1.200 2.700-3 0-5-4-8.800-8.500-8.800z"/><path d="M7.500 12v.01M9.500 7.800v.01M14.500 7.800v.01" stroke-width="3"/>', bollino: '<path d="M12 3.500 14.300 6l3.400-.3.300 3.400 2.500 2.300-2.500 2.300-.3 3.400-3.400-.3L12 19.300 9.700 16.800l-3.400.3-.3-3.400-2.500-2.300L6 9.100l.3-3.400 3.400.3z"/><path d="m9 11.500 2.200 2.200 3.800-4"/>',
+diff --git a/app-dama-group/public/js/viste.js b/app-dama-group/public/js/viste.js
+index cacaa77..f3cb70d 100644
+--- a/app-dama-group/public/js/viste.js
++++ b/app-dama-group/public/js/viste.js
+@@ -44,6 +44,7 @@ export function scacchiera() {
+   const d = D.dati, [u, t, x] = umore(), dispari = (d.app.length + 1) % 2, gua = d.anomalie.filter((y) => y.livello >= 2);
+   return [
+     rete(), `<div class="parla" style="margin-bottom:0">${dama(u)}<div class="nuvola"><h1 tabindex="-1">${t}</h1><p>${x}</p><small>Ultimo giro: ${d.ts ? vivo(d.ts) : "adesso"}</small></div></div><div class="scacchiera">${d.app.map((a) => `<a class="casella" href="#app/${a.id}">${bollo(a)}${icona(a)}<b>${e(a.nome)}</b><span>${e(principale(a))}</span></a>`).join("")}<button type="button" class="casella" data-foglio="tutte"><span class="dis">${ic("corona", 46)}</span><b>Tutte insieme</b><span>Copie, scudo, avvisi e link</span></button>${dispari ? `<button type="button" class="casella" data-foglio="aggiungi"><span class="dis">${ic("piu", 46)}</span><b>Aggiungi</b><span>Un’altra app o un sito</span></button>` : ""}</div>`,
++    capo() ? "<dama-agenti-scheda></dama-agenti-scheda>" : "",
+     gua.length ? `<h2 class="sez">Da guardare</h2><div class="lista">${gua.map((x) => guaio(x)).join("")}</div>` : "",
+     d.fare.length ? `<h2 class="sez">Da fare nelle app</h2><div class="lista">${d.fare.map(daFare).join("")}</div>` : "",
+     invitoAvvisi(),
+@@ -123,12 +124,13 @@ export function gruppo() {
+   const d = D.dati, segn = d.app.reduce((n, a) => n + (a.info?.segnalazioni?.aperte || 0), 0), tot = d.store ? Object.values(d.store.app.app).reduce((n, a) => n + a.da.length + d.store.app.comuni.length, 0) : 0, fatte = Object.keys(d.store?.fatti || {}).length;
+   return [
+     rete() + `<div class="tit"><h1 tabindex="-1">Gruppo</h1></div>`,
+-    `<h2 class="sez">Per tutte le app</h2><div class="lista">${agisce() ? riga("megafono", "Avviso a chi usa le app", d.annunci.length ? quante(d.annunci.length, "Uno in corso", "in corso") : "Compare dentro le app che scegli", "#annuncio") : ""}${riga("palazzo", "La società", d.societa.titolare || d.societa.email ? e(d.societa.nome || "Dama Group") : "Da completare: serve per privacy e App Store", "#societa")}${riga("qr", "Link e codici QR", "Da mandare o stampare", "#link")}${riga("scudo", "Sicurezza", d.scudo.forti.length ? "Scudo forte acceso" : `${nf(d.scudo.fermate + d.gruppo.scudo.fermate)} richieste sospette fermate`, "#sicurezza")}${agisce() ? riga("posta", "Segnalazioni", segn ? "Ci sono persone che aspettano" : "Nessuna da leggere", "#segnalazioni", segn) : ""}</div>`,
++    `<h2 class="sez">Per tutte le app</h2><div class="lista">${agisce() ? riga("megafono", "Avviso a chi usa le app", d.annunci.length ? quante(d.annunci.length, "Uno in corso", "in corso") : "Compare dentro le app che scegli", "#annuncio") : ""}${riga("palazzo", "La società", d.societa.titolare || d.societa.email ? e(d.societa.nome || "Dama Group") : "Da completare: serve per privacy e App Store", "#societa")}${riga("qr", "Link e codici QR", "Da mandare o stampare", "#link")}${riga("scudo", "Sicurezza", d.scudo.forti.length ? "Scudo forte acceso" : `${nf(d.scudo.fermate + d.gruppo.scudo.fermate)} richieste sospette fermate`, "#sicurezza")}${riga("numeri", "Numeri", "Quante persone usano le app", "#numeri")}${agisce() ? riga("posta", "Segnalazioni", segn ? "Ci sono persone che aspettano" : "Nessuna da leggere", "#segnalazioni", segn) : ""}</div>`,
+     `<h2 class="sez">Dama Group</h2><div class="lista">${riga("persone", "Persone", quante(d.persone.length, "Solo tu", "persone"), "#persone")}${riga("corona", "Il marchio", "Loghi e colori da scaricare", "#marchio")}${riga("bollino", "App Store", tot ? `${fatte} cose fatte su ${tot}` : "Che cosa manca", "#store")}${riga("piu", "Aggiungi un’app o un sito", "Ti dico se è online", 'data-foglio="aggiungi"')}</div>`,
+     `<h2 class="sez">Questa app</h2><div class="lista">${riga("persona", "Il mio profilo", e(d.io.nome), 'data-insieme="profilo"')}${riga("campana", "Avvisi sul telefono", d.notifiche ? "Accesi" : "Spenti", "#notifiche")}${riga("tavolozza", "Colori", "", 'data-insieme="colori"')}${riga("info", "Privacy, condizioni e assistenza", "", 'data-gruppo="proprieta"')}</div>`,
+     `<p style="text-align:center">${window.Gruppo.riga()}<br><small style="font-size:16px;color:var(--testo2)">Versione ${e(d.release)}</small></p>`,
+   ];
+ }
++export const agenti = () => [rete() + `<div class="tit"><h1 tabindex="-1">Uffici</h1></div>`, "<dama-agenti></dama-agenti>"];
+ export const social = () => [rete() + `<div class="tit"><h1 tabindex="-1">Social</h1></div>`, "<dama-social></dama-social>"];
+ export function notifiche() {
+   const d = D.dati, a = { social: !(d.io.ruolo === "capo" && d.social.collegata), ...d.io.pref.avvisi }, l = (k, t, s) => `<label class="leva"><span>${t}<small>${s}</small></span><input type="checkbox" role="switch" data-avviso="${k}"${a[k] === false ? "" : " checked"}></label>`;
+diff --git a/app-dama-group/server.ts b/app-dama-group/server.ts
+index 09254d1..924569b 100644
+--- a/app-dama-group/server.ts
++++ b/app-dama-group/server.ts
+@@ -8,11 +8,13 @@ import { centro, giorno, APP, type App } from "./centro.ts";
+ import { notifiche } from "./notifiche.ts";
+ import { apparecchio, emailOk, insieme, pinDebole } from "./insieme.mjs";
+ import { gruppo } from "./gruppo.mjs";
++import { agenti } from "./agenti.mjs";
++import { squadra } from "./agenti-squadra.mjs";
+ import { indirizzo, scudo } from "./scudo.mjs";
+ import { social } from "./social.ts";
+ import { STORE } from "./store.ts";
+ 
+-const RELEASE = "1.2", ROOT = import.meta.dir, PUB = join(ROOT, "public"), env = Bun.env, PORT = Number(env.PORT || 3000);
++const RELEASE = "1.3", ROOT = import.meta.dir, PUB = join(ROOT, "public"), env = Bun.env, PORT = Number(env.PORT || 3000);
+ const ON_RAILWAY = !!(env.RAILWAY_ENVIRONMENT_NAME || env.RAILWAY_PROJECT_ID);
+ if (ON_RAILWAY && !env.DATA_DIR && !existsSync("/data")) { console.error("ERRORE: manca il volume /data. Senza volume i dati sparirebbero a ogni aggiornamento: mi fermo."); process.exit(1); }
+ const DATA = env.DATA_DIR || (existsSync("/data") ? "/data" : join(ROOT, ".data")), COPIE = join(DATA, "copie"), FILE = join(DATA, "gruppo.sqlite"); for (const d of [DATA, COPIE]) mkdirSync(d, { recursive: true });
+@@ -95,6 +97,20 @@ const vuoleSocial = (p: any) => { let x; try { x = JSON.parse(p.pref)?.avvisi?.s
+ const SOCIAL = social({ db, cartella: DATA, cambia, avvisa: (_, t, x, url) => { const l = tutti("SELECT id,ruolo,pref FROM persone").filter(vuoleSocial).map((p) => p.id); if (l.length) PUSH.a(l, { titolo: t, testo: x, url, tag: url }).catch((e) => console.error("avvisi", e)); } });
+ const chiSocial = (u: Io) => ({ spazio: SOCIAL.COMUNE, nome: u.nome, scrive: u.ruolo !== "ospite", capo: u.ruolo === "capo" }), foto = (b: Uint8Array) => new Response(b, { headers: { ...SEC, "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=31536000, immutable" } });
+ 
++/* ---------------- agenti: i quattro di Dama Group e, con la chiave comune, gli uffici delle altre app ---------------- */
++/** i dati delle altre app passano e basta: qui restano solo i lavori degli agenti di Dama Group, senza testi né nomi di chi scrive */
++const UFFICI: { id: string; nome: string; url: string }[] = env.UFFICI_PROVA ? JSON.parse(env.UFFICI_PROVA) : [{ id: "zampa", nome: "Dama Zampa", url: "https://app-production-4073aa21.up.railway.app" }, { id: "seatrade", nome: "Dama Sea Trade", url: "https://dama-sea-trade.up.railway.app" }, { id: "damalog", nome: "DamaLog Logistics", url: "https://damalog.up.railway.app" }];
++const socialAg = (via: string, metodo: string, b: any, nome = "Agenti") => SOCIAL.api(via, metodo, new URLSearchParams(), b, { spazio: SOCIAL.COMUNE, nome, scrive: true, capo: true }) as Promise<any>;
++const AGENTI: any = agenti({
++  db, app: "gruppo", nome: "Dama Group", dove: "#agenti", cambia: () => cambia(), gruppo: env.GRUPPO_KEY || "", chiave: () => env.GEMINI_API_KEY || "", altre: () => UFFICI, avvisa: (t: string, x: string, dove: string) => avvisa(2, t, x, "/" + dove, (p) => p.ruolo === "capo"),
++  squadra: squadra({
++    vista: () => CENTRO.vista(), azione: (app: string, cosa: string, nome: string, minuti: number) => CENTRO.azione(app, cosa, nome, minuti), rispondi: (b: any, nome: string) => DENTRO.segnalazione(b, { u: { ruolo: "capo", nome } } as any),
++    segnalazioni: async () => [...((await CENTRO.segnalazioni()) as any).segnalazioni, ...tutti("SELECT id,tipo,quando,chiusa,risposto FROM gr_segnalazioni ORDER BY quando DESC LIMIT 100").map((x) => ({ ...x, app: "gruppo" }))],
++    piani: async () => (await AGENTI.rispondi({ metodo: "GET", via: "/api/agenti/piani", cerca: new URLSearchParams(), corpo: async () => ({}), chi: { uid: "agenti", nome: "Agenti", capo: true } })).corpo.piani.filter((p: any) => !p.qui && !p.spento),
++    social: { righe: async () => (await socialAg("", "GET", null)).righe.filter((r: any) => !r.del), salva: (tipo: string, id: string, d: any, nome: string) => socialAg("salva", "POST", { tipo, id, dati: d }, nome), elimina: (id: string, nome: string) => socialAg("elimina", "POST", { id }, nome), riassunto: () => SOCIAL.riassunto(SOCIAL.COMUNE), andamento: () => SOCIAL.andamento(SOCIAL.COMUNE) },
++  }),
++});
++
+ /* ---------------- scudo e pagine pubbliche ---------------- */
+ const SCUDO = scudo({
+   nome: "Dama Group", flussi: /^\/api\/flusso$/, pesanti: /^\/api\/(entra|attiva|invito|pin|elimina|insieme\/nuovo)$/, corpi: [[/^\/api\/foto$/, 500_000], [/^\/api\/social\/(scambio\/)?foto$/, 1_600_000], [/^\/api\/social\/scambio$/, 900_000], [/./, 60_000]], uno: { scorta: 700, alSecondo: 15 }, tutti: { scorta: 5000, alSecondo: 120 },
+@@ -128,7 +144,7 @@ const societa = () => leggi("societa", { versione: "", dati: {} });
+ function dati(u: Io) {
+   const capo = u.ruolo === "capo", foto = I.foto();
+   return {
+-    v: V, release: RELEASE, versione: VERSIONE, io: { id: u.id, nome: u.nome, ruolo: u.ruolo, colore: u.colore, pref: u.pref, foto: foto[u.id] || "" }, ...CENTRO.vista(), store: { app: STORE, fatti: leggi("store", {}) }, societa: societa().dati, social: { ...SOCIAL.riassunto(SOCIAL.COMUNE), collegata: SOCIAL.collegata() },
++    v: V, release: RELEASE, versione: VERSIONE, io: { id: u.id, nome: u.nome, ruolo: u.ruolo, colore: u.colore, pref: u.pref, foto: foto[u.id] || "" }, ...CENTRO.vista(), store: { app: STORE, fatti: leggi("store", {}) }, societa: societa().dati, social: { ...SOCIAL.riassunto(SOCIAL.COMUNE), collegata: SOCIAL.collegata() }, uffici: capo ? AGENTI.riassunto().attesa : 0,
+     persone: tutti("SELECT id,nome,ruolo,colore,creato,visto FROM persone ORDER BY creato").map((p) => ({ ...p, foto: foto[p.id] || "", push: PUSH.ha(p.id) })), inviti: capo ? tutti("SELECT h,nome,ruolo,scade FROM inviti WHERE scade>? ORDER BY creato", Date.now()).map((x) => ({ ...x, h: x.h.slice(0, 16) })) : [],
+     gruppo: { scudo: SCUDO.conto(), copie: copie().length, ultimaCopia: copie().at(-1) || "", avviato: AVVIATO, telefoni: PUSH.conta() }, notifiche: PUSH.ha(u.id),
+   };
+@@ -207,6 +223,9 @@ function cancella(id: string) { for (const q of ["DELETE FROM persone WHERE id=?
+ function stessaPagina(req: Request, url: URL) { const or = req.headers.get("origin"), sf = req.headers.get("sec-fetch-site"); if ((or && new URL(or).host !== (req.headers.get("x-forwarded-host") || req.headers.get("host") || url.host)) || (sf && sf !== "same-origin")) no("Richiesta non valida", 403); }
+ async function api(req: Request, url: URL, ip: string, srv: any): Promise<Response> {
+   const p = url.pathname.slice(5), u = chi(req);
++  if (p === "agenti" || (p.startsWith("agenti/") && p !== "agenti/gruppo")) { // gli uffici: li apre solo il responsabile, perché dentro ci sono anche i clienti delle altre app
++    if (req.method === "POST") stessaPagina(req, url); if (u) freno("ag:" + u.id, 400, 10 * MIN); const r = await AGENTI.rispondi({ metodo: req.method, via: url.pathname, cerca: url.searchParams, corpo: () => req.json().catch(() => ({})), chi: u && { uid: u.id, nome: u.nome, capo: u.ruolo === "capo" } }); return json(r.corpo, r.stato);
++  }
+   if (p === "social" || p.startsWith("social/")) { // le vie dello scambio arrivano da Stelvio con la sua chiave, le altre da chi è entrato
+     const via = p.slice(7), corpo = () => (/foto$/.test(via) ? req.arrayBuffer() : req.json().catch(() => ({}))); if (via === "accoppia") freno("soc:" + ip, 12, 15 * MIN);
+     const f = await SOCIAL.daFuori(via, req.method, req.headers.get("authorization") || "", corpo); if (f) return f instanceof Uint8Array ? foto(f) : json(f);
+@@ -250,7 +269,7 @@ const SEC: Record<string, string> = {
+   "Strict-Transport-Security": "max-age=31536000; includeSubDomains", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "strict-origin-when-cross-origin", "Cross-Origin-Opener-Policy": "same-origin", "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()", "X-Robots-Tag": "noindex, nofollow",
+ };
+ const FILES = new Map(grezzi.map(([n, b]) => {
+-  const est = extname(n), testuale = /\.(js|css|html|json|svg|txt)$/.test(n); let dato: any = b; if (/\.(js|css|html|json)$/.test(n)) dato = Buffer.from(b.toString("utf8").replaceAll("__VERSIONE__", VERSIONE).replaceAll("__FILE__", JSON.stringify(grezzi.map(([x]) => x).filter((x) => !/^\/(index\.html|sw\.js|img\/condividi)/.test(x)).map((x) => (/\.(js|css|json)$/.test(x) ? `${x}?v=${VERSIONE}` : x)))));
++  const est = extname(n), testuale = /\.(js|css|html|json|svg|txt)$/.test(n); let dato: any = b; if (/\.(js|css|html|json)$/.test(n)) dato = Buffer.from(b.toString("utf8").replaceAll("__VERSIONE__", VERSIONE).replaceAll("__FILE__", JSON.stringify(grezzi.map(([x]) => x).filter((x) => !/^\/(index\.html|sw\.js|img\/condividi|agenti\/)/.test(x)).map((x) => (/\.(js|css|json)$/.test(x) ? `${x}?v=${VERSIONE}` : x)))));
+   return [n, { dato, gz: testuale ? Bun.gzipSync(dato, { level: 9 }) : null, tipo: TIPI[est] || "application/octet-stream", et: `"${sha(dato.toString("latin1")).slice(0, 16)}"` }];
+ }));
+ function servi(req: Request, via: string) {
