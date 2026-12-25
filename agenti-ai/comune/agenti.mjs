@@ -86,7 +86,9 @@ export function agenti(c) {
   async function azione(cosa, dati, o) { const f = S.azioni?.[cosa]; if (!f) no('Non so ancora fare questa cosa'); return f(dati || {}, o); }
   async function svolgi(a, id, t, forza) {
     const k = COMP[id], s = compito(id), nuove = []; let voci; if (s.modo === 'spento') return nuove;
-    try { voci = (await k.fai({ opz: s.opz, oggi: t.giorno, ora: t.ora, adesso: adesso(), agente: a, forza: !!forza })) || []; } catch (x) { console.error(`agenti: ${id}`, x); fai("INSERT INTO ag_giri(compito,quando,giorno,errore) VALUES(?,?,?,?) ON CONFLICT(compito) DO UPDATE SET quando=excluded.quando, giorno=excluded.giorno, errore=excluded.errore", id, adesso(), t.giorno, riga(x.message, 200) || 'errore'); return nuove; }
+    try { voci = (await k.fai({ opz: s.opz, oggi: t.giorno, ora: t.ora, adesso: adesso(), agente: a, forza: !!forza,
+        gia: (chiave) => uno('SELECT stato, titolo, testo FROM ag_cose WHERE compito=? AND chiave=?', id, String(chiave)), // c'è già? così una cosa scritta con l'AI non si riscrive a ogni giro
+        pensa: async (richiesta) => { if (!cervello()) return ''; try { return await pensa(a, [{ io: 1, testo: richiesta }], t, true); } catch (x) { console.error(`agenti: ${id}, AI`, x.message); return ''; } } })) || []; } catch (x) { console.error(`agenti: ${id}`, x); fai("INSERT INTO ag_giri(compito,quando,giorno,errore) VALUES(?,?,?,?) ON CONFLICT(compito) DO UPDATE SET quando=excluded.quando, giorno=excluded.giorno, errore=excluded.errore", id, adesso(), t.giorno, riga(x.message, 200) || 'errore'); return nuove; }
     const viste = new Set(voci.slice(0, 80).map((v) => String(v.chiave).slice(0, 200)));
     // quello che non serve più sparisce da solo (appuntamento tolto, ordine arrivato…)
     if (k.vivo !== false) for (const r of tutti("SELECT id, chiave FROM ag_cose WHERE compito=? AND stato='attesa'", id)) if (!viste.has(r.chiave)) fai("UPDATE ag_cose SET stato='superata', esito='Non serve più', chiusa=? WHERE id=?", adesso(), r.id);
