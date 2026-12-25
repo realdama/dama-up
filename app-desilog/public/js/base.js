@@ -2,7 +2,7 @@
 export const HOST = "damalog.up.railway.app";
 export const SHIELD = "https://dama-shield.up.railway.app";
 export const VECCHIO = "desilog.up.railway.app"; // l’indirizzo di prima: continua a funzionare
-export const VERSIONE = "1.3.0";
+export const VERSIONE = "1.3.1";
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const e = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

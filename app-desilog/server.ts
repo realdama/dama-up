@@ -17,7 +17,7 @@ import { scadenzaPrev } from "./public/js/calcolo.js";
 import { dati } from "./dati.ts";
 
 process.env.TZ ||= "Europe/Rome";
-const VERSIONE = "1.3.0";
+const VERSIONE = "1.3.1";
 const DATI = process.env.DATA_DIR || "/data";
 if (!process.env.DATA_DIR && !existsSync("/data") && process.env.NODE_ENV === "production") { console.error("Manca il volume /data: senza, i dati sparirebbero. Il server non parte."); process.exit(1); }
 const SHIELD = process.env.SHIELD_URL || "https://dama-shield.up.railway.app";
