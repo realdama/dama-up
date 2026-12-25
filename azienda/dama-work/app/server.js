@@ -4,7 +4,7 @@ const http = require('node:http'), fs = require('node:fs'), path = require('node
 const { DatabaseSync } = require('node:sqlite');
 let webpush = null; try { webpush = require('web-push'); } catch { console.error('web-push non installato: niente promemoria'); }
 
-const PORTA = +process.env.PORT || 8090, DIR = process.env.DATA_DIR || path.join(__dirname, 'dati'), PUB = path.join(__dirname, 'public');
+const RELEASE = '1.0 definitiva', PORTA = +process.env.PORT || 8090, DIR = process.env.DATA_DIR || path.join(__dirname, 'dati'), PUB = path.join(__dirname, 'public');
 fs.mkdirSync(path.join(DIR, 'copie'), { recursive: true });
 const FILE = path.join(DIR, 'damawork.sqlite'), db = new DatabaseSync(FILE);
 db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=4000;
@@ -103,11 +103,13 @@ function trova(pin) { // '' = responsabile
 const ipDi = r => String(r.headers['x-real-ip'] || r.headers['x-forwarded-for'] || r.socket.remoteAddress || '').split(',').pop().trim().slice(0, 80);
 const G = 864e5, Q15 = 9e5;
 const quanti = (k, d) => q('SELECT count(*) n FROM tentativi WHERE chiave=? AND ts>?').get(k, Date.now() - d).n;
-function bloccato(ip) {
-  q('DELETE FROM tentativi WHERE ts<?').run(Date.now() - G); const n = quanti;
-  return n(ip, Q15) >= 5 || n(ip, G) >= 25 || n('*', Q15) >= 30 || n('*', G) >= 150;
+// il telefono già usato da una persona della squadra entra anche mentre qualcuno, da fuori, prova PIN a caso: per lui contano solo i suoi errori
+const telNoto = tel => { const t = /^[a-z0-9]{8,40}$/i.test(String(tel || '')) ? sha(String(tel)).slice(0, 24) : ''; return t && q('SELECT 1 FROM in_telefoni WHERE tel=? LIMIT 1').get(t) ? 't:' + t : ''; };
+function bloccato(ip, tel) {
+  q('DELETE FROM tentativi WHERE ts<?').run(Date.now() - G); const n = quanti, t = telNoto(tel);
+  return n(ip, Q15) >= 5 || n(ip, G) >= 25 || (t ? n(t, G) >= 10 : n('*', Q15) >= 30 || n('*', G) >= 150);
 }
-const sbagliato = ip => { q('INSERT INTO tentativi VALUES(?,?)').run(ip, Date.now()); q('INSERT INTO tentativi VALUES(?,?)').run('*', Date.now()); };
+const sbagliato = (ip, tel) => { for (const k of [ip, '*', telNoto(tel)]) if (k) q('INSERT INTO tentativi VALUES(?,?)').run(k, Date.now()); };
 
 /* ---------- profili nuovi: chi non ha un PIN si presenta dall'ingresso, il responsabile conferma ---------- */
 const MAX_ATTESA = 200; // i profili sono illimitati; c'è un tetto solo alle richieste non ancora confermate, contro chi ne manda a raffica
@@ -148,7 +150,7 @@ function sincronizza(s, b) {
       if (!puo(s, c.tipo, c.id, val, v)) { no('non hai il permesso'); continue; }
       if (c.tipo === 'chat' && v && val) { fatti.push(c.op); continue; }
       if (c.tipo === 'scheda' && val === null) for (const r of q('SELECT tipo,id FROM voci WHERE scheda=? AND tipo<>? AND val IS NOT NULL').all(c.id, 'scheda')) scrivi(r.tipo, r.id, null, ora, chi, true);
-      if (c.tipo === 'scheda' && val === null) { q('DELETE FROM pin WHERE scheda=? AND scheda<>?').run(c.id, ''); q("DELETE FROM sessioni WHERE scheda=? AND ruolo='scheda'").run(c.id); I.dimentica(c.id); }
+      if (c.tipo === 'scheda' && val === null) { q('DELETE FROM pin WHERE scheda=? AND scheda<>?').run(c.id, ''); scollega(c.id); I.dimentica(c.id); GRU.dimentica(c.id); }
       if (scrivi(c.tipo, c.id, val, Math.min(ora, int(c.quando, 1e12, 1e13, ora)), chi)) { mosso = true; if (c.tipo === 'chat' && val) chat.push(val); }
       fatti.push(c.op);
     }
@@ -159,16 +161,16 @@ function sincronizza(s, b) {
   const ittico = vedeIttico(s), epoca = meta('epoca') + (s.ruolo !== 'capo' && ittico ? '~i' : ''), dopo = b.epoca === epoca ? int(b.dopo, 0, 1e15, 0) : 0;
   const righe = s.ruolo === 'capo' ? q('SELECT * FROM voci WHERE seq>? AND (? OR val IS NOT NULL) ORDER BY seq LIMIT 5000').all(dopo, dopo ? 1 : 0) : q("SELECT * FROM voci WHERE seq>? AND (? OR val IS NOT NULL) AND (scheda=? OR tipo='chat' OR (tipo='gruppo' AND id='link') OR (tipo='persona' AND id='tutti') OR (tipo='ittico' AND ?)) ORDER BY seq LIMIT 5000").all(dopo, dopo ? 1 : 0, s.scheda, ittico ? 1 : 0);
   const pieno = righe.length === 5000;
-  return { adesso: Date.now(), epoca, seq: pieno ? righe.at(-1).seq : +meta('seq'), altro: pieno, da: dopo, righe: righe.map(r => [r.tipo, r.id, r.val === null ? null : JSON.parse(r.val), r.quando]), fatti, rifiutati, v: VERSIONE, ruolo: s.ruolo, scheda: s.scheda, conPin: s.ruolo === 'capo' ? q("SELECT scheda FROM pin WHERE scheda<>''").all().map(r => r.scheda) : [], nomi: nomiChat(), richieste: s.ruolo === 'capo' ? inAttesa() : [] };
+  return { adesso: Date.now(), epoca, seq: pieno ? righe.at(-1).seq : +meta('seq'), altro: pieno, da: dopo, righe: righe.map(r => [r.tipo, r.id, r.val === null ? null : JSON.parse(r.val), r.quando]), fatti, rifiutati, v: VERSIONE, ruolo: s.ruolo, scheda: s.scheda, conPin: s.ruolo === 'capo' ? q("SELECT scheda FROM pin WHERE scheda<>''").all().map(r => r.scheda) : [], nomi: nomiChat(), richieste: s.ruolo === 'capo' ? inAttesa() : [], gr: +meta('gruppo') || 0 };
 }
 const nomiChat = () => { const f = I.foto(); return { ...Object.fromEntries(schede().map(x => [x.id, [x.nome, x.colore, f[x.id] || '']])), capo: ['Responsabile', '#ff7a1a', f.capo || ''] }; };
 
 /* ---------- copie giornaliere ---------- */
-function copia(etichetta) {
-  const nome = (etichetta || C.oggi()) + '.sqlite', f = path.join(DIR, 'copie', nome); if (fs.existsSync(f)) return nome;
-  db.exec(`VACUUM INTO '${f.replaceAll("'", "''")}'`);
+function copia(etichetta, rifai) {
+  const nome = (etichetta || C.oggi()) + '.sqlite', f = path.join(DIR, 'copie', nome), n = f + '.nuova'; if (fs.existsSync(f) && !rifai) return nome;
+  fs.rmSync(n, { force: true }); db.exec(`VACUUM INTO '${n.replaceAll("'", "''")}'`); fs.renameSync(n, f); // prima si scrive da parte: se si ferma a metà, la copia di prima resta buona
   const l = fs.readdirSync(path.join(DIR, 'copie')).filter(x => /^\d{4}-\d\d-\d\d\.sqlite$/.test(x)).sort(); for (const x of l.slice(0, -21)) fs.unlinkSync(path.join(DIR, 'copie', x));
-  const m = fs.readdirSync(path.join(DIR, 'copie')).filter(x => /^prima-/.test(x)).sort(); for (const x of m.slice(0, -10)) fs.unlinkSync(path.join(DIR, 'copie', x));
+  const m = fs.readdirSync(path.join(DIR, 'copie')).filter(x => /^prima-/.test(x)).sort(); for (const [i, x] of m.entries()) if (i < m.length - 10 || Date.now() - +/(\d+)\.sqlite$/.exec(x)?.[1] > 29 * G) fs.unlinkSync(path.join(DIR, 'copie', x));
   log('copia', nome); return nome;
 }
 const copie = () => fs.readdirSync(path.join(DIR, 'copie')).filter(x => x.endsWith('.sqlite')).sort();
@@ -178,7 +180,9 @@ let VAPID = null;
 if (webpush) { let k = meta('vapid'); if (!k) meta('vapid', k = JSON.stringify(webpush.generateVAPIDKeys())); VAPID = JSON.parse(k); webpush.setVapidDetails('https://' + (process.env.RAILWAY_PUBLIC_DOMAIN || 'dama-work.app'), VAPID.publicKey, VAPID.privateKey); }
 const manda = (r, titolo, corpo, dove) => webpush && webpush.sendNotification(JSON.parse(r.sub), JSON.stringify({ titolo, corpo, dove }), { TTL: 6 * 3600 }).catch(e => { if (e.statusCode === 404 || e.statusCode === 410) q('DELETE FROM push WHERE ep=?').run(r.ep); else console.error('promemoria non inviato', e.statusCode || e.message); });
 const avvisaCapo = (titolo, corpo, dove) => { for (const r of q("SELECT p.* FROM push p JOIN sessioni s ON s.tok=p.tok WHERE s.ruolo='capo'").all()) manda(r, titolo, corpo, dove); };
-function avvisaChat(m, tok) { const nome = nomiChat()[m.scheda]?.[0] || 'Responsabile'; for (const r of q('SELECT * FROM push').all()) if (r.tok !== tok) manda(r, nome, m.testo.slice(0, 160), '#chat'); }
+function avvisaChat(m, tok) { // solo ai telefoni ancora collegati, e mai a chi ha bloccato la persona che scrive
+  const nome = nomiChat()[m.scheda]?.[0] || 'Responsabile'; for (const r of q('SELECT p.*, s.ruolo r, s.scheda su FROM push p JOIN sessioni s ON s.tok=p.tok WHERE s.scade>?').all(Date.now())) if (r.tok !== tok && !GRU.bloccati(uidDi({ ruolo: r.r, scheda: r.su })).includes(m.scheda)) manda(r, nome, m.testo.slice(0, 160), '#chat');
+}
 function promemoria() {
   if (!webpush) return; const g = C.oggi(), o = C.oraRoma();
   for (const r of q('SELECT * FROM push WHERE ora IS NOT NULL').all()) {
@@ -209,18 +213,42 @@ function chiE(t) { // il nome scritto da chi non riesce a entrare: vale solo se 
 const DI = uid => uid === 'capo' ? ["s.ruolo='capo'"] : ["s.ruolo='scheda' AND s.scheda=?", uid];
 const sessioniDi = uid => { const [w, ...a] = DI(uid); return q('SELECT * FROM sessioni s WHERE s.scade>? AND ' + w).all(Date.now(), ...a).map(r => ({ h: r.tok, nome: r.nome, creata: r.creata, vista: r.vista })); };
 const chiudi = tok => { q('DELETE FROM push WHERE tok=?').run(tok); q('DELETE FROM sessioni WHERE tok=?').run(tok); vedute.delete(tok); for (const [r, t] of ascolto) if (t === tok) { ascolto.delete(r); r.end(); } }; // via dall'elenco prima di chiudere: scrivere a un flusso chiuso ferma il server
+const scollega = (uid, tranne) => { const [w, ...a] = DI(uid); for (const r of q('SELECT s.tok FROM sessioni s WHERE ' + w).all(...a)) if (r.tok !== tranne) chiudi(r.tok); };
 const usato = (pin, scheda) => { const c = trova(pin); return !!(c && (c.scheda || '') !== scheda) || pinRichiesto(pin); };
 const pinNo = (pin, scheda) => !pinOk(pin) ? 'Il PIN deve avere 6 cifre.' : pinFacile(pin) ? 'Questo PIN è troppo facile da indovinare: scegline un altro.' : usato(pin, scheda) ? 'Questo PIN non si può usare: scegline un altro.' : '';
-const preparaInsieme = M => { apparecchio = M.apparecchio; I = M.insieme({ db, email: process.env.RESET_EMAIL, trova: chiE, nome: nomeDi, valido: (p, uid) => pinNo(p, uid === 'capo' ? '' : uid), sessioni: sessioniDi, chiudi,
+const preparaInsieme = M => { apparecchio = M.apparecchio; I = M.insieme({ db, email: process.env.RESET_EMAIL, indirizzo: process.env.INDIRIZZO, trova: chiE, nome: nomeDi, valido: (p, uid) => pinNo(p, uid === 'capo' ? '' : uid), sessioni: sessioniDi, chiudi,
   imposta: async (uid, p) => { salvaPin(uid === 'capo' ? '' : uid, p); for (const s of sessioniDi(uid)) chiudi(s.h); nuovaSeq(); avvisa(); },
   avvisa: (t, x) => avvisaCapo(t, x, '#dimenticati'), avvisaLui: (uid, t, x) => { const [w, ...a] = DI(uid); for (const r of q('SELECT p.* FROM push p JOIN sessioni s ON s.tok=p.tok WHERE ' + w).all(...a)) manda(r, t, x, '#oggi'); } }); };
 
+/* ---------- Dama Group e Dama Shield: scudo, privacy, condizioni, segnalazioni, persone bloccate, avvisi.
+   scudo.mjs, gruppo.mjs, gruppo.js e gruppo.svg sono gli stessi in tutte le app Dama: qui si collegano a Dama Work ---------- */
+let SCUDO, GRU, ferma; const CHIAVE_G = sha(process.env.GRUPPO_KEY || caso());
+const preparaGruppo = (S, M, testi) => {
+  SCUDO = S.scudo({
+    nome: 'Dama Work', flussi: /^\/api\/eventi$/, pesanti: /^\/api\/(entra|profilo|pin|pin\/mio|elimina|svuota|insieme\/(dimenticato|nuovo))$/,
+    corpi: [[/^\/api\/importa$/, 2.01e7], [/^\/api\/vocale$/, 2.6e6], [/^\/api\/sinc$/, 2.01e6], [/^\/api\/foto$/, 5.2e5], [/./, 4e4]],
+    gettone: leggi => /^Bearer (\S{20,200})$/.exec(leggi('authorization') || '')?.[1] || '',
+    persona: g => { const k = sha(g), s = q('SELECT ruolo,scheda FROM sessioni WHERE tok=? AND scade>?').get(k, Date.now()); return s ? uidDi(s) : k === CHIAVE_G ? 'gruppo' : null; },
+    avvisa: ({ fermate }) => avvisaCapo('Traffico insolito', 'Lo scudo ha fermato ' + fermate + ' richieste in un minuto. Chi è già entrato continua a lavorare.', '#oggi')
+  });
+  const novita = () => { meta('gruppo', (+meta('gruppo') || 0) + 1); nuovaSeq(); avvisa(); }; // i telefoni aperti rileggono avvisi e risposte
+  GRU = M.gruppo({ app: 'work', nome: 'Dama Work', db, chiave: process.env.GRUPPO_KEY || '', cartella: DIR, archivi: [FILE], scudo: SCUDO, dati: numeri, testi, novita, copia: () => copia(null, true), riavvia: () => ferma(1),
+    avvisa: (t, x) => avvisaCapo(t, x, '#oggi'), avvisaLui: (uid, t, x) => { const [w, ...a] = DI(uid); for (const r of q('SELECT p.* FROM push p JOIN sessioni s ON s.tok=p.tok WHERE ' + w).all(...a)) manda(r, t, x, '#segnalazioni'); } });
+};
+/* via PIN, telefoni, foto, colori, permessi, messaggi e vocali di una persona. La scheda con le ore resta: serve ai conti del lavoro, e può eliminarla il responsabile */
+function eliminaPersona(id) {
+  const voci = []; insieme(() => {
+    for (const r of q("SELECT tipo,id,val FROM voci WHERE val IS NOT NULL AND ((tipo='chat' AND scheda=?) OR (tipo IN ('persona','accesso') AND id=?))").all(id, id)) { const v = JSON.parse(r.val).vocale?.id; if (v) voci.push(v); scrivi(r.tipo, r.id, null, Date.now(), id, true); }
+    q('DELETE FROM pin WHERE scheda=? AND scheda<>?').run(id, ''); q('DELETE FROM richieste WHERE scheda=?').run(id); I.dimentica(id); GRU.dimentica(id); nuovaSeq();
+  }); scollega(id); for (const v of voci) VOC.togli(v);
+}
 /* ---------- pagine e file ---------- */
 const TIPO = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', webmanifest: 'application/manifest+json; charset=utf-8', txt: 'text/plain; charset=utf-8' };
 const FILES = new Map();
 (function leggi(d, base) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) leggi(p, base + f.name + '/'); else if (TIPO[f.name.split('.').pop()]) FILES.set(base + f.name, { b: fs.readFileSync(p), t: TIPO[f.name.split('.').pop()] }); } })(PUB, '/');
+for (const f of ['gruppo.js', 'gruppo.svg']) FILES.set('/' + f, { b: fs.readFileSync(path.join(__dirname, f)), t: TIPO[f.split('.').pop()] }); // la parte di Dama Group, uguale in tutte le app
 const VERSIONE = sha([...FILES].sort(([a], [b]) => a < b ? -1 : 1).map(([k, f]) => k + sha(f.b)).join()).slice(0, 12);
-for (const k of ['/index.html', '/sw.js']) { const f = FILES.get(k); if (f) f.b = Buffer.from(f.b.toString().replaceAll('__VERSIONE__', VERSIONE).replaceAll('__FILE__', JSON.stringify([...FILES.keys()].filter(x => !/^\/(sw\.js|index\.html|lib\/|img\/(logo|schermo|icona-(512|masch))|.*\.txt)/.test(x))))); }
+for (const k of ['/index.html', '/sw.js']) { const f = FILES.get(k); if (f) f.b = Buffer.from(f.b.toString().replaceAll('__VERSIONE__', VERSIONE).replaceAll('__RELEASE__', RELEASE).replaceAll('__FILE__', JSON.stringify([...FILES.keys()].filter(x => !/^\/(sw\.js|index\.html|lib\/|img\/(logo|schermo|icona-(512|masch))|.*\.txt)/.test(x))))); }
 for (const f of FILES.values()) { f.e = '"' + sha(f.b).slice(0, 20) + '"'; if (/text|javascript|json|svg/.test(f.t)) { f.br = zlib.brotliCompressSync(f.b, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }); f.gz = zlib.gzipSync(f.b); } }
 const SICURO = { 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex, nofollow', 'Cross-Origin-Opener-Policy': 'same-origin', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Strict-Transport-Security': 'max-age=31536000', 'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=()',
   'Content-Security-Policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net blob:; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net https://tessdata.projectnaptha.com data: blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" };
@@ -236,9 +264,9 @@ const corpo = (req, max = 2e6) => new Promise((ok, no) => { let n = 0; const p =
 
 const API = {
   'POST /api/entra': { libero: true, async f(req, res) {
-    const ip = ipDi(req), b = await corpo(req, 2000); if (bloccato(ip)) return json(res, { errore: 'Troppi tentativi. Riprova tra 15 minuti.' }, 429);
-    const chi = pinOk(b.pin) ? trova(b.pin) : null; if (!chi) { sbagliato(ip); return json(res, { errore: 'PIN sbagliato.' }, 401); }
-    const tok = caso(), t = Date.now(); q('DELETE FROM sessioni WHERE scade<?').run(t); q('DELETE FROM tentativi WHERE chiave=?').run(ip);
+    const ip = ipDi(req), b = await corpo(req, 2000); if (bloccato(ip, b.tel)) return json(res, { errore: 'Troppi tentativi. Riprova tra 15 minuti.' }, 429);
+    const chi = pinOk(b.pin) ? trova(b.pin) : null; if (!chi) { sbagliato(ip, b.tel); return json(res, { errore: 'PIN sbagliato.' }, 401); }
+    const tok = caso(), t = Date.now(); q('DELETE FROM sessioni WHERE scade<?').run(t); q('DELETE FROM tentativi WHERE chiave=? OR chiave=?').run(ip, telNoto(b.tel));
     q('INSERT INTO sessioni VALUES(?,?,?,?,?,?,?)').run(sha(tok), chi.ruolo, chi.scheda, testo(b.nome, 60), t, t, t + (b.ricorda === false ? G / 2 : 180 * G)); I.accesso(uidDi(chi), sha(tok), testo(b.nome, 60) || apparecchio(req.headers['user-agent']), b.tel); json(res, { token: tok, ...chi });
   } },
   // chi non ha un profilo: nome e PIN scelti da lui. Un PIN già preso vale come un tentativo sbagliato, così non si può usare per indovinarli
@@ -295,14 +323,14 @@ const API = {
   'POST /api/pin': { capo: true, async f(req, res, s) {
     const b = await corpo(req, 2000); if (typeof b.scheda !== 'string') return json(res, { errore: 'Scheda mancante.' }, 400);
     if (b.scheda && !schede().some(x => x.id === b.scheda)) return json(res, { errore: 'Scheda non trovata.' }, 404);
-    if (b.pin === null && b.scheda) { q('DELETE FROM pin WHERE scheda=?').run(b.scheda); q("DELETE FROM sessioni WHERE scheda=? AND ruolo='scheda'").run(b.scheda); return json(res, { ok: 1 }); }
+    if (b.pin === null && b.scheda) { q('DELETE FROM pin WHERE scheda=?').run(b.scheda); scollega(b.scheda); return json(res, { ok: 1 }); }
     if (!pinOk(b.pin)) return json(res, { errore: 'Il PIN deve avere 6 cifre.' }, 400); if (pinFacile(b.pin)) return json(res, { errore: 'Questo PIN è troppo facile da indovinare: scegline un altro.' }, 400);
     const c = trova(b.pin); if ((c && (c.scheda || '') !== b.scheda) || pinRichiesto(b.pin)) return json(res, { errore: 'Questo PIN è già usato: scegline un altro.' }, 409);
-    salvaPin(b.scheda, b.pin); if (b.scheda) q("DELETE FROM sessioni WHERE scheda=? AND ruolo='scheda'").run(b.scheda); else q("DELETE FROM sessioni WHERE ruolo='capo' AND tok<>?").run(s.tok);
+    salvaPin(b.scheda, b.pin); scollega(b.scheda || 'capo', s.tok);
     json(res, { ok: 1 });
   } },
   'GET /api/accessi': { capo: true, async f(req, res, s) { json(res, { io: s.tok.slice(0, 16), lista: q('SELECT * FROM sessioni WHERE scade>? ORDER BY vista DESC LIMIT 400').all(Date.now()).map(r => ({ id: r.tok.slice(0, 16), ruolo: r.ruolo, scheda: r.scheda, nome: r.nome, creata: r.creata, vista: r.vista })) }); } },
-  'POST /api/accessi': { capo: true, async f(req, res) { const b = await corpo(req, 2000); if (!/^[0-9a-f]{16}$/.test(b.id || '')) return json(res, { errore: 'Accesso non trovato.' }, 400); q('DELETE FROM push WHERE substr(tok,1,16)=?').run(b.id); q('DELETE FROM sessioni WHERE substr(tok,1,16)=?').run(b.id); json(res, { ok: 1 }); } },
+  'POST /api/accessi': { capo: true, async f(req, res) { const b = await corpo(req, 2000); if (!/^[0-9a-f]{16}$/.test(b.id || '')) return json(res, { errore: 'Accesso non trovato.' }, 400); for (const r of q('SELECT tok FROM sessioni WHERE substr(tok,1,16)=?').all(b.id)) chiudi(r.tok); json(res, { ok: 1 }); } },
   'GET /api/storia': { capo: true, async f(req, res) { json(res, { lista: q('SELECT * FROM storia ORDER BY n DESC LIMIT 150').all().map(r => ({ ...r, prima: r.prima && JSON.parse(r.prima), dopo: r.dopo && JSON.parse(r.dopo) })) }); } },
   'POST /api/ripristina': { capo: true, async f(req, res) {
     const b = await corpo(req, 2000), r = q('SELECT * FROM storia WHERE n=?').get(int(b.n, 1, 1e12, 0)); if (!r) return json(res, { errore: 'Modifica non trovata.' }, 404);
@@ -320,8 +348,15 @@ const API = {
     if (!pinOk(b.pin) || trova(b.pin)?.ruolo !== 'capo') { sbagliato(ip); return json(res, { errore: 'PIN sbagliato.' }, 401); }
     const tipi = { ore: ['turno', 'timbro', 'kg'], chat: ['chat'], ittico: ['ittico'], tutto: TIPI }[b.cosa]; if (!tipi) return json(res, { errore: 'Scelta non valida.' }, 400);
     const c = copia('prima-svuota-' + Date.now()); let n = 0;
-    insieme(() => { for (const t of tipi) for (const r of q('SELECT id FROM voci WHERE tipo=? AND val IS NOT NULL').all(t)) { q('UPDATE voci SET val=NULL,quando=?,seq=? WHERE tipo=? AND id=?').run(Date.now(), nuovaSeq(), t, r.id); n++; } if (b.cosa === 'tutto') { q('DELETE FROM richieste').run(); q("DELETE FROM pin WHERE scheda<>''").run(); q("DELETE FROM sessioni WHERE ruolo='scheda'").run(); } q('DELETE FROM storia').run(); });
+    insieme(() => { for (const t of tipi) for (const r of q('SELECT id FROM voci WHERE tipo=? AND val IS NOT NULL').all(t)) { q('UPDATE voci SET val=NULL,quando=?,seq=? WHERE tipo=? AND id=?').run(Date.now(), nuovaSeq(), t, r.id); n++; } if (b.cosa === 'tutto') { q('DELETE FROM richieste').run(); q("DELETE FROM pin WHERE scheda<>''").run(); for (const r of q("SELECT tok FROM sessioni WHERE ruolo='scheda'").all()) chiudi(r.tok); } q('DELETE FROM storia').run(); });
     log('svuotato', b.cosa, n); avvisa(); json(res, { ok: 1, n, copia: c });
+  } },
+  // ognuno può cancellare il suo account: la finestra dice prima che cosa sparisce e che cosa resta
+  'POST /api/elimina': { async f(req, res, s) {
+    const ip = ipDi(req), b = await corpo(req, 2000); if (bloccato(ip)) return json(res, { errore: 'Troppi tentativi. Riprova tra 15 minuti.' }, 429);
+    const c = pinOk(b.pin) ? trova(b.pin) : null; if (!c || uidDi(c) !== uidDi(s)) { sbagliato(ip); return json(res, { errore: 'PIN sbagliato.' }, 401); }
+    if (s.ruolo === 'capo') return json(res, { errore: 'Il responsabile fa funzionare l’app per tutti: per cancellare ogni cosa apri Altro, «Copie e dati», «Ricomincia da zero».' }, 409);
+    const nome = nomeDi(s.scheda) || 'Una persona'; eliminaPersona(s.scheda); log('account eliminato'); avvisa(); avvisaCapo('Account eliminato', nome + ' ha eliminato il suo account. Le ore restano nella scheda: se non servono più, eliminala.', '#schede'); json(res, { ok: 1 });
   } },
   'GET /api/push': { async f(req, res) { json(res, { chiave: VAPID?.publicKey || null }); } },
   'POST /api/push': { async f(req, res, s) {
@@ -335,16 +370,26 @@ const stato = () => { const n = t => q('SELECT count(*) n FROM voci WHERE tipo=?
 
 /* numeri senza segreti, per chi controlla da fuori che tutto vada: li legge la Centrale di Stelvio */
 const AVVIO = Date.now(), errori = [], errore = (...x) => { errori.push(Date.now()); if (errori.length > 500) errori.shift(); console.error(...x); };
-const salute = () => { const l = copie().filter(x => /^\d/.test(x)); let archivio = false; try { archivio = q('SELECT 1 n').get().n === 1; } catch {} return { ok: archivio, v: VERSIONE, avviato: new Date(AVVIO).toISOString(), archivio, errori24h: errori.filter(t => Date.now() - t < G).length, copie: l.length, ultimaCopia: (l.at(-1) || '').slice(0, 10) }; };
+const salute = () => { const l = copie().filter(x => /^\d/.test(x)); let archivio = false; try { archivio = q('SELECT 1 n').get().n === 1; } catch {} return { ok: archivio, release: RELEASE, v: VERSIONE, indirizzo: I ? I.indirizzi().vero : '', avviato: new Date(AVVIO).toISOString(), archivio, errori24h: errori.filter(t => Date.now() - t < G).length, copie: l.length, ultimaCopia: (l.at(-1) || '').slice(0, 10) }; };
+
+/* il cartellino per l'app Dama Group: solo numeri, mai nomi, ore di una persona, paghe o messaggi */
+function numeri() {
+  const s = stato(), c = SCUDO.conto(), g = C.oggi(), n = (t, ...a) => q(t).get(...a).n;
+  return { ...salute(), profili: 1 + n("SELECT count(*) n FROM pin WHERE scheda<>''"), attivi24h: n("SELECT count(DISTINCT ruolo||coalesce(scheda,'')) n FROM sessioni WHERE vista>?", Date.now() - G), ultimaAttivita: q('SELECT max(quando) t FROM voci').get().t || 0,
+    fa: [['Schede', s.schede], ['Turni segnati', s.turni], ['Turni di questo mese', s.turniMese], ['Voci di Ittico', s.ittico], ['Messaggi in chat', s.messaggi], ['Telefoni collegati', s.dispositivi], ['Richieste sospette fermate, 24 ore', c.fermate]],
+    oggi: [['Turni di oggi', n("SELECT count(*) n FROM voci WHERE tipo='turno' AND val IS NOT NULL AND json_extract(val,'$.giorno')=?", g)], ['Al lavoro adesso', s.timbratureAperte], ['Messaggi di oggi', q("SELECT json_extract(val,'$.ts') t FROM voci WHERE tipo='chat' AND val IS NOT NULL AND quando>?").all(Date.now() - 2 * G).filter(r => C.oggi(r.t) === g).length]],
+    fare: [['Profili da confermare', s.profiliDaConfermare, '/#accessi'], ['PIN dimenticati', I.richieste().length, '/#dimenticati']].filter(x => x[1] > 0), accessiNo24h: c.accessiNo24h, bloccati24h: c.bloccati24h, scudo: c };
+}
 
 async function gestisci(req, res) {
   const u = new URL(req.url, 'http://x'), p = u.pathname;
   if (p === '/health') return json(res, salute());
   if (p === '/api/versione') return json(res, { v: VERSIONE });
   if (p === '/api/stato') return process.env.STATUS_KEY && uguale(sha(u.searchParams.get('k') || ''), sha(process.env.STATUS_KEY)) ? json(res, stato()) : json(res, { errore: 'Chiave non valida.' }, 403);
+  if (GRU.mia(p) && !FILES.has(p)) { const s = sessione(req), uid = s && uidDi(s); if (await GRU.node(req, res, { chi: s && { uid, nome: nomeDi(uid) }, ip: ipDi(req), sec: SICURO })) return; }
   const a = API[req.method + ' ' + p], comune = p === '/api/insieme' || p.startsWith('/api/insieme/');
   if ((a || comune) && req.headers['sec-fetch-site'] && !['same-origin', 'none'].includes(req.headers['sec-fetch-site'])) return json(res, { errore: 'Origine non ammessa.' }, 403);
-  if (comune) { const s = sessione(req), r = await I.rispondi(p, req.method, req.method === 'POST' ? await corpo(req, 4000) : null, s && { uid: uidDi(s), h: s.tok, capo: s.ruolo === 'capo' }, ipDi(req)); return r ? json(res, r) : json(res, { errore: 'Non trovato.' }, 404); }
+  if (comune) { const s = sessione(req), r = await I.rispondi(p, req.method, req.method === 'POST' ? await corpo(req, 4000) : null, s && { uid: uidDi(s), h: s.tok, capo: s.ruolo === 'capo' }, ipDi(req), req.headers.host); return r ? json(res, r) : json(res, { errore: 'Non trovato.' }, 404); }
   if (a) {
     const s = a.libero ? null : sessione(req); if (!a.libero && !s) return json(res, { errore: 'Accesso scaduto.', esci: 1 }, 401);
     if (a.capo && s.ruolo !== 'capo') return json(res, { errore: 'Solo il responsabile può farlo.' }, 403);
@@ -363,12 +408,14 @@ async function gestisci(req, res) {
 }
 
 (async () => {
-  C = await import('./public/js/calcoli.js'); A = await import('./public/js/aste.js'); preparaInsieme(await import('./insieme.mjs')); Voc = await import('./vocali.mjs'); VOC = Voc.vocali({ cartella: path.join(DIR, 'vocali') }); primaVolta(); try { copia(); } catch (e) { errore('copia', e.message); }
-  const srv = http.createServer((req, res) => gestisci(req, res).catch(e => { if (!e.stato) errore(req.method, req.url.split('?')[0], e); if (!res.headersSent) json(res, { errore: e.stato ? e.message : 'Errore del server.' }, e.stato || 500); else res.end(); }));
+  C = await import('./public/js/calcoli.js'); A = await import('./public/js/aste.js'); preparaInsieme(await import('./insieme.mjs')); Voc = await import('./vocali.mjs'); VOC = Voc.vocali({ cartella: path.join(DIR, 'vocali') });
+  preparaGruppo(await import('./scudo.mjs'), await import('./gruppo.mjs'), (await import('./gruppo-testi.mjs')).TESTI); primaVolta(); try { copia(); } catch (e) { errore('copia', e.message); }
+  const srv = http.createServer((req, res) => { if (!SCUDO.node(req, res)) gestisci(req, res).catch(e => { if (!e.stato) errore(req.method, req.url.split('?')[0], e); if (!res.headersSent) json(res, { errore: e.stato ? e.message : 'Errore del server.' }, e.stato || 500); else res.end(); }); });
   srv.keepAliveTimeout = 65e3; srv.listen(PORTA, () => log('Dama Work sulla porta', PORTA, 'versione', VERSIONE));
   // un messaggio eliminato si può ancora annullare: il suo vocale se ne va dopo un giorno
   const pulisciVocali = () => { try { VOC.pulisci(new Set(q("SELECT val FROM voci WHERE tipo='chat' AND val LIKE '%\"vocale\"%'").all().map(r => JSON.parse(r.val).vocale?.id).filter(Boolean))); } catch (e) { errore('vocali', e.message); } };
   setTimeout(pulisciVocali, 6e4).unref(); setInterval(pulisciVocali, 6 * 36e5).unref();
-  setInterval(() => { try { copia(); promemoria(); promemoriaAste(); q('DELETE FROM storia WHERE ts<?').run(Date.now() - 400 * G); q('DELETE FROM richieste WHERE quando<?').run(Date.now() - 30 * G); } catch (e) { errore('giro', e.message); } }, 6e4).unref();
-  for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { for (const r of ascolto.keys()) r.end(); srv.close(() => { try { db.exec('PRAGMA wal_checkpoint(TRUNCATE)'); db.close(); } catch {} process.exit(0); }); setTimeout(() => process.exit(0), 3000).unref(); });
+  setInterval(() => { try { copia(); promemoria(); promemoriaAste(); q('DELETE FROM storia WHERE ts<?').run(Date.now() - 400 * G); q('DELETE FROM richieste WHERE quando<?').run(Date.now() - 30 * G); q('DELETE FROM tentativi WHERE ts<?').run(Date.now() - G); } catch (e) { errore('giro', e.message); } }, 6e4).unref();
+  ferma = (codice = 0) => { for (const r of [...ascolto.keys()]) { ascolto.delete(r); r.end(); } srv.close(() => { try { db.exec('PRAGMA wal_checkpoint(TRUNCATE)'); db.close(); } catch {} process.exit(codice); }); srv.closeIdleConnections(); setTimeout(() => process.exit(codice), 3000).unref(); }; // con un codice diverso da 0 Railway riaccende l'app
+  for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => ferma(0));
 })();

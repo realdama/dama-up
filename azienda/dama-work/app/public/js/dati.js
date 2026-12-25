@@ -5,7 +5,7 @@ const leggi = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d;
 export const uid = () => { const b = crypto.getRandomValues(new Uint8Array(12)); return [...b].map(x => 'abcdefghijkmnpqrstuvwxyz23456789'[x & 31]).join(''); };
 const vuoto = () => ({ scheda: {}, turno: {}, timbro: {}, kg: {}, chat: {}, gruppo: {}, persona: {}, accesso: {}, ittico: {} });
 const FORMA = 2; // quando nascono tipi nuovi si aumenta: il telefono rilegge tutto, così non gli manca niente
-export const D = { ...vuoto(), seq: 0, epoca: '', ruolo: '', io: null, conPin: [], nomi: {}, richieste: [], stato: 'attesa', ultimo: 0, pieno: false, coda: [], token: '' };
+export const D = { ...vuoto(), seq: 0, epoca: '', ruolo: '', io: null, conPin: [], nomi: {}, richieste: [], gr: 0, stato: 'attesa', ultimo: 0, pieno: false, coda: [], token: '' };
 const ascoltatori = new Set(); export const quando = f => ascoltatori.add(f);
 const avvisa = m => { for (const f of ascoltatori) f(m); };
 
@@ -59,6 +59,7 @@ export async function sinc() {
     if (mosso) turniCambiati(D.turno);
     if (D.ruolo !== r.ruolo || D.io !== r.scheda || JSON.stringify([D.conPin, D.nomi, D.richieste]) !== JSON.stringify([r.conPin, r.nomi, r.richieste || []])) mosso = true;
     Object.assign(D, { seq: r.seq, epoca: r.epoca, ruolo: r.ruolo, io: r.scheda, conPin: r.conPin, nomi: r.nomi, richieste: r.richieste || [], stato: 'ok', ultimo: Date.now() }); attesa = 0; salva();
+    if (D.gr !== (r.gr || 0)) { D.gr = r.gr || 0; avvisa({ gruppo: 1 }); }
     if (r.rifiutati.length) { D.epoca = ''; ancora = true; avvisa({ rifiutati: r.rifiutati }); } // rilegge tutto dal server
     if (r.altro) ancora = true; avvisa(mosso ? 'dati' : 'stato'); avvisa({ versione: r.v });
     if (!flusso) ascolta();

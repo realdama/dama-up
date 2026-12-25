@@ -8,11 +8,14 @@ App delle ore di lavoro (prima "Dama Ore"). Ogni persona ha una scheda con regol
 
 ## Variabili
 `PORT`, `DATA_DIR`, `DAMA_PIN_HASH` (sha256 del PIN del responsabile, 6 cifre), `STATUS_KEY` (per `/api/stato?k=`),
-`SCHEDE_INIZIALI` (JSON, letto solo se l'archivio è vuoto), `RESET_EMAIL` (la casella che riceve le richieste di PIN dimenticato e da cui partono le istruzioni). Nessun dato personale nel repository.
+`SCHEDE_INIZIALI` (JSON, letto solo se l'archivio è vuoto), `RESET_EMAIL` (la casella che riceve le richieste di PIN dimenticato e da cui partono le istruzioni),
+`GRUPPO_KEY` (almeno 24 caratteri, la stessa scritta nell'app Dama Group: senza, la porta `/api/gruppo` resta chiusa), `INDIRIZZO` (facoltativo: l'indirizzo ufficiale da mostrare). Nessun dato personale nel repository.
 
 ## Pubblicazione
 Il vecchio indirizzo di Dama Ore usa `vecchio-indirizzo.tsx` (Railway Function) e rimanda alla nuova app.
 Railway, servizio `dama-work`, cartella `azienda/dama-work/app`, volume su `/data`, controllo `/health`.
+
+**Indirizzo nuovo o dominio**: si AGGIUNGE su Railway e quello di prima non si toglie mai. L'app riconosce da sola il nuovo indirizzo appena qualcuno ci passa: nessuno deve disinstallare o scaricare di nuovo. Se l'app si sposta su un altro servizio, il vecchio indirizzo va dato al servizio nuovo.
 
 ## Profili nuovi
 Chi non ha un PIN tocca «Non hai un profilo? Crealo» nella schermata d'ingresso: sceglie nome e PIN, il responsabile conferma in Oggi (o in Altro → Profili, PIN e accessi) e il telefono entra da solo. La conferma serve perché l'indirizzo è pubblico e dentro ci sono la chat e il link del gruppo. Se la persona ha già una scheda senza PIN, il responsabile la sceglie e il PIN va su quella. Tabella `richieste`, scade dopo 30 giorni; al massimo 200 in attesa insieme. Un PIN già preso conta come tentativo sbagliato.
@@ -36,6 +39,16 @@ Tre file sono uguali in tutte le app Dama e non si modificano qui: `app/insieme.
 - PIN dimenticato: la persona scrive nome ed email, il responsabile riceve un avviso e apre un'email già scritta con un codice (vale 2 giorni, una volta sola, 10 prove). L'app non spedisce email da sola.
 - Telefono mai visto: avviso agli altri telefoni della stessa persona, che possono scollegarlo. I link verso siti sconosciuti chiedono conferma.
 - Prove: `prove/insieme.mjs` e `prove/profilo.mjs`.
+
+## Dama Group e Dama Shield (25/12/2026, versione «1.0 definitiva»)
+`scudo.mjs`, `gruppo.mjs`, `gruppo.js` e `gruppo.svg` sono uguali in tutte le app Dama: non si modificano qui. Di Dama Work sono `gruppo-testi.mjs` (testi di privacy e condizioni), la parte «Dama Group e Dama Shield» di `server.js` e `public/js/societa.js`. Il numero di versione è `RELEASE`, in cima a `server.js`.
+- **Scudo**: sta davanti a tutto. Ferma troppe richieste, PIN provati a raffica, corpi troppo grandi e i programmi che cercano falle. Chi è già entrato continua a lavorare; un telefono già usato entra anche mentre qualcuno prova PIN a caso (per lui contano solo i suoi errori).
+- **Pagine pubbliche**: `/privacy`, `/condizioni`, `/assistenza`. Nell'app: Altro, «App di proprietà di Dama Group», e la riga in fondo all'ingresso.
+- **Chat**: un messaggio degli altri si tocca per copiarlo, segnalarlo a Dama Group o non vedere più chi l'ha scritto; il responsabile può eliminarlo per tutti. Gli avvisi della chat vanno solo ai telefoni ancora collegati.
+- **Elimina il mio account** (`POST /api/elimina`, serve il PIN): spariscono PIN, foto, colori, permessi, messaggi, vocali, telefoni e segnalazioni; le ore restano nella scheda, che può eliminare il responsabile. Il responsabile non si elimina da lì: usa «Ricomincia da zero».
+- **Per Dama Group**: `/api/gruppo` dà solo numeri, mai nomi, e accetta copia, riavvio, avviso a tutti, dati della società e risposte alle segnalazioni. Il riavvio esce con codice 1, così Railway riaccende l'app.
+- **Durata**: copie giornaliere 21 giorni, copie «prima di…» al massimo 29 giorni, indirizzi internet dei tentativi un giorno.
+- Prove: `prove/societa.mjs`.
 
 ## Gruppo WhatsApp
 Altro → Gruppo WhatsApp. Il responsabile copia i messaggi del gruppo (o sceglie il file di «Esporta chat») e l'app li trasforma in turni da confermare (`public/js/gruppo.js`, prove in `prove/gruppo.mjs`); ricorda chi è chi. Nell'altro verso prepara messaggi pronti (chi manca, oggi, settimana, mese), senza importi. Niente lettura automatica: l'API ufficiale dei gruppi vale solo per account Official Business e gruppi creati via API.

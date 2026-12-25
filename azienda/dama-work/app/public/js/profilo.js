@@ -7,7 +7,7 @@ async function foto(dati) {
 }
 Insieme.prepara({
   app: 'work', nome: 'Dama Work', indirizzo: 'dama-work-production.up.railway.app', segreto: 'PIN', chi: 'Il tuo nome',
-  sorelle: ['app-production-4073aa21.up.railway.app', 'dama-home.up.railway.app', 'stelvio-production.up.railway.app', 'alfanauti-club.up.railway.app'],
+  sorelle: ['app-production-4073aa21.up.railway.app', 'dama-home.up.railway.app', 'stelvio-production.up.railway.app', 'alfanauti-club.up.railway.app', 'dama-group.up.railway.app'],
   io: () => { if (!D.token || !D.ruolo) return null; const s = scheda(dove()); return { nome: s?.nome || (capo() ? 'Responsabile' : 'Il mio profilo'), ruolo: capo() ? 'Responsabile' : s?.azienda || 'Vede e segna le sue ore', foto: D.nomi[dove()]?.[2] || '', colore: s?.colore || '' }; },
   api, musica: { acceso: S.suona, metti: S.suono }, foto: { salva: foto, togli: () => foto(null) }, dice: t => avviso(t), esci: () => azioni.escidaqui(), rientrato: () => azioni.porta(),
   cambia: (vecchio, nuovo) => api('POST', '/api/pin/mio', { vecchio, nuovo }), profili: () => [{ id: 'capo', nome: 'Responsabile' }, ...attive().map(s => ({ id: s.id, nome: s.nome }))],

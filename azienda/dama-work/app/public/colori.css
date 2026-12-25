@@ -27,3 +27,7 @@ body::before,.cima,.barra{background-color:var(--cima)}
 @media (max-width:439px){.cima .nuvola[data-s=ok] span{display:none}}
 .faccia{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--k);object-fit:cover;flex:none;background:#fff}.msg .faccia{width:28px;height:28px;margin-right:6px;vertical-align:-8px}
 .porta .ins-piede{color:#fff;margin-top:2px}
+/* Dama Group: la riga in fondo ad «Altro» e all'ingresso; i messaggi degli altri si toccano per copiarli o segnalarli */
+.firma{text-align:center;margin:0}.porta .gr-riga{color:#fff;min-height:40px;padding:4px 8px;margin-top:-6px}
+.porta .dice button{border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:10px 2px;margin:-10px 0;cursor:pointer;touch-action:manipulation}
+.msg[data-gruppo]{cursor:pointer;touch-action:manipulation}.msg[data-gruppo]:focus-visible{outline:3px solid var(--testo);outline-offset:3px}.msg u{text-underline-offset:2px}
