@@ -64,7 +64,7 @@ in tempo reale su tutti i dispositivi. È l'unica versione vera dell'app.
   Toelettatura: solo tosatrice e forbici. Scritte: "ADDESTRAMENTO & TOELETTATURA", "PET THERAPY", "ISTRUTTORI CINOFILI ENCI".
 - Stampa: logo 6000x6000 (disegno ingrandito con Real-ESRGAN anime 6B, `sr.py`, più parti vettoriali native, `stampa.py`),
   PDF CMYK FOGRA39 con inchiostro max 300% (`pdf.py`, `crea.py`), locandina 4096x6144 (`locandina4.py`). Nell'app il PDF
-  `public/listino-zampa-stampa.pdf` (A4, va bene anche in A3) è nella scheda "Locandina del listino".
+  `public/listino-zampa-stampa.pdf` è nella scheda Listino, Toelettatura (dal 25/12/2026 in lime, vedi in fondo).
 - File: `public/zampa-logo.webp` (logo), `public/zampa-addestramento.webp` (stemma della sezione Addestramento), icone
   192/512/maskable/apple `public/zampa-*`, `zampa-favicon.png` (solo la zampa, leggibile in piccolo), `zampa-badge.png`
   (sagoma bianca per le notifiche Android). Originale 3000x3000 trasparente in `assets/dama-zampa/`, con gli script che lo
@@ -256,5 +256,7 @@ Messaggi vocali in chat: `vocali.mjs` (server) e `vocali.js` (telefono), uguali 
   `d10.colori2` e `config.colori2`. Dama Work, Arancio e le altre tavolozze si possono ancora scegliere nella finestra «Colori».
 - **Accesso**: profili e tastierino del PIN stanno interi nello schermo da 320×568 in su. «Installa l'app» apre il foglio con i passi (`public/installa.js`, uguale in tutte le app Dama:
   non si cambia solo qui; si apre da solo con `?installa` nell'indirizzo).
-- **Listino per i clienti** (`drawRate` nella pagina) e locandina rifatti nello stesso stile. «Pet therapy» non c'è più da nessuna parte.
+- **Listino per i clienti** (`drawRate` nella pagina) rifatto nello stesso stile. «Pet therapy» non c'è più da nessuna parte.
+- **Locandina** (Listino, Toelettatura, «Locandina da appendere»): `public/listino-zampa-stampa.pdf` in A3 con scritte vettoriali (si stampa anche in A4), `listino-zampa.jpg` a 300 dpi per l'A4,
+  `listino-zampa.webp` per i messaggi. Sono file fermi con i prezzi di partenza (`DEF_PREZZI`): se in Listino i prezzi cambiano, la pagina avvisa e la locandina va rifatta.
 - Prove: `bun prove/gruppo.mjs` (80), `bun prove/profilo.mjs` (42); tutte le pagine e le finestre guardate a 320, 390 e 1280 px, chiaro e scuro.

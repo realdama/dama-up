@@ -912,8 +912,11 @@ function rateView(tab){
  <section class="card sheetPrint"><h3>Listino per i clienti</h3><div class="row">
  <button class="p" data-a="sheetShare">Condividi</button><button data-a="sheetSave">Scarica PNG</button><button data-a="sheetPrint">Stampa / PDF</button></div>
  <canvas id="rateCanvas" width="1440" height="1800" role="img" aria-label="Anteprima del listino di ${r.title.toLowerCase()}"></canvas>
- <p class="mute">Solo servizi, prezzi e contatto ufficiale. Le promozioni si applicano in cassa.</p></section></div>`;
+ <p class="mute">Solo servizi, prezzi e contatto ufficiale. Le promozioni si applicano in cassa.</p>${r.tr?'':locandina()}</section></div>`;
 }
+/* La locandina è un file fermo con i prezzi di partenza: se in Listino sono cambiati, lo dice. */
+const locandina=()=>{const c=cfg(),uguali=+c.oraMin===40&&+c.oraMax===60&&TAGLIE.every(t=>PELI.every(p=>['A','B'].every(k=>+prezzo(t.k,p.k,k)===DEF_PREZZI[t.k][p.k][k])));
+ return `<div class="locandina"><img src="/public/listino-zampa.webp?v=lime1" width="96" height="136" loading="lazy" alt=""><div><h3>Locandina da appendere</h3><small>${uguali?'Pronta da stampare in A3 o in A4, con le cinque taglie e le razze.':'Attenzione: ha i prezzi di partenza, non quelli che hai cambiato. Per i tuoi prezzi usa «Stampa / PDF».'}</small><a class="btnlike" href="/public/listino-zampa-stampa.pdf" target="_blank" rel="noopener">Apri la locandina</a></div></div>`};
 const ratesShortcuts=()=>`<div class="rateLinks">${[['cura','Toelettatura','Cani e gatti',logoC()],['lezioni','Addestramento','Prezzi per durata',logoT()]].map(([k,t,d,i])=>`<button data-a="goLt" data-v="${k}"><img width="58" height="58" alt="" src="${i}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`).join('')}</div>`;
 function drawRate(canvas,r,logo,art){
  const c=canvas.getContext('2d'),nero='#0c0d0b',lime='#a8ff00',scuro='#8ce700',ink='#ffffff',grey='#dcebcc',W=1440;
