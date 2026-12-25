@@ -174,7 +174,7 @@ index 2f61433..f0c5f24 100644
    <section class="sez"><header><h2>Da fare</h2>${bott('notaN', 'Nota', 'mini')}</header>${da.length ? `<div class="lista">${da.slice(0, 8).map(x => { const i = x.fai?.startsWith('nota:') ? x.fai.slice(5) : ''; return i ? `<div class="danota"><button type="button" class="spunta" data-fai="notaFatta:${i}" aria-label="Fatta"></button><button type="button" class="t" data-fai="nota:${i}"><b>${h(x.breve)}</b><span class="${x.u === 2 ? 'tardi' : ''}">${h(x.s)}</span></button></div>` : riga({ i: x.i, t: Gr(x.breve), s: x.s, ...(x.fai ? { fai: x.fai } : { href: x.href }) }); }).join('')}</div>` : `<div class="quadro calma">${ic('ok', 30)}<p><b>Mare calmo</b>Niente in sospeso per oggi.</p></div>`}</section>
    ${vede('vendite') ? `<section class="sez"><header><h2>Consegne</h2><a href="#ordini">Tutti gli ordini</a></header>${cons.length ? `<div class="lista">${cons.slice(0, 6).map(x => riga({ i: 'camion', t: x.nome || 'Senza cliente', s: Gr(quandoG(x.consegna)) + ', ' + plur(x.righe.length, 'riga', 'righe'), d: x.g ? kg(x.g) : '', fai: 'apriOrdine:' + x.consegna + '~' + (x.cliente || '-') })).join('')}</div>` : `<div class="lista"><button type="button" data-fai="ordine"><span class="ico">${ic('piu')}</span><span class="t"><b>Nessuna consegna tra oggi e domani</b><span>Tocca per scrivere un ordine</span></span>${ic('dx')}</button></div>`}</section>` : ''}
 diff --git a/app-dama-sea-trade/public/mare.css b/app-dama-sea-trade/public/mare.css
-index e798148..653e732 100644
+index e798148..8a4af74 100644
 --- a/app-dama-sea-trade/public/mare.css
 +++ b/app-dama-sea-trade/public/mare.css
 @@ -204,3 +204,6 @@ figure.grande img{display:block;width:100%;height:auto;border:3px solid var(--k)
@@ -183,7 +183,7 @@ index e798148..653e732 100644
  @media (max-width:359px){.gr2>.b svg{display:none}.foglio>footer{gap:9px;padding-inline:14px}.foglio>footer .b{font-size:15.5px}.foglio>footer .b svg{width:19px;height:19px}.cima .marchio{font-size:19px;gap:7px}.cima .marchio img{width:34px;height:34px}.barra a{font-size:11.5px}.barra .piu span{width:58px;height:58px}#vista .eroe h1{font-size:29px}#vista h1{font-size:33px}.letta{grid-template-columns:repeat(2,minmax(0,1fr)) 44px}}
 +
 +/* ---------- uffici degli agenti: la pagina è la stessa in tutte le app, con i colori di qui ---------- */
-+dama-agenti,dama-agenti-scheda{--ag-testo:var(--testo);--ag-tenue:var(--testo2);--ag-carta:var(--piano);--ag-carta2:var(--piano2);--ag-campo:var(--piano2);--ag-bordo:var(--k);--ag-main:#0b4dff;--ag-su-main:#fff;--ag-sole:var(--sole);--ag-su-sole:#07143f;--ag-verde:var(--verde);--ag-rosso:var(--rosso);--ag-titoli:Fumetto,Archivo,sans-serif;--ag-peso-titoli:400;--ag-corpo:Archivo,system-ui,sans-serif;--ag-legno:#0a3fd0;--ag-pc:#07143f}
++dama-agenti,dama-agenti-scheda{--ag-fondo:38px;--ag-testo:var(--testo);--ag-tenue:var(--testo2);--ag-carta:var(--piano);--ag-carta2:var(--piano2);--ag-campo:var(--piano2);--ag-bordo:var(--k);--ag-main:#0b4dff;--ag-su-main:#fff;--ag-sole:var(--sole);--ag-su-sole:#07143f;--ag-verde:var(--verde);--ag-rosso:var(--rosso);--ag-titoli:Fumetto,Archivo,sans-serif;--ag-peso-titoli:400;--ag-corpo:Archivo,system-ui,sans-serif;--ag-legno:#0a3fd0;--ag-pc:#07143f}
 diff --git a/app-dama-sea-trade/public/sw.js b/app-dama-sea-trade/public/sw.js
 index 31dfd9f..9fb09e9 100644
 --- a/app-dama-sea-trade/public/sw.js

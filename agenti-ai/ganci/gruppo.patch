@@ -114,7 +114,7 @@ index 9b41f29..f07c913 100644
  </body>
  </html>
 diff --git a/app-dama-group/public/js/app.js b/app-dama-group/public/js/app.js
-index 06555dd..1539e25 100644
+index 06555dd..68d434b 100644
 --- a/app-dama-group/public/js/app.js
 +++ b/app-dama-group/public/js/app.js
 @@ -4,7 +4,7 @@ import { ic } from "./disegni.js?v=__VERSIONE__";
@@ -154,6 +154,15 @@ index 06555dd..1539e25 100644
    if ("setAppBadge" in navigator) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
  }
  
+@@ -43,7 +43,7 @@ function testata(sez) {
+ const uguale = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+ async function leggi() {
+   try {
+-    const d = await api("GET", "/api/dati"), primo = !collegato; collegato = true; ultimo = Date.now(); D.senza = false; if (!uguale(D.dati?.app?.map((a) => [a.info?.segnalazioni]), d.app.map((a) => [a.info?.segnalazioni]))) segnTs = 0; D.dati = d; FIDATI.splice(0, FIDATI.length, ...d.app.filter((a) => a.altra).map((a) => new URL(a.url).hostname)); memo.set("dati", d); memo.set("nome", d.io.nome); if (primo) { porta = null; Insieme.entrato(); Gruppo.aggiorna(); } if (!flusso || flusso.readyState === 2) ascolta(); // anche se l’app si era aperta senza rete
++    const d = await api("GET", "/api/dati"), primo = !collegato; collegato = true; ultimo = Date.now(); D.senza = false; if (!uguale(D.dati?.app?.map((a) => [a.info?.segnalazioni]), d.app.map((a) => [a.info?.segnalazioni]))) segnTs = 0; D.dati = d; D.uffici = null; FIDATI.splice(0, FIDATI.length, ...d.app.filter((a) => a.altra).map((a) => new URL(a.url).hostname)); memo.set("dati", d); memo.set("nome", d.io.nome); if (primo) { porta = null; Insieme.entrato(); Gruppo.aggiorna(); } if (!flusso || flusso.readyState === 2) ascolta(); // anche se l’app si era aperta senza rete
+     if (d.io.pref.colori) Colori.ricevi(d.io.pref.colori); if (d.versione !== MIA && MIA !== "__VERSIONE" + "__") nuova = d.versione; disegna(); aggiornaApp();
+   } catch (x) { if (x.stato === 401) return fuori(); if (x.rete || x.stato >= 500) { if (!D.dati) { D.dati = memo.get("dati"); } if (D.dati) { D.senza = true; disegna(); } else if (!porta) { porta = {}; disegna(); avviso(x.message, true); } } else avviso(x.message, true); }
+ }
 @@ -82,6 +82,10 @@ const FOGLI = {
  DamaSocial.avvia({ chi: () => D.dati?.io?.id || "", avviso, marchi: [["Dama Reservèe", "🦐", "#2BE8FF"], ["Dama Zampa", "🐾", "#FF6D00"], ["Alfanauti Club", "🏁", "#FF4F8B"], ["Dama Group", "👑", "#FFD21F"], ["Dama Work", "📦", "#35D07F"]],
    async chiedi(metodo, via, corpo) { const b = corpo instanceof Blob, r = await fetch("/api/social" + via, { method: metodo, credentials: "same-origin", headers: corpo == null ? {} : { "Content-Type": b ? corpo.type : "application/json" }, body: corpo == null ? undefined : b ? corpo : JSON.stringify(corpo), signal: AbortSignal.timeout?.(b ? 90000 : 20000) }); if (r.status === 401) fuori(); return r; } });
