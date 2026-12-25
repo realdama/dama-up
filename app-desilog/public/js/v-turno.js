@@ -1,7 +1,7 @@
 /* DesiLog · TURNO: inizio e fine come in Dama Work, stati del cronotachigrafo (guida, altro lavoro, pausa, disponibilità),
    pausa dopo 4 h 30, guida del giorno, della settimana e di due settimane, riposo. Più lo storico dei turni. */
 import { $, e, st, capo, ic, lista, doc, metti, togli, oraHM, gData, oggiG, dataBella, dataCorta, orologio, kmF, dtLocale, daDtLocale, apriFoglio, chiudiFoglio, campo, sel, inp, area, mezziOpz, kmAttuali, mezzoNome, brindisi, vai, dovesono, nomeDi, persone, datiDi } from "./base.js";
-import { conta, pezzi, guidaTra, inizioSettimana, durata, LIMITI, STATI, MIN, ORA } from "./tempi.js";
+import { conta, pezzi, guidaTra, inizioSettimana, durata, LIMITI, STATI, MIN, ORA, orario, ORARIO, lavoroTra, settimaneLavoro } from "./tempi.js";
 
 const COL = { guida: "var(--main)", lavoro: "#8fd3ff", pausa: "#ffb020", disponibile: "#c4b5fd" };
 const ICONE = { guida: "volante", lavoro: "chiave", pausa: "tazza", disponibile: "attesa" };
@@ -47,6 +47,7 @@ export function vistaTurno() {
     h += `<div class="carta"><h3>Tempi di guida</h3>
       ${fine ? `<div class="limite"><div class="riga"><span>Riposo dall’ultimo turno</span><b>${durata(riposo)}</b></div><div class="barra ${riposo >= LIMITI.riposo ? "" : riposo >= LIMITI.riposoRidotto ? "quasi" : "oltre"}"><i style="width:${pct(riposo, LIMITI.riposo)}%"></i></div><div class="piccolo">${riposo >= LIMITI.riposo ? "Riposo giornaliero completo (11 ore)." : riposo >= LIMITI.riposoRidotto ? "Riposo ridotto (almeno 9 ore): si può al massimo 3 volte tra due riposi settimanali." : `Mancano ${durata(LIMITI.riposoRidotto - riposo)} per il riposo ridotto di 9 ore.`}</div></div>` : ""}
       ${limite("Guida questa settimana", sett, LIMITI.settimana)}${limite("Guida in due settimane", due, LIMITI.dueSettimane)}
+      ${(() => { const lw = lavoroTra(tutti, inizioSettimana(ora), ora, ora), sl = settimaneLavoro(tutti, ORARIO.settimaneMedia, ora); return limite("Lavoro questa settimana", lw, ORARIO.settimana, sl.settimane.length > 1 ? `Media delle ultime ${sl.settimane.length} settimane: <b>${durata(sl.media)}</b> (al massimo 48 ore, D.Lgs. 234/2007).` : "Al massimo 60 ore a settimana, 48 di media su 4 mesi (D.Lgs. 234/2007)."); })()}
       <p class="piccolo">Giornate da 10 ore di guida usate questa settimana: <b>${estese}</b> di 2.</p></div>`;
   } else {
     const d = t.dati, c = conta(d.eventi, 0, ora), pz = pausaInCorso(d, ora), stato = c.stato || "lavoro", ultimo = d.eventi[d.eventi.length - 1];
@@ -60,6 +61,7 @@ export function vistaTurno() {
       ${pz ? `<div class="limite"><div class="riga"><span>Pausa in corso</span><b>${durata(pz.fatta)} / ${durata(pz.serve)}</b></div><div class="barra ${pz.valida ? "" : "quasi"}"><i style="width:${pct(pz.fatta, pz.serve)}%"></i></div><div class="piccolo">${pz.valida ? "Pausa valida: il contatore delle 4 h 30 riparte da zero." : pz.parte ? "Hai fatto la prima parte (15 min): ora ne servono altri 30 in un’altra pausa, oppure arriva a 45." : `Ancora ${durata(pz.serve - pz.fatta)} per una pausa valida.`}</div></div>` : ""}
       ${limite("Guida senza pausa", c.blocco, LIMITI.blocco, c.blocco >= LIMITI.blocco ? `<b style="color:var(--rosso)">Fermati: serve una pausa di ${durata(c.pausaServe)}.</b>` : `Puoi guidare ancora <b>${durata(c.manca)}</b>, poi pausa di ${durata(c.pausaServe)}${c.primaParte ? " (hai già fatto i primi 15 min)" : ""}.`)}
       ${limite("Guida oggi", c.guida, c.guida > LIMITI.giorno ? LIMITI.giornoMax : LIMITI.giorno, c.guida > LIMITI.giorno ? "Oltre le 9 ore: si arriva a 10 al massimo due volte a settimana." : "")}
+      ${(() => { const o = orario(d.eventi, 0, ora); return `${limite("Lavoro di fila", o.fila, ORARIO.fila, o.fila >= ORARIO.fila ? `<b style="color:var(--rosso)">Fermati almeno 15 minuti: dopo 6 ore di lavoro serve una pausa.</b>` : `Lavoro (guida e altro) dall’ultima pausa: entro ${durata(o.prossimaPausa)} una pausa di almeno 15 minuti.`)}${o.serve ? `<p class="piccolo">Pause fatte ${durata(o.pause)} su ${durata(o.serve)} che servono oggi${o.mancaPausa ? ` · mancano ${durata(o.mancaPausa)}` : " · a posto"}.</p>` : ""}${o.notte ? limite("Lavoro oggi (c’è lavoro notturno)", o.lavoro, ORARIO.notte, "Con lavoro tra mezzanotte e le 7 si lavora al massimo 10 ore.") : ""}`; })()}
       ${lineaTempo(d, ora)}${legenda()}
       <div class="contatori" style="margin-top:12px"><div><b>${durata(sett)}</b><small>Settimana</small></div><div><b>${durata(due)}</b><small>2 settimane</small></div><div><b>${riposo ? durata(riposo) : "—"}</b><small>Riposo prima</small></div></div>
       <button class="b rosso largo grande" type="button" data-fine>${ic("stop", 24)} Fine turno</button>
@@ -71,7 +73,7 @@ export function vistaTurno() {
   const passati = turniDi(me).filter((x) => x.dati.fine).slice(0, 5);
   h += `<h2>Ultimi turni</h2>${passati.length ? `<div class="elenco">${passati.map(rigaTurno).join("")}</div>` : `<p class="vuoto">${ic("orologio", 30)}Qui vedrai i tuoi turni.</p>`}
   <div class="riga" style="margin-top:12px"><a class="b" href="#turni">${ic("lista", 20)} Tutti i turni</a><button class="b fantasma" type="button" data-manuale>${ic("piu", 20)} Turno dimenticato</button></div>
-  <p class="piccolo" style="margin-top:14px">I tempi seguono il Regolamento (CE) 561/2006. DesiLog aiuta a organizzarsi: non sostituisce il cronotachigrafo.</p>`;
+  <p class="piccolo" style="margin-top:14px">I tempi di guida seguono il Regolamento (CE) 561/2006, l’orario di lavoro il D.Lgs. 234/2007. DesiLog aiuta a organizzarsi: non sostituisce il cronotachigrafo.</p>`;
   v.innerHTML = h;
 }
 function giorniLunghi(turni, ora) {
@@ -114,7 +116,7 @@ function foglioInizio() {
     x.preventDefault(); if (aperto(me)) { chiudiFoglio(); return; }
     const ora = Date.now(), pos = await dovesono();
     metti("turno", { inizio: ora, fine: 0, mezzo: f.mezzo.value, giro: f.giro?.value || "", kmInizio: +f.kmInizio.value || 0, kmFine: 0, eventi: [{ t: ora, s: "lavoro" }], note: "", posInizio: pos, posFine: null, manuale: false });
-    chiudiFoglio(); brindisi("Turno iniziato alle " + oraHM(ora)); vistaTurno();
+    chiudiFoglio(); brindisi("Turno iniziato alle " + oraHM(ora)); window.DamaMusica?.riff("inizio"); vistaTurno();
   };
 }
 const ultimoMezzo = (uid) => turniDi(uid).find((t) => t.dati.mezzo)?.dati.mezzo || "";
@@ -145,7 +147,7 @@ function foglioFine() {
     if (km && d.kmInizio && km - d.kmInizio > 2500 && !confirm(`Sono ${kmF(km - d.kmInizio)} in un turno: confermi?`)) return;
     const fine = Date.now(), pos = await dovesono(), n = structuredClone(t.dati);
     Object.assign(n, { fine, kmFine: km, note: f.note.value.trim(), posFine: pos });
-    metti("turno", n, t.id); chiudiFoglio(); brindisi(`Turno chiuso: ${durata(fine - n.inizio)}`); vistaTurno();
+    metti("turno", n, t.id); chiudiFoglio(); brindisi(`Turno chiuso: ${durata(fine - n.inizio)}`); window.DamaMusica?.riff("fine"); vistaTurno();
   };
 }
 

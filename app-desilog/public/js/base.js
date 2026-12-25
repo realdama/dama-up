@@ -1,7 +1,7 @@
 /* DesiLog · la base dell'app: strumenti, dati sul telefono (IndexedDB) sincronizzati con il cloud, foto, firme, posizione. */
 export const HOST = "desilog.up.railway.app";
 export const SHIELD = "https://dama-shield.up.railway.app";
-export const VERSIONE = "1.0.0";
+export const VERSIONE = "1.1.0";
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const e = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -32,6 +32,16 @@ export const rnd = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), 
 
 /* ---------------- icone ---------------- */
 const P = {
+  musica: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  posta: '<path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
+  messaggio: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14.5h4"/>',
+  mondo: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 2.6 4 5.6 4 9s-1.2 6.4-4 9c-2.8-2.6-4-5.6-4-9s1.2-6.4 4-9z"/>',
+  fiocco: '<path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17"/><path d="m9.5 3.5 2.5 2 2.5-2M9.5 20.5l2.5-2 2.5 2M4 10.2l3-.5-1-2.9M20 13.8l-3 .5 1 2.9M4 13.8l3 .5-1 2.9M20 10.2l-3-.5 1-2.9"/>',
+  documento: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
+  nuvola: '<path d="M7 18a4 4 0 1 1 .6-7.95A6 6 0 0 1 19 12a3 3 0 0 1-1 5.83V18z"/>',
+  catena: '<path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/>',
+  condividi: '<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4M12 2v13"/>',
+  cerca: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
   orologio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', rotta: '<circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8"/>',
   clienti: '<path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M9.5 21v-5h5v5M9 11.5h.01M15 11.5h.01"/>', camion: '<path d="M2 5.5h11.5V16H2zM13.5 9H18l3.5 4v3h-8"/><circle cx="6.5" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>',
   altro: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>', calendario: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
@@ -101,6 +111,14 @@ export function togli(id) {
 }
 let inCorso = null, ancora = false, fuori = null;
 export const quandoFuori = (f) => { fuori = f; };
+let nuoviNomi = false, profiliPresi = 0;
+const sconosciuto = (uid) => !!uid && uid !== st.io?.id && !st.profili.some((p) => p.id === uid);
+/** riprende l'elenco della squadra dal server (al massimo ogni 30 secondi, se non serve per forza) */
+export async function aggiornaProfili(forza = false) {
+  if (!st.io || (!forza && Date.now() - profiliPresi < 30_000)) return false;
+  profiliPresi = Date.now();
+  try { st.profili = (await api("GET", "/api/profili")).profili; try { localStorage.setItem("desilog.profili", JSON.stringify(st.profili)); } catch {} return true; } catch { return false; }
+}
 export function sinc() {
   if (!st.io) return Promise.resolve(); if (inCorso) { ancora = true; return inCorso; }
   inCorso = (async () => {
@@ -114,12 +132,14 @@ export function sinc() {
       }
       for (let giri = 0; giri < 40; giri++) {
         const r = await api("GET", "/api/sync?da=" + S.seq), nuovi = [], via = [];
-        for (const d of r.docs) { const qui = S.docs.get(d.id); if (qui && S.coda.some((x) => x.id === d.id) && qui.agg > d.agg) continue; if (d.via) { S.docs.delete(d.id); via.push(d.id); } else { S.docs.set(d.id, d); nuovi.push(d); } c = true; }
+        for (const d of r.docs) { const qui = S.docs.get(d.id); if (qui && S.coda.some((x) => x.id === d.id) && qui.agg > d.agg) continue; if (d.via) { S.docs.delete(d.id); via.push(d.id); } else { S.docs.set(d.id, d); nuovi.push(d); if (sconosciuto(d.autore) || sconosciuto(d.per)) nuoviNomi = true; } c = true; }
         for (const id of r.tolti || []) { S.docs.delete(id); via.push(id); c = true; }
         if (nuovi.length) await salvaDocs(nuovi); if (via.length) await togliDocs(via);
         S.seq = Math.max(S.seq, r.seq); await salvaMeta(); if (r.fine) break;
       }
       if (!st.inRete) { st.inRete = true; c = true; }
+      // qualcuno entrato da poco nella squadra: si prendono i nomi nuovi (servono a messaggi, buste paga e piano)
+      if (nuoviNomi) { nuoviNomi = false; if (await aggiornaProfili(true)) c = true; }
       caricaFile();
     } catch (er) { if (er.stato === 401) { fuori?.(); } else if (er.rete && st.inRete) { st.inRete = false; c = true; } }
     finally { inCorso = null; if (c) cambiato(); if (ancora) { ancora = false; sinc(); } }
@@ -138,7 +158,7 @@ export async function caricaFile() {
     for (const k of (await idb("file", "readonly", (s) => s.getAllKeys())) || []) {
       const f = await idb("file", "readonly", (s) => s.get(k)); if (!f) continue;
       let r; try { r = await fetch("/api/allegati/" + k, { method: "POST", credentials: "same-origin", headers: { "X-Dama": "1", "Content-Type": f.tipo }, body: f.blob }); } catch { break; }
-      if (r.ok || r.status === 409 || r.status === 400 || r.status === 413) await idb("file", "readwrite", (s) => s.delete(k)); else break;
+      if (r.ok || (r.status >= 400 && r.status < 500 && ![401, 408, 429].includes(r.status))) await idb("file", "readwrite", (s) => s.delete(k)); else break;
     }
   } finally { caricando = false; }
 }

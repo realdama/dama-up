@@ -50,3 +50,51 @@ export function inizioSettimana(t = Date.now()) { const d = new Date(t); d.setHo
 
 /** «3 h 05», «45 min» */
 export function durata(ms) { const m = Math.max(0, Math.round(ms / MIN)), h = Math.floor(m / 60); return h ? `${h} h ${String(m % 60).padStart(2, "0")}` : `${m} min`; }
+
+/* Orario di lavoro dei lavoratori mobili (D.Lgs. 234/2007): non si lavora più di 6 ore di fila senza una pausa; le pause
+   sono almeno 30 minuti se si lavora tra 6 e 9 ore, 45 minuti oltre le 9 (anche in pezzi da almeno 15 minuti); se c'è
+   lavoro notturno (tra mezzanotte e le 7) si lavora al massimo 10 ore nelle 24 ore; la settimana arriva al massimo a 60 ore,
+   con una media di 48 ore su 4 mesi. Lavoro = guida + altro lavoro: pause e disponibilità non contano. */
+export const ORARIO = { fila: 6 * ORA, pausa6: 30 * MIN, pausa9: 45 * MIN, pezzo: 15 * MIN, notte: 10 * ORA, settimana: 60 * ORA, media: 48 * ORA, settimaneMedia: 17 };
+const lavora = (s) => s === "guida" || s === "lavoro";
+
+/** quanto del pezzo [a, b) cade tra mezzanotte e le 7 (ora locale) */
+export function notturne(a, b) {
+  let t = 0; const g = new Date(a); g.setHours(0, 0, 0, 0);
+  while (g.getTime() < b) { const m = g.getTime(), s = new Date(g); s.setHours(7, 0, 0, 0); t += Math.max(0, Math.min(b, s.getTime()) - Math.max(a, m)); g.setDate(g.getDate() + 1); g.setHours(0, 0, 0, 0); }
+  return t;
+}
+
+/** l'orario di lavoro di un turno: lavoro fatto, lavoro di fila dall'ultima pausa valida, pause, ore notturne e cosa manca */
+export function orario(eventi, fine, ora = Date.now()) {
+  const p = pezzi(eventi, fine, ora); let lavoro = 0, fila = 0, maxFila = 0, pause = 0, notte = 0, inizioFila = p[0]?.a || 0;
+  for (const x of p) {
+    const d = x.b - x.a;
+    if (lavora(x.s)) { lavoro += d; fila += d; maxFila = Math.max(maxFila, fila); notte += notturne(x.a, x.b); }
+    else if (x.s === "pausa" && d >= ORARIO.pezzo) { pause += d; fila = 0; inizioFila = x.b; }
+  }
+  const serve = lavoro > 9 * ORA ? ORARIO.pausa9 : lavoro > ORARIO.fila ? ORARIO.pausa6 : 0, problemi = [];
+  if (maxFila > ORARIO.fila) problemi.push("fila");
+  if (serve && pause < serve) problemi.push("pause");
+  if (notte > 0 && lavoro > ORARIO.notte) problemi.push("notte");
+  return { lavoro, fila, maxFila, pause, notte, serve, inizioFila, mancaPausa: Math.max(0, serve - pause), prossimaPausa: Math.max(0, ORARIO.fila - fila), limite: notte > 0 ? ORARIO.notte : 0, problemi };
+}
+
+/** lavoro (guida + altro lavoro) tra due istanti, sommando i turni */
+export function lavoroTra(turni, da, a, ora = Date.now()) {
+  let t = 0;
+  for (const x of turni) for (const y of pezzi(x.eventi, x.fine, ora)) if (lavora(y.s)) t += Math.max(0, Math.min(a, y.b) - Math.max(da, y.a));
+  return t;
+}
+/** ore notturne tra due istanti */
+export function notturneTra(turni, da, a, ora = Date.now()) {
+  let t = 0;
+  for (const x of turni) for (const y of pezzi(x.eventi, x.fine, ora)) if (lavora(y.s)) { const aa = Math.max(da, y.a), bb = Math.min(a, y.b); if (bb > aa) t += notturne(aa, bb); }
+  return t;
+}
+/** lavoro delle ultime n settimane, dalla più recente; la media conta solo dalla prima settimana con un turno */
+export function settimaneLavoro(turni, n = ORARIO.settimaneMedia, ora = Date.now()) {
+  const l = []; let fine = ora, inizio = inizioSettimana(ora); const primo = Math.min(...turni.map((x) => x.inizio), ora);
+  for (let i = 0; i < n && fine > primo; i++) { l.push({ da: inizio, lavoro: lavoroTra(turni, inizio, fine, ora) }); fine = inizio; inizio = inizioSettimana(inizio - 1); }
+  return { settimane: l, media: l.length ? l.reduce((s, x) => s + x.lavoro, 0) / l.length : 0, massimo: Math.max(0, ...l.map((x) => x.lavoro)) };
+}

@@ -1,9 +1,11 @@
 /* DesiLog · i registri: rifornimenti, spese, temperature (catena del freddo), controlli dei mezzi, problemi, bacheca,
    piano dei turni, richieste di ferie e permessi, riepilogo con i numeri ed esportazione in Excel. */
 import { $, e, st, capo, ic, lista, doc, metti, togli, oggiG, spostaG, gData, dataBella, dataCorta, oraHM, euro, leggiEuro, centIn, kmF, apriFoglio, chiudiFoglio, campo, sel, inp, area, opz, mezziOpz, mezzoNome, datiDi, brindisi, vai, nomeDi, persone, kmAttuali, imgA, campoFoto, fotoDa, dovesono, mappaPos, leggiNum, numIn, quando, dtLocale, daDtLocale } from "./base.js";
-import { SPESE, CARBURANTI, PAGAMENTI, VOCI, PROBLEMI, RICHIESTE, PIANO } from "./voci.js";
+import { SPESE, CARBURANTI, PAGAMENTI, VOCI, PROBLEMI, RICHIESTE, PIANO, FREDDO } from "./voci.js";
 import { aperto, turniDi, etichettaPiano, esitiDi } from "./v-turno.js";
-import { conta, pezzi, durata, inizioSettimana, ORA } from "./tempi.js";
+import { conta, pezzi, durata, inizioSettimana, ORA, orario, lavoroTra, notturneTra, settimaneLavoro, ORARIO } from "./tempi.js";
+import { tariffe, numeriPrev, prevs } from "./v-prev.js";
+import { giornoSpeciale, statoPrev, scadenzaPrev } from "./calcolo.js";
 
 const mio = (x) => x.autore === st.io.id;
 const puo = (x) => !x || capo() || mio(x);
@@ -83,7 +85,7 @@ function foglioTemp(id, mezzo) {
     ${campo("Quando", inp("ora", dtLocale(d.ora), 'type="datetime-local" required'))}
     ${campo("Nota", inp("nota", d.nota, 'maxlength="100" placeholder="Es. alla partenza, porta aperta 5 min"'))}
     <div class="azioni riga"><button class="b primo grande" style="flex:1" type="submit">Salva</button>${id ? `<button class="b rosso" type="button" data-elimina aria-label="Elimina">${ic("cestino", 22)}</button>` : ""}</div></form>`);
-  const f = $("#f-temp"), lim = () => { const m = datiDi(f.mezzo.value); $("#lim-t").textContent = m?.frigo ? `Deve stare tra ${numIn(m.tmin)} e ${numIn(m.tmax)} °C` : ""; };
+  const f = $("#f-temp"), lim = () => { const m = datiDi(f.mezzo.value); $("#lim-t").textContent = m?.frigo ? `Deve stare tra ${numIn(m.tmin)} e ${numIn(m.tmax)} °C${FREDDO[m.freddo] ? " · " + FREDDO[m.freddo].nome + ": " + FREDDO[m.freddo].legge : ""}` : ""; };
   f.mezzo.onchange = lim; lim();
   f.querySelector("[data-elimina]")?.addEventListener("click", () => { if (confirm("Eliminare la misura?")) { togli(id); chiudiFoglio(); } });
   f.onsubmit = (x) => { x.preventDefault(); const g = leggiNum(f.gradi.value); if (g === null || g < -40 || g > 40) { brindisi("Scrivi i gradi", "male"); return; } const m = datiDi(f.mezzo.value); metti("temperatura", { ora: daDtLocale(f.ora.value) || Date.now(), mezzo: f.mezzo.value, giro: d.giro || "", gradi: g, nota: f.nota.value.trim() }, id || undefined); chiudiFoglio(); brindisi(m?.frigo && (g > m.tmax || g < m.tmin) ? "Fuori dai limiti: avvisato chi gestisce" : "Temperatura salvata", m?.frigo && (g > m.tmax || g < m.tmin) ? "male" : ""); };
@@ -172,17 +174,42 @@ export function vistaPiano() {
   const v = $("#v-piano"); if (!settP) settP = gData(inizioSettimana()); if (soloMiei === null) soloMiei = !capo();
   const giorni = Array.from({ length: 7 }, (_, i) => spostaG(settP, i)), oggi = oggiG(), l = lista("piano").filter((p) => giorni.includes(p.dati.data) && (!soloMiei || p.dati.persona === st.io.id));
   const fine = giorni[6], titolo = `${new Date(settP + "T12:00").toLocaleDateString("it-IT", { day: "numeric", month: "short" })} – ${new Date(fine + "T12:00").toLocaleDateString("it-IT", { day: "numeric", month: "short" })}`;
+  const via = (g) => assenze(g).filter((a) => !soloMiei || a.persona === st.io.id), sc = capo() ? scoperti() : [];
   v.innerHTML = `<h1 id="t-piano">Piano <em>turni</em></h1>
   <div class="riga fra" style="margin-bottom:10px"><button class="b piccolo" type="button" data-sett="-7" aria-label="Settimana prima">${ic("sx", 20)}</button><b>${titolo}</b><button class="b piccolo" type="button" data-sett="7" aria-label="Settimana dopo">${ic("dx", 20)}</button></div>
   <div class="filtri"><button type="button" data-solo="1" aria-pressed="${soloMiei}">Solo i miei</button><button type="button" data-solo="0" aria-pressed="${!soloMiei}">Tutta la squadra</button>${settP !== gData(inizioSettimana()) ? `<button type="button" data-sett="0">Questa settimana</button>` : ""}</div>
-  <div class="settimana">${giorni.map((g) => { const x = l.filter((p) => p.dati.data === g).sort((a, b) => (a.dati.dalle || "").localeCompare(b.dati.dalle || "") || nomeDi(a.dati.persona).localeCompare(nomeDi(b.dati.persona))); return `<div class="giorno-p ${g === oggi ? "oggi" : ""}"><div class="tit"><span>${e(new Date(g + "T12:00").toLocaleDateString("it-IT", { weekday: "long", day: "numeric" }))}</span>${capo() ? `<button class="b piccolo fantasma" type="button" data-nuovo-piano="${g}" aria-label="Aggiungi">${ic("piu", 18)}</button>` : ""}</div>${x.map((p) => `<button class="turno-p t-${e(p.dati.tipo)}" type="button" data-piano="${e(p.id)}"><span style="flex:1"><b>${e(nomeDi(p.dati.persona))}</b> · ${e(etichettaPiano(p.dati))}<br><small>${[p.dati.mezzo && mezzoNome(p.dati.mezzo), p.dati.giro && doc(p.dati.giro)?.dati.nome, p.dati.nota].filter(Boolean).map(e).join(" · ")}</small></span></button>`).join("") || `<div class="piccolo">—</div>`}</div>`; }).join("")}</div>
-  ${capo() ? `<button class="b largo" type="button" data-copia-sett style="margin-top:12px">${ic("copia", 20)} Copia la settimana prima in questa</button>` : ""}`;
+  <div class="settimana">${giorni.map((g) => { const x = l.filter((p) => p.dati.data === g).sort((a, b) => (a.dati.dalle || "").localeCompare(b.dati.dalle || "") || nomeDi(a.dati.persona).localeCompare(nomeDi(b.dati.persona))); return `<div class="giorno-p ${g === oggi ? "oggi" : ""}"><div class="tit"><span>${e(new Date(g + "T12:00").toLocaleDateString("it-IT", { weekday: "long", day: "numeric" }))}</span>${capo() ? `<button class="b piccolo fantasma" type="button" data-nuovo-piano="${g}" aria-label="Aggiungi">${ic("piu", 18)}</button>` : ""}</div>${x.map((p) => `<button class="turno-p t-${e(p.dati.tipo)}" type="button" data-piano="${e(p.id)}"><span style="flex:1"><b>${e(nomeDi(p.dati.persona))}</b> · ${e(etichettaPiano(p.dati))}<br><small>${[p.dati.mezzo && mezzoNome(p.dati.mezzo), p.dati.giro && doc(p.dati.giro)?.dati.nome, p.dati.nota].filter(Boolean).map(e).join(" · ")}</small></span></button>`).join("") || `<div class="piccolo">—</div>`}${via(g).map((a) => `<div class="assente">${ic("x", 14)} ${e(nomeDi(a.persona))}: ${e(a.cosa)}${a.attesa ? " (da approvare)" : ""}</div>`).join("")}</div>`; }).join("")}</div>
+  ${capo() ? `<div class="carta" style="margin-top:12px"><h3>Giorni scoperti nelle prossime 2 settimane</h3>${sc.length ? `<div class="scoperti">${sc.map((x) => `<button type="button" class="b piccolo" data-nuovo-piano="${x.g}">${e(dataCorta(x.g))} · ${x.n}/${x.min}</button>`).join("")}</div><p class="piccolo">Giorni da lunedì a sabato (feste escluse) con meno di ${sc[0].min} ${sc[0].min === 1 ? "persona" : "persone"} in turno. Tocca un giorno per aggiungere un turno.</p>` : `<p class="piccolo">Nessun giorno scoperto: ogni giorno da lunedì a sabato ha almeno ${Math.max(1, tariffe().minimoAutisti || 0)} ${Math.max(1, tariffe().minimoAutisti || 0) === 1 ? "persona" : "persone"} in turno.</p>`}</div>
+  <div class="riga" style="margin-top:12px"><button class="b" type="button" data-copia-sett>${ic("copia", 20)} Copia la settimana prima</button><button class="b" type="button" data-ripeti-sett>${ic("calendario", 20)} Ripeti questa settimana</button></div>` : ""}`;
   v.onclick = (x) => {
     const s = x.target.closest("[data-sett]"), so = x.target.closest("[data-solo]");
     if (s) { settP = +s.dataset.sett ? spostaG(settP, +s.dataset.sett) : gData(inizioSettimana()); vistaPiano(); }
     else if (so) { soloMiei = so.dataset.solo === "1"; vistaPiano(); }
     else if (x.target.closest("[data-copia-sett]")) copiaSettimana(giorni);
+    else if (x.target.closest("[data-ripeti-sett]")) ripetiSettimana(giorni);
   };
+}
+/** chi non c'è quel giorno: ferie, malattia, permessi e indisponibilità chiesti (approvati o da approvare) e non ancora nel piano */
+function assenze(g) {
+  return lista("richiesta").filter((r) => ["ferie", "malattia", "permesso", "indisponibile"].includes(r.dati.tipo) && (r.dati.stato === "approvata" || r.dati.stato === "attesa") && r.dati.dal <= g && (r.dati.al || r.dati.dal) >= g && !lista("piano").some((p) => p.dati.persona === r.autore && p.dati.data === g && p.dati.tipo === r.dati.tipo))
+    .map((r) => ({ persona: r.autore, cosa: RICHIESTE[r.dati.tipo] + (r.dati.dalle ? ` ${r.dati.dalle}–${r.dati.alle}` : ""), attesa: r.dati.stato === "attesa" }));
+}
+/** giorni da lunedì a sabato (feste escluse) nelle prossime 2 settimane con meno persone in turno del minimo */
+function scoperti() {
+  const min = Math.max(1, tariffe().minimoAutisti || 0), out = [];
+  for (let i = 0; i < 14; i++) { const g = spostaG(oggiG(), i), sp = giornoSpeciale(g); if (sp.festivo || new Date(g + "T12:00").getDay() === 0) continue; const n = new Set(lista("piano").filter((p) => p.dati.data === g && (p.dati.tipo === "turno" || p.dati.tipo === "formazione")).map((p) => p.dati.persona)).size; if (n < min) out.push({ g, n, min }); }
+  return out;
+}
+function ripetiSettimana(giorni) {
+  const da = lista("piano").filter((p) => giorni.includes(p.dati.data) && ["turno", "formazione", "riposo"].includes(p.dati.tipo)); if (!da.length) { brindisi("Questa settimana non ha turni da ripetere", "male"); return; }
+  const n = Math.round(Number(prompt("Per quante settimane dopo questa? (da 1 a 8)", "4")) || 0); if (!n || n < 1 || n > 8) return;
+  let fatti = 0, saltati = 0;
+  for (let w = 1; w <= n; w++) for (const p of da) {
+    const g = spostaG(p.dati.data, 7 * w); if (lista("piano").some((y) => y.dati.data === g && y.dati.persona === p.dati.persona)) continue;
+    if (assenze(g).some((a) => a.persona === p.dati.persona)) { saltati++; continue; }
+    metti("piano", { ...p.dati, data: g, giro: "" }); fatti++;
+  }
+  brindisi(`${fatti} turni aggiunti${saltati ? `, ${saltati} saltati per ferie o indisponibilità` : ""}`); vistaPiano();
 }
 function copiaSettimana(giorni) {
   const prima = giorni.map((g) => spostaG(g, -7)), gia = lista("piano").filter((p) => giorni.includes(p.dati.data)), da = lista("piano").filter((p) => prima.includes(p.dati.data));
@@ -202,7 +229,7 @@ function foglioPiano(id, data) {
     <div class="azioni riga"><button class="b primo grande" style="flex:1" type="submit">Salva</button>${id ? `<button class="b rosso" type="button" data-elimina aria-label="Elimina">${ic("cestino", 22)}</button>` : ""}</div></form>`);
   const f = $("#f-piano"); let tipo = d.tipo;
   f.addEventListener("click", (x) => { const b = x.target.closest("[data-tipo]"); if (b) { tipo = b.dataset.tipo; f.querySelectorAll("[data-tipo]").forEach((y) => y.setAttribute("aria-pressed", String(y === b))); } if (x.target.closest("[data-elimina]") && confirm("Togliere dal piano?")) { togli(id); chiudiFoglio(); vistaPiano(); } });
-  f.onsubmit = (x) => { x.preventDefault(); if (!f.persona.value) { brindisi("Scegli la persona", "male"); return; } const turno = tipo === "turno" || tipo === "formazione"; metti("piano", { data: f.data.value, persona: f.persona.value, tipo, dalle: turno ? f.dalle.value : "", alle: turno ? f.alle.value : "", mezzo: f.mezzo.value, giro: f.giro.value, nota: f.nota.value.trim() }, id || undefined); chiudiFoglio(); brindisi("Salvato"); vistaPiano(); };
+  f.onsubmit = (x) => { x.preventDefault(); if (!f.persona.value) { brindisi("Scegli la persona", "male"); return; } const turno = tipo === "turno" || tipo === "formazione"; const via = assenze(f.data.value).find((a) => a.persona === f.persona.value); if (turno && via && !confirm(`${nomeDi(f.persona.value)} quel giorno ha chiesto: ${via.cosa}. Metto il turno lo stesso?`)) return; metti("piano", { data: f.data.value, persona: f.persona.value, tipo, dalle: turno ? f.dalle.value : "", alle: turno ? f.alle.value : "", mezzo: f.mezzo.value, giro: f.giro.value, nota: f.nota.value.trim() }, id || undefined); chiudiFoglio(); brindisi("Salvato"); vistaPiano(); };
 }
 function mostraPiano(r) { const d = r.dati; apriFoglio(dataBella(d.data), `<p><b>${e(nomeDi(d.persona))}</b></p><p class="etichetta lime" style="font-size:14px">${e(etichettaPiano(d))}</p>${d.mezzo ? `<p>${ic("camion", 18)} ${e(mezzoNome(d.mezzo))}</p>` : ""}${d.giro && doc(d.giro) ? `<p><a href="#giro?id=${e(d.giro)}">${ic("rotta", 18)} ${e(doc(d.giro).dati.nome)}</a></p>` : ""}${d.nota ? `<p>${e(d.nota)}</p>` : ""}<p class="piccolo">Per cambiare un turno fai una richiesta a chi gestisce.</p><a class="b" href="#richieste?nuovo=1">Chiedi un cambio</a>`); }
 
@@ -212,28 +239,29 @@ export function vistaRichieste(q) {
   const STATO = { attesa: ["forse", "In attesa"], approvata: ["ok", "Approvata"], rifiutata: ["no", "Non approvata"], annullata: ["", "Annullata"] };
   v.innerHTML = `<h1 id="t-richieste">Ferie e <em>permessi</em></h1>
   <button class="b primo largo grande" type="button" data-nuova-rich style="margin-bottom:14px">${ic("calendario", 24)} Nuova richiesta</button>
-  ${l.length ? `<div class="elenco">${l.map((r) => `<button class="voce" type="button" data-rich="${e(r.id)}"><span class="ic">${ic(r.dati.tipo === "malattia" ? "avviso" : "sole")}</span><span class="tx"><b>${e(RICHIESTE[r.dati.tipo])}${capo() && !mio(r) ? " · " + e(nomeDi(r.autore)) : ""}</b><small>${e(periodo(r.dati))}${r.dati.nota ? " · " + e(r.dati.nota) : ""}</small>${r.dati.risposta ? `<small>↳ ${e(r.dati.risposta)}</small>` : ""}</span><span class="etichetta ${STATO[r.dati.stato][0]}">${STATO[r.dati.stato][1]}</span></button>`).join("")}</div>` : `<div class="vuoto">${ic("sole", 34)}Nessuna richiesta.</div>`}`;
+  ${l.length ? `<div class="elenco">${l.map((r) => `<button class="voce" type="button" data-rich="${e(r.id)}"><span class="ic">${ic(r.dati.tipo === "malattia" ? "avviso" : r.dati.tipo === "scambio" ? "squadra" : r.dati.tipo === "indisponibile" ? "x" : "sole")}</span><span class="tx"><b>${e(RICHIESTE[r.dati.tipo])}${r.dati.con ? " con " + e(nomeDi(r.dati.con)) : ""}${!mio(r) ? " · " + e(nomeDi(r.autore)) : ""}</b><small>${e(periodo(r.dati))}${r.dati.nota ? " · " + e(r.dati.nota) : ""}</small>${r.dati.risposta ? `<small>↳ ${e(r.dati.risposta)}</small>` : ""}</span><span class="etichetta ${STATO[r.dati.stato][0]}">${STATO[r.dati.stato][1]}</span></button>`).join("")}</div>` : `<div class="vuoto">${ic("sole", 34)}Nessuna richiesta.</div>`}`;
   if (q?.get("nuovo")) { togliQ("#richieste"); foglioRich(null); }
 }
 const periodo = (d) => (d.al && d.al !== d.dal ? `dal ${dataCorta(d.dal)} al ${dataCorta(d.al)}` : dataBella(d.dal) + (d.dalle ? ` ${d.dalle}–${d.alle}` : ""));
 function foglioRich(id) {
   const r = id ? doc(id) : null, d = r?.dati || { tipo: "ferie", dal: spostaG(oggiG(), 7), al: spostaG(oggiG(), 7), dalle: "", alle: "", nota: "", stato: "attesa", risposta: "" }, mia = !r || mio(r), chiusa = d.stato !== "attesa";
   apriFoglio(id ? RICHIESTE[d.tipo] : "Nuova richiesta", `<form id="f-rich">
-    ${r && !mia ? `<p><b>${e(nomeDi(r.autore))}</b> · ${e(periodo(d))}</p>${d.nota ? `<p>${e(d.nota)}</p>` : ""}` : `
+    ${r && !mia ? `<p><b>${e(nomeDi(r.autore))}</b> · ${e(periodo(d))}${d.con ? ` · scambio con <b>${e(nomeDi(d.con))}</b>` : ""}</p>${d.nota ? `<p>${e(d.nota)}</p>` : ""}${d.tipo === "scambio" && capo() && d.stato === "attesa" ? `<p class="nota lime">Se approvi, i turni del piano di questi giorni passano da uno all’altro da soli.</p>` : ""}` : `
     <div class="scelte">${opz(RICHIESTE).map(([k, n]) => `<button type="button" data-tipo="${k}" aria-pressed="${d.tipo === k}" ${chiusa ? "disabled" : ""}>${n}</button>`).join("")}</div>
+    ${campo("Con quale collega", sel("con", [["", "Scegli"], ...persone().filter((p) => p.id !== (r?.autore || st.io.id)).map((p) => [p.id, p.nome])], d.con || "", chiusa ? "disabled" : ""), "Scambiate i turni del piano in quei giorni: decide chi gestisce", "solo-scambio")}
     <div class="due-c">${campo("Dal", inp("dal", d.dal, `type="date" required ${chiusa ? "disabled" : ""}`))}${campo("Al", inp("al", d.al, `type="date" ${chiusa ? "disabled" : ""}`))}</div>
     <div class="due-c">${campo("Dalle", inp("dalle", d.dalle, `type="time" ${chiusa ? "disabled" : ""}`), "Solo per i permessi di qualche ora")}${campo("Alle", inp("alle", d.alle, `type="time" ${chiusa ? "disabled" : ""}`))}</div>
     ${campo("Nota", area("nota", d.nota, `maxlength="300" ${chiusa ? "disabled" : ""}`))}`}
     ${capo() && r && d.stato === "attesa" && !mia ? `${campo("Risposta", inp("risposta", d.risposta, 'maxlength="300" placeholder="Facoltativa"'))}<div class="riga azioni"><button class="b primo grande" style="flex:1" type="button" data-decidi="approvata">${ic("spunta", 20)} Approva</button><button class="b rosso grande" type="button" data-decidi="rifiutata">${ic("x", 20)} No</button></div>` : ""}
     ${mia && !chiusa ? `<div class="azioni riga"><button class="b primo grande" style="flex:1" type="submit">${id ? "Salva" : "Invia la richiesta"}</button>${id ? `<button class="b" type="button" data-annulla>Annulla la richiesta</button>` : ""}</div>` : ""}
     ${chiusa && d.risposta ? `<p class="nota">${e(d.risposta)}</p>` : ""}</form>`);
-  const f = $("#f-rich"); let tipo = d.tipo;
+  const f = $("#f-rich"); let tipo = d.tipo; const vediCon = () => f.querySelectorAll(".solo-scambio").forEach((y) => (y.hidden = tipo !== "scambio")); vediCon();
   f.addEventListener("click", (x) => {
-    const b = x.target.closest("[data-tipo]"); if (b) { tipo = b.dataset.tipo; f.querySelectorAll("[data-tipo]").forEach((y) => y.setAttribute("aria-pressed", String(y === b))); }
+    const b = x.target.closest("[data-tipo]"); if (b) { tipo = b.dataset.tipo; f.querySelectorAll("[data-tipo]").forEach((y) => y.setAttribute("aria-pressed", String(y === b))); vediCon(); }
     const dc = x.target.closest("[data-decidi]"); if (dc) { metti("richiesta", { ...d, stato: dc.dataset.decidi, risposta: f.risposta.value.trim() }, id); chiudiFoglio(); brindisi(dc.dataset.decidi === "approvata" ? "Approvata" : "Non approvata"); if (dc.dataset.decidi === "approvata" && ["ferie", "malattia", "permesso"].includes(d.tipo)) segnaNelPiano(r); }
     if (x.target.closest("[data-annulla]") && confirm("Annullare la richiesta?")) { metti("richiesta", { ...d, stato: "annullata" }, id); chiudiFoglio(); }
   });
-  f.onsubmit = (x) => { x.preventDefault(); const dal = f.dal.value, al = f.al.value || dal; if (al < dal) { brindisi("La fine è prima dell’inizio", "male"); return; } metti("richiesta", { tipo, dal, al, dalle: f.dalle.value, alle: f.alle.value, nota: f.nota.value.trim(), stato: "attesa", risposta: "" }, id || undefined); chiudiFoglio(); brindisi("Richiesta inviata a chi gestisce"); };
+  f.onsubmit = (x) => { x.preventDefault(); const dal = f.dal.value, al = f.al.value || dal; if (al < dal) { brindisi("La fine è prima dell’inizio", "male"); return; } if (tipo === "scambio" && !f.con.value) { brindisi("Scegli il collega", "male"); return; } metti("richiesta", { tipo, dal, al, dalle: f.dalle.value, alle: f.alle.value, con: tipo === "scambio" ? f.con.value : "", nota: f.nota.value.trim(), stato: "attesa", risposta: "" }, id || undefined); chiudiFoglio(); brindisi(tipo === "scambio" ? "Richiesta inviata: avviso anche il collega" : "Richiesta inviata a chi gestisce"); };
 }
 function segnaNelPiano(r) { // ferie approvate: si scrivono da sole nel piano dei turni
   const d = r.dati; let g = d.dal, n = 0; while (g <= (d.al || d.dal) && n < 62) { if (!lista("piano").some((p) => p.dati.persona === r.autore && p.dati.data === g && p.dati.tipo === d.tipo)) metti("piano", { data: g, persona: r.autore, tipo: d.tipo, dalle: d.tipo === "permesso" ? d.dalle : "", alle: d.tipo === "permesso" ? d.alle : "", mezzo: "", giro: "", nota: "" }); g = spostaG(g, 1); n++; }
@@ -244,11 +272,15 @@ let perR = "settimana";
 export function vistaRiepilogo() {
   const v = $("#v-riepilogo"), ora = Date.now(), da = perR === "settimana" ? inizioSettimana(ora) : new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime(), gDa = gData(da);
   const chi = capo() ? persone() : persone().filter((p) => p.id === st.io.id);
+  const contratto = (tariffe().orarioSettimanale || 39) * ORA;
   const righe = chi.map((p) => {
-    const t = turniDi(p.id).filter((x) => x.dati.inizio >= da); let ore = 0, guida = 0, km = 0;
+    const tutti = turniDi(p.id), t = tutti.filter((x) => x.dati.inizio >= da), td = tutti.map((x) => x.dati); let ore = 0, guida = 0, km = 0;
     for (const x of t) { ore += (x.dati.fine || ora) - x.dati.inizio; guida += conta(x.dati.eventi, x.dati.fine, ora).guida; if (x.dati.kmFine && x.dati.kmInizio) km += x.dati.kmFine - x.dati.kmInizio; }
     const giri = lista("giro").filter((g) => g.dati.data >= gDa && g.dati.data <= oggiG() && g.dati.autista === p.id); let tappe = 0, fatte = 0; for (const g of giri) { const es = esitiDi(g.id); tappe += g.dati.tappe.length; fatte += g.dati.tappe.filter((y) => es.get(y.id)?.dati.stato === "fatto").length; }
-    return { p, turni: t.length, ore, guida, km, tappe, fatte };
+    // straordinari: settimana per settimana, le ore di lavoro oltre quelle del contratto
+    let straord = 0; for (let w = inizioSettimana(da); w < ora; w = inizioSettimana(w + 8 * 24 * ORA)) straord += Math.max(0, lavoroTra(td, w, Math.min(ora, inizioSettimana(w + 8 * 24 * ORA)), ora) - contratto);
+    const sl = settimaneLavoro(td, ORARIO.settimaneMedia, ora);
+    return { p, turni: t.length, ore, guida, km, tappe, fatte, lavoro: lavoroTra(td, da, ora, ora), notte: notturneTra(td, da, ora, ora), straord, media: sl.media, massimo: sl.massimo };
   });
   const tot = righe.reduce((s, r) => ({ ore: s.ore + r.ore, guida: s.guida + r.guida, km: s.km + r.km, tappe: s.tappe + r.tappe, fatte: s.fatte + r.fatte }), { ore: 0, guida: 0, km: 0, tappe: 0, fatte: 0 });
   const litri = lista("rifornimento").filter((r) => r.dati.data >= gDa && r.dati.tipo !== "adblue" && (capo() || mio(r))).reduce((s, r) => s + r.dati.litri, 0), spese = [...lista("rifornimento"), ...lista("spesa")].filter((r) => r.dati.data >= gDa && (capo() || mio(r))).reduce((s, r) => s + r.dati.importo, 0);
@@ -259,7 +291,8 @@ export function vistaRiepilogo() {
   <div class="filtri"><button type="button" data-per="settimana" aria-pressed="${perR === "settimana"}">Questa settimana</button><button type="button" data-per="mese" aria-pressed="${perR === "mese"}">Questo mese</button></div>
   <div class="kpi"><div class="lime"><b>${durata(tot.ore)}</b><small>Ore di lavoro</small></div><div><b>${durata(tot.guida)}</b><small>Guida</small></div><div><b>${tot.km.toLocaleString("it-IT")}</b><small>Km</small></div><div><b>${tot.fatte}/${tot.tappe}</b><small>Tappe fatte</small></div><div><b>${Math.round(litri).toLocaleString("it-IT")} L</b><small>Carburante</small></div><div><b>${euro(spese)}</b><small>Carburante e spese</small></div></div>
   <div class="carta"><h3>Guida negli ultimi 7 giorni${capo() ? " · squadra" : ""}</h3><div class="colonne">${perG.map((s, i) => `<div><i style="height:${((s / max) * 100).toFixed(1)}%" data-v="${s ? durata(s).replace(" min", "′") : ""}"></i>${e(new Date(giorni[i] + "T12:00").toLocaleDateString("it-IT", { weekday: "narrow" }))}</div>`).join("")}</div></div>
-  ${capo() ? `<div class="carta"><h3>Per persona</h3><div style="overflow-x:auto"><table class="tab-dati"><thead><tr><th>Chi</th><th>Turni</th><th>Ore</th><th>Guida</th><th>Km</th><th>Tappe</th></tr></thead><tbody>${righe.map((r) => `<tr><td><b>${e(r.p.nome)}</b></td><td class="n">${r.turni}</td><td class="n">${durata(r.ore)}</td><td class="n">${durata(r.guida)}</td><td class="n">${r.km.toLocaleString("it-IT")}</td><td class="n">${r.fatte}/${r.tappe}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
+  ${capo() ? `<div class="carta"><h3>Per persona</h3><div style="overflow-x:auto"><table class="tab-dati"><thead><tr><th>Chi</th><th>Turni</th><th>Ore</th><th>Lavoro</th><th>Guida</th><th>Notte</th><th>Straord.</th><th>Media 4 mesi</th><th>Km</th><th>Tappe</th></tr></thead><tbody>${righe.map((r) => `<tr><td><b>${e(r.p.nome)}</b></td><td class="n">${r.turni}</td><td class="n">${durata(r.ore)}</td><td class="n">${durata(r.lavoro)}</td><td class="n">${durata(r.guida)}</td><td class="n">${r.notte ? durata(r.notte) : "—"}</td><td class="n">${r.straord ? durata(r.straord) : "—"}</td><td class="n ${r.media > ORARIO.media ? "rosso" : ""}">${r.media ? durata(r.media) : "—"}${r.massimo > ORARIO.settimana ? " ⚠" : ""}</td><td class="n">${r.km.toLocaleString("it-IT")}</td><td class="n">${r.fatte}/${r.tappe}</td></tr>`).join("")}</tbody></table></div><p class="piccolo">Lavoro = guida + altro lavoro. Straordinari oltre ${tariffe().orarioSettimanale || 39} ore a settimana (si cambia in Tariffe e ditta). D.Lgs. 234/2007: al massimo 60 ore in una settimana e 48 di media su 4 mesi (⚠ = una settimana oltre 60 ore).</p></div>` : righe.map((r) => `<div class="carta"><h3>Il tuo orario di lavoro</h3><div class="contatori"><div><b>${durata(r.lavoro)}</b><small>Lavoro</small></div><div><b>${r.straord ? durata(r.straord) : "—"}</b><small>Straordinari</small></div><div><b>${r.media ? durata(r.media) : "—"}</b><small>Media settimana</small></div></div><p class="piccolo">Lavoro = guida + altro lavoro. Al massimo 60 ore in una settimana e 48 di media su 4 mesi (D.Lgs. 234/2007).</p></div>`).join("")}
+  ${capo() ? (() => { const n = numeriPrev(gDa); return n.fatti ? `<div class="carta"><h3>Preventivi ${perR === "settimana" ? "della settimana" : "del mese"}</h3><div class="contatori"><div><b>${n.fatti}</b><small>Fatti</small></div><div><b>${n.accettati}${n.tasso !== null ? ` · ${n.tasso}%` : ""}</b><small>Accettati</small></div><div><b>${euro(Math.round(n.valore * 100))}</b><small>Valore accettato</small></div></div>${n.margine !== null ? `<p class="piccolo">Margine medio dei preventivi accettati: ${n.margine.toFixed(1).replace(".", ",")}%.</p>` : ""}<a class="b piccolo" href="#preventivi">${ic("documento", 18)} Preventivi</a></div>` : ""; })() : ""}
   <a class="b largo" href="#turni">${ic("lista", 20)} ${capo() ? "Turni della squadra" : "I miei turni"}</a>`;
   v.onclick = (x) => { const b = x.target.closest("[data-per]"); if (b) { perR = b.dataset.per; vistaRiepilogo(); } };
 }
@@ -267,7 +300,7 @@ export function vistaRiepilogo() {
 /* ================= ESPORTA ================= */
 export function vistaEsporta() {
   $("#v-esporta").innerHTML = `<h1 id="t-esporta"><em>Esporta</em></h1><p class="sotto">File CSV che si aprono con Excel, Numbers o Google Fogli. ${capo() ? "Contengono i dati di tutta la squadra." : "Contengono i tuoi dati."}</p>
-  <div class="menu">${[["turni", "orologio", "Turni e ore", "Inizio, fine, guida, pause, km: anche per le buste paga e Dama Work"], ["giri", "rotta", "Giri e consegne", "Tappe con esito, ora, chi ha firmato, incassi"], ["rifornimenti", "pompa", "Rifornimenti", "Litri, importi, km, pieni"], ["spese", "scontrino", "Spese", "Pedaggi, parcheggi, lavaggi, traghetti"], ["temperature", "termometro", "Temperature", "Registro della catena del freddo"], ["clienti", "clienti", "Clienti e fornitori", "L’anagrafica completa"]].map(([k, i, t, s]) => `<button class="menu-voce" type="button" data-csv="${k}"><span class="ic">${ic(i)}</span><span>${t}<small>${s}</small></span><span class="freccia">${ic("scarica", 20)}</span></button>`).join("")}</div>
+  <div class="menu">${[[`presenze:${oggiG().slice(0, 7)}`, "calendario", "Foglio presenze di questo mese", "Giorno per giorno: ore di lavoro, notturne, assenze e straordinari per settimana"], [`presenze:${spostaG(oggiG().slice(0, 7) + "-01", -1).slice(0, 7)}`, "calendario", "Foglio presenze del mese scorso", "Per le buste paga"], ...(capo() ? [["preventivi", "documento", "Preventivi", "Numero, cliente, percorso, stato, importi e margine"]] : []), ["turni", "orologio", "Turni e ore", "Inizio, fine, guida, pause, km: anche per le buste paga e Dama Work"], ["giri", "rotta", "Giri e consegne", "Tappe con esito, ora, chi ha firmato, incassi"], ["rifornimenti", "pompa", "Rifornimenti", "Litri, importi, km, pieni"], ["spese", "scontrino", "Spese", "Pedaggi, parcheggi, lavaggi, traghetti"], ["temperature", "termometro", "Temperature", "Registro della catena del freddo"], ["clienti", "clienti", "Clienti e fornitori", "L’anagrafica completa"]].map(([k, i, t, s]) => `<button class="menu-voce" type="button" data-csv="${k}"><span class="ic">${ic(i)}</span><span>${t}<small>${s}</small></span><span class="freccia">${ic("scarica", 20)}</span></button>`).join("")}</div>
   <div class="carta" style="margin-top:14px"><h3>Copia di tutti i dati</h3><p class="piccolo">Un file con tutto quello che vedi in DesiLog. I dati sono già al sicuro nel cloud di Dama Group con una copia ogni giorno: questa è in più, per te.</p><button class="b" type="button" data-json>${ic("scarica", 20)} Scarica la copia</button></div>`;
 }
 function scarica(nome, testo, tipo) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([testo], { type: tipo })); a.download = nome; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
@@ -280,9 +313,24 @@ function csv(k) {
   if (k === "rifornimenti") { testa = ["Data", "Persona", "Mezzo", "Tipo", "Litri", "Importo", "Km", "Pieno", "Dove", "Pagamento"]; righe = lista("rifornimento").sort((a, b) => a.dati.data.localeCompare(b.dati.data)).map((x) => [x.dati.data, nomeDi(x.autore), mezzoNome(x.dati.mezzo), CARBURANTI[x.dati.tipo], num(x.dati.litri), num(x.dati.importo / 100), x.dati.km || "", x.dati.pieno ? "sì" : "", x.dati.luogo, PAGAMENTI[x.dati.pagamento]]); }
   if (k === "spese") { testa = ["Data", "Persona", "Tipo", "Importo", "Pagamento", "Mezzo", "Nota"]; righe = lista("spesa").sort((a, b) => a.dati.data.localeCompare(b.dati.data)).map((x) => [x.dati.data, nomeDi(x.autore), SPESE[x.dati.tipo], num(x.dati.importo / 100), PAGAMENTI[x.dati.pagamento], mezzoNome(x.dati.mezzo), x.dati.nota]); }
   if (k === "temperature") { testa = ["Data e ora", "Mezzo", "°C", "Minima", "Massima", "Fuori limite", "Persona", "Nota"]; righe = lista("temperatura").sort((a, b) => a.dati.ora - b.dati.ora).map((x) => { const m = datiDi(x.dati.mezzo); return [dt(x.dati.ora), mezzoNome(x.dati.mezzo), num(x.dati.gradi, 1), m ? num(m.tmin, 1) : "", m ? num(m.tmax, 1) : "", fuori(x) ? "SÌ" : "", nomeDi(x.autore), x.dati.nota]; }); }
+  if (k.startsWith("presenze:")) {
+    const mese = k.slice(9), nGiorni = new Date(+mese.slice(0, 4), +mese.slice(5, 7), 0).getDate(), contratto = (tariffe().orarioSettimanale || 39) * ORA;
+    testa = ["Persona", "Data", "Giorno", "Inizio", "Fine", "Ore turno", "Ore lavoro", "Ore guida", "Ore altro lavoro", "Ore pausa", "Ore disponibilità", "Ore notturne", "Km", "Assenza o piano", "Lavoro della settimana", "Straordinari della settimana"];
+    for (const p of capo() ? persone() : persone().filter((x) => x.id === st.io.id)) {
+      const tt = turniDi(p.id).map((x) => x.dati);
+      for (let i = 1; i <= nGiorni; i++) {
+        const g = `${mese}-${String(i).padStart(2, "0")}`, a = new Date(g + "T00:00").getTime(), b = new Date(spostaG(g, 1) + "T00:00").getTime(), del = tt.filter((t) => t.inizio >= a && t.inizio < b);
+        const c = del.reduce((s2, t) => { const x = conta(t.eventi, t.fine), o = orario(t.eventi, t.fine); return { turno: s2.turno + ((t.fine || Date.now()) - t.inizio), lavoro: s2.lavoro + o.lavoro, guida: s2.guida + x.guida, altro: s2.altro + x.lavoro, pausa: s2.pausa + x.pausa, disp: s2.disp + x.disponibile, notte: s2.notte + o.notte, km: s2.km + (t.kmFine && t.kmInizio ? t.kmFine - t.kmInizio : 0) }; }, { turno: 0, lavoro: 0, guida: 0, altro: 0, pausa: 0, disp: 0, notte: 0, km: 0 });
+        const pian = lista("piano").filter((x) => x.dati.persona === p.id && x.dati.data === g).map((x) => etichettaPiano(x.dati)).join(", ");
+        const dom = new Date(g + "T12:00").getDay() === 0 || i === nGiorni, w = inizioSettimana(a), lw = dom ? lavoroTra(tt, w, Math.min(b, inizioSettimana(w + 8 * 24 * ORA))) : 0;
+        righe.push([p.nome, g, new Date(g + "T12:00").toLocaleDateString("it-IT", { weekday: "long" }), del.length ? oraHM(Math.min(...del.map((t) => t.inizio))) : "", del.length && del.every((t) => t.fine) ? oraHM(Math.max(...del.map((t) => t.fine))) : "", del.length ? ore(c.turno) : "", del.length ? ore(c.lavoro) : "", del.length ? ore(c.guida) : "", del.length ? ore(c.altro) : "", del.length ? ore(c.pausa) : "", del.length ? ore(c.disp) : "", c.notte ? ore(c.notte) : "", c.km || "", pian, dom ? ore(lw) : "", dom ? ore(Math.max(0, lw - contratto)) : ""]);
+      }
+    }
+  }
+  if (k === "preventivi") { testa = ["Numero", "Data", "Cliente", "P. IVA", "Percorso", "Km", "Data viaggio", "Stato", "Imponibile", "Totale", "Costo stimato", "Margine %", "Valido fino al"]; righe = prevs().slice().reverse().map((x) => { const d = x.dati; return [d.numero, d.data, d.clienteNome, d.piva, (d.tappe || []).map((t) => t.nome).join(" → "), d.km ? num(d.km, 1) : "", d.viaggio, statoPrev(d, oggiG()), num(d.imponibile), num(d.totale), num(d.costo), d.imponibile ? num(((d.imponibile - d.costo) / d.imponibile) * 100, 1) : "", scadenzaPrev(d)]; }); }
   if (k === "clienti") { testa = ["Nome", "Tipo", "Indirizzo", "CAP", "Città", "Provincia", "Telefono", "Email", "Referente", "Orari", "P. IVA", "Note"]; righe = lista("cliente").sort((a, b) => a.dati.nome.localeCompare(b.dati.nome)).map((x) => { const c = x.dati; return [c.nome, c.tipo, c.indirizzo, c.cap, c.citta, c.provincia, c.telefono, c.email, c.referente, c.orari, c.piva, c.note]; }); }
   const testo = [testa.map(q).join(";"), ...righe.map((r) => r.map((x) => (typeof x === "number" ? String(x) : /^-?\d+(,\d+)?$/.test(String(x)) ? x : q(x))).join(";"))].join("\r\n");
-  scarica(`desilog-${k}-${oggiG()}.csv`, "\ufeff" + testo, "text/csv;charset=utf-8"); brindisi(`${righe.length} righe esportate`);
+  scarica(`desilog-${k.replace(":", "-")}-${oggiG()}.csv`, "\ufeff" + testo, "text/csv;charset=utf-8"); brindisi(`${righe.length} righe esportate`);
 }
 
 /* ================= tocchi ================= */
@@ -302,6 +350,6 @@ document.addEventListener("click", (x) => {
   else if ((b = t("[data-rich]"))) foglioRich(b.dataset.rich);
   else if (t("[data-nuova-rich]")) foglioRich(null);
   else if ((b = t("[data-csv]"))) csv(b.dataset.csv);
-  else if (t("[data-json]")) scarica(`desilog-copia-${oggiG()}.json`, JSON.stringify({ app: "DesiLog", proprietario: "Dama Group", creato: new Date().toISOString(), dati: ["cliente", "mezzo", "giro", "esito", "turno", "piano", "richiesta", "rifornimento", "spesa", "controllo", "problema", "temperatura", "bacheca"].flatMap((k) => lista(k)) }, null, 1), "application/json");
+  else if (t("[data-json]")) scarica(`desilog-copia-${oggiG()}.json`, JSON.stringify({ app: "DesiLog", proprietario: "Dama Group", creato: new Date().toISOString(), dati: ["cliente", "mezzo", "giro", "esito", "turno", "piano", "richiesta", "rifornimento", "spesa", "controllo", "problema", "temperatura", "bacheca", "preventivo", "tariffe"].flatMap((k) => lista(k)) }, null, 1), "application/json");
 });
 export { foglioTemp, foglioContr, foglioProb, foglioBach, foglioPiano, foglioRich };

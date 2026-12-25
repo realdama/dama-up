@@ -180,7 +180,10 @@ export function base(cfg: Config) {
   /* ---------------- le vie comuni: /api/io, accesso, inviti, profili, PIN, avvisi, push, foto ---------------- */
   async function comuni(req: Request, via: string, ip: string): Promise<Response | null> {
     const m = req.method;
-    if (via === "/health") return json({ ok: true });
+    if (via === "/health") { // per la Centrale in Stelvio: solo numeri, nessun dato personale
+      let copie = 0, ultimaCopia = 0; try { for (const x of readdirSync(cartellaCopie)) if (x.endsWith(".sqlite")) { copie++; ultimaCopia = Math.max(ultimaCopia, Math.round(statSync(join(cartellaCopie, x)).mtimeMs)); } } catch {}
+      return json({ ok: true, app: cfg.app, release: cfg.versione, avviato: AVVIATO, archivio: existsSync(cfg.dataDir), errori24h: ERRORI.filter((x) => x.quando > Date.now() - GIORNO).reduce((n, x) => n + x.n, 0), copie, ultimaCopia });
+    }
     if (via === "/version.json") return json({ versione: cfg.versione, app: cfg.nome, proprietario: "Dama Group" });
     if (via === "/api/centrale") return cartellino(req, cfg.centraleKey, () => ({ app: cfg.nome, versione: cfg.versione, profili: nUtenti(), sessioni: uno<{ n: number }>("SELECT COUNT(*) AS n FROM sessioni WHERE scade>?", Date.now())!.n, avvisi7g: uno<{ n: number }>("SELECT COUNT(*) AS n FROM avvisi WHERE quando>?", Date.now() - 7 * GIORNO)!.n, anomalie7g: uno<{ n: number }>("SELECT COUNT(*) AS n FROM registro WHERE azione LIKE 'anomalia:%' AND quando>?", Date.now() - 7 * GIORNO)!.n, errori: erroriRecenti(), ...(cfg.numeri?.() || {}) }), copia);
     const leggiFoto = I.leggiFoto(via); if (leggiFoto && m === "GET") { if (!chi(req)) return json({ errore: "Entra per vedere la foto" }, 401); return new Response(leggiFoto, { headers: { ...SICURE, "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=31536000, immutable" } }); }
@@ -272,6 +275,7 @@ export function base(cfg: Config) {
 
 /** ultimi errori imprevisti del server, per la pagina Anomalie della Centrale: senza dati personali (via senza codici, niente email né numeri) */
 const ERRORI: { quando: number; dove: string; cosa: string; n: number }[] = [];
+const AVVIATO = Date.now();
 export function segnaErrore(dove: string, e: any) {
   const via = dove.split("?")[0].split("/").map((p) => (p.length >= 12 || /\d{3,}/.test(p) ? ":id" : p)).join("/").slice(0, 80);
   const cosa = String(e?.name ? `${e.name}: ${e.message}` : e).replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "…").replace(/\d{3,}/g, "…").replace(/(['"]).*?\1/g, "…").slice(0, 120);

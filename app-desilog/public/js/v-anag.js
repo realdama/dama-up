@@ -1,7 +1,7 @@
 /* DesiLog · CLIENTI e FORNITORI (li vedono e aggiornano tutti; li elimina solo chi gestisce) e MEZZI (scadenze, km, consumi,
    controlli, temperature, problemi aperti; li aggiunge e modifica chi gestisce). */
-import { $, e, st, capo, ic, lista, doc, metti, togli, oggiG, dataBella, dataCorta, oraHM, gData, kmF, euro, apriFoglio, chiudiFoglio, campo, sel, inp, area, opz, datiDi, indirizzoDi, navigaUrl, telUrl, brindisi, vai, nomeDi, kmAttuali, dovesono, mappaPos, leggiNum, numIn, quando } from "./base.js";
-import { TIPI_CLIENTE, TIPI_MEZZO, SCADENZE, VOCI, PROBLEMI, CARBURANTI } from "./voci.js";
+import { $, e, st, capo, ic, api, lista, doc, metti, togli, oggiG, dataBella, dataCorta, oraHM, gData, kmF, euro, apriFoglio, chiudiFoglio, campo, sel, inp, area, opz, datiDi, indirizzoDi, navigaUrl, telUrl, brindisi, vai, nomeDi, kmAttuali, dovesono, mappaPos, leggiNum, numIn, quando } from "./base.js";
+import { TIPI_CLIENTE, TIPI_MEZZO, SCADENZE, VOCI, PROBLEMI, CARBURANTI, FREDDO, FREDDO_DI, PIATTAFORME } from "./voci.js";
 import { esitiDi } from "./v-turno.js";
 
 /* ================= CLIENTI ================= */
@@ -20,15 +20,15 @@ export function vistaClienti() {
 function elencoClienti() {
   const q = cercaC.trim().toLowerCase(), tutti = lista("cliente");
   const l = tutti.filter((c) => (tipoC === "tutti" || c.dati.tipo === tipoC || c.dati.tipo === "entrambi") && (!q || [c.dati.nome, c.dati.citta, c.dati.telefono, c.dati.referente, c.dati.indirizzo].join(" ").toLowerCase().includes(q))).sort((a, b) => a.dati.nome.localeCompare(b.dati.nome));
-  $("#tipo-cl").innerHTML = [["tutti", `Tutti · ${tutti.length}`], ["cliente", "Clienti"], ["fornitore", "Fornitori"]].map(([k, n]) => `<button type="button" data-tc="${k}" aria-pressed="${tipoC === k}">${n}</button>`).join("");
-  $("#elenco-cl").innerHTML = l.length ? `<div class="elenco">${l.map((c) => `<button class="voce" type="button" data-cliente="${e(c.id)}" style="--c:${c.dati.tipo === "fornitore" ? "#8fd3ff" : "var(--main)"}"><span class="ic">${ic(c.dati.tipo === "fornitore" ? "pacco" : "clienti")}</span><span class="tx"><b>${e(c.dati.nome)}</b><small class="uno">${e([c.dati.citta, c.dati.telefono].filter(Boolean).join(" · ") || TIPI_CLIENTE[c.dati.tipo])}</small></span>${c.dati.tipo !== "cliente" ? `<span class="etichetta">${c.dati.tipo === "fornitore" ? "Fornitore" : "Cli+For"}</span>` : ""}</button>`).join("")}</div>`
+  $("#tipo-cl").innerHTML = [["tutti", `Tutti · ${tutti.length}`], ["cliente", "Clienti"], ["fornitore", "Fornitori"], ["piattaforma", "Piattaforme"]].map(([k, n]) => `<button type="button" data-tc="${k}" aria-pressed="${tipoC === k}">${n}</button>`).join("");
+  $("#elenco-cl").innerHTML = l.length ? `<div class="elenco">${l.map((c) => `<button class="voce" type="button" data-cliente="${e(c.id)}" style="--c:${c.dati.tipo === "fornitore" ? "#8fd3ff" : c.dati.tipo === "piattaforma" ? "var(--giallo)" : "var(--main)"}"><span class="ic">${ic(c.dati.tipo === "fornitore" ? "pacco" : c.dati.tipo === "piattaforma" ? "fiocco" : "clienti")}</span><span class="tx"><b>${e(c.dati.nome)}</b><small class="uno">${e([c.dati.citta, c.dati.telefono].filter(Boolean).join(" · ") || TIPI_CLIENTE[c.dati.tipo])}</small></span>${c.dati.tipo !== "cliente" ? `<span class="etichetta">${c.dati.tipo === "fornitore" ? "Fornitore" : "Cli+For"}</span>` : ""}</button>`).join("")}</div>`
     : `<div class="vuoto">${ic("clienti", 34)}${tutti.length ? "Nessun risultato." : "Ancora nessun cliente. Tocca + per aggiungere il primo."}</div>`;
 }
 export function schedaCliente(id) {
   const c = doc(id); if (!c) return; const d = c.dati, nav = navigaUrl(d), tel = telUrl(d.telefono);
   const storia = lista("esito").filter((x) => { const g = doc(x.dati.giro); return g?.dati.tappe.some((t) => t.id === x.dati.tappa && t.cliente === id); }).sort((a, b) => b.dati.ora - a.dati.ora).slice(0, 8);
   apriFoglio(d.nome, `<div>
-    <p><span class="etichetta ${d.tipo === "fornitore" ? "blu" : "lime"}">${e(TIPI_CLIENTE[d.tipo])}</span></p>
+    <p><span class="etichetta ${d.tipo === "fornitore" ? "blu" : d.tipo === "piattaforma" ? "giallo" : "lime"}">${e(TIPI_CLIENTE[d.tipo] || "")}</span></p>
     ${indirizzoDi(d) ? `<p>${ic("pin", 18)} ${e(indirizzoDi(d))}</p>` : ""}${d.orari ? `<p>${ic("orologio", 18)} ${e(d.orari)}</p>` : ""}${d.referente ? `<p>${ic("persona", 18)} ${e(d.referente)}</p>` : ""}
     ${d.telefono ? `<p>${ic("chiama", 18)} ${e(d.telefono)}</p>` : ""}${d.email ? `<p>✉ <a href="mailto:${e(d.email)}">${e(d.email)}</a></p>` : ""}${d.piva ? `<p class="piccolo">P. IVA ${e(d.piva)}</p>` : ""}
     ${d.note ? `<p class="nota">${e(d.note)}</p>` : ""}
@@ -40,11 +40,12 @@ export function foglioCliente(id, fatto, indietro) {
   const c = id ? doc(id) : null, d = c?.dati || { nome: "", tipo: "cliente", indirizzo: "", citta: "", cap: "", provincia: "", telefono: "", email: "", referente: "", orari: "", piva: "", note: "", pos: null };
   let pos = d.pos;
   apriFoglio(id ? "Modifica" : "Nuovo cliente o fornitore", `<form id="f-cliente">
+    ${!id ? `<div class="riga" style="flex-wrap:wrap;margin-bottom:6px">${PIATTAFORME.map((p, i) => `<button class="b piccolo" type="button" data-modello="${i}">${ic("fiocco", 18)} ${e(p.nome.split(" · ")[0])}</button>`).join("")}</div>` : ""}
     ${campo("Nome o ragione sociale", inp("nome", d.nome, 'maxlength="60" required autocomplete="off"'))}
     ${campo("È un", sel("tipo", opz(TIPI_CLIENTE), d.tipo))}
     ${campo("Indirizzo", inp("indirizzo", d.indirizzo, 'maxlength="120" autocomplete="off" placeholder="Via e numero"'))}
     <div class="tre-c" style="grid-template-columns:2fr 1fr 1fr">${campo("Città", inp("citta", d.citta, 'maxlength="60"'))}${campo("CAP", inp("cap", d.cap, 'maxlength="10" inputmode="numeric"'))}${campo("Prov.", inp("provincia", d.provincia, 'maxlength="4"'))}</div>
-    <div class="campo">Posizione sulla mappa<small>Per arrivare al punto esatto (ingresso merci, banchina)</small><div class="riga" style="margin-top:6px"><button class="b piccolo" type="button" data-pos-qui>${ic("pin", 18)} Sono qui adesso</button><span class="piccolo" id="pos-t">${pos ? `<a href="${e(mappaPos(pos))}" target="_blank" rel="noopener">Salvata</a> · <button class="b fantasma" type="button" data-pos-via style="min-height:0;padding:0">togli</button>` : "Non salvata"}</span></div></div>
+    <div class="campo">Posizione sulla mappa<small>Per arrivare al punto esatto (ingresso merci, banchina) e per il mappamondo</small><div class="riga" style="margin-top:6px;flex-wrap:wrap"><button class="b piccolo" type="button" data-pos-qui>${ic("pin", 18)} Sono qui adesso</button><button class="b piccolo" type="button" data-pos-cerca>${ic("cerca", 18)} Dall’indirizzo</button><span class="piccolo" id="pos-t">${pos ? `<a href="${e(mappaPos(pos))}" target="_blank" rel="noopener">Salvata</a> · <button class="b fantasma" type="button" data-pos-via style="min-height:0;padding:0">togli</button>` : "Non salvata"}</span></div></div>
     <div class="due-c">${campo("Telefono", inp("telefono", d.telefono, 'type="tel" maxlength="30"'))}${campo("Referente", inp("referente", d.referente, 'maxlength="60"'))}</div>
     ${campo("Orari per consegne e ritiri", inp("orari", d.orari, 'maxlength="80" placeholder="Es. lun-sab 5:00-11:00"'))}
     <div class="due-c">${campo("Email", inp("email", d.email, 'type="email" maxlength="80"'))}${campo("P. IVA", inp("piva", d.piva, 'maxlength="20"'))}</div>
@@ -54,6 +55,12 @@ export function foglioCliente(id, fatto, indietro) {
   f.addEventListener("click", async (x) => {
     if (x.target.closest("[data-pos-qui]")) { brindisi("Cerco la posizione…"); const p = await dovesono(true); if (p) { pos = p; $("#pos-t").textContent = "Salvata (" + p.lat.toFixed(4) + ", " + p.lon.toFixed(4) + ")"; } else brindisi("Posizione non disponibile: controlla i permessi", "male"); }
     if (x.target.closest("[data-pos-via]")) { pos = null; $("#pos-t").textContent = "Non salvata"; }
+    const mo = x.target.closest("[data-modello]"); if (mo) { const p = PIATTAFORME[+mo.dataset.modello]; for (const k of ["nome", "indirizzo", "citta", "cap", "provincia", "note"]) f[k].value = p[k] || ""; f.tipo.value = "piattaforma"; }
+    if (x.target.closest("[data-pos-cerca]")) {
+      const q = [f.indirizzo.value, [f.cap.value, f.citta.value].filter(Boolean).join(" "), f.provincia.value].filter((y) => y.trim()).join(", "); if (q.length < 5) { brindisi("Scrivi prima l’indirizzo", "male"); return; }
+      try { const r = (await api("GET", "/api/dati/luogo?q=" + encodeURIComponent(q))).risultati[0]; if (!r) { brindisi("Indirizzo non trovato: prova senza il numero civico", "male"); return; } pos = { lat: r.lat, lon: r.lon }; $("#pos-t").textContent = "Trovata: " + (r.completo || r.nome).slice(0, 80); }
+      catch (er) { brindisi(er.message, "male"); }
+    }
     if (x.target.closest("[data-indietro]")) indietro();
     if (x.target.closest("[data-elimina]")) { const usati = lista("giro").filter((g) => g.dati.data >= oggiG() && g.dati.tappe.some((t) => t.cliente === id)).length; if (confirm(usati ? `È in ${usati} giri in programma. Eliminare comunque?` : "Eliminare questo cliente?")) { togli(id); chiudiFoglio(); brindisi("Eliminato"); } }
   });
@@ -104,8 +111,9 @@ export function foglioMezzo(id) {
     <div class="due-c">${campo("Nome", inp("nome", d.nome, 'maxlength="40" required placeholder="Es. Iveco 1"'))}${campo("Targa", inp("targa", d.targa, 'maxlength="10" autocapitalize="characters" placeholder="AB123CD"'))}</div>
     <div class="due-c">${campo("Tipo", sel("tipo", opz(TIPI_MEZZO), d.tipo))}${campo("Portata (kg)", inp("portata", d.portata || "", 'inputmode="numeric" maxlength="5"'))}</div>
     <label class="interruttore">Vano frigo<small>Temperature controllate (catena del freddo)</small><input type="checkbox" name="frigo" ${d.frigo ? "checked" : ""}></label>
+    <div data-frigo ${d.frigo ? "" : "hidden"}>${campo("Merce che porta di solito", sel("freddo", [["", "Scegli: imposta i limiti di legge"], ...opz(FREDDO_DI)], d.freddo || ""))}</div>
     <div class="due-c" data-frigo ${d.frigo ? "" : "hidden"}>${campo("Minima °C", inp("tmin", numIn(d.tmin), 'inputmode="decimal"'))}${campo("Massima °C", inp("tmax", numIn(d.tmax), 'inputmode="decimal"'))}</div>
-    <p class="piccolo" data-frigo ${d.frigo ? "" : "hidden"}>Pesce fresco: tra 0 e +2 °C, vicino al ghiaccio che fonde. Surgelati: −18 °C o meno.</p>
+    <p class="piccolo" data-frigo id="legge-mezzo" ${d.frigo ? "" : "hidden"}>${e(FREDDO[d.freddo]?.legge || "Pesce fresco: tra 0 e +2 °C, vicino al ghiaccio che fonde. Congelati e surgelati: −18 °C o meno.")}</p>
     <div class="due-c">${campo("Km attuali", inp("km", d.km || "", 'inputmode="numeric" maxlength="8"'))}${campo("Tagliando a km", inp("tagliandoKm", d.tagliandoKm || "", 'inputmode="numeric" maxlength="8"'))}</div>
     <div class="gruppo-tit">Scadenze</div>
     <div class="due-c">${Object.entries(SCADENZE).map(([k, n]) => campo(n, inp("s_" + k, d.scadenze?.[k] || "", 'type="date"'))).join("")}</div>
@@ -114,10 +122,11 @@ export function foglioMezzo(id) {
     <div class="azioni riga"><button class="b primo grande" style="flex:1" type="submit">Salva</button>${id ? `<button class="b rosso" type="button" data-elimina aria-label="Elimina">${ic("cestino", 22)}</button>` : ""}</div></form>`);
   const f = $("#f-mezzo");
   f.frigo.onchange = () => f.querySelectorAll("[data-frigo]").forEach((x) => { x.hidden = !f.frigo.checked; });
+  f.freddo.onchange = () => { const fr = FREDDO[f.freddo.value]; if (!fr) return; $("#legge-mezzo").textContent = fr.legge; if (fr.min !== null) f.tmin.value = numIn(fr.min); if (fr.max !== null) f.tmax.value = numIn(fr.max); };
   f.querySelector("[data-elimina]")?.addEventListener("click", () => { if (confirm("Eliminare il mezzo? Turni, rifornimenti e controlli restano.")) { togli(id); chiudiFoglio(); vai("#mezzi"); } });
   f.onsubmit = (x) => {
     x.preventDefault(); const sc = {}; for (const k of Object.keys(SCADENZE)) sc[k] = f["s_" + k].value;
-    const n = metti("mezzo", { nome: f.nome.value.trim(), targa: f.targa.value, tipo: f.tipo.value, frigo: f.frigo.checked, tmin: leggiNum(f.tmin.value) ?? 0, tmax: leggiNum(f.tmax.value) ?? 4, km: +f.km.value || 0, tagliandoKm: +f.tagliandoKm.value || 0, portata: +f.portata.value || 0, scadenze: sc, note: f.note.value.trim(), attivo: f.attivo.checked }, id || undefined);
+    const n = metti("mezzo", { nome: f.nome.value.trim(), targa: f.targa.value, tipo: f.tipo.value, frigo: f.frigo.checked, tmin: leggiNum(f.tmin.value) ?? 0, tmax: leggiNum(f.tmax.value) ?? 4, freddo: f.frigo.checked ? f.freddo.value : "", km: +f.km.value || 0, tagliandoKm: +f.tagliandoKm.value || 0, portata: +f.portata.value || 0, scadenze: sc, note: f.note.value.trim(), attivo: f.attivo.checked }, id || undefined);
     chiudiFoglio(); brindisi("Mezzo salvato"); if (!id) vai("#mezzo?id=" + n.id);
   };
 }
