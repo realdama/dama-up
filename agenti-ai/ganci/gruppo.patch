@@ -173,7 +173,7 @@ index cacaa77..f3cb70d 100644
  export function notifiche() {
    const d = D.dati, a = { social: !(d.io.ruolo === "capo" && d.social.collegata), ...d.io.pref.avvisi }, l = (k, t, s) => `<label class="leva"><span>${t}<small>${s}</small></span><input type="checkbox" role="switch" data-avviso="${k}"${a[k] === false ? "" : " checked"}></label>`;
 diff --git a/app-dama-group/server.ts b/app-dama-group/server.ts
-index 09254d1..2ac4aa8 100644
+index 09254d1..a4f89c3 100644
 --- a/app-dama-group/server.ts
 +++ b/app-dama-group/server.ts
 @@ -8,11 +8,13 @@ import { centro, giorno, APP, type App } from "./centro.ts";
@@ -212,6 +212,18 @@ index 09254d1..2ac4aa8 100644
  /* ---------------- scudo e pagine pubbliche ---------------- */
  const SCUDO = scudo({
    nome: "Dama Group", flussi: /^\/api\/flusso$/, pesanti: /^\/api\/(entra|attiva|invito|pin|elimina|insieme\/nuovo)$/, corpi: [[/^\/api\/foto$/, 500_000], [/^\/api\/social\/(scambio\/)?foto$/, 1_600_000], [/^\/api\/social\/scambio$/, 900_000], [/./, 60_000]], uno: { scorta: 700, alSecondo: 15 }, tutti: { scorta: 5000, alSecondo: 120 },
+@@ -115,9 +131,9 @@ function salute() { const c = cartellino(); return { archivio: c.archivio, error
+ const G = gruppo({
+   app: "gruppo", nome: "Dama Group", db, chiave: env.GRUPPO_KEY || "", cartella: DATA, archivi: [FILE], scudo: SCUDO, dati: cartellino, copia: async () => copia(true), avvisa: (t: string, x: string) => avvisa(2, t, x, "/#segnalazioni"), novita: cambia,
+   testi: {
+-    raccoglie: [["Profilo", "il nome, il ruolo, il PIN (salvato solo come impronta) e la foto, se la metti"], ["Accessi", "da quali telefoni sei entrato e quando, per la tua sicurezza"], ["Notifiche", "l’indirizzo tecnico che serve a mandare gli avvisi al tuo telefono, solo se le accendi"], ["Social", "i post, le foto, i profili e le risposte che prepari, con il nome di chi li ha scritti"], ["Numeri delle app", "quante persone le usano, quante cose contengono, se sono accese: mai i dati di chi le usa"], ["Segnalazioni", "quello che una persona scrive a Dama Group da una delle app; resta nell’archivio di quella app"]],
++    raccoglie: [["Profilo", "il nome, il ruolo, il PIN (salvato solo come impronta) e la foto, se la metti"], ["Accessi", "da quali telefoni sei entrato e quando, per la tua sicurezza"], ["Notifiche", "l’indirizzo tecnico che serve a mandare gli avvisi al tuo telefono, solo se le accendi"], ["Social", "i post, le foto, i profili e le risposte che prepari, con il nome di chi li ha scritti"], ["Uffici", "le cose che preparano gli agenti di Dama Group, le risposte del responsabile e la conversazione con loro, che si può cancellare. Quello che si legge negli uffici delle altre app resta in quelle app"], ["Numeri delle app", "quante persone le usano, quante cose contengono, se sono accese: mai i dati di chi le usa"], ["Segnalazioni", "quello che una persona scrive a Dama Group da una delle app; resta nell’archivio di quella app"]],
+     vede: "Li vedono solo le persone che hai invitato in Dama Group. Il responsabile vede anche chi è entrato e può togliere un profilo.",
+-    terzi: [["Notifiche", "gli avvisi passano da Apple, Google, Mozilla o Microsoft, secondo il tuo telefono; il testo viaggia cifrato"]],
++    terzi: [["Notifiche", "gli avvisi passano da Apple, Google, Mozilla o Microsoft, secondo il tuo telefono; il testo viaggia cifrato"], ["Google Gemini", "solo se il responsabile accende l’intelligenza artificiale in «Uffici»: quello che scrive agli agenti e i dati che servono per rispondere. I nomi salvati nell’app, i telefoni e le email diventano sigle prima di partire"]],
+     durata: "Il profilo resta finché non lo elimini. Gli accessi si cancellano dopo un anno senza uso, la storia delle app dopo quattro mesi, i numeri giornalieri dopo due anni. Le copie di sicurezza durano 14 giorni.", elimina: "Gruppo, poi il tuo profilo, e tocca «Elimina il mio account»",
+     profilo: "Si entra solo su invito. Tieni il PIN per te: quello che si fa con il tuo profilo risulta fatto da te.", attenzione: ["Da qui si possono riavviare le app e mandare avvisi a chi le usa: usa questi comandi solo quando servono."],
+   },
 @@ -128,7 +144,7 @@ const societa = () => leggi("societa", { versione: "", dati: {} });
  function dati(u: Io) {
    const capo = u.ruolo === "capo", foto = I.foto();

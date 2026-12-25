@@ -1,3 +1,94 @@
+diff --git a/app-dama-sea-trade/STATO.md b/app-dama-sea-trade/STATO.md
+index 0a0267e..08ac1c5 100644
+--- a/app-dama-sea-trade/STATO.md
++++ b/app-dama-sea-trade/STATO.md
+@@ -21,6 +21,14 @@ Il deposito è pubblico: qui mai PIN, chiavi, nomi, numeri di telefono o dati di
+ - Uguali in tutte le app Dama: `colori.js`, `insieme.js/.mjs`, `gruppo.js/.mjs/-testi.mjs`, `scudo.mjs`. L'aspetto della finestra Colori sta in `avvio.js` (`stile`).
+ - iPhone: campi di almeno 16 punti (niente zoom), testata sotto l'orologio (`--sopra`), menu sopra la barra di casa (`--sotto`).
+ 
++## Uffici: gli agenti
++- Quattro agenti con un volto e un ufficio, più quelli che il responsabile assume: Salvo (aste), Elena (ordini), Tito (prezzi e listino), Noemi (conti).
++- Ognuno ha dei compiti. Per ogni compito il responsabile sceglie: lo fa da solo, lo prepara e chiede, oppure spento; e l'ora. Cambia anche nome, volto, ufficio, carattere e orario di lavoro.
++- Quello che preparano aspetta in «Per te». I messaggi WhatsApp li manda sempre la persona, con un tocco.
++- Senza chiave fanno i compiti e rispondono alle domande pronte. Con una chiave Gemini, scritta dal responsabile in fondo a «Uffici», capiscono anche le frasi libere: a Google arrivano sigle al posto di nomi, telefoni ed email.
++- `agenti.mjs` (motore), `agenti-squadra.mjs` (chi sono e che cosa fanno qui), `public/js/agenti.js` (pagina), `public/agenti/` (volti e uffici). Motore, pagina e immagini sono uguali in tutte le app: si cambiano in `agenti-ai/` sul ramo `claude/fervent-meitner-wyuynl` e si copiano con `node agenti-ai/porta.mjs`.
++- Dama Group apre questi uffici con la chiave comune su `/api/agenti/gruppo`.
++
+ ## Railway
+ - Online dal 24/12/2026 su https://dama-sea-trade.up.railway.app: progetto e servizio «dama-seatrade» (Europa), volume su `/data`, ramo `claude/fervent-meitner-wyuynl`, cartella `app-dama-sea-trade`. Ogni push su quel ramo che tocca la cartella pubblica l'app.
+ - `/health` è aperta e dà solo numeri (errori, copie, archivio): la legge la Centrale di Stelvio, senza chiavi.
+@@ -29,7 +37,7 @@ Variabili: `DATA_DIR=/data`, `DAMA_PIN_HASH` (sha256 del primo PIN del responsab
+ `/api/stato` e `/api/centrale` danno solo numeri, mai dati personali.
+ 
+ ## Prove
+-`node prove/server.mjs` (25: ingresso, permessi, sincronia, chat, copie, chiavi) e `node prove/commercio.mjs` (34: prezzi, provvigioni, testi incollati, etichette).
++`node prove/server.mjs` (29: ingresso, permessi, sincronia, chat, copie, chiavi) `node prove/commercio.mjs` (34: prezzi, provvigioni, testi incollati, etichette), `node prove/agenti.mjs` e `node prove/agenti-squadra.mjs` (uffici).
+ Prima di pubblicare: giro di tutte le pagine a 440 e 320 punti, chiaro e scuro, con tre profili diversi, e prova senza rete.
+ 
+ ## Attenzioni
+diff --git a/app-dama-sea-trade/gruppo-testi.mjs b/app-dama-sea-trade/gruppo-testi.mjs
+index 8b9f8e1..51c2497 100644
+--- a/app-dama-sea-trade/gruppo-testi.mjs
++++ b/app-dama-sea-trade/gruppo-testi.mjs
+@@ -1,17 +1,18 @@
+ /* Che cosa scrivono le pagine Privacy, Condizioni e Assistenza di Dama Sea Trade: solo cose vere per questa app. */
+ export default {
+-  data: "23 dicembre 2026",
++  data: "25 dicembre 2026",
+   dove: /^europe/.test(process.env.RAILWAY_REPLICA_REGION || "") ? "in Europa" : "negli Stati Uniti",
+   raccoglie: [
+     ["Il tuo profilo", "il nome, il ruolo, la foto se la metti, i colori che scegli e il tuo numero WhatsApp se lo scrivi"],
+     ["Il lavoro", "aste, lotti, ordini, prezzi, movimenti e note che tu e la tua squadra scrivete nell’app"],
+     ["I contatti di lavoro", "nome, telefono, email, zona e accordi di clienti, fornitori e trasportatori che inserite voi"],
++    ["Gli uffici degli agenti", "le cose che gli agenti preparano leggendo i dati dell’app, le risposte del responsabile e la conversazione con loro, che si può cancellare"],
+     ["Il telefono collegato", "il tipo di telefono, l’ora dell’ultimo accesso e l’indirizzo di rete, solo per la sicurezza"],
+     ["Gli avvisi", "l’indirizzo che il telefono dà all’app per farti arrivare le notifiche, se le attivi"],
+     ["La posizione", "solo se tocchi «Dove sono» sulla mappa: resta sul telefono e non viene salvata"],
+   ],
+-  vede: "Il responsabile vede tutto. Gli altri vedono solo le parti che il responsabile ha aperto per loro e la chat della squadra. Dama Group vede i numeri dell’app (quanti ordini, quanti profili) e le segnalazioni che mandi, mai clienti, prezzi o importi.",
+-  terzi: [["WhatsApp, telefono ed email", "si aprono solo quando tocchi il loro pulsante, con il messaggio che hai preparato tu"], ["Il servizio di notifiche del telefono", "Apple o Google consegnano gli avvisi, se li attivi"]],
++  vede: "Il responsabile vede tutto. Gli altri vedono solo le parti che il responsabile ha aperto per loro e la chat della squadra. Dama Group vede i numeri dell’app (quanti ordini, quanti profili) e le segnalazioni che mandi. Il suo responsabile può anche aprire gli uffici degli agenti e leggere le cose preparate, con nomi, prezzi e importi: le vede al momento, Dama Group non le salva.",
++  terzi: [["WhatsApp, telefono ed email", "si aprono solo quando tocchi il loro pulsante, con il messaggio che hai preparato tu"], ["Il servizio di notifiche del telefono", "Apple o Google consegnano gli avvisi, se li attivi"], ["Google Gemini", "solo se il responsabile accende l’intelligenza artificiale in «Uffici»: quello che scrive agli agenti e i dati che servono per rispondere. I nomi salvati nell’app, i telefoni e le email diventano sigle prima di partire"]],
+   durata: "I dati di lavoro restano finché il responsabile li tiene. Il tuo profilo resta finché non lo elimini. Le copie di sicurezza si cancellano da sole dopo 21 giorni.",
+   elimina: "la tua foto in alto a destra, poi «Dama Sea Trade» e «Elimina il mio account»",
+   minori: "L’app è uno strumento di lavoro: non è pensata per chi ha meno di 18 anni.",
+diff --git a/app-dama-sea-trade/package-lock.json b/app-dama-sea-trade/package-lock.json
+index 3cbd2e2..f9d2ed8 100644
+--- a/app-dama-sea-trade/package-lock.json
++++ b/app-dama-sea-trade/package-lock.json
+@@ -1,12 +1,12 @@
+ {
+   "name": "dama-sea-trade",
+-  "version": "1.0.0",
++  "version": "1.1.0",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+       "name": "dama-sea-trade",
+-      "version": "1.0.0",
++      "version": "1.1.0",
+       "dependencies": {
+         "web-push": "3.6.7"
+       },
+diff --git a/app-dama-sea-trade/package.json b/app-dama-sea-trade/package.json
+index 661cb66..5179fd5 100644
+--- a/app-dama-sea-trade/package.json
++++ b/app-dama-sea-trade/package.json
+@@ -1,11 +1,11 @@
+ {
+   "name": "dama-sea-trade",
+-  "version": "1.0.0",
++  "version": "1.1.0",
+   "private": true,
+   "description": "Dama Sea Trade: aste, ordini e commercio del pesce",
+   "main": "server.js",
+   "type": "commonjs",
+-  "scripts": { "start": "node server.js", "prova": "node prove/commercio.mjs && node prove/server.mjs" },
++  "scripts": { "start": "node server.js", "prova": "node prove/commercio.mjs && node prove/server.mjs && node prove/agenti.mjs && node prove/agenti-squadra.mjs" },
+   "engines": { "node": ">=24" },
+   "dependencies": { "web-push": "3.6.7" }
+ }
 diff --git a/app-dama-sea-trade/prove/server.mjs b/app-dama-sea-trade/prove/server.mjs
 index bcc6c20..7ef5141 100644
 --- a/app-dama-sea-trade/prove/server.mjs
@@ -107,7 +198,7 @@ index 31dfd9f..9fb09e9 100644
  self.addEventListener('push', e => { let d = {}; try { d = e.data.json(); } catch {} e.waitUntil(self.registration.showNotification(d.titolo || 'Dama Sea Trade', { body: d.corpo || '', icon: '/img/icona-192.png', badge: '/img/icona-192.png', data: d.dove || '#oggi', tag: d.dove || 'ds' })); });
  self.addEventListener('notificationclick', e => { e.notification.close(); const u = '/' + (e.notification.data || ''); e.waitUntil(self.clients.matchAll({ type: 'window' }).then(l => { for (const c of l) if ('focus' in c) { c.postMessage({ vai: e.notification.data }); return c.focus(); } return self.clients.openWindow(u); })); });
 diff --git a/app-dama-sea-trade/server.js b/app-dama-sea-trade/server.js
-index 4f6bb53..7637691 100644
+index 4f6bb53..94da382 100644
 --- a/app-dama-sea-trade/server.js
 +++ b/app-dama-sea-trade/server.js
 @@ -200,7 +200,7 @@ const TIPO = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=u
@@ -129,7 +220,7 @@ index 4f6bb53..7637691 100644
 +  squadra: mia.squadra({ M, A, oggi: () => C.oggi(), T: () => archivio(...Object.keys(M.DI)), scrivi(id, v, chi) { const p = v && pulisci.mare(v); if (v && !p) throw Object.assign(new Error('Questa voce non è valida.'), { stato: 400 }); insieme(() => scrivi('mare', id, p, Date.now(), 'agente:' + chi, true)); avvisa(); } }) }); };
 +async function uffici(req, res, u) {
 +  if (req.method === 'POST' && u.pathname !== '/api/agenti/gruppo' && req.headers['sec-fetch-site'] && !['same-origin', 'none'].includes(req.headers['sec-fetch-site'])) return json(res, { errore: 'Origine non ammessa.' }, 403);
-+  const s = sessione(req), r = await AG.rispondi({ metodo: req.method, via: u.pathname, cerca: u.searchParams, corpo: () => corpo(req, 2e4), chi: s && { uid: uidDi(s), nome: nomeDi(uidDi(s)), capo: s.ruolo === 'capo' }, testa: n => req.headers[n.toLowerCase()] || '' }); json(res, r.corpo, r.stato);
++  const s = sessione(req), r = await AG.rispondi({ metodo: req.method, via: u.pathname, ip: ipDi(req), cerca: u.searchParams, corpo: () => corpo(req, 2e4), chi: s && { uid: uidDi(s), nome: nomeDi(uidDi(s)), capo: s.ruolo === 'capo' }, testa: n => req.headers[n.toLowerCase()] || '' }); json(res, r.corpo, r.stato);
 +}
 +
  async function gestisci(req, res) {

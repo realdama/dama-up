@@ -25,19 +25,19 @@ function cambiaAg(x: { id: string; tipo: string; dati?: any; via?: boolean }, no
   db.transaction(() => mettiDoc({ id: capi, nome, ruolo: "capo" } as Chi, x, uno<Riga>("SELECT autore, per, agg, tipo, via, dati FROM doc WHERE id=?", x.id), Date.now(), dopo))();
   for (const f of dopo) try { f(); } catch (e) { console.error(e); } B.registra("", "agente " + nome + (x.via ? ": tolto " : ": ") + x.tipo, x.id); return x.id;
 }
-const AGENTI: any = agenti({ db, app: "damalog", nome: "DamaLog Logistics", colore: ["#ccff00", "#0a0c00"], gruppo: process.env.GRUPPO_KEY || "", chiave: () => process.env.GEMINI_API_KEY || "", avvisa: (t: string, x: string, dove: string) => B.avvisaCapi(t, x, dove), squadra: squadra({
+const AGENTI: any = agenti({ db, app: "damalog", nome: "DamaLog Logistics", colore: ["#ccff00", "#0a0c00"], gruppo: process.env.GRUPPO_KEY || "", gruppoHash: process.env.GRUPPO_HASH || "", chiave: () => process.env.GEMINI_API_KEY || "", avvisa: (t: string, x: string, dove: string) => B.avvisaCapi(t, x, dove), squadra: squadra({
   docs: (tipo: string) => tutti<any>("SELECT id, autore, per, dati FROM doc WHERE tipo=? AND via=0", tipo).map((r) => ({ ...JSON.parse(r.dati), id: r.id, autore: r.autore, per: r.per })), persone: () => tutti<any>("SELECT id, nome, ruolo FROM utenti"),
   scrivi: (id: string | null, tipo: string, d: any, nome: string) => cambiaAg({ id: id || "ag-" + randomBytes(8).toString("hex"), tipo, dati: d }, nome), togli: (id: string, nome: string) => { const r = uno<Riga>("SELECT tipo FROM doc WHERE id=? AND via=0", id); if (r) cambiaAg({ id, tipo: r.tipo, via: true }, nome); },
   avvisa: (uid: string, titolo: string, corpo: string, link: string) => B.avvisa(uid, titolo, corpo, link), conta, orario: orarioLavoro, scadenzaPrev, SCADENZE, MOTIVI, PROBLEMI, RICHIESTE, VOCI }) });
-async function uffici(req: Request, via: string): Promise<Response | null> {
+async function uffici(req: Request, via: string, ip: string): Promise<Response | null> {
   if (via !== "/api/agenti" && !via.startsWith("/api/agenti/")) return null; const c = via === "/api/agenti/gruppo" ? null : B.serveCapo(req); // Dama Group entra con la sua chiave, controllata dal motore
-  const r = await AGENTI.rispondi({ metodo: req.method, via, cerca: new URL(req.url).searchParams, corpo: () => B.corpo(req, 60_000), chi: c && { uid: c.id, nome: c.nome, capo: true }, testa: (n: string) => req.headers.get(n) }); return json(r.corpo, r.stato);
+  const r = await AGENTI.rispondi({ metodo: req.method, via, ip, cerca: new URL(req.url).searchParams, corpo: () => B.corpo(req, 60_000), chi: c && { uid: c.id, nome: c.nome, capo: true }, testa: (n: string) => req.headers.get(n) }); return json(r.corpo, r.stato);
 }
 
 const servi = (hostname: string) => Bun.serve({
 '''),
-('      if (via === "/api/integrazioni/turni") {', '      if (via === "/api/agenti/gruppo") { const r = await uffici(req, via); if (r) return r; } // Dama Group: come sopra, ha la sua chiave\n      if (via === "/api/integrazioni/turni") {'),
-('(await B.comuni(req, via, ip)) || (await sync(req, via)) ||', '(await B.comuni(req, via, ip)) || (await uffici(req, via)) || (await sync(req, via)) ||'),
+('      if (via === "/api/integrazioni/turni") {', '      if (via === "/api/agenti/gruppo") { const r = await uffici(req, via, ip); if (r) return r; } // Dama Group: come sopra, ha la sua chiave\n      if (via === "/api/integrazioni/turni") {'),
+('(await B.comuni(req, via, ip)) || (await sync(req, via)) ||', '(await B.comuni(req, via, ip)) || (await uffici(req, via, ip)) || (await sync(req, via)) ||'),
 ])
 # 2. la pagina
 patch('public/index.html', [
@@ -52,6 +52,12 @@ patch('public/js/app.js', [
 ('const SOLO_CAPO = ["preventivi",', 'const SOLO_CAPO = ["agenti", "preventivi",'),
 ('let k = k0 || "turno"; const q', 'let k = (k0 || "turno").split("/")[0]; const q'),
 ('...(capo() ? [["#preventivi", "euro",', '...(capo() ? [["#agenti", "cuffie", "Uffici", "I tuoi agenti"], ["#preventivi", "euro",'),
+])
+patch('public/privacy.html', [
+('<h3>Tempi di guida</h3>\n', '''<h3>Uffici degli agenti</h3>
+<p>Chi gestisce ha degli agenti che leggono giri, temperature, mezzi, piano dei turni e preventivi per preparare messaggi e promemoria: niente parte senza il suo tocco, tranne i compiti che sceglie di lasciar fare da soli. Le cose preparate e la conversazione restano qui e la conversazione si può cancellare. Se chi gestisce accende l’intelligenza artificiale, quello che scrive agli agenti e i dati che servono per rispondere passano da Google Gemini: i nomi salvati nell’app, i telefoni e le email diventano sigle prima di partire. Buste paga, documenti e posizioni non passano mai. Il responsabile di Dama Group può aprire questi uffici: vede le cose al momento e non le salva.</p>
+<h3>Tempi di guida</h3>
+'''),
 ])
 patch('public/sw.js', [('"/js/v-anag.js", ', '"/js/v-anag.js", "/js/agenti.js" + V, "/js/v-uffici.js", ')])
 shutil.copy(os.path.join(qui, 'damalog-uffici.js'), os.path.join(A, 'public/js/v-uffici.js')); shutil.copy(os.path.join(qui, 'damalog-prova.js'), os.path.join(A, 'prove/uffici.test.js')); print('DamaLog: uffici collegati')

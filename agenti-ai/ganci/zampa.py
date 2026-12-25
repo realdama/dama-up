@@ -14,7 +14,7 @@ const cambiaAg = (c: any, chi: string) => { const r = applyChanges([c], "agente:
 const AGENTI: any = agenti({ db, app: "zampa", nome: "Dama Zampa", colore: ["#ff7a1a", "#0b1020"], gruppo: Bun.env.GRUPPO_KEY || "", chiave: () => Bun.env.GEMINI_API_KEY || "", squadra: squadra({ tutte: allOf, scrivi: (c: string, id: string, p: any, chi: string) => cambiaAg({ k: id, c, id, p, full: true }, chi), togli: (c: string, id: string, chi: string) => cambiaAg({ k: id, c, id, del: true }, chi) }) });
 const server = Bun.serve({
 '''),
-('      if (p.startsWith("/api/")) return await api(req, url, srv);\n', '''      if (p === "/api/agenti" || p.startsWith("/api/agenti/")) { const s = p === "/api/agenti/gruppo" ? null : session(req, url), r = await AGENTI.rispondi({ metodo: req.method, via: p, cerca: url.searchParams, corpo: () => req.json(), chi: s && { uid: s.user, nome: s.nome, capo: s.ruolo === "admin" }, testa: (n: string) => req.headers.get(n) || "" }); return json(r.corpo.errore ? { ...r.corpo, error: r.corpo.errore } : r.corpo, r.stato); }
+('      if (p.startsWith("/api/")) return await api(req, url, srv);\n', '''      if (p === "/api/agenti" || p.startsWith("/api/agenti/")) { const s = p === "/api/agenti/gruppo" ? null : session(req, url), r = await AGENTI.rispondi({ metodo: req.method, via: p, ip: clientIp(req, srv), cerca: url.searchParams, corpo: () => req.json(), chi: s && { uid: s.user, nome: s.nome, capo: s.ruolo === "admin" }, testa: (n: string) => req.headers.get(n) || "" }); return json(r.corpo.errore ? { ...r.corpo, error: r.corpo.errore } : r.corpo, r.stato); }
       if (/^\\/agenti\\/[a-z-]{3,24}\\.webp$/.test(p) && existsSync(join(PUB, p))) return file(join(PUB, p), "public, max-age=2592000");
       if (p.startsWith("/api/")) return await api(req, url, srv);
 '''),
@@ -29,5 +29,11 @@ patch('index.html', [
 patch('sw.js', [
 ('const CORE = ["/",', 'const CORE = ["/","/public/agenti.js?v="+V,"/public/uffici.js?v="+V,'),
 ('if (p.startsWith("/media/")) {', 'if (p.startsWith("/media/") || p.startsWith("/agenti/")) {'),
+])
+patch('gruppo-testi.mjs', [
+('    ["Dati tecnici", "tipo di telefono', '''    ["Gli uffici degli agenti", "le cose che gli agenti preparano leggendo i dati dell’app, le risposte del responsabile e la conversazione con loro, che si può cancellare"],
+    ["Dati tecnici", "tipo di telefono'''),
+('Dama Group vede solo numeri sul funzionamento e le segnalazioni che le mandi."', 'Dama Group vede numeri sul funzionamento e le segnalazioni che le mandi. Il suo responsabile può anche aprire gli uffici degli agenti e leggere le cose preparate, con nomi e importi: le vede al momento, Dama Group non le salva."'),
+('il numero scelto e il testo che vedi prima di mandarlo"]],', '''il numero scelto e il testo che vedi prima di mandarlo"], ["Google Gemini", "solo se il responsabile accende l’intelligenza artificiale in «Uffici»: quello che scrive agli agenti e i dati che servono per rispondere. I nomi salvati nell’app, i telefoni e le email diventano sigle prima di partire"]],'''),
 ])
 shutil.copy(os.path.join(qui, 'zampa-uffici.js'), os.path.join(A, 'public/uffici.js')); print('Dama Zampa: uffici collegati')
