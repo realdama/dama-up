@@ -107,7 +107,7 @@ index 31dfd9f..9fb09e9 100644
  self.addEventListener('push', e => { let d = {}; try { d = e.data.json(); } catch {} e.waitUntil(self.registration.showNotification(d.titolo || 'Dama Sea Trade', { body: d.corpo || '', icon: '/img/icona-192.png', badge: '/img/icona-192.png', data: d.dove || '#oggi', tag: d.dove || 'ds' })); });
  self.addEventListener('notificationclick', e => { e.notification.close(); const u = '/' + (e.notification.data || ''); e.waitUntil(self.clients.matchAll({ type: 'window' }).then(l => { for (const c of l) if ('focus' in c) { c.postMessage({ vai: e.notification.data }); return c.focus(); } return self.clients.openWindow(u); })); });
 diff --git a/app-dama-sea-trade/server.js b/app-dama-sea-trade/server.js
-index 4f6bb53..9dca089 100644
+index 4f6bb53..7637691 100644
 --- a/app-dama-sea-trade/server.js
 +++ b/app-dama-sea-trade/server.js
 @@ -200,7 +200,7 @@ const TIPO = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=u
@@ -125,7 +125,7 @@ index 4f6bb53..9dca089 100644
  
 +/* ---------- agenti: quattro persone nei loro uffici. agenti.mjs è lo stesso in tutte le app Dama, agenti-squadra.mjs è di questa ---------- */
 +let AG;
-+const preparaAgenti = (motore, mia) => { AG = motore.agenti({ db, app: 'seatrade', nome: 'Dama Sea Trade', gruppo: process.env.GRUPPO_KEY || '', chiave: () => process.env.GEMINI_API_KEY || '', cambia: avvisa, avvisa: (t, x, dove) => avvisaCapo(t, x, dove),
++const preparaAgenti = (motore, mia) => { AG = motore.agenti({ db, app: 'seatrade', nome: 'Dama Sea Trade', colore: ['#0b4dff', '#ffffff'], gruppo: process.env.GRUPPO_KEY || '', chiave: () => process.env.GEMINI_API_KEY || '', cambia: avvisa, avvisa: (t, x, dove) => avvisaCapo(t, x, dove),
 +  squadra: mia.squadra({ M, A, oggi: () => C.oggi(), T: () => archivio(...Object.keys(M.DI)), scrivi(id, v, chi) { const p = v && pulisci.mare(v); if (v && !p) throw Object.assign(new Error('Questa voce non è valida.'), { stato: 400 }); insieme(() => scrivi('mare', id, p, Date.now(), 'agente:' + chi, true)); avvisa(); } }) }); };
 +async function uffici(req, res, u) {
 +  if (req.method === 'POST' && u.pathname !== '/api/agenti/gruppo' && req.headers['sec-fetch-site'] && !['same-origin', 'none'].includes(req.headers['sec-fetch-site'])) return json(res, { errore: 'Origine non ammessa.' }, 403);

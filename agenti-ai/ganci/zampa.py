@@ -11,7 +11,7 @@ patch('server.ts', [
 ('import { gruppo } from "./gruppo.mjs";\n', 'import { gruppo } from "./gruppo.mjs";\nimport { agenti } from "./agenti.mjs"; import { squadra } from "./agenti-squadra.mjs";\n'),
 ('const server = Bun.serve({\n', '''// Agenti: quattro persone nei loro uffici. agenti.mjs è lo stesso in tutte le app Dama, agenti-squadra.mjs è di questa
 const cambiaAg = (c: any, chi: string) => { const r = applyChanges([c], "agente:" + chi, true); if (r.bad.length) throw Object.assign(new Error("Non riesco a salvarlo"), { stato: 409 }); };
-const AGENTI: any = agenti({ db, app: "zampa", nome: "Dama Zampa", gruppo: Bun.env.GRUPPO_KEY || "", chiave: () => Bun.env.GEMINI_API_KEY || "", squadra: squadra({ tutte: allOf, scrivi: (c: string, id: string, p: any, chi: string) => cambiaAg({ k: id, c, id, p, full: true }, chi), togli: (c: string, id: string, chi: string) => cambiaAg({ k: id, c, id, del: true }, chi) }) });
+const AGENTI: any = agenti({ db, app: "zampa", nome: "Dama Zampa", colore: ["#ff7a1a", "#0b1020"], gruppo: Bun.env.GRUPPO_KEY || "", chiave: () => Bun.env.GEMINI_API_KEY || "", squadra: squadra({ tutte: allOf, scrivi: (c: string, id: string, p: any, chi: string) => cambiaAg({ k: id, c, id, p, full: true }, chi), togli: (c: string, id: string, chi: string) => cambiaAg({ k: id, c, id, del: true }, chi) }) });
 const server = Bun.serve({
 '''),
 ('      if (p.startsWith("/api/")) return await api(req, url, srv);\n', '''      if (p === "/api/agenti" || p.startsWith("/api/agenti/")) { const s = p === "/api/agenti/gruppo" ? null : session(req, url), r = await AGENTI.rispondi({ metodo: req.method, via: p, cerca: url.searchParams, corpo: () => req.json(), chi: s && { uid: s.user, nome: s.nome, capo: s.ruolo === "admin" }, testa: (n: string) => req.headers.get(n) || "" }); return json(r.corpo.errore ? { ...r.corpo, error: r.corpo.errore } : r.corpo, r.stato); }
@@ -20,8 +20,9 @@ const server = Bun.serve({
 '''),
 ])
 patch('index.html', [
-('<script src="/gruppo.js?v=__VERSION__"></script>\n', '<script src="/gruppo.js?v=__VERSION__"></script>\n<script src="/public/agenti.js?v=__VERSION__"></script>\n'),
-('<script src="/public/attrezzi.js?v=__VERSION__"></script>\n', '<script src="/public/attrezzi.js?v=__VERSION__"></script><script src="/public/uffici.js?v=__VERSION__"></script>\n'),
+('<script src="/gruppo.js?v=__VERSION__"></script>\n', '<script src="/gruppo.js?v=__VERSION__"></script>\n<script src="/public/agenti.js?v=__VERSION__"></script>\n<script src="/public/uffici.js?v=__VERSION__"></script>\n'),
+('function render(){applyTheme();navHtml();const v=view();UI.dirty=false;', "function render(){applyTheme();Uffici.menu();navHtml();const v=view();UI.dirty=false;if(v==='agenti'&&$('#main dama-agenti')){updBadge();setCloud(CL.state);return} // gli uffici si aggiornano da soli\n"),
+('\nboot();\n}\n</script>', "\nUffici.prepara({VIEWS,V,I,head,rpc,toast,capo:()=>(prof(me())||AUTH.user||{}).ruolo==='admin'});\nboot();\n}\n</script>"),
 ('const view=()=>{const h=location.hash.slice(1);', "const view=()=>{const h=location.hash.slice(1).split('/')[0];"),
 ('AUTH.user&&AUTH.user.id===id?AUTH.user:null);', "AUTH.user&&AUTH.user.id===id?AUTH.user:String(id).startsWith('agente:')?{id,nome:id.slice(7),colore:'#38c6f4'}:null);"),
 ])

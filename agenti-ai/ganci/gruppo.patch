@@ -173,7 +173,7 @@ index cacaa77..f3cb70d 100644
  export function notifiche() {
    const d = D.dati, a = { social: !(d.io.ruolo === "capo" && d.social.collegata), ...d.io.pref.avvisi }, l = (k, t, s) => `<label class="leva"><span>${t}<small>${s}</small></span><input type="checkbox" role="switch" data-avviso="${k}"${a[k] === false ? "" : " checked"}></label>`;
 diff --git a/app-dama-group/server.ts b/app-dama-group/server.ts
-index 09254d1..924569b 100644
+index 09254d1..2ac4aa8 100644
 --- a/app-dama-group/server.ts
 +++ b/app-dama-group/server.ts
 @@ -8,11 +8,13 @@ import { centro, giorno, APP, type App } from "./centro.ts";
@@ -217,7 +217,7 @@ index 09254d1..924569b 100644
    const capo = u.ruolo === "capo", foto = I.foto();
    return {
 -    v: V, release: RELEASE, versione: VERSIONE, io: { id: u.id, nome: u.nome, ruolo: u.ruolo, colore: u.colore, pref: u.pref, foto: foto[u.id] || "" }, ...CENTRO.vista(), store: { app: STORE, fatti: leggi("store", {}) }, societa: societa().dati, social: { ...SOCIAL.riassunto(SOCIAL.COMUNE), collegata: SOCIAL.collegata() },
-+    v: V, release: RELEASE, versione: VERSIONE, io: { id: u.id, nome: u.nome, ruolo: u.ruolo, colore: u.colore, pref: u.pref, foto: foto[u.id] || "" }, ...CENTRO.vista(), store: { app: STORE, fatti: leggi("store", {}) }, societa: societa().dati, social: { ...SOCIAL.riassunto(SOCIAL.COMUNE), collegata: SOCIAL.collegata() }, uffici: capo ? AGENTI.riassunto().attesa : 0,
++    v: V, release: RELEASE, versione: VERSIONE, io: { id: u.id, nome: u.nome, ruolo: u.ruolo, colore: u.colore, pref: u.pref, foto: foto[u.id] || "" }, ...CENTRO.vista(), store: { app: STORE, fatti: leggi("store", {}) }, societa: societa().dati, social: { ...SOCIAL.riassunto(SOCIAL.COMUNE), collegata: SOCIAL.collegata() }, uffici: capo ? ((r) => r.attesa + r.altre)(AGENTI.riassunto()) : 0,
      persone: tutti("SELECT id,nome,ruolo,colore,creato,visto FROM persone ORDER BY creato").map((p) => ({ ...p, foto: foto[p.id] || "", push: PUSH.ha(p.id) })), inviti: capo ? tutti("SELECT h,nome,ruolo,scade FROM inviti WHERE scade>? ORDER BY creato", Date.now()).map((x) => ({ ...x, h: x.h.slice(0, 16) })) : [],
      gruppo: { scudo: SCUDO.conto(), copie: copie().length, ultimaCopia: copie().at(-1) || "", avviato: AVVIATO, telefoni: PUSH.conta() }, notifiche: PUSH.ha(u.id),
    };

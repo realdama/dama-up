@@ -22,6 +22,8 @@ export function orologio(ms) { const p = Object.fromEntries(FR.formatToParts(ms)
 export const settimana = (g) => (new Date(g + 'T12:00:00Z').getUTCDay() + 6) % 7; // 0 = lunedì
 export const piu = (g, n) => new Date(Date.parse(g + 'T12:00:00Z') + n * GIORNO).toISOString().slice(0, 10);
 export const dataBella = (g) => `${SETT[settimana(g)]} ${+g.slice(8)} ${MESI[+g.slice(5, 7) - 1]}`;
+/** nei fumetti piccoli «di venerdì 25 dicembre» diventa «del 25/12» */
+export const dataCorta = (t) => String(t).replace(new RegExp(`(\\b(?:di|per) )?(?:${SETT.join('|')}) (\\d{1,2}) (${MESI.join('|')})`, 'gi'), (_, pre, g, m) => { const d = `${g}/${MESI.indexOf(m.toLowerCase()) + 1}`, v = /^(8|11)$/.test(g); return !pre ? d : /^di/i.test(pre) ? `${v ? 'dell’' : 'del '}${d}` : `per ${v ? 'l’' : 'il '}${d}`; });
 export const plur = (n, uno, tanti) => (n === 1 ? `1 ${uno}` : `${n} ${tanti}`);
 const okOra = (x) => /^([01]\d|2[0-3]):[0-5]\d$/.test(x), okGiorno = (x) => /^\d{4}-\d\d-\d\d$/.test(x) && !isNaN(Date.parse(x + 'T12:00:00Z'));
 const riga = (x, n = 80) => String(x ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n), testo = (x, n = 2000) => String(x ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, ' ').trim().slice(0, n);
@@ -120,12 +122,12 @@ export function agenti(c) {
     if (tot || solo) cambia(); return tot;
   }
   function pulizia() { fai("DELETE FROM ag_cose WHERE stato<>'attesa' AND chiusa<?", adesso() - 45 * GIORNO); fai('DELETE FROM ag_parole WHERE id NOT IN (SELECT id FROM ag_parole ORDER BY id DESC LIMIT 1500)'); fai("UPDATE ag_cose SET stato='attesa' WHERE stato='corso'"); }
-  let batti = 0; pulizia(); const orol = c.fermo ? 0 : setInterval(() => { giro().catch((x) => console.error('agenti', x)); if (++batti % 10 === 0) vicini().catch((x) => console.error('agenti', x)); if (batti % 720 === 0) pulizia(); }, MIN); orol?.unref?.();
+  let batti = 0; pulizia(); const orol = c.fermo ? 0 : setInterval(() => { giro().catch((x) => console.error('agenti', x)); if (++batti % 5 === 1) vicini().catch((x) => console.error('agenti', x)); if (batti % 720 === 0) pulizia(); }, MIN); orol?.unref?.();
 
   /* ---------- che cosa si vede ---------- */
   function stato(a, t, n) { if (a.pausa) return 'pausa'; if (!inOrario(a, t)) return n ? 'aspetta' : 'riposa'; return n ? 'aspetta' : 'lavora'; }
   function fumetto(a, l, t) {
-    if (a.pausa) return 'In pausa'; if (l.length) { const per = {}; for (const r of l) per[r.compito] = (per[r.compito] || 0) + 1; const [k, n] = Object.entries(per).sort((x, y) => y[1] - x[1])[0], b = COMP[k]?.breve; return b ? plur(n, b[0], b[1]) : n === 1 ? riga(l[0].titolo, 46) : plur(n, 'cosa per te', 'cose per te'); }
+    if (a.pausa) return 'In pausa'; if (l.length) { const per = {}; for (const r of l) per[r.compito] = (per[r.compito] || 0) + 1; const [k, n] = Object.entries(per).sort((x, y) => y[1] - x[1])[0], b = COMP[k]?.breve; return b ? plur(n, b[0], b[1]) : n === 1 ? riga(dataCorta(l[0].titolo), 46) : plur(n, 'cosa per te', 'cose per te'); }
     return inOrario(a, t) ? caso(CARATTERI[a.carattere].libero, a.id.length + +t.giorno.slice(8)) : `Torno alle ${a.dalle}`;
   }
   const vedi = (r) => { const z = leggiJ(r.azione, {}); return { id: r.id, agente: r.agente, compito: r.compito, stato: r.stato, titolo: r.titolo, testo: r.testo, tipo: z.tipo || 'letto', ...(z.bottone && { bottone: z.bottone }), ...(z.scrivi && { scrivi: true }), ...(z.tel && { tel: z.tel }), ...(z.dove && { dove: z.dove }), ...(r.esito && { esito: r.esito }), creata: r.creata, chiusa: r.chiusa, chi: r.chi, ...(z.annulla && adesso() - r.chiusa < 2 * GIORNO && { annulla: true }) }; };
@@ -238,23 +240,24 @@ export function agenti(c) {
       }
       if (!chi) no('Entra per continuare', 401); if (!chi.capo) no('Solo il responsabile può farlo', 403); const b = q.metodo === 'POST' ? await q.corpo() : {}, app = String((q.metodo === 'POST' ? b.app : q.cerca?.get('app')) || '');
       if (c.altre) { // solo in Dama Group: tutti i piani del palazzo
-        if (via === 'piani') return { stato: 200, corpo: { piani: [{ ...palazzo(), qui: true }, ...await Promise.all(c.altre().map(async (x) => { try { return { ...(await oltre(x, { metodo: 'GET', via: '' })), app: x.id, nome: x.nome, url: x.url }; } catch (e) { return { app: x.id, nome: x.nome, url: x.url, agenti: [], spento: [401, 403, 404, 405].includes(e.stato) ? 'chiave' : 'fermo' }; } }))] } };
+        if (via === 'piani') return { stato: 200, corpo: { piani: [{ ...palazzo(), qui: true }, ...await Promise.all(c.altre().map(async (x) => { try { const p = await oltre(x, { metodo: 'GET', via: '' }); altri.set(x.id, quante(p)); return { ...p, app: x.id, nome: x.nome, url: x.url }; } catch (e) { altri.delete(x.id); return { app: x.id, nome: x.nome, url: x.url, agenti: [], spento: [401, 403, 404, 405].includes(e.stato) ? 'chiave' : 'fermo' }; } }))] } };
         if (app && app !== c.app) { const x = c.altre().find((y) => y.id === app) || no('App non trovata', 404); return { stato: 200, corpo: { ...await oltre(x, { metodo: q.metodo, via, cerca: q.cerca?.toString() || '', corpo: b, chi: chi.nome }), casa: x.nome, url: x.url } }; }
       }
       return { stato: 200, corpo: await comanda(q.metodo, via, q.cerca, b, chi) };
     } catch (x) { if (!x?.stato) console.error('agenti', x); const t = x?.stato ? x.message : 'Errore del server'; return { stato: x?.stato >= 400 ? x.stato : 500, corpo: { errore: t, error: t } }; }
   }
   async function oltre(x, corpo) {
-    if (!c.gruppo) no('Chiave non impostata', 404); let r, j; try { r = await fetch(x.url.replace(/\/$/, '') + '/api/agenti/gruppo', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + c.gruppo }, body: JSON.stringify(corpo), signal: AbortSignal.timeout(corpo.via === 'parla' ? 60_000 : 12_000), redirect: 'error' }); } catch { no(`${x.nome} non risponde`, 503); }
+    if (!c.gruppo) no('Chiave non impostata', 404); let r, j; try { r = await fetch(x.url.replace(/\/$/, '') + '/api/agenti/gruppo', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Dama': '1', Authorization: 'Bearer ' + c.gruppo }, body: JSON.stringify(corpo), signal: AbortSignal.timeout(corpo.via === 'parla' ? 60_000 : 12_000), redirect: 'error' }); } catch { no(`${x.nome} non risponde`, 503); }
     j = await r.json().catch(() => null); if (r.ok && j) return j; if (r.status >= 500) no(riga(j?.errore, 200) || `${x.nome} non risponde`, r.status); no(riga(j?.errore, 200) || 'Uffici non collegati', r.ok ? 404 : r.status);
   }
   /** solo in Dama Group: per le app che da sole non mandano avvisi al telefono (Dama Zampa) avvisa lei, di giorno */
+  const altri = new Map(), quante = (p) => (p.agenti || []).reduce((n, a) => n + (Number(a.attesa) || 0), 0); // quante cose aspettano nelle altre app: solo il numero, solo in memoria
   async function vicini() {
-    if (!c.altre || !c.avvisa || !c.gruppo) return 0; const t = orologio(adesso()), v = conf('g:vicini') || {}; let n = 0; if (t.ora < '08:00' || t.ora >= '21:00') return 0;
+    if (!c.altre || !c.gruppo) return 0; const t = orologio(adesso()), v = conf('g:vicini') || {}, zitto = !c.avvisa || t.ora < '08:00' || t.ora >= '21:00'; let n = 0;
     await Promise.all(c.altre().map(async (x) => {
-      let p; try { p = await oltre(x, { metodo: 'GET', via: '' }); } catch { return; } const l = (p.agenti || []).filter((a) => a.attesa > 0), u = Number(p.ultima) || 0; if (p.conAvvisi !== false || !l.length || u <= (v[x.id] || 0)) return; v[x.id] = u; n++;
+      let p; try { p = await oltre(x, { metodo: 'GET', via: '' }); altri.set(x.id, quante(p)); } catch { altri.delete(x.id); return; } const l = (p.agenti || []).filter((a) => a.attesa > 0), u = Number(p.ultima) || 0; if (zitto || p.conAvvisi !== false || !l.length || u <= (v[x.id] || 0)) return; v[x.id] = u; n++;
       try { await c.avvisa(`${x.nome}: ${plur(l.reduce((s, a) => s + a.attesa, 0), 'cosa per te', 'cose per te')}`, l.slice(0, 3).map((a) => `${riga(a.nome, 30)}: ${riga(a.fumetto, 60)}`).join(' · '), `${c.dove || '#agenti'}/${x.id}:${l[0].id}`); } catch (e) { console.error('agenti: avviso', e); }
     })); if (n) tieni('g:vicini', v); return n;
   }
-  return { rispondi, giro, vicini, palazzo, dentro, salva, /** per la schermata iniziale e per Dama Group */ riassunto: () => { const p = palazzo(); return { attesa: p.agenti.reduce((n, a) => n + a.attesa, 0), oggi: p.agenti.reduce((n, a) => n + a.oggi, 0), agenti: p.agenti }; }, ferma: () => clearInterval(orol) };
+  return { rispondi, giro, vicini, palazzo, dentro, salva, /** per la schermata iniziale e per Dama Group */ riassunto: () => { const p = palazzo(); return { attesa: p.agenti.reduce((n, a) => n + a.attesa, 0), oggi: p.agenti.reduce((n, a) => n + a.oggi, 0), agenti: p.agenti, altre: [...altri.values()].reduce((n, x) => n + x, 0) }; }, ferma: () => clearInterval(orol) };
 }
