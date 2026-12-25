@@ -1,6 +1,7 @@
 # Dama Zampa (ex Dama Grooming): stato del lavoro
 
-App gestionale di **Dama Zampa**: toelettatura e grooming (cani e gatti), addestramento cinofilo e pet therapy.
+App gestionale di **Dama Zampa**: toelettatura e grooming (cani e gatti) e addestramento cinofilo.
+**Aspetto attuale: verde lime fluo** (25/12/2026), vedi «Lime, 1.0 definitiva» in fondo: vale più di tutte le note sui colori scritte prima.
 Dal 18/12/2026 il marchio è Dama Zampa (prima Dama Grooming + Dama Training): vedi "Marchio Dama Zampa" sotto.
 Dal 14/12/2026 è un'app cloud: un server Bun con SQLite su volume, dati condivisi e aggiornati
 in tempo reale su tutti i dispositivi. È l'unica versione vera dell'app.
@@ -56,7 +57,7 @@ in tempo reale su tutti i dispositivi. È l'unica versione vera dell'app.
 ## Marchio Dama Zampa (18/12/2026)
 - Nome "Dama Zampa" ovunque (titolo, manifest, notifiche, backup `dama-zampa-backup-…`, listino condiviso `listino-dama-zampa.jpg`);
   la sezione "Dama Training" ora si chiama "Addestramento" (istruttori cinofili ENCI).
-- Colori: dal 23/12/2026 quelli di Dama Work, scuro e chiaro (vedi «Colori 10.4» in fondo). I vecchi temi non ci sono più: chi ne aveva uno riparte dai colori di Dama Work e sceglie nella finestra «Colori».
+- Colori: dal 25/12/2026 verde lime fluo e nero (vedi «Lime, 1.0 definitiva» in fondo); dal 23/12 al 25/12 erano quelli di Dama Work. I vecchi temi non ci sono più: chi ne aveva uno riparte dai colori di Dama Work e sceglie nella finestra «Colori».
 - Logo definitivo (18/12/2026, rivisto con Manuel: l'addestramento deve risaltare più della toelettatura): D rifatta nello
   stile delle lettere "ama", divise invariate. Addestramento: fischietto al collo di Manuel e Christian, guinzaglio con
   moschettone nel taschino, frisbee in volo, cono con fischietto, riportello in legno, pastore tedesco che salta l'ostacolo.
@@ -239,3 +240,21 @@ Messaggi vocali in chat: `vocali.mjs` (server) e `vocali.js` (telefono), uguali 
   l'app passa a un altro servizio, il vecchio indirizzo va dato al servizio nuovo. Mai scrivere l'indirizzo a mano nel codice: `casaApp()` nella pagina, `I.indirizzi().vero` nel server.
 - **Telefono usato da più persone**: chi entra non trova le cose di chi c'era prima (chiavi `d10.*`), che restano nel cloud di ognuno.
 - Prove: `bun prove/profilo.mjs` (42) e `bun prove/gruppo.mjs` (80); più 67 prove con telefoni finti insieme, da 320 a 440 px.
+
+## Lime, 1.0 definitiva (25/12/2026)
+- L'utente (24/12): «rifai anche le grafiche di Dama Zampa… cambia i colori sia dell'app che di tutto quanto, falla anziché arancione verde lime. Anche il logo miglioralo, ci sono troppi
+  spazi, le scritte non mi piacciono, e fallo verde lime che sia anche abbastanza fluo». Arancione, giallo a strisce e blu notte NON tornano.
+- **Logo nuovo**: tondo compatto con Manuel, Christian, il pastore tedesco e il gatto, scritta «DAMA ZAMPA» bianca e lime con la coroncina, «GROOMING», «ADDESTRAMENTO PROFESSIONALE»,
+  «ISTRUTTORI CINOFILI ENCI». Lime `#A8FF00`, sfumatura `#D9FF2B` → `#B2FF00` → `#74E600`, verde scuro `#2F7A00`, nero `#0C0D0B`. In `public/`: `zampa-logo.webp`, `zampa-scritta.webp`,
+  icone `zampa-icon-*`, `zampa-favicon.png`, `zampa-badge.png`; ritratti `av2-*.webp` e stemmi `zampa-toelettatura.webp`, `zampa-addestramento.webp` ricolorati (pelo e pelle non si toccano).
+- **Segni dell'app** (tutti in `public/pop.css`, come ruoli in cima al foglio): il **collare** (`--collare`, `--collare-v`: striscia lime con le orme nere) al posto delle strisce gialle e nere, sotto
+  l'intestazione, sopra la barra in basso, di lato sul computer e sullo scontrino; la **collina nera** con il bordo lime sotto i raggi (accesso, Oggi, Addestramento, come nell'icona);
+  i pulsanti principali hanno la sfumatura lime `--oro` con scritte nere.
+- **Colori delle schede** senza arancione: agenda corallo, cassa gialla, chat acqua, animali rosa, addestramento celeste, listino menta, schede lilla, ordini orchidea, statistiche pervinca;
+  taglie: mini rosa, piccola acqua, media lime, grande pervinca, gigante gialla, gatto lilla. Sul fondo lime chiaro il testo colorato è verde scuro (`--main-t`), mai lime.
+- **Scelte di colore**: la serie si chiama «Lime fluo». Le scelte di prima (telefono: `d10.colori`, team: `config.colori`) restano in archivio ma non coprono il lime: da ora si salvano in
+  `d10.colori2` e `config.colori2`. Dama Work, Arancio e le altre tavolozze si possono ancora scegliere nella finestra «Colori».
+- **Accesso**: profili e tastierino del PIN stanno interi nello schermo da 320×568 in su. «Installa l'app» apre il foglio con i passi (`public/installa.js`, uguale in tutte le app Dama:
+  non si cambia solo qui; si apre da solo con `?installa` nell'indirizzo).
+- **Listino per i clienti** (`drawRate` nella pagina) e locandina rifatti nello stesso stile. «Pet therapy» non c'è più da nessuna parte.
+- Prove: `bun prove/gruppo.mjs` (80), `bun prove/profilo.mjs` (42); tutte le pagine e le finestre guardate a 320, 390 e 1280 px, chiaro e scuro.

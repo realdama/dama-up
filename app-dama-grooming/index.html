@@ -3,30 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0c0d0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dama Zampa">
 <link rel="manifest" href="/manifest.json">
-<link rel="apple-touch-icon" href="/public/zampa-apple-touch-icon.png?v=pet19">
-<link rel="icon" type="image/png" href="/public/zampa-favicon.png?v=pet19">
+<link rel="apple-touch-icon" href="/public/zampa-apple-touch-icon.png?v=lime1">
+<link rel="icon" type="image/png" href="/public/zampa-favicon.png?v=lime1">
 <title>Dama Zampa</title>
-<meta name="description" content="Dama Zampa · addestramento e toelettatura, pet therapy · gestionale del team">
+<meta name="description" content="Dama Zampa · addestramento e toelettatura · gestionale del team">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dama Zampa">
 <meta property="og:title" content="Dama Zampa">
 <meta property="og:description" content="Addestramento e toelettatura · gestionale del team">
-<meta property="og:image" content="https://app-production-4073aa21.up.railway.app/public/zampa-icon-512.png?v=pet19">
+<meta property="og:image" content="https://app-production-4073aa21.up.railway.app/public/zampa-icon-512.png?v=lime1">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <link rel="stylesheet" href="/public/caratteri.css?v=__VERSION__">
 <style>
-:root{color-scheme:dark;--bg:#080809;--panel:#151517;--panel2:#202023;--ink:#fff;--mute:#cfc7bd;--line:#3a332c;
---vi:#ff9a3d;--vib:#ff7a12;--vi2:#2e1b0b;--gold:#ffc83d;--ok:#3ddc97;--bad:#ff5d73;--nav:#050505;--k:#000;
---field:#101012;--chatbg:#0b0b0d;--tagt:#ffd3a8;--herop:#f4ebe1;--pc1:#1c1c1f;--pc2:#09090a;--pin:#151517;--silver:#c9cdd2;
---mini:#ff6fb5;--piccola:#ff9f3d;--media:#3ddc97;--grande:#4cc9ff;--gigante:#ffd23f;--gatto:#c99bff;--tr:#ffc83d;
---glow:0 0 0 2px #ff7a12d9,0 0 16px #ff6a0059;--pop:4px 4px 0 #000}
+:root{color-scheme:dark;--bg:#080809;--panel:#151517;--panel2:#202023;--ink:#fff;--mute:#c9d0c2;--line:#32362c;
+--vi:#bef65c;--vib:#a9e71d;--vi2:#1a2409;--gold:#c6fe65;--ok:#3ddc97;--bad:#ff5d73;--nav:#050505;--k:#000;
+--field:#101012;--chatbg:#0b0b0d;--tagt:#d8f4b3;--herop:#e4ebdd;--pc1:#1c1c1f;--pc2:#09090a;--pin:#151517;--silver:#c9cdd2;
+--mini:#ff8cc3;--piccola:#4fe0e8;--media:#9df02a;--grande:#4cc9ff;--gigante:#ffd23f;--gatto:#c99bff;--tr:#ffc83d;
+--glow:0 0 0 2px #a9e71dd9,0 0 16px #a3de2359;--pop:4px 4px 0 #000}
 
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,var(--bgg) 0,transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -42,7 +42,7 @@ textarea{min-height:80px;resize:vertical}
 button{cursor:pointer;min-height:44px;border-radius:14px;border:2px solid #000;background:var(--panel2);padding:8px 16px;font-weight:700;box-shadow:3px 3px 0 #000}
 button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
 button.p{background:linear-gradient(180deg,var(--p1),var(--p2));color:var(--pt);box-shadow:3px 3px 0 #000,0 0 16px color-mix(in srgb,var(--p1) 60%,transparent)}
-button.gd{background:linear-gradient(180deg,#ffe07a,#f0a81c);color:#150f0a}
+button.gd{background:linear-gradient(180deg,#ffe07a,#c0f85f);color:#0e120a}
 button.g{background:transparent;border-color:transparent;box-shadow:none}
 button.d{color:var(--bad)}
 button.sm{min-height:36px;padding:4px 12px;font-size:14px;border-radius:11px;box-shadow:2px 2px 0 #000}
@@ -57,7 +57,7 @@ aside{background:var(--nav);border-right:2px solid #000;box-shadow:inset -2px 0 
 aside .brand{display:grid;justify-items:center;text-align:center;padding:0 6px 16px}
 aside .brand img{width:132px;height:132px;border-radius:50%;filter:drop-shadow(0 0 16px color-mix(in srgb,var(--p1) 67%,transparent))}
 .wm{font:400 30px/1 "Kaushan Script",cursive;background:linear-gradient(180deg,#fff,var(--silver) 55%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(2px 2px 0 #000)}
-.wm2{font:400 24px/1.12 "Kaushan Script",cursive;background:linear-gradient(180deg,#ffa332,#ff820c 40%,#f66a02 70%,#e65a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(2px 2px 0 #000);margin-top:-4px;padding:0 .08em}
+.wm2{font:400 24px/1.12 "Kaushan Script",cursive;background:linear-gradient(180deg,#c2fc5f,#abeb13 40%,#9fda0e 70%,#93ca13);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(2px 2px 0 #000);margin-top:-4px;padding:0 .08em}
 aside .brand small{color:var(--herop);font-size:11px;font-weight:700;letter-spacing:.06em;margin-top:6px}
 aside a,.more a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;color:inherit;text-decoration:none;font-weight:700;border:2px solid transparent}
 aside a:hover{background:color-mix(in srgb,var(--p1) 14%,#000)}aside a.on{color:var(--pt);background:linear-gradient(180deg,var(--p1),var(--p2));border-color:#000;box-shadow:3px 3px 0 #000,0 0 18px color-mix(in srgb,var(--p1) 53%,transparent)}
@@ -73,12 +73,12 @@ main{padding:24px clamp(14px,3vw,40px) 110px;max-width:1680px;width:100%;justify
 .kpi{position:relative;overflow:hidden}.kpi b{display:block;font:italic 800 38px/1 "Barlow Semi Condensed";margin-top:6px}.kpi span{color:var(--mute);font-size:14px;font-weight:700}
 .kpi::after{content:"";position:absolute;right:-14px;bottom:-18px;width:80px;height:80px;opacity:.16;background:currentColor;-webkit-mask:var(--pawm) center/contain no-repeat;mask:var(--pawm) center/contain no-repeat}
 .kpi.v{background:linear-gradient(160deg,var(--p1),var(--p2));color:var(--pt)}.kpi.v span{color:var(--pt);opacity:.85}
-.kpi.y{background:linear-gradient(160deg,#ffe07a,#f0a81c);color:#150f0a}.kpi.y span{color:#4a2a00}
+.kpi.y{background:linear-gradient(160deg,#ffe07a,#c0f85f);color:#0e120a}.kpi.y span{color:#273902}
 .kpi.m{background:linear-gradient(160deg,#5ff0b4,#1fb57a);color:#062417}.kpi.m span{color:#0b3a26}
 .kpi.s{background:linear-gradient(160deg,#7fdcff,#2a9fe0);color:#04202f}.kpi.s span{color:#073248}
 .tag{display:inline-block;font-size:13px;font-weight:800;padding:2px 10px;border-radius:99px;background:var(--vi2);color:var(--tagt);border:2px solid #000;text-decoration:none}
 a.tag.wa{background:#25d366;color:#05210f;box-shadow:2px 2px 0 #000;padding:6px 12px}
-.tag.gold{background:var(--gold);color:#2a1600}.tag.ok{background:var(--ok);color:#06240f}.tag.bad{background:var(--bad);color:#2a0008}
+.tag.gold{background:var(--gold);color:#142000}.tag.ok{background:var(--ok);color:#06240f}.tag.bad{background:var(--bad);color:#2a0008}
 .mute{color:var(--mute)}.money{font-variant-numeric:tabular-nums;font-weight:800}
 .list{display:grid;gap:10px}
 .item{display:flex;gap:12px;align-items:center;background:var(--panel);border-radius:18px;padding:10px 12px;flex-wrap:wrap;border:2px solid #000;box-shadow:var(--pop);border-left:8px solid var(--c,var(--vi))}
@@ -103,43 +103,43 @@ a.tag.wa{background:#25d366;color:#05210f;box-shadow:2px 2px 0 #000;padding:6px 
 .month span{font-size:12px;font-weight:800;color:var(--mute);padding:2px 0}
 .month button{min-height:38px;padding:0;border-radius:10px;font-size:14px;box-shadow:none;border-width:2px;border-color:transparent;background:var(--field);position:relative}
 .month button:hover{border-color:var(--vi)}.month button.td{border-color:var(--vi)}.month button.out{opacity:.35}
-.month button.on{background:linear-gradient(180deg,#ffe07a,#f0a81c);color:#150f0a;border-color:#000;box-shadow:2px 2px 0 #000}
+.month button.on{background:linear-gradient(180deg,#ffe07a,#c0f85f);color:#0e120a;border-color:#000;box-shadow:2px 2px 0 #000}
 .month button i{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);display:flex;gap:2px}.month button i b{width:5px;height:5px;border-radius:50%;background:var(--ok);display:block}
 .agrid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));margin-top:16px}
 .acard{background:var(--panel);border:2px solid #000;border-radius:24px;box-shadow:var(--glow),var(--pop);overflow:hidden;display:flex;flex-direction:column}
-.acard .hd2{background:var(--c);border-bottom:3px solid #000;padding:14px;display:flex;gap:14px;align-items:center;color:#150f0a}
-.acard .hd2 .av{background:#fff;width:84px;height:84px}.acard .hd2 h3{font-size:26px;color:#150f0a}.acard .hd2 small{font-weight:800}
+.acard .hd2{background:var(--c);border-bottom:3px solid #000;padding:14px;display:flex;gap:14px;align-items:center;color:#0e120a}
+.acard .hd2 .av{background:#fff;width:84px;height:84px}.acard .hd2 h3{font-size:26px;color:#0e120a}.acard .hd2 small{font-weight:800}
 .acard .bd{padding:12px 14px 14px;display:grid;gap:8px;flex:1;align-content:start}.acard .bd p{margin:0}
 .kcol{background:var(--field);border:2px solid #000;border-radius:22px;padding:14px;box-shadow:var(--pop);border-top:8px solid var(--c);align-self:start}
 .kcol h3{margin-bottom:12px}
-.filt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.filt button.on{background:var(--c,linear-gradient(180deg,var(--p1),var(--p2)));color:#150f0a}.filt button[data-v=tutti].on,.filt button[data-v=cane].on{color:var(--pt)}
+.filt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.filt button.on{background:var(--c,linear-gradient(180deg,var(--p1),var(--p2)));color:#0e120a}.filt button[data-v=tutti].on,.filt button[data-v=cane].on{color:var(--pt)}
 @media(min-width:1200px){.dash{grid-template-columns:minmax(0,1.7fr) minmax(330px,1fr)}.agwrap{grid-template-columns:minmax(0,1fr) 330px}.agwrap .side{position:sticky;top:16px}}
 @media(max-width:600px){.hero{padding:18px}.hero>img{display:none}.grid:has(>.kpi){grid-template-columns:1fr 1fr;gap:10px}.kpi b{font-size:28px}.kpi{padding:12px}}
 /* agenda */
 .days{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 8px}
 .days button{flex:none;min-width:70px;display:grid;line-height:1.15;padding:6px 8px;text-transform:capitalize}
 .days button small{font-weight:600;color:var(--mute);font-size:12px;text-transform:none}
-.days button.on{background:linear-gradient(180deg,#ffe07a,#f0a81c);color:#150f0a}.days button.on small{color:#4a2a00}
+.days button.on{background:linear-gradient(180deg,#ffe07a,#c0f85f);color:#0e120a}.days button.on small{color:#273902}
 .days button.has:not(.on){border-color:#000;background:var(--vi2)}.days button i{display:block;height:5px;border-radius:9px;margin-top:3px;background:var(--vi)}
-.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.legend span{font-size:13px;font-weight:800;color:#150f0a;background:var(--c);border:2px solid #000;border-radius:99px;padding:1px 10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.legend span{font-size:13px;font-weight:800;color:#0e120a;background:var(--c);border:2px solid #000;border-radius:99px;padding:1px 10px}
 .calbox{margin-top:12px;border:2px solid #000;border-radius:22px;overflow:hidden;box-shadow:var(--glow),var(--pop);background:var(--panel)}
 .cal{position:relative}
 .slot{display:grid;grid-template-columns:70px 1fr;border-bottom:2px dashed #ffffff14;background:linear-gradient(90deg,var(--b) 0 6px,color-mix(in srgb,var(--b) 9%,transparent) 6px)}
-.slot span{padding:6px 0 0 12px}.slot span em{font:italic 800 14px "Barlow Semi Condensed";background:var(--b);color:#150f0a;border:2px solid #000;border-radius:8px;padding:0 6px;font-style:italic}
+.slot span{padding:6px 0 0 12px}.slot span em{font:italic 800 14px "Barlow Semi Condensed";background:var(--b);color:#0e120a;border:2px solid #000;border-radius:8px;padding:0 6px;font-style:italic}
 .slot.half span em{background:transparent;color:var(--mute);border-color:transparent}
 .slot button{border:0;border-radius:0;background:transparent;text-align:left;color:transparent;font-weight:700;font-size:14px;min-height:0;height:100%;box-shadow:none;padding-left:12px}
 .slot button:hover,.slot button:focus-visible{background:#ffffff10;color:var(--mute)}
 .band{position:sticky;top:0;z-index:1}
-.ev{position:absolute;left:calc(var(--o) + (100% - var(--o) - 6px)*var(--l)/var(--n));width:calc((100% - var(--o) - 6px)/var(--n) - 4px);border-radius:16px;padding:6px 10px 6px 6px;background:var(--c);color:#150f0a;overflow:hidden;text-align:left;border:3px solid #000;font-weight:600;line-height:1.2;display:flex;gap:8px;align-items:flex-start;box-shadow:3px 3px 0 #000;min-height:0}
+.ev{position:absolute;left:calc(var(--o) + (100% - var(--o) - 6px)*var(--l)/var(--n));width:calc((100% - var(--o) - 6px)/var(--n) - 4px);border-radius:16px;padding:6px 10px 6px 6px;background:var(--c);color:#0e120a;overflow:hidden;text-align:left;border:3px solid #000;font-weight:600;line-height:1.2;display:flex;gap:8px;align-items:flex-start;box-shadow:3px 3px 0 #000;min-height:0}
 .ev .av{width:40px;height:40px;border-width:2px;box-shadow:none;background:#fff}
 .ev b{font:italic 800 18px/1.05 "Barlow Semi Condensed";display:block}.ev small{display:block;font-size:13px;font-weight:700;opacity:.85}
 .ev .tm{margin-left:auto;text-align:right;flex:none}.ev .tm .chip{font-size:13px}
 .ev.done{filter:saturate(.35) brightness(.8)}.ev.ns{background:repeating-linear-gradient(45deg,var(--bad) 0 10px,#ff8a99 10px 20px)}
-.ev.tr{background:repeating-linear-gradient(135deg,var(--tr) 0 14px,#ffc58a 14px 28px)}
+.ev.tr{background:repeating-linear-gradient(135deg,var(--tr) 0 14px,#d2f79e 14px 28px)}
 .week{display:grid;grid-template-columns:56px repeat(7,minmax(110px,1fr));min-width:860px}
 .wcol{position:relative;border-left:2px solid #000}
 .whead{padding:8px 6px;text-align:center;font:italic 800 16px "Barlow Semi Condensed";background:#000;border-bottom:2px solid #000;text-transform:capitalize}
-.whead.on{background:var(--gold);color:#150f0a}
+.whead.on{background:var(--gold);color:#0e120a}
 .wcell{border-bottom:2px dashed #ffffff14;background:color-mix(in srgb,var(--b) 8%,transparent)}
 .wcell button{width:100%;height:100%;border:0;border-radius:0;background:transparent;box-shadow:none;min-height:0;padding:0}
 .wcell button:hover{background:#ffffff12}
@@ -148,19 +148,19 @@ a.tag.wa{background:#25d366;color:#05210f;box-shadow:2px 2px 0 #000;padding:6px 
 .week .ev{display:flex;gap:4px;align-items:center}.week .ev b{font-size:14px}.week .ev small,.week .ev .tm{display:none}.week .ev .av{width:24px;height:24px;border-width:2px}
 /* listino */
 .sizes{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
-.size{background:#fbf8f4;color:#150f0a;border-radius:22px;padding:0 12px 12px;border:3px solid #000;box-shadow:var(--glow),var(--pop);text-align:center;overflow:hidden}
+.size{background:#fbf8f4;color:#0e120a;border-radius:22px;padding:0 12px 12px;border:3px solid #000;box-shadow:var(--glow),var(--pop);text-align:center;overflow:hidden}
 .size .hd{margin:0 -12px 10px;padding:10px 8px 6px;background:var(--c);border-bottom:3px solid #000}
 .size .hd .av{margin:0 auto 4px;background:#fff}
-.size h3{color:#150f0a}
-.size table td,.size table th{padding:4px 6px;text-align:center;border-color:#e9e1d8;color:#150f0a}.size table th{background:var(--p2);color:#fff}.size table td:first-child{text-align:left;font-weight:800}
+.size h3{color:#0e120a}
+.size table td,.size table th{padding:4px 6px;text-align:center;border-color:#e3e9dc;color:#0e120a}.size table th{background:var(--p2);color:#fff}.size table td:first-child{text-align:left;font-weight:800}
 .size details{text-align:left}.size summary{color:var(--p3);font-weight:700}
 .seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{flex:1 1 auto}.seg button.on{background:linear-gradient(180deg,var(--p1),var(--p2));color:var(--pt)}
-.seg button[data-k=taglia].on{background:var(--c);color:#150f0a}
+.seg button[data-k=taglia].on{background:var(--c);color:#0e120a}
 .pillh{display:inline-flex;gap:10px;align-items:center;border:2px solid var(--vi);border-radius:99px;padding:6px 20px;box-shadow:0 0 18px color-mix(in srgb,var(--p1) 67%,transparent),inset 0 0 12px color-mix(in srgb,var(--p1) 33%,transparent);background:#000}
 /* cassa */
 .pos{display:grid;gap:18px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
-.ticket{align-self:start;background:#000;color:#fff;border-radius:22px;padding:18px;position:sticky;top:16px;border:2px solid #000;box-shadow:0 0 0 2px var(--gold),0 0 22px #ffc83d55,var(--pop)}
-.ticket .tot{font:italic 800 54px/1 "Barlow Semi Condensed";color:var(--gold);text-shadow:3px 3px 0 #5a2a00}
+.ticket{align-self:start;background:#000;color:#fff;border-radius:22px;padding:18px;position:sticky;top:16px;border:2px solid #000;box-shadow:0 0 0 2px var(--gold),0 0 22px #c6fe6555,var(--pop)}
+.ticket .tot{font:italic 800 54px/1 "Barlow Semi Condensed";color:var(--gold);text-shadow:3px 3px 0 #2c4100}
 .ticket label{color:var(--mute)}
 .tl{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:2px dashed var(--line)}.tl .grow{flex:1}
 .prog{height:14px;background:#000;border:2px solid #000;border-radius:99px;overflow:hidden;box-shadow:0 0 0 2px var(--line)}.prog i{display:block;height:100%;background:repeating-linear-gradient(135deg,var(--gold) 0 10px,#ffe07a 10px 20px)}
@@ -169,26 +169,26 @@ a.tag.wa{background:#25d366;color:#05210f;box-shadow:2px 2px 0 #000;padding:6px 
 .pgrid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));max-height:230px;overflow-y:auto;padding:4px}
 .pc{display:flex;gap:8px;align-items:center;text-align:left;padding:6px 8px;border-radius:14px;background:var(--panel2);font-weight:700;line-height:1.1}
 .pc small{display:block;font-weight:500;color:var(--mute);font-size:12px}
-.pc.on{background:var(--c,var(--vi));color:#150f0a;box-shadow:3px 3px 0 #000,0 0 0 3px #fff}.pc.on small{color:#2a1d12}
+.pc.on{background:var(--c,var(--vi));color:#0e120a;box-shadow:3px 3px 0 #000,0 0 0 3px #fff}.pc.on small{color:#1c2311}
 .pc .av{width:36px;height:36px;border-width:2px;box-shadow:none}
 .newan{border:2px dashed var(--vi);border-radius:16px;padding:12px}
 /* chat */
 .chat{display:flex;flex-direction:column;gap:10px;min-height:300px}
 .msg{max-width:80%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;border:2px solid #000;box-shadow:2px 2px 0 #000}
-.msg.u{align-self:flex-end;background:linear-gradient(180deg,var(--p1),var(--p2));color:#fff}.msg.a{align-self:flex-start;background:#fbf8f4;color:#150f0a}
+.msg.u{align-self:flex-end;background:linear-gradient(180deg,var(--p1),var(--p2));color:#fff}.msg.a{align-self:flex-start;background:#fbf8f4;color:#0e120a}
 /* dialog */
 dialog{border:3px solid #000;border-radius:24px;padding:0;width:min(680px,100vw - 20px);background:var(--panel);color:var(--ink);max-height:92vh;box-shadow:var(--glow),6px 6px 0 #000}
 dialog::backdrop{background:#050505d9;backdrop-filter:blur(3px)}
 dialog form{padding:20px;display:grid;gap:14px}
 dialog h2{font-size:30px}
 dialog .act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;position:sticky;bottom:-20px;background:var(--panel);padding:10px 0}
-.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--gold);color:#150f0a;font-weight:800;padding:10px 18px;border-radius:14px;border:2px solid #000;box-shadow:3px 3px 0 #000;z-index:9;display:none}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--gold);color:#0e120a;font-weight:800;padding:10px 18px;border-radius:14px;border:2px solid #000;box-shadow:3px 3px 0 #000;z-index:9;display:none}
 .mob,.more{display:none}
 @media(max-width:900px){
 .app{grid-template-columns:1fr}aside{display:none}
 .mob{display:flex;position:fixed;bottom:0;left:0;right:0;background:#000;border-top:2px solid var(--p3);box-shadow:0 -6px 24px color-mix(in srgb,var(--p3) 33%,transparent);z-index:5;justify-content:space-around;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
 .mob a{flex:1;display:grid;justify-items:center;color:var(--mute);text-decoration:none;font-size:12px;font-weight:700;padding:6px 0;min-height:50px}
-.mob a.on{color:#fff}.mob a.on svg{color:var(--gold);filter:drop-shadow(0 0 6px #ffc83d)}
+.mob a.on{color:#fff}.mob a.on svg{color:var(--gold);filter:drop-shadow(0 0 6px #c6fe65)}
 .more.open{display:grid;position:fixed;bottom:68px;right:8px;left:8px;background:#000;color:#fff;border-radius:20px;padding:8px;z-index:6;grid-template-columns:1fr 1fr;border:2px solid var(--p3)}
 .pos{grid-template-columns:1fr}.ticket{position:static}
 .mhead{display:flex!important}
@@ -200,7 +200,7 @@ dialog .act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;positio
 
 [hidden]{display:none!important}
 /* ===== temi (Personalizza app) ===== */
-:root{--p1:#ff7a12;--p2:#e05a00;--p3:#b84a00;--pt:#170c04;--bgg:#3a1600;--h1:#120800;--h2:#6b2904;--or:#ff8a1f;--or2:#ff6a00;--tr:#ff9a3d}
+:root{--p1:#a9e71d;--p2:#91c61d;--p3:#7baa10;--pt:#0b1103;--bgg:#192700;--h1:#060d00;--h2:#466401;--or:#b1ef34;--or2:#a3de23;--tr:#bef65c}
 /* ===== accesso ===== */
 body.locked{overflow:hidden}
 .login{position:fixed;inset:0;z-index:50;background:radial-gradient(700px 420px at 50% -5%,color-mix(in srgb,var(--or) 30%,transparent),transparent 70%),radial-gradient(900px 600px at 50% 112%,color-mix(in srgb,var(--p1) 38%,transparent),transparent 70%),#000;display:grid;place-items:center;overflow-y:auto;padding:max(24px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom))}
@@ -239,14 +239,14 @@ body.locked{overflow:hidden}
 .bdg[hidden]{display:none}
 aside a .bdg{margin-left:auto}.mob a{position:relative}.mob a .bdg{position:absolute;top:1px;left:calc(50% + 6px)}
 small.on,.on[data-pres]{color:var(--ok)!important}
-.updbar{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:30;background:#000;border:2px solid var(--gold);border-radius:16px;padding:8px 8px 8px 14px;display:flex;gap:10px;align-items:center;font-weight:700;box-shadow:0 0 22px #ffc83d55;width:max-content;max-width:calc(100vw - 20px)}
+.updbar{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:30;background:#000;border:2px solid var(--gold);border-radius:16px;padding:8px 8px 8px 14px;display:flex;gap:10px;align-items:center;font-weight:700;box-shadow:0 0 22px #c6fe6555;width:max-content;max-width:calc(100vw - 20px)}
 .updbar[hidden]{display:none}
 /* ===== bottoni in più ===== */
-button.or{background:linear-gradient(180deg,#ffb15c,var(--or2));color:#1a0b06}
+button.or{background:linear-gradient(180deg,#cbfc7e,var(--or2));color:#0b1203}
 .btnlike{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;min-height:44px;border-radius:14px;border:2px solid #000;background:var(--panel2);padding:8px 16px;font-weight:700;box-shadow:3px 3px 0 #000;color:var(--ink);text-decoration:none}
 .btnlike.sm{min-height:36px;padding:4px 12px;font-size:14px;border-radius:11px;box-shadow:2px 2px 0 #000}
-.tag.or{background:var(--or);color:#1a0b06}
-.kpi.o{background:linear-gradient(160deg,#ffb15c,#ff6a00);color:#1a0b06}.kpi.o span{color:#3a1500}
+.tag.or{background:var(--or);color:#0b1203}
+.kpi.o{background:linear-gradient(160deg,#cbfc7e,#a3de23);color:#0b1203}.kpi.o span{color:#192700}
 .kpi.clk{cursor:pointer}
 /* ===== chat ===== */
 .chatwrap{padding:0;overflow:hidden;display:flex;flex-direction:column}
@@ -255,7 +255,7 @@ button.or{background:linear-gradient(180deg,#ffb15c,var(--or2));color:#1a0b06}
 .chatbox{height:calc(100dvh - 380px);min-height:260px;max-height:760px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:radial-gradient(600px 300px at 80% 0%,color-mix(in srgb,var(--p1) 12%,transparent),transparent),var(--chatbg);overscroll-behavior:contain}
 .cday{text-align:center;margin:8px 0}.cday span{background:#000;border:2px solid var(--line);border-radius:99px;padding:2px 12px;font-size:12px;font-weight:800;color:var(--mute);text-transform:capitalize}
 .cmsg{display:flex;gap:8px;align-items:flex-end;max-width:86%}.cmsg.me{align-self:flex-end;flex-direction:row-reverse}.cmsg{--voc:min(264px,50vw)}
-.bub{background:#fbf8f4;color:#150f0a;border:2px solid #000;border-radius:18px 18px 18px 4px;padding:8px 12px;box-shadow:2px 2px 0 #000;display:grid;gap:4px;min-width:90px}
+.bub{background:#fbf8f4;color:#0e120a;border:2px solid #000;border-radius:18px 18px 18px 4px;padding:8px 12px;box-shadow:2px 2px 0 #000;display:grid;gap:4px;min-width:90px}
 .cmsg.me .bub{background:linear-gradient(180deg,var(--p1),var(--p2));color:var(--pt);border-radius:18px 18px 4px 18px}
 .cwho{font:italic 800 15px "Barlow Semi Condensed";filter:brightness(.75)}.ctxt{white-space:pre-wrap;word-break:break-word;font-weight:500}.ctxt a{color:inherit}
 .cmeta{font-size:11px;font-weight:700;opacity:.8;justify-self:end;display:flex;gap:6px;align-items:center}
@@ -264,13 +264,13 @@ button.or{background:linear-gradient(180deg,#ffb15c,var(--or2));color:#1a0b06}
 .quick{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 0}.quick button{flex:none}
 .chatin{display:flex;gap:8px;align-items:flex-end;padding:10px 12px 12px}.chatin textarea{min-height:48px;max-height:140px;resize:none;flex:1}.chatin button{min-width:58px;min-height:48px;font-size:20px}
 /* ===== Addestramento ===== */
-.hero.tr{background:radial-gradient(500px 260px at 85% 40%,#ff9a3d88,transparent 70%),linear-gradient(120deg,#1c0900,#7a2e05 55%,#ff7a00)}
-.hero.tr>img{filter:drop-shadow(0 0 24px #ff8a1f) drop-shadow(4px 4px 0 #000)}
-.tr-card{box-shadow:0 0 0 2px #ff9a3d,0 0 18px #ff8a1f55,var(--pop)}
+.hero.tr{background:radial-gradient(500px 260px at 85% 40%,#bef65c88,transparent 70%),linear-gradient(120deg,#091200,#51710c 55%,#a8e716)}
+.hero.tr>img{filter:drop-shadow(0 0 24px #b1ef34) drop-shadow(4px 4px 0 #000)}
+.tr-card{box-shadow:0 0 0 2px #bef65c,0 0 18px #b1ef3455,var(--pop)}
 .tars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
-.tar{background:var(--c);color:#150f0a;border:2px solid #000;border-radius:16px;padding:8px 2px;text-align:center;box-shadow:2px 2px 0 #000}.tar span{font-size:12px;font-weight:800;display:block}.tar b{display:block;font:italic 800 22px/1.1 "Barlow Semi Condensed"}.tar small{font-size:11px;font-weight:700}
+.tar{background:var(--c);color:#0e120a;border:2px solid #000;border-radius:16px;padding:8px 2px;text-align:center;box-shadow:2px 2px 0 #000}.tar span{font-size:12px;font-weight:800;display:block}.tar b{display:block;font:italic 800 22px/1.1 "Barlow Semi Condensed"}.tar small{font-size:11px;font-weight:700}
 .trtot{font:italic 800 48px/1 "Barlow Semi Condensed";color:var(--or);margin:14px 0;text-shadow:3px 3px 0 #000}
-.prog.tr i{background:repeating-linear-gradient(135deg,var(--or) 0 10px,#ffb15c 10px 20px)}
+.prog.tr i{background:repeating-linear-gradient(135deg,var(--or) 0 10px,#cbfc7e 10px 20px)}
 .prog.warn i{background:repeating-linear-gradient(135deg,var(--bad) 0 10px,#ff8a99 10px 20px)}
 .obs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ob{min-height:34px;padding:4px 12px;font-size:14px;border-radius:99px;box-shadow:2px 2px 0 #000;background:var(--field);text-align:left}.ob.on{background:var(--ok);color:#06240f}
 .last{margin:10px 0 0;font-size:14px}
@@ -287,13 +287,13 @@ button.or{background:linear-gradient(180deg,#ffb15c,var(--or2));color:#1a0b06}
 .prod .pb{padding:10px 12px 12px;display:grid;gap:6px}.prod .pb small{color:var(--mute);font-weight:700}.prod .pb b{font-size:17px;line-height:1.15}.prod .price{font:italic 800 24px "Barlow Semi Condensed";color:var(--gold)}
 .promos{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr))}
 .promo{display:flex;gap:12px;background:var(--panel);border:2px solid #000;border-radius:20px;padding:12px;box-shadow:var(--pop)}.promo.on{box-shadow:0 0 0 2px var(--ok),0 0 18px #3ddc9755,var(--pop)}
-.promo .pct{flex:none;width:78px;height:78px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(160deg,#ffe07a,#f0a81c);color:#150f0a;font:italic 800 24px/1 "Barlow Semi Condensed";border:2px solid #000;box-shadow:2px 2px 0 #000;text-align:center}
+.promo .pct{flex:none;width:78px;height:78px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(160deg,#ffe07a,#c0f85f);color:#0e120a;font:italic 800 24px/1 "Barlow Semi Condensed";border:2px solid #000;box-shadow:2px 2px 0 #000;text-align:center}
 .promo .grow{flex:1;display:grid;gap:5px;align-content:start}.promo small{color:var(--mute);font-weight:700}.promo p{margin:0;font-size:14px}
-.promobar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:linear-gradient(90deg,#2a1600,#000);border:2px solid var(--gold);border-radius:18px;padding:10px 12px;margin-bottom:18px;box-shadow:0 0 18px #ffc83d33}
-.promo-chip{display:grid;background:#000;border:2px solid var(--gold);border-radius:14px;padding:4px 10px}.promo-chip b{color:var(--gold);line-height:1.1}.promo-chip span{font-size:12px;font-weight:700;color:#ffe9b8}
+.promobar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:linear-gradient(90deg,#142000,#000);border:2px solid var(--gold);border-radius:18px;padding:10px 12px;margin-bottom:18px;box-shadow:0 0 18px #c6fe6533}
+.promo-chip{display:grid;background:#000;border:2px solid var(--gold);border-radius:14px;padding:4px 10px}.promo-chip b{color:var(--gold);line-height:1.1}.promo-chip span{font-size:12px;font-weight:700;color:#d9f3b8}
 .promobar .lbl{font:italic 800 18px "Barlow Semi Condensed";color:var(--gold)}
 .pbtns{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.pbtns button{display:grid;text-align:left;line-height:1.15;padding:8px 10px}.pbtns small{font-weight:600;color:var(--mute)}
-.promoapp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:14px;font-weight:700;color:var(--gold)}.promoapp button{background:#2a1600;color:var(--gold);border-color:var(--gold)}.promoapp button.on{background:var(--gold);color:#150f0a}
+.promoapp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:14px;font-weight:700;color:var(--gold)}.promoapp button{background:#142000;color:var(--gold);border-color:var(--gold)}.promoapp button.on{background:var(--gold);color:#0e120a}
 /* ===== statistiche ===== */
 .bars{display:flex;gap:3px;align-items:flex-end;height:190px;padding:8px 2px 0;border-bottom:2px solid var(--line);margin-top:12px}
 .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}.bar i{display:block;width:100%;background:linear-gradient(180deg,var(--vi),var(--p2));border:2px solid #000;border-bottom:0;border-radius:6px 6px 0 0;min-height:2px}.bar small{font-size:10px;color:var(--mute);margin-top:2px}
@@ -312,21 +312,21 @@ aside a span{flex:1}
 @media(max-width:600px){.pinpad{grid-template-columns:repeat(3,70px)}.pinpad button{height:70px}.loghi{grid-template-columns:1fr 1fr}.split .sr{grid-template-columns:96px 1fr auto}}
 .toast{top:calc(12px + env(safe-area-inset-top));bottom:auto;z-index:60;max-width:calc(100vw - 24px);width:max-content;text-align:center}
 /* Dama Zampa · area di accesso, agenda e listini */
-.login{background:radial-gradient(ellipse at 18% 44%,#3b1a09 0,transparent 42%),radial-gradient(ellipse at 90% 100%,#1d1714,transparent 36%),#090909;color:#fff}
+.login{background:radial-gradient(ellipse at 18% 44%,#1c2a01 0,transparent 42%),radial-gradient(ellipse at 90% 100%,#1d1714,transparent 36%),#090909;color:#fff}
 .login .lg-logo{animation:none;filter:drop-shadow(0 14px 28px #0009);width:min(63vw,255px)}
 .lg-home{display:grid;align-items:center;width:min(100%,1040px);gap:22px;justify-items:center}
 .lg-identity,.lg-access{display:grid;justify-items:center;text-align:center;gap:12px;width:min(100%,460px)}
 .lg-home .lg-q{font-size:clamp(32px,3vw,46px);margin:0;color:#fff}
-.lg-home .lg-s,.lg-home .lg-v,.lg-home .pcard small{color:#d7ccc4}
+.lg-home .lg-s,.lg-home .lg-v,.lg-home .pcard small{color:#cfd6c8}
 .lg-home .lg-who{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:12px 0}
-.lg-home .pcard{background:linear-gradient(145deg,#272423,#111113);color:#fff;border:1px solid #49423b;box-shadow:0 10px 24px #0004;gap:10px;padding:24px 6px 18px;transition:border-color .15s,background .15s}
-.lg-home .pcard:hover,.lg-home .pcard:focus-visible{border-color:#ff8832;background:linear-gradient(145deg,#3b2b1d,#141212)}
-.lg-home .uav.xl{width:clamp(80px,22vw,126px);height:auto;aspect-ratio:1;border:3px solid #111;box-shadow:0 0 0 2px #ff8529}
+.lg-home .pcard{background:linear-gradient(145deg,#272423,#111113);color:#fff;border:1px solid #44493e;box-shadow:0 10px 24px #0004;gap:10px;padding:24px 6px 18px;transition:border-color .15s,background .15s}
+.lg-home .pcard:hover,.lg-home .pcard:focus-visible{border-color:#b1ee3b;background:linear-gradient(145deg,#29331c,#141212)}
+.lg-home .uav.xl{width:clamp(80px,22vw,126px);height:auto;aspect-ratio:1;border:3px solid #111;box-shadow:0 0 0 2px #afec2f}
 .lg-home .pcard b{overflow-wrap:anywhere;line-height:1.05}.lg-home .pcard small{font-weight:500;font-size:14px}
 .lg-home .lg-v{margin:0;font-size:13px}.lg-home .lg-links{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
-.lg-home .lg-tag{color:#ff993f;font-size:13px;letter-spacing:2.5px;font-weight:800;text-transform:uppercase}
-.lg-home .lg-links :is(button,a){color:#f5eee7;background:#1a1919;border:1px solid #51453c;box-shadow:none}
-.lg-home .lg-links :is(button,a):hover{border-color:#ff8832}
+.lg-home .lg-tag{color:#bdf65c;font-size:13px;letter-spacing:2.5px;font-weight:800;text-transform:uppercase}
+.lg-home .lg-links :is(button,a){color:#e5eae0;background:#1a1919;border:1px solid #495040;box-shadow:none}
+.lg-home .lg-links :is(button,a):hover{border-color:#b1ee3b}
 @media(min-width:840px){.lg-home{grid-template-columns:1fr 1.12fr;gap:0}.lg-home .lg-logo{width:min(41vw,435px,69vh)}.lg-home .lg-access{border-left:1px solid #ffffff24;padding:20px 2vw 20px 5vw;width:100%}}
 @media(max-height:740px) and (max-width:839px){.lg-home .lg-logo{width:min(44vw,28vh)}.lg-home .lg-who{margin:4px 0}.lg-home,.lg-home .lg-access{gap:9px}.lg-home .pcard{padding:14px 4px}}
 .tabs{flex-wrap:wrap;overflow:visible}.tabs button{padding:10px 13px}
@@ -377,11 +377,11 @@ aside a span{flex:1}
 
 
 /* Dama Zampa · 19.12 · identità del team e marchio compatto */
-.login{background:radial-gradient(ellipse at 22% 43%,#341c0f 0,transparent 52%),#0a0a0b;align-items:safe center}
+.login{background:radial-gradient(ellipse at 22% 43%,#1c2708 0,transparent 52%),#0a0a0b;align-items:safe center}
 .lg-home{isolation:isolate;position:relative;max-width:1080px}
 .lg-home .lg-logo{object-fit:contain;clip-path:circle(49.8%);filter:none}
 .lg-identity{position:relative}
-.lg-identity::before{content:"";position:absolute;width:96%;height:90%;z-index:-1;background:radial-gradient(closest-side,#ff7c143b,transparent)}
+.lg-identity::before{content:"";position:absolute;width:96%;height:90%;z-index:-1;background:radial-gradient(closest-side,#aae8243b,transparent)}
 .lg-home .lg-access{gap:12px}
 .lg-home .lg-access .lg-t{gap:10px}
 .lg-t .wm,.lg-t .wm2{font-size:clamp(34px,4.4vw,48px)}
@@ -389,21 +389,21 @@ aside a span{flex:1}
 .lg-home .pcard{border-radius:20px;gap:12px;background:linear-gradient(150deg,#242221,#161516 72%);box-shadow:0 6px 24px #0003;transition:background .16s,transform .16s,border-color .16s}
 .lg-home .pcard b{font-style:normal;font-size:25px}
 .lg-home .pcard small{margin-top:-6px}
-.lg-home .pcard:hover,.lg-home .pcard:focus-visible{transform:translateY(-2px);background:#281e17}
-.lg-home .uav.xl{box-shadow:0 0 0 2px #f58427;width:clamp(72px,20vw,108px)}
+.lg-home .pcard:hover,.lg-home .pcard:focus-visible{transform:translateY(-2px);background:#1d2316}
+.lg-home .uav.xl{box-shadow:0 0 0 2px #ace638;width:clamp(72px,20vw,108px)}
 .lg-home .lg-links :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;font-size:15px}
-.lg-in .lg-back{background:#211b16;color:#ffaf65;border:1px solid #553622}
-.lg-in .pinpad button{background:#211e1d;box-shadow:none;border:1px solid #423831}
-.lg-in .pinpad button:active{background:#d7650e;color:#fff}
+.lg-in .lg-back{background:#1a1e16;color:#ccfb83;border:1px solid #415229}
+.lg-in .pinpad button{background:#211e1d;box-shadow:none;border:1px solid #373d30}
+.lg-in .pinpad button:active{background:#92c720;color:#fff}
 aside .brand img{width:144px;height:144px;filter:none;object-fit:contain}
 aside .brand .wm,aside .brand .wm2,aside .brand small{display:none}
 aside .brand{padding-bottom:17px}
 .mhead img{width:54px;height:54px;object-fit:contain}
 .mhead .uav img{width:100%;height:100%;object-fit:cover;border-radius:0;filter:none}
 .hero>img,.hero.tr>img{filter:none;object-fit:contain}
-html:is([data-tema=zampa],:not([data-tema])){--bg:#0e0e10;--bgg:#24170f;--panel:#1a191b;--panel2:#282629;--line:#39363a;--vi:#ff9b45;--vi2:#382515;--glow:0 0 0 1px #ffffff0b;--pop:0 6px 16px #0002}
-@media(min-width:840px){.lg-home{padding:clamp(24px,4vw,56px);background:#101011de;border:1px solid #392e27;border-radius:32px;box-shadow:0 30px 75px #0005}.lg-home .lg-logo{width:min(35vw,365px,56vh)}.lg-home .lg-identity{padding-right:3vw}.lg-home .lg-access{padding:4px 0 4px 4vw}}
-@media(max-width:839px){.lg-home{gap:16px}.lg-home .lg-logo{width:min(60vw,250px,30dvh)}.lg-home .lg-who{margin:4px 0;gap:12px}.lg-home .lg-access{gap:10px}.lg-home .lg-q{margin:4px 0}.lg-home .pcard{padding:16px 5px 13px}.lg-home .lg-s{font-size:15px}.lg-home .lg-t{display:none}.lg-home .lg-links{gap:8px}.lg-home .lg-links :is(a,button){padding-inline:10px;font-size:14px}.lg-home .lg-s{color:#f5bc87}.login{background:radial-gradient(ellipse at center top,#342012,transparent 48%),#0d0d0f}.mhead .wm,.mhead .wm2{font-size:22px}}
+html:is([data-tema=zampa],:not([data-tema])){--bg:#0e0e10;--bgg:#161d0d;--panel:#1a191b;--panel2:#282629;--line:#39363a;--vi:#bff762;--vi2:#232e13;--glow:0 0 0 1px #ffffff0b;--pop:0 6px 16px #0002}
+@media(min-width:840px){.lg-home{padding:clamp(24px,4vw,56px);background:#101011de;border:1px solid #2d3326;border-radius:32px;box-shadow:0 30px 75px #0005}.lg-home .lg-logo{width:min(35vw,365px,56vh)}.lg-home .lg-identity{padding-right:3vw}.lg-home .lg-access{padding:4px 0 4px 4vw}}
+@media(max-width:839px){.lg-home{gap:16px}.lg-home .lg-logo{width:min(60vw,250px,30dvh)}.lg-home .lg-who{margin:4px 0;gap:12px}.lg-home .lg-access{gap:10px}.lg-home .lg-q{margin:4px 0}.lg-home .pcard{padding:16px 5px 13px}.lg-home .lg-s{font-size:15px}.lg-home .lg-t{display:none}.lg-home .lg-links{gap:8px}.lg-home .lg-links :is(a,button){padding-inline:10px;font-size:14px}.lg-home .lg-s{color:#cff29f}.login{background:radial-gradient(ellipse at center top,#1f290f,transparent 48%),#0d0d0f}.mhead .wm,.mhead .wm2{font-size:22px}}
 @media(max-height:700px){.lg-home .lg-logo{width:min(46vw,23dvh)}.lg-home .uav.xl{width:68px}.lg-home .lg-access{gap:6px}.lg-home{gap:10px}.lg-home .lg-v{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.lg-home .pcard{transition:none}}
 
@@ -419,17 +419,17 @@ aside a .bdg{flex:none}
 /* Il logo occupa la sua cella. Nessuna regola del logo raggiunge le foto. */
 .hero>div{flex:1}
 .hero h1{overflow-wrap:anywhere}
-.hero .nx{display:grid;grid-template-columns:46px minmax(0,1fr) max-content;gap:12px;align-items:center;width:100%;margin:14px 0 0;padding:12px;background:#121113e6;border:1px solid #ffc78357;color:#fff;border-radius:17px;line-height:1.24}
+.hero .nx{display:grid;grid-template-columns:46px minmax(0,1fr) max-content;gap:12px;align-items:center;width:100%;margin:14px 0 0;padding:12px;background:#121113e6;border:1px solid #d1f89957;color:#fff;border-radius:17px;line-height:1.24}
 .hero .nx .av{width:46px;height:46px;border:1px solid #ffffff50;box-shadow:none;grid-template:100% / 100%;border-radius:50%;isolation:isolate}
 .hero .nx .av img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .nx-info{display:grid;gap:3px;overflow-wrap:anywhere}
 .nx-info b{font-weight:750;font-size:19px}
 .nx-info small{color:#d8d1cc;font-size:14px;font-weight:500}
-.nx time{color:#ffd297;font-size:22px;font-variant-numeric:tabular-nums;font-weight:750}
-.hero .nx-label{display:block;color:#ffb664;font-size:11px;text-transform:uppercase;letter-spacing:.085em;font-weight:750}
+.nx time{color:#d4f6a6;font-size:22px;font-variant-numeric:tabular-nums;font-weight:750}
+.hero .nx-label{display:block;color:#ccfb84;font-size:11px;text-transform:uppercase;letter-spacing:.085em;font-weight:750}
 .hero .dz-summary{display:flex;flex-wrap:wrap;gap:2px 14px;line-height:1.42;font-size:16px}
 .dz-summary>span{display:block;overflow-wrap:anywhere}
-.dz-summary>span+span{color:#dad1c9;font-size:15px}
+.dz-summary>span+span{color:#d4d9cd;font-size:15px}
 .hero .dz-actions{margin-top:14px}
 .hero .dz-actions button{line-height:1.2;overflow-wrap:anywhere}
 @media(max-width:700px){
@@ -453,13 +453,13 @@ aside a .bdg{flex:none}
  .hero .dz-actions button:nth-child(-n+4){font-size:14px}
  .hero .dz-summary,.dz-summary>span+span{font-size:14px}
 }
-.login{background:radial-gradient(ellipse at 12% 20%,#3b1a0f 0,transparent 52%),radial-gradient(ellipse at 96% 95%,#2d1220,transparent 46%),#090a0d}
-.lg-home{background:linear-gradient(115deg,#171311de,#0c0d10ee);border:1px solid #ffbc782c;box-shadow:0 18px 70px #0006}
-.lg-home .pcard{background:linear-gradient(155deg,#292321,#16151a);border:1px solid #fdb57738;box-shadow:0 8px 26px #0003}
-.lg-home .pcard:active{border-color:#ffae5d;transform:scale(.98)}.lg-home .lg-q{letter-spacing:-.03em}
-.hero:not(.tr){box-shadow:inset 0 0 0 1px #ffae5d26,0 12px 30px #0002}
+.login{background:radial-gradient(ellipse at 12% 20%,#1c2a01 0,transparent 52%),radial-gradient(ellipse at 96% 95%,#2d1220,transparent 46%),#090a0d}
+.lg-home{background:linear-gradient(115deg,#171311de,#0c0d10ee);border:1px solid #cff9922c;box-shadow:0 18px 70px #0006}
+.lg-home .pcard{background:linear-gradient(155deg,#292321,#16151a);border:1px solid #cef89138;box-shadow:0 8px 26px #0003}
+.lg-home .pcard:active{border-color:#cbfc7e;transform:scale(.98)}.lg-home .lg-q{letter-spacing:-.03em}
+.hero:not(.tr){box-shadow:inset 0 0 0 1px #cbfc7e26,0 12px 30px #0002}
 @media(max-width:839px){.lg-home{border-radius:26px;padding:20px 10px}.mhead .mscritta{min-width:0;max-width:37vw}.lg-home .lg-logo{max-height:23dvh;object-fit:contain}}
-.hero .nx-info{min-width:0}.hero .nx time{white-space:nowrap;line-height:1.1}.hero .nx .av{margin:0;flex-shrink:0;overflow:hidden}.hero .nx .av img{position:static;max-width:100%;margin:0;transform:none}.hero .dz-actions button:focus-visible{outline:2px solid #ffc981;outline-offset:3px}
+.hero .nx-info{min-width:0}.hero .nx time{white-space:nowrap;line-height:1.1}.hero .nx .av{margin:0;flex-shrink:0;overflow:hidden}.hero .nx .av img{position:static;max-width:100%;margin:0;transform:none}.hero .dz-actions button:focus-visible{outline:2px solid #d0f897;outline-offset:3px}
 @media(max-width:350px){.hero .nx{grid-template-columns:37px minmax(0,1fr);gap:8px}.hero .nx .av{grid-row:1/3;width:37px;height:37px}.hero .nx time{grid-column:2;font-size:19px}.hero .nx-info b{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.hero .nx,.mhead *{animation:none!important;transition:none!important}}
 /* Telefono: niente ingrandimento toccando in fretta (PIN, testi) e niente contenuti sotto l'orologio */
@@ -476,11 +476,12 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:calc(env(safe
 <link rel="stylesheet" href="/public/pop.css?v=__VERSION__">
 <link rel="stylesheet" href="/public/profilo.css?v=__VERSION__">
 <script src="/public/colori.js?v=__VERSION__"></script>
-<script>Colori.prepara({app:'zampa',chiave:'d10.colori',serie:'work',font:'Barlow',titolo:'Bangers,"Barlow Semi Condensed"',marchio:'Dama <b>Zampa</b>',meta:()=>'#0b1020',
+<script>Colori.prepara({app:'zampa',chiave:'d10.colori2',serie:'lime',mia:{n:'Lime fluo',s:'#14240b',c:'#e4ffb0',m:'#a8ff00',a:'#bfff1a',d:'#45d0ff'},stile:'.pv .str{height:14px;background:var(--collare)}@media(max-width:350px){.tv{grid-template-columns:repeat(2,minmax(0,1fr))}.tv button{min-width:0;padding-inline:8px;gap:6px;font-size:14px}}',font:'Barlow',titolo:'Bangers,"Barlow Semi Condensed"',marchio:'Dama <b>Zampa</b>',meta:()=>'#0c0d0b',
 prova:['Toelettatura','+ Prenota','Agenda','6 appuntamenti'],dove:['Il riquadro grande di Oggi','Pulsanti, titoli, scheda aperta'],nota:'Si salvano da soli, su tutti i tuoi dispositivi',salva:()=>window.ZampaAttrezzi?.sincronizza?.(),
-schede:[{n:'Colore delle schede',voci:[['toelettatura','Toelettatura',r=>r.main],['addestramento','Addestramento','#38c6f4'],['agenda','Agenda','#ff8a7a'],['cassa','Cassa e incassi','#ffd21f'],['chat','Chat','#5fe8bb'],['animali','Animali','#ff9ecb'],['listino','Listino e promo','#b9e650'],['schede','Schede','#c6abff'],['ordini','Ordini','#ffb057'],['stats','Statistiche','#93b8ff']]},
-{n:'Colore delle taglie',voci:[['mini','Mini','#ff8cc3'],['piccola','Piccola','#ffa14a'],['media','Media','#4fe08f'],['grande','Grande','#86a6ff'],['gigante','Gigante','#ffd84a'],['gatto','Gatto','#c79dff']]}]})</script>
+schede:[{n:'Colore delle schede',voci:[['toelettatura','Toelettatura',r=>r.main],['addestramento','Addestramento','#45c6ff'],['agenda','Agenda','#ff8f82'],['cassa','Cassa e incassi','#ffe02e'],['chat','Chat','#4fe6dc'],['animali','Animali','#ff9ecb'],['listino','Listino e promo','#62f0a2'],['schede','Schede','#c6abff'],['ordini','Ordini','#f29bff'],['stats','Statistiche','#97b1ff']]},
+{n:'Colore delle taglie',voci:[['mini','Mini','#ff8cc3'],['piccola','Piccola','#4fe0e8'],['media','Media','#9df02a'],['grande','Grande','#86a6ff'],['gigante','Gigante','#ffd84a'],['gatto','Gatto','#c79dff']]}]})</script>
 <script src="/public/insieme.js?v=__VERSION__"></script>
+<script src="/public/installa.js?v=__VERSION__"></script>
 <script src="/public/avvio.js?v=__VERSION__"></script>
 <script src="/public/rubrica.js?v=__VERSION__"></script>
 <script src="/public/vocali.js?v=__VERSION__"></script>
@@ -490,7 +491,7 @@ schede:[{n:'Colore delle schede',voci:[['toelettatura','Toelettatura',r=>r.main]
 <body>
 <div id="login" class="login" hidden></div>
 <div class="app">
-<aside id="side"><div class="brand"><img id="brandlogo" src="/public/zampa-logo.webp?v=dz21" alt="Logo Dama Zampa"><div class="wm">Dama</div><div class="wm2">Zampa</div><small>GROOMING · ADDESTRAMENTO</small></div><button type="button" class="suoni" data-insieme="audio"><span class="ins-ic"></span><span>Musica e suoni</span></button><nav id="nav"></nav><div class="mecard" id="mecard"></div></aside>
+<aside id="side"><div class="brand"><img id="brandlogo" src="/public/zampa-logo.webp?v=dz22" alt="Logo Dama Zampa"><div class="wm">Dama</div><div class="wm2">Zampa</div><small>GROOMING · ADDESTRAMENTO</small></div><button type="button" class="suoni" data-insieme="audio"><span class="ins-ic"></span><span>Musica e suoni</span></button><nav id="nav"></nav><div class="mecard" id="mecard"></div></aside>
 <main id="main"><p>Caricamento…</p></main>
 </div>
 <nav class="mob" id="mob"></nav>
@@ -644,7 +645,7 @@ function scheduleRender(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;const 
 function setCloud(s){CL.state=s;
  let bar=$('#dz-offline');const main=$('#main');
  if(main&&AUTH.token&&(s==='off'||s==='err'||CL.diskError)){
- if(!bar){bar=document.createElement('div');bar.id='dz-offline';bar.setAttribute('role','status');bar.style.cssText='padding:10px 14px;background:#282021;color:#ffd299;border:1px solid #ffbd733d;border-radius:14px;margin-bottom:12px;font-size:14px';main.prepend(bar)}
+ if(!bar){bar=document.createElement('div');bar.id='dz-offline';bar.setAttribute('role','status');bar.style.cssText='padding:10px 14px;background:var(--barra);color:#fff;border:3px solid var(--sole-b);border-radius:14px;margin-bottom:12px;font-size:15px;font-weight:600';main.prepend(bar)}
  const quant=CL.pending.length;
  bar.textContent=CL.diskError?'Memoria insufficiente. Lascia aperta la pagina fino alla sincronizzazione.':(s==='off'?'Offline':'Rete non disponibile')+' · '+(quant?quant+(quant===1?' modifica in attesa':' modifiche in attesa'):'Dati sul dispositivo')+'. Sincronizzazione automatica al ritorno della rete.'
  }else if(bar)bar.remove();
@@ -684,7 +685,7 @@ function healthBody(expanded=false){
  const r=healthLog[0];
  if(!r)return '<span class="mute">Il riepilogo delle 12 ore sarà disponibile alla prossima sincronizzazione.</span>';
  const stale=Date.now()+CL.skew>r.at+HALF_DAY+300000;
- return `<details ${expanded?'open':''}><summary><img src="/public/zampa-icon-192.png?v=pet19" alt="" width="44" height="44">
+ return `<details ${expanded?'open':''}><summary><img src="/public/zampa-icon-192.png?v=lime1" alt="" width="44" height="44">
  <span><small>Aggiornamenti · ${clockRome(r.at)}</small><b>${stale?'In attesa del prossimo controllo':healthText(r)}</b></span>
  <span class="dzChev" aria-hidden="true">⌄</span></summary>
  <p>Controllo ogni 12 ore, in ora italiana. ${stale?'Verifica la connessione.':'Prossimo controllo il '+clockRome(r.at+HALF_DAY)+'.'}</p>
@@ -746,8 +747,8 @@ async function tryReload(force){
 /* ---------- profili del team ---------- */
 const prof=id=>CL.profili.find(p=>p.id===id)||(AUTH.user&&AUTH.user.id===id?AUTH.user:null);
 const profByName=n=>CL.profili.find(p=>p.nome===n);
-function avUrl(p){if(!p)return'';const a=p.avatar||'';if(a==='sinistra'||a==='destra')return'/public/av2-'+a+'.webp';if(/^\/media\/[a-f0-9]{32}\.(jpg|png|webp)$/.test(a))return a;return''}
-function uavP(p,cls=''){const u=avUrl(p),col=(p&&p.colore)||'var(--vi)';return`<span class="uav ${cls}" style="--uc:${esc(col)}">${u?`<img src="${esc(u)}" alt="">`:`<b>${esc(((p&&p.nome)||'?').slice(0,1).toUpperCase())}</b>`}</span>`}
+function avUrl(p){if(!p)return'';const a=p.avatar||'';if(a==='sinistra'||a==='destra')return'/public/av2-'+a+'.webp?v=dz22';if(/^\/media\/[a-f0-9]{32}\.(jpg|png|webp)$/.test(a))return a;return''}
+function uavP(p,cls=''){const u=avUrl(p),col=(p&&p.colore)||'var(--main)';return`<span class="uav ${cls}" style="--uc:${esc(col)}">${u?`<img src="${esc(u)}" alt="">`:`<b>${esc(((p&&p.nome)||'?').slice(0,1).toUpperCase())}</b>`}</span>`}
 const uav=(id,cls='')=>uavP(prof(id),cls);
 function online(id){const x=CL.presenza[id];return!!x&&(x.live||Date.now()+CL.skew-x.seen<75000)}
 function ago(ts){const s=Math.max(0,(Date.now()+CL.skew-ts)/1000);if(s<60)return'adesso';if(s<3600)return Math.round(s/60)+' min fa';if(s<86400)return Math.round(s/3600)+' h fa';return Math.round(s/86400)+' g fa'}
@@ -761,8 +762,8 @@ async function showLogin(){for(const x of document.body.children)x.shadowRoot?.q
  paintLogin();Insieme.entrato()}
 const SUONI='<button type="button" class="ins-au" data-insieme="audio"></button>';
 function paintLogin(){disegnaLogin();Insieme.disegna()}
-function disegnaLogin(){const L=$('#login'),m=LOGIN.marchio||{},logo='/public/zampa-logo.webp?v=dz21';
- if(LOGIN.step==='who'){L.innerHTML=`<div class="lg-home"><div class="lg-identity"><img class="lg-logo" fetchpriority="high" decoding="async" src="${esc(logo)}" alt="Dama Zampa"></div><div class="lg-access"><h1 class="lg-t"><img src="${logoS()}" width="900" height="324" alt="Dama Zampa"></h1><p class="lg-s">Grooming e addestramento professionale</p><h2 class="lg-q">Scegli il tuo profilo</h2><div class="lg-who">${LOGIN.profili.map(p=>`<button class="pcard" data-lu="${esc(p.id)}" style="--uc:${esc(p.colore||'var(--vi)')}">${uavP(p,'xl')}<b>${esc(p.nome)}</b><small>${p.ruolo==='admin'?'Amministratore':'Operatore'}</small></button>`).join('')||'<p class="mute">Nessun profilo disponibile.</p>'}</div>${LOGIN.err?`<p class="lg-err">${esc(LOGIN.err)}</p><button class="sm" data-lretry>Riprova</button>`:''}<div class="lg-links"><button type="button" class="sm" data-linvito>Ho un codice d’invito</button><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">Condividi app</button>${dgContact("WhatsApp ufficiale")}</div>${Insieme.piede()}<p class="lg-v">Area riservata al team: si entra con il PIN</p>${Gruppo.riga('lg-gr')}</div></div>`+SUONI;return}
+function disegnaLogin(){const L=$('#login'),m=LOGIN.marchio||{},logo='/public/zampa-logo.webp?v=dz22';
+ if(LOGIN.step==='who'){L.innerHTML=`<div class="lg-home"><div class="lg-identity"><img class="lg-logo" fetchpriority="high" decoding="async" src="${esc(logo)}" alt="Dama Zampa"></div><div class="lg-access"><h1 class="lg-t"><img src="${logoS()}" width="900" height="324" alt="Dama Zampa"></h1><p class="lg-s">Grooming e addestramento professionale</p><h2 class="lg-q">Scegli il tuo profilo</h2><div class="lg-who">${LOGIN.profili.map(p=>`<button class="pcard" data-lu="${esc(p.id)}" style="--uc:${esc(p.colore||'var(--main)')}">${uavP(p,'xl')}<b>${esc(p.nome)}</b><small>${p.ruolo==='admin'?'Amministratore':'Operatore'}</small></button>`).join('')||'<p class="mute">Nessun profilo disponibile.</p>'}</div>${LOGIN.err?`<p class="lg-err">${esc(LOGIN.err)}</p><button class="sm" data-lretry>Riprova</button>`:''}<div class="lg-links"><button type="button" class="sm" data-linvito>Ho un codice d’invito</button>${Installa.dentro||Gruppo.negozio?'':'<button type="button" class="sm" data-installa>Installa l’app</button>'}<button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">Condividi app</button>${dgContact("WhatsApp ufficiale")}</div>${Insieme.piede()}<p class="lg-v">Area riservata al team: si entra con il PIN</p>${Gruppo.riga('lg-gr')}</div></div>`+SUONI;return}
  if(LOGIN.step==='invito'){L.innerHTML=`<form class="lg-in" id="invF"><button type="button" class="g sm lg-back" data-lback>‹ Indietro</button><h2 class="lg-q">Crea il tuo profilo</h2><p class="lg-s">Usa il codice che ti ha mandato chi gestisce Dama Zampa.</p><label style="width:100%;text-align:left">Codice d’invito<input name="codice" required maxlength="12" autocapitalize="characters" autocomplete="off" value="${esc(LOGIN.codice||'')}"></label><label style="width:100%;text-align:left">Il tuo nome<input name="nome" required maxlength="40" autocomplete="given-name" value="${esc(LOGIN.nome||'')}"></label><label style="width:100%;text-align:left">Scegli un PIN di 6 cifre<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="new-password"></label><p class="lg-err ${LOGIN.err?'':'zitto'}" role="alert">${LOGIN.err?esc(LOGIN.err):'&nbsp;'}</p><button class="p" ${LOGIN.busy?'disabled':''}>Entra</button></form>`+SUONI;return}
  const p=LOGIN.user;
  L.innerHTML=`<div class="lg-in"><button class="g sm lg-back" data-lback>‹ Cambia profilo</button>${uavP(p,'xl')}<h2 class="lg-q">Ciao ${esc(p.nome)}!</h2><p class="lg-s">Inserisci il tuo PIN di 6 cifre</p><div class="pindots ${LOGIN.err?'shake':''}" aria-label="${LOGIN.pin.length} cifre su 6">${[0,1,2,3,4,5].map(i=>`<i class="${i<LOGIN.pin.length?'on':''}"></i>`).join('')}</div><p class="lg-err ${LOGIN.err?'':'zitto'}" role="alert">${LOGIN.err?esc(LOGIN.err):'&nbsp;'}</p><div class="pinpad">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k===''?'<span></span>':`<button data-pk="${k}" ${LOGIN.busy?'disabled':''} aria-label="${k==='⌫'?'Cancella':k}">${k}</button>`).join('')}</div>${Insieme.piede(p.nome)}</div>`+SUONI}
@@ -814,7 +815,7 @@ if(window.Vocali)Vocali.inizia({testa:()=>({Authorization:'Bearer '+AUTH.token})
 function avvisaMsg(list){list=list.filter(m=>!Gruppo.bloccati().includes(m.da));if(!list.length)return;const m=list[list.length-1],p=prof(m.da),txt=(p?p.nome+': ':'')+(Gruppo.pulito(m.testo||'')||'📷 Foto');updBadge();
  if(view()==='chat'&&!document.hidden)return;
  toast('💬 '+txt.slice(0,90));try{navigator.vibrate&&navigator.vibrate([70,50,70])}catch(e){}
- if(document.hidden&&'Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification('Chat '+(cfg().nomeAttivita||'Dama Zampa'),{body:txt.slice(0,140),icon:'/public/zampa-icon-192.png?v=pet19',badge:'/public/zampa-badge.png?v=dz2',tag:'dg-chat',renotify:true})).catch(()=>{})}
+ if(document.hidden&&'Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification('Chat '+(cfg().nomeAttivita||'Dama Zampa'),{body:txt.slice(0,140),icon:'/public/zampa-icon-192.png?v=lime1',badge:'/public/zampa-badge.png?v=dz22',tag:'dg-chat',renotify:true})).catch(()=>{})}
 
 /* ---------- foto ---------- */
 function loadImg(file){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('Immagine non leggibile'));im.src=URL.createObjectURL(file)})}
@@ -864,16 +865,16 @@ function attTxt({c,x}){const nuovo=x.creato===x.agg;const w=c==='appuntamenti'?(
  return(nuovo&&c!=='config'?'ha aggiunto ':'ha aggiornato ')+NOMI_C[c]+(w?' '+w:'')}
 
 /* ---------- aspetto: temi, loghi, operatori ---------- */
-const COLORI=['#c07bff','#ff8a1f','#3ddc97','#4cc9ff','#ff6fb5','#ffd23f','#2dd4bf','#ff5d73'];
-function applyTheme(){const c=cfg();Colori.ricevi(c.colori,true);const v=UI.profilo?'animali':view();if(document.documentElement.dataset.v!==v)document.documentElement.dataset.v=v}
-const logoG=()=>'/public/zampa-logo.webp?v=dz21';
-const logoT=()=>'/public/zampa-addestramento.webp?v=dz20';
-const logoC=()=>'/public/zampa-toelettatura.webp?v=dz20';
-const logoS=()=>'/public/zampa-scritta.webp?v=dz21';
+const COLORI=['#c07bff','#a8ff00','#3ddc97','#4cc9ff','#ff6fb5','#ffd23f','#2dd4bf','#ff5d73'];
+function applyTheme(){const c=cfg();Colori.ricevi(c.colori2,true);const v=UI.profilo?'animali':view();if(document.documentElement.dataset.v!==v)document.documentElement.dataset.v=v}
+const logoG=()=>'/public/zampa-logo.webp?v=dz22';
+const logoT=()=>'/public/zampa-addestramento.webp?v=dz22';
+const logoC=()=>'/public/zampa-toelettatura.webp?v=dz22';
+const logoS=()=>'/public/zampa-scritta.webp?v=dz22';
 const operatori=()=>{const c=cfg();return c.operatori&&c.operatori.length?[...c.operatori]:CL.profili.map(p=>p.nome)};
 const notifTxt=()=>!('Notification'in window)?'Su questo dispositivo si attivano dall’app installata (iPhone: dalla schermata Home)':Notification.permission==='granted'?'Attive: ti avviso dei nuovi messaggi':Notification.permission==='denied'?'Bloccate nelle impostazioni del telefono':'Ricevi un avviso quando arriva un messaggio';
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const installTxt=()=>isStandalone()?'Già installata ✓ si aggiorna da sola':/iPhone|iPad/.test(navigator.userAgent)?'Safari: tocca Condividi → «Aggiungi alla schermata Home»':/Android/.test(navigator.userAgent)?'Chrome: menu ⋮ → «Installa app»':'Dal browser: icona «Installa» nella barra degli indirizzi';
+const installTxt=()=>Installa.dentro?'Già installata: si aggiorna da sola':'Ti dico io che cosa toccare su questo telefono';
 
 /* ---------- pezzi riusati nelle viste ---------- */
 function scortaBox(){const sc=sottoScorta();if(!sc.length)return'';return`<div class="card" style="margin-bottom:16px;border-top:6px solid var(--bad)"><h3>Prodotti sotto scorta</h3><div class="mini" style="margin-top:8px">${sc.map(p=>`<div class="it"><div class="grow"><b>${esc(p.nome)}</b><small>${+p.scorta||0} pz · avviso sotto ${+p.scortaMin||0}${p.fornitore?' · '+esc(p.fornitore):''}</small></div><button class="sm gd" data-a="ordinaProd" data-id="${p.id}">Metti in ordine</button></div>`).join('')}</div></div>`}
@@ -914,44 +915,36 @@ function rateView(tab){
  <p class="mute">Solo servizi, prezzi e contatto ufficiale. Le promozioni si applicano in cassa.</p></section></div>`;
 }
 const ratesShortcuts=()=>`<div class="rateLinks">${[['cura','Toelettatura','Cani e gatti',logoC()],['lezioni','Addestramento','Prezzi per durata',logoT()]].map(([k,t,d,i])=>`<button data-a="goLt" data-v="${k}"><img width="58" height="58" alt="" src="${i}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`).join('')}</div>`;
-function drawRate(canvas,r,logo,art,scritta){
- const c=canvas.getContext('2d'),ink='#faf8f3',amber='#ff8a28',grey='#bab8bb';
+function drawRate(canvas,r,logo,art){
+ const c=canvas.getContext('2d'),nero='#0c0d0b',lime='#a8ff00',scuro='#8ce700',ink='#ffffff',grey='#dcebcc',W=1440;
  const fill=(x,y,w,h,color,rad=0)=>{c.fillStyle=color;c.beginPath();if(rad&&c.roundRect)c.roundRect(x,y,w,h,rad);else c.rect(x,y,w,h);c.fill()};
- const txt=(s,x,y,sz,color=ink,weight=600,align='left',mw=1240,italic=false)=>{
-  c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;
-  c.font=(italic?'italic ':'')+weight+' '+sz+'px "Barlow", Arial, sans-serif';c.fillText(String(s),x,y,mw)
- };
- const picture=(img,x,y,w)=>{if(!img)return;c.save();c.beginPath();c.arc(x+w/2,y+w/2,w/2,0,Math.PI*2);c.clip();c.drawImage(img,x,y,w,w);c.restore()};
+ const txt=(s,x,y,sz,color=ink,weight=600,align='left',mw=1240)=>{c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;c.font=weight+' '+sz+'px "Barlow", Arial, sans-serif';c.fillText(String(s),x,y,mw)};
+ const titolo=(s,x,y,sz,color=ink,bordo=0,mw=960)=>{c.textAlign='left';c.textBaseline='middle';c.font='400 '+sz+'px Bangers, "Barlow Semi Condensed", Arial, sans-serif';if('letterSpacing'in c)c.letterSpacing=sz*.03+'px';if(bordo){c.lineJoin='round';c.lineWidth=bordo;c.strokeStyle=nero;c.strokeText(s,x,y,mw);c.strokeText(s,x,y+bordo*.4,mw)}c.fillStyle=color;c.fillText(s,x,y,mw);if('letterSpacing'in c)c.letterSpacing='0px'};
+ const zampa=(x,y,k,g,color)=>{c.save();c.translate(x,y);c.rotate(g*Math.PI/180);c.scale(k,k);c.translate(-12,-12);c.fillStyle=color;c.fill(new Path2D('M12 11.4c-3 0-5.7 3-5.7 5.7 0 2 1.6 3.1 3.2 3.1 1 0 1.6-.4 2.5-.4s1.5.4 2.5.4c1.6 0 3.2-1.1 3.2-3.1 0-2.7-2.7-5.7-5.7-5.7z'));for(const [a,b,d] of [[5,11.2,-24],[9.3,6.7,-8],[14.7,6.7,8],[19,11.2,24]]){c.beginPath();c.ellipse(a,b,2.05,2.8,d*Math.PI/180,0,Math.PI*2);c.fill()}c.restore()};
  const table=(cols,rows,top,h,start)=>{
   const left=76,end=1364,cell=(end-start)/(cols.length-1);
-  fill(left,top,end-left,h,'#ff8722',16);
-  cols.forEach((s,j)=>txt(s,j?start+(j-.5)*cell:108,top+h/2,39,'#140c08',800,j?'center':'left',j?cell-18:start-118));
-  rows.forEach((row,i)=>{
-   const y=top+(i+1)*h;
-   fill(left,y+4,end-left,h-5,i%2?'#19191c':'#232326',12);
-   row.forEach((s,j)=>txt(s,j?start+(j-.5)*cell:108,y+h*.51,40,j?ink:'#ffb26c',j?600:700,j?'center':'left',j?cell-18:start-115))
-  })
+  const g=c.createLinearGradient(0,top,0,top+h);g.addColorStop(0,'#d9ff2b');g.addColorStop(.45,lime);g.addColorStop(1,scuro);fill(left,top,end-left,h,g,18);
+  cols.forEach((s,j)=>txt(s,j?start+(j-.5)*cell:108,top+h/2+2,40,nero,800,j?'center':'left',j?cell-18:start-118));
+  rows.forEach((row,i)=>{const y=top+(i+1)*h;fill(left,y+5,end-left,h-6,i%2?'#161a12':'#20271a',14);row.forEach((s,j)=>txt(s,j?start+(j-.5)*cell:108,y+h*.53,41,j?ink:'#bfff4d',j?600:700,j?'center':'left',j?cell-18:start-115))})
  };
- fill(0,0,1440,1800,'#0e0e10');const glow=c.createRadialGradient(1130,115,2,1130,115,590);
- glow.addColorStop(0,'#582807');glow.addColorStop(1,'#0e0e10');fill(0,0,1440,620,glow);
- fill(0,0,1440,18,amber);if(logo)c.drawImage(logo,62,44,284,284);
- if(scritta)c.drawImage(scritta,366,36,278,278*scritta.height/scritta.width);else txt('DAMA ZAMPA',378,95,47,amber,800);txt(r.title,374,203,94,ink,800,'left',962,true);
- txt(r.animal,378,292,42,grey,600);
- fill(76,362,1288,3,'#554031');txt(r.tr?'Lezioni per taglia e durata':'Cani   /   Pack A e B per tipo di pelo',76,426,47,ink,700);
- table(r.cols,r.priceRows,490,r.tr?116:92,r.tr?328:322);
- if(!r.tr){
-  txt('Gatti',76,1099,47,ink,700);table(['Mantello','Pack A','Pack B'],r.cats,1157,76,490);
- }else{
-  if(art)c.drawImage(art,90,1256,296,296);
- }
- r.note.forEach((s,i)=>txt(s,r.tr?410:86,(r.tr?1330:1454)+i*(r.tr?75:57),r.tr&&i===0?43:37,i===0?ink:grey,i===0?700:500,'left',r.tr?935:1260));
- fill(0,1634,1440,166,'#25180f');fill(0,1634,1440,4,amber);
- txt('Info e prenotazioni',75,1713,42,'#ffd5ac',600);txt('WhatsApp  +39 352 030 6782',1362,1713,48,ink,800,'right',810);
+ fill(0,0,W,1800,nero);
+ c.save();c.beginPath();c.rect(0,0,W,420);c.clip();fill(0,0,W,420,lime);c.fillStyle=scuro;for(let i=0;i<30;i+=2){c.beginPath();c.moveTo(214,190);c.arc(214,190,1500,i*Math.PI/15,(i+1)*Math.PI/15);c.fill()}
+ for(let y=12;y<230;y+=24)for(let x=W-12;x>980;x-=24){const k=1-Math.hypot((W-x)/470,y/250);if(k>0){c.fillStyle='#4f9e00';c.beginPath();c.arc(x,y,2+k*6,0,Math.PI*2);c.fill()}}
+ c.beginPath();c.ellipse(W/2,1240,1650,930,0,0,Math.PI*2);c.fillStyle=nero;c.fill();c.lineWidth=12;c.strokeStyle='#c6ff3a';c.stroke();c.restore();
+ if(logo)c.drawImage(logo,52,18,356,356);
+ titolo(r.title,452,172,r.tr?146:166,ink,22);txt(r.animal,456,352,42,ink,700);
+ titolo(r.tr?'Lezioni per taglia e durata':'Cani, Pack A e B per tipo di pelo',78,434,52,lime);
+ table(r.cols,r.priceRows,482,r.tr?118:94,r.tr?328:322);
+ if(!r.tr){titolo('Gatti',78,1108,52,lime);table(['Mantello','Pack A','Pack B'],r.cats,1156,78,490)}
+ else if(art)c.drawImage(art,86,1262,300,300);
+ r.note.forEach((s,i)=>txt(s,r.tr?418:86,(r.tr?1336:1456)+i*(r.tr?75:57),r.tr&&i===0?44:38,i===0?ink:grey,i===0?700:500,'left',r.tr?930:1260));
+ fill(0,1624,W,176,lime);fill(0,1624,W,44,'#c6ff3a');fill(0,1616,W,8,nero);fill(0,1668,W,6,nero);for(let x=28,i=0;x<W;x+=62,i++)zampa(x,1645,1.35,i%2?16:-16,nero);
+ txt('Info e prenotazioni',76,1738,44,nero,700);txt('WhatsApp  +39 352 030 6782',1364,1738,52,nero,800,'right',820);
 }
 function prepareSheet(node,tab){
  const r=rateSheet(tab);
  const img=path=>new Promise(resolve=>{const x=new Image();x.onload=()=>resolve(x);x.onerror=()=>resolve(null);x.src=path});
- node.ready=Promise.all([img(logoG()),r.tr?img(logoT()):null,img(logoS()),document.fonts?.ready]).then(([logo,art,scritta])=>{drawRate(node,r,logo,art,scritta);return r});
+ node.ready=Promise.all([img(logoG()),r.tr?img(logoT()):null,document.fonts?.load('90px Bangers').catch(()=>0),document.fonts?.ready]).then(([logo,art])=>{drawRate(node,r,logo,art);return r});
 }
 async function exportSheet(mode){
  const node=$('#rateCanvas');if(!node?.ready)return;
@@ -998,7 +991,7 @@ function navHtml(){const v=view(),n=nonLetti(),bd=k=>k==='chat'?`<span class="bd
  $('#more').innerHTML=VIEWS.filter(x=>!main.includes(x[0])).map(([k,nn])=>`<a href="#${k}" class="${k===v?'on':''}">${tic(k)}${nn}</a>`).join('')+`<a href="#" data-a="colori">${tic('colori','sole')}Colori</a><a href="#" data-a="esci">${tic('esci','agenda')}Esci</a>${Gruppo.riga('more-gr')}`;
  const io=prof(me()),mc=$('#mecard');if(mc)mc.innerHTML=io?`<button type="button" class="ins-av" data-insieme="profilo"></button><div class="grow"><b>${esc(io.nome)}</b><small><span class="cdot" data-cloud="${CL.state}" title="${esc(cloudTxt())}"></span> <span data-cloudtxt>${esc(cloudShort())}</span></small></div><button class="g sm" data-a="esci" title="Esci" aria-label="Esci">${ic('esci')}</button>`:'';
  const bl=$('#brandlogo');if(bl&&bl.getAttribute('src')!==logoG())bl.setAttribute('src',logoG());Insieme.disegna()}
-function mhead(){return`<div class="mhead"><img src="/public/zampa-icon-192.png?v=pet19" alt=""><img class="mscritta" src="${logoS()}" width="900" height="324" alt="Dama Zampa"><span class="sp"></span><button type="button" class="ins-au" data-insieme="audio"></button><span class="uchip"><span class="cdot" data-cloud="${CL.state}"></span><button type="button" class="ins-av" data-insieme="profilo"></button></span></div>`}
+function mhead(){return`<div class="mhead"><img src="/public/zampa-icon-192.png?v=lime1" alt=""><img class="mscritta" src="${logoS()}" width="900" height="324" alt="Dama Zampa"><span class="sp"></span><button type="button" class="ins-au" data-insieme="audio"></button><span class="uchip"><span class="cdot" data-cloud="${CL.state}"></span><button type="button" class="ins-av" data-insieme="profilo"></button></span></div>`}
 const head=(t,sub,btns='')=>mhead()+`<div class="top"><div><span class="sicon" aria-hidden="true">${ic(UI.profilo?'animali':view())}</span><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div><div class="row">${btns}</div></div>`;
 const animaleNome=id=>{const a=get('animali',id);return a?a.nome:''};
 const appOf=d=>all('appuntamenti').filter(a=>a.data===d).sort((a,b)=>mins(a.ora)-mins(b.ora));
@@ -1008,7 +1001,7 @@ const residuoAnimale=id=>all('vendite').filter(v=>v.animale===id).reduce((s,v)=>
 const waLink=(tel,txt)=>{let n=String(tel||'').replace(/[^\d+]/g,'');if(!n)return'';if(n.startsWith('+'))n=n.slice(1);else if(n.startsWith('00'))n=n.slice(2);else if(n.length<=10)n='39'+n;return'https://wa.me/'+n+'?text='+encodeURIComponent(txt)};
 
 
-const DG_OFFICIAL='393520306782',DG_TEAM=['393751476194','393311342146'],DG_GREETING="Ciao, amico a quattro zampe! 🐾🐶🐱 Grazie per aver contattato DAMA ZAMPA. Abbiamo ricevuto il tuo messaggio e ti risponderemo il prima possibile. A presto, da tutto il nostro team! 🧡";
+const DG_OFFICIAL='393520306782',DG_TEAM=['393751476194','393311342146'],DG_GREETING="Ciao, amico a quattro zampe! 🐾🐶🐱 Grazie per aver contattato DAMA ZAMPA. Abbiamo ricevuto il tuo messaggio e ti risponderemo il prima possibile. A presto, da tutto il nostro team! 💚";
 const casaApp=()=>/^(localhost|127\.)/.test(location.hostname)?location.origin+'/':'https://'+Insieme.indirizzo+'/'; // l'indirizzo lo dice il server: un dominio nuovo arriva qui da solo
 const dgContact=(label='WhatsApp ufficiale')=>'<a class="btnlike sm" href="'+waLink(DG_OFFICIAL,'Ciao Dama Zampa! 🐾')+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>';
 const dgStaff=(topic,text)=>DG_TEAM.map((n,i)=>'<a class="btnlike sm" href="'+esc(waLink(n,topic+' · '+text+'\n'+casaApp()))+'" target="_blank" rel="noopener noreferrer">WhatsApp · '+(i===0?'375 147 6194':'331 134 2146')+'</a>').join('')+'<span data-rubrica="avvisi" data-testo="'+esc(topic+' · '+text+'\n'+casaApp())+'" style="display:contents">'+DamaRubrica.pulsanti(topic+' · '+text+'\n'+casaApp(),true)+'</span>';
@@ -1153,11 +1146,11 @@ function listinoPrev(){const p=UI.prev,c=cfg();const t=razzaTaglia(p.razza);if(t
  <p class="mute" style="margin:14px 0 6px">Pelo</p><div class="seg">${(p.specie==='cane'?PELI:[{k:'raso',n:'Corto',d:'Pelo corto'},{k:'lungo',n:'Lungo',d:'Pelo lungo o semilungo'}]).map(x=>`<button class="${p.pelo===x.k?'on':''}" data-a="pv" data-k="pelo" data-v="${x.k}" title="${x.d}">${x.n}<br><small style="font-weight:500">${x.d}</small></button>`).join('')}</div>
  <p class="mute" style="margin:14px 0 6px">Pack</p><div class="seg">${['A','B'].map(k=>`<button class="${p.pack===k?'on':''}" data-a="pv" data-k="pack" data-v="${k}">Pack ${k}<br><small style="font-weight:500">${PACK[k]}</small></button>`).join('')}</div>
  <label style="margin-top:14px">Tempo stimato se il caso è complesso (minuti)<input type="number" id="pMin" min="15" step="15" value="${p.min}"></label></div>
- <div class="ticket"><p style="margin:0;color:#f7d8bd">${p.specie==='cane'?esc(tagliaN(p.taglia))+' · pelo '+p.pelo:'Gatto · pelo '+(p.pelo==='raso'?'corto':'lungo')} · Pack ${p.pack}</p>
+ <div class="ticket"><p style="margin:0">${p.specie==='cane'?esc(tagliaN(p.taglia))+' · pelo '+p.pelo:'Gatto · pelo '+(p.pelo==='raso'?'corto':'lungo')} · Pack ${p.pack}</p>
  <div class="tot" style="font-size:72px;margin:8px 0">${price!=null?eur(price):'—'}</div>
- <p style="margin:0">Valutazione a tempo per ${p.min} min: <b style="color:#e7b84a">${eur(tmin)} – ${eur(tmax)}</b></p>
+ <p style="margin:0">Valutazione a tempo per ${p.min} min: <b style="color:var(--sole-b)">${eur(tmin)} – ${eur(tmax)}</b></p>
  ${note.map(n=>`<p style="color:#ffb4ab;margin:10px 0 0">${esc(n)}</p>`).join('')}
- <p style="color:#d8cabf;font-size:14px;margin-top:12px">I prezzi di partenza possono variare in base alla taglia effettiva, alle condizioni del mantello, al servizio richiesto e al comportamento dell’animale.</p>
+ <p style="font-size:14px;margin-top:12px">I prezzi di partenza possono variare in base alla taglia effettiva, alle condizioni del mantello, al servizio richiesto e al comportamento dell’animale.</p>
  <div class="row" style="margin-top:12px">${price!=null?`<button class="p" data-a="prevCassa" data-p="${price}">Porta in cassa</button>`:''}<button data-a="prevTempo" data-p="${tmax}">Porta in cassa a tempo</button></div></div></div>
  <div class="sec"><h2 class="pillh">${paw} Listino prezzi cani ${paw}</h2><p class="mute">Pack A: ${PACK.A}. Pack B: ${PACK.B}.</p><div class="sizes">${TAGLIE.map((tg,i)=>`<div class="size" style="--c:${cs(tg.k)}"><div class="hd"><span class="av" style="width:${56+i*8}px;height:${56+i*8}px">${dogSvg(...FUR[[0,1,5,5,6][i]])}</span><h3>${tg.n}</h3></div><table><thead><tr><th></th><th>A</th><th>B</th></tr></thead><tbody>${PELI.map(pl=>`<tr><td>${pl.n}</td><td class="money">${prezzo(tg.k,pl.k,'A')} €</td><td class="money">${prezzo(tg.k,pl.k,'B')} €</td></tr>`).join('')}</tbody></table><details style="margin-top:8px"><summary class="mute">Razze (${tg.r.length})</summary><p style="font-size:14px">${tg.r.join(', ')}</p></details></div>`).join('')}</div><p class="mute" style="font-size:14px">Razze e taglie indicative. Nel servizio è incluso lavaggio, asciugatura, taglio e premio, salvo intolleranze o indicazioni del proprietario.</p></div>`};
 
@@ -1289,14 +1282,14 @@ V.impostazioni=()=>{const c=cfg(),io=prof(me())||AUTH.user||{};
  return head('Personalizza','Profilo, colori, loghi, orari, messaggi e team. Ogni modifica arriva subito su tutti i dispositivi.')+
  `<div class="pz">
  <div class="card"><h3>Il tuo profilo</h3><div class="row" style="gap:14px;margin-top:10px"><button type="button" class="foto-io" data-insieme="foto" aria-label="Cambia la tua foto">${uav(me(),'xl')}</button><div><b style="font-size:22px">${esc(io.nome||'')}</b><p class="mute" style="margin:2px 0 0">${io.ruolo==='admin'?'Amministratore':'Operatore'} · <span data-pres="${esc(me())}" class="on">online</span></p></div></div>
- <p class="mute" style="margin:16px 0 6px">Immagine del profilo</p><div class="row">${[['sinistra','Logo, sinistra'],['destra','Logo, destra'],['iniziali','Iniziale']].map(([k,n])=>`<button class="avopt ${io.avatar===k||(!io.avatar&&k==='iniziali')?'on':''}" data-a="setAv" data-v="${k}">${k==='iniziali'?`<span class="uav m" style="--uc:${esc(io.colore||'var(--vi)')}"><b>${esc((io.nome||'?').slice(0,1).toUpperCase())}</b></span>`:`<span class="uav m"><img src="/public/av2-${k}.webp" alt=""></span>`}<small>${n}</small></button>`).join('')}<button type="button" class="avopt ${/^\/media\//.test(io.avatar||'')?'on':''}" data-insieme="foto">${/^\/media\//.test(io.avatar||'')?`<span class="uav m"><img src="${esc(io.avatar)}" alt=""></span>`:'<span class="uav m"><b>📷</b></span>'}<small>La tua foto</small></button></div>
+ <p class="mute" style="margin:16px 0 6px">Immagine del profilo</p><div class="row">${[['sinistra','Logo, sinistra'],['destra','Logo, destra'],['iniziali','Iniziale']].map(([k,n])=>`<button class="avopt ${io.avatar===k||(!io.avatar&&k==='iniziali')?'on':''}" data-a="setAv" data-v="${k}">${k==='iniziali'?`<span class="uav m" style="--uc:${esc(io.colore||'var(--main)')}"><b>${esc((io.nome||'?').slice(0,1).toUpperCase())}</b></span>`:`<span class="uav m"><img src="/public/av2-${k}.webp?v=dz22" alt=""></span>`}<small>${n}</small></button>`).join('')}<button type="button" class="avopt ${/^\/media\//.test(io.avatar||'')?'on':''}" data-insieme="foto">${/^\/media\//.test(io.avatar||'')?`<span class="uav m"><img src="${esc(io.avatar)}" alt=""></span>`:'<span class="uav m"><b>📷</b></span>'}<small>La tua foto</small></button></div>
  <p class="mute" style="margin:16px 0 6px">Il tuo colore (chat e profilo)</p><div class="row">${COLORI.map(x=>`<button class="dotc ${io.colore===x?'on':''}" style="--uc:${x}" data-a="setCol" data-v="${x}" aria-label="Colore ${x}"></button>`).join('')}</div>
  <form id="nomeF" class="row" style="margin-top:16px;align-items:end"><label style="flex:1 1 200px">Nome visualizzato<input name="nome" value="${esc(io.nome||'')}" maxlength="40" autocomplete="off"></label><button class="sm">Salva nome</button></form>
  <div class="row" style="margin-top:16px"><button type="button" data-insieme="cambia">Cambia PIN</button><button type="button" data-insieme="telefoni">Telefoni collegati</button></div>
  <div class="row" style="margin-top:12px"><button class="d" data-a="esci">Esci da questo dispositivo</button><button type="button" class="g d" data-gruppo="elimina">Elimina il mio account</button></div></div>
 
- <div class="card"><h3>Colori</h3><p class="mute" style="margin:6px 0 0">Chiaro o scuro, otto stili pronti, i colori che vuoi tu e un colore per ogni scheda e per ogni taglia.</p><div class="anteprima" aria-hidden="true">${['main','sole','addestramento','agenda','chat','animali'].map(k=>`<i style="--c:var(--${k})"></i>`).join('')}</div><button class="p" data-a="colori">Scegli i colori</button>
- <h3 style="margin-top:22px">Loghi</h3><div class="loghi">${[['logoZampa','Dama Zampa',logoG(),'Logo ufficiale'],['pet','Icona app','/public/zampa-icon-512.png?v=pet19','Cane e gatto'],['stemmaAdd','Addestramento',logoT(),'Pastore tedesco e fischietto'],['stemmaToe','Toelettatura',logoC(),'Gatto e tosatrice'],['scritta','Scritta',logoS(),'Solo il nome'],['paw','Notifiche','/public/zampa-badge.png?v=dz2','Zampa monocromatica']].map(([k,n,u,d])=>`<div class="logo-b"><img src="${esc(u)}" loading="lazy" decoding="async" alt="${n}"><b>${n}</b><small>${d}</small><a href="${esc(u)}" download="Dama-Zampa-${k}.${u.includes('.webp')?'webp':'png'}" aria-label="Scarica ${n}">Scarica</a></div>`).join('')}</div></div>
+ <div class="card"><h3>Colori</h3><p class="mute" style="margin:6px 0 0">Chiaro o scuro, nove stili pronti, i colori che vuoi tu e un colore per ogni scheda e per ogni taglia.</p><div class="anteprima" aria-hidden="true">${['main','sole','addestramento','agenda','chat','animali'].map(k=>`<i style="--c:var(--${k})"></i>`).join('')}</div><button class="p" data-a="colori">Scegli i colori</button>
+ <h3 style="margin-top:22px">Loghi</h3><div class="loghi">${[['logoZampa','Dama Zampa',logoG(),'Logo ufficiale'],['pet','Icona app','/public/zampa-icon-512.png?v=lime1','Cane e gatto'],['stemmaAdd','Addestramento',logoT(),'Pastore tedesco e fischietto'],['stemmaToe','Toelettatura',logoC(),'Gatto e tosatrice'],['scritta','Scritta',logoS(),'Solo il nome'],['paw','Notifiche','/public/zampa-badge.png?v=dz22','Zampa monocromatica']].map(([k,n,u,d])=>`<div class="logo-b"><img src="${esc(u)}" loading="lazy" decoding="async" alt="${n}"><b>${n}</b><small>${d}</small><a href="${esc(u)}" download="Dama-Zampa-${k}.${u.includes('.webp')?'webp':'png'}" aria-label="Scarica ${n}">Scarica</a></div>`).join('')}</div></div>
 
  ${dgOfficialCard()}<div class="card"><h3>Messaggio di benvenuto WhatsApp</h3><p>${esc(DG_GREETING)}</p><p class="mute">Copia questo testo nel messaggio di benvenuto di WhatsApp Business. L’invio automatico e i gruppi non sono ancora collegati.</p><button type="button" class="sm" data-copy-greeting>Copia messaggio</button></div><form id="cfgF" class="card" style="display:grid;gap:14px"><h3>Attività</h3><div class="f2"><label>Nome attività<input name="nomeAttivita" value="${esc(c.nomeAttivita||'Dama Zampa')}" maxlength="60"></label><label>Apertura<input type="time" name="apre" value="${c.apre}" step="1800"></label><label>Chiusura<input type="time" name="chiude" value="${c.chiude}" step="1800"></label><label>Slot dell’agenda<select name="passo"><option value="30" ${c.passo==30?'selected':''}>30 minuti</option><option value="60" ${c.passo==60?'selected':''}>1 ora</option></select></label></div>
  <label>Operatori in agenda (uno per riga, vuoto = i profili del team)<textarea name="operatori" placeholder="${esc(CL.profili.map(p=>p.nome).join('\n'))}">${esc((c.operatori||[]).join('\n'))}</textarea></label>${cfgObiettivi(c)}
@@ -1313,7 +1306,7 @@ V.impostazioni=()=>{const c=cfg(),io=prof(me())||AUTH.user||{};
  <div class="it"><div class="grow"><b>Dama Zampa __RELEASE__</b><small>${APP_VERSION} · gli aggiornamenti si applicano quando hai finito di lavorare</small></div><button class="sm" data-a="checkUpd">Controlla</button></div>
  <div class="it"><div class="grow"><b>Notifiche della chat</b><small>${esc(notifTxt())}</small></div>${'Notification'in window&&Notification.permission==='default'?'<button class="sm" data-a="notif">Attiva</button>':''}</div>
  <div class="it"><div class="grow"><b>Condividi app</b><small>Invia il link su WhatsApp, senza dati o PIN.</small></div><button type="button" class="sm" data-share-app aria-label="Condividi Dama Zampa su WhatsApp">↗ Condividi su WhatsApp</button></div>
- ${Gruppo.negozio?'':`<div class="it"><div class="grow"><b>App sul telefono</b><small>${esc(installTxt())}</small></div>${UI.bip?'<button class="sm" data-a="install">Installa</button>':''}</div>`}
+ ${Gruppo.negozio?'':`<div class="it"><div class="grow"><b>App sul telefono</b><small>${esc(installTxt())}</small></div>${Installa.dentro?'':'<button class="sm" data-a="install">Installa</button>'}</div>`}
  </div><div class="row" style="margin-top:12px"><button data-a="backup">Scarica backup</button><label class="btnlike">Ripristina backup<input type="file" accept="application/json,.json" id="restoreFile" hidden></label><button data-a="demo">Dati di esempio</button><button class="d" data-a="delDemo">Elimina esempi</button></div>
  <p class="mute" style="margin:12px 0 0;font-size:14px">Il server fa anche una copia di sicurezza automatica ogni giorno (ultimi 14 giorni).</p></div>
  </div><div class="sec">${healthPanel()}</div><p style="text-align:center;margin:26px 0 6px">${Gruppo.riga()}</p>`};
@@ -1333,7 +1326,7 @@ function newAnFrom(r){const nome=(r.n_nome||'').trim();let id=r.animale||'';
  Object.keys(r).forEach(k=>{if(k.startsWith('n_'))delete r[k]});r.animale=id;return r}
 function form(title,fields,vals,{del,extra,onOpen}={}){const h=fields.map(f=>{const v=vals[f.k]??f.def??'';const req=f.req?'required':'';
  if(f.t==='animal')return pickerHtml(f,v);
- if(f.t==='sec')return`<h3 ${f.id?`data-sec="${f.id}"`:''} style="margin-top:8px;grid-column:1/-1;color:var(--gold)">${f.n}</h3>`;
+ if(f.t==='sec')return`<h3 ${f.id?`data-sec="${f.id}"`:''} style="margin-top:8px;grid-column:1/-1;color:var(--main-t)">${f.n}</h3>`;
  if(f.t==='sel')return`<label>${f.n}<select name="${f.k}" ${req}>${f.o.map(o=>{const[val,lab]=Array.isArray(o)?o:[o,o];return`<option value="${esc(val)}" ${String(val)===String(v)?'selected':''}>${esc(lab)}</option>`}).join('')}</select></label>`;
  if(f.t==='ta')return`<label style="grid-column:1/-1">${f.n}<textarea name="${f.k}">${esc(v)}</textarea></label>`;
  return`<label>${f.n}<input name="${f.k}" type="${f.t||'text'}" value="${esc(v)}" ${f.list?`list="${f.list}"`:''} ${f.step?`step="${f.step}"`:''} ${req} autocomplete="off"></label>`}).join('');
@@ -1583,7 +1576,7 @@ function extraActions(b,a,id){const T=UI.ticket;const X={
  checkUpd:async()=>{const ok=await checkVersion(true);if(!ok)toast('Verifica non riuscita. Controlla la rete e riprova.');else if(!newVer)toast('Versione aggiornata · '+APP_VERSION)},
  updNow:()=>tryReload(true),
  notif:async()=>{try{const p=await Notification.requestPermission();toast(p==='granted'?'Notifiche attive':'Notifiche non attivate');render()}catch(e){}},
- install:async()=>{if(UI.bip){UI.bip.prompt();try{await UI.bip.userChoice}catch(e){}UI.bip=null;render()}},
+ install:()=>Installa.apri(),
  backup:()=>scaricaBackup(),
  sp:()=>{UI.sp=b.dataset.v;render()},
  editRate:()=>{if(UI.lt==='prezzi'&&UI.dirty&&!confirm('Lasciare le modifiche senza salvarle?'))return;UI.lt='prezzi';UI.editRate=b.dataset.v;render();window.scrollTo(0,0)},
@@ -1604,6 +1597,7 @@ document.addEventListener('click',e=>{const L=e.target.closest('#login');if(!L)r
  const w=e.target.closest('[data-lu]');if(w){LOGIN.user=LOGIN.profili.find(p=>p.id===w.dataset.lu);LOGIN.step='pin';LOGIN.pin='';LOGIN.err='';paintLogin();return}
  if(e.target.closest('[data-lback]')){LOGIN.step='who';LOGIN.err='';paintLogin();return}
  if(e.target.closest('[data-linvito]')){LOGIN.step='invito';LOGIN.err='';paintLogin();return}
+ if(e.target.closest('[data-installa]')){Installa.apri();return}
  if(e.target.closest('[data-lretry]')){showLogin();return}
  const k=e.target.closest('[data-pk]');if(k)pinKey(k.dataset.pk)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-share-app]');if(!b)return;
@@ -1611,7 +1605,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-share-app]
  window.location.assign(wa);
 });
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-copy-greeting]'))return;try{await navigator.clipboard.writeText(DG_GREETING);toast('Messaggio copiato')}catch(err){window.prompt('Copia il messaggio',DG_GREETING)}});
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();UI.bip=e;if(view()==='impostazioni')scheduleRender()});
 
 /* ---------- avvio ---------- */
 let started=false;
@@ -1641,7 +1634,7 @@ function boot(){try{const u=JSON.parse(sessionStorage.getItem('dg.ui')||'null');
  document.addEventListener('focusout',()=>{if(newVer)setTimeout(()=>{if(!busyUI())tryReload()},600)});
  lastWake=Date.now();checkVersion();
  if(AUTH.token)start();else showLogin()}
-Colori.collega({squadra:{puo:()=>prof(me())?.ruolo==='admin'||AUTH.user?.ruolo==='admin',testo:'Dai questi colori a tutto il team',fatto:'Fatto: arrivano a tutto il team',salva:v=>save('config',{...cfg(),id:'cfg',tema:'zampa',colori:v},{silent:true})}}).segui();
+Colori.collega({squadra:{puo:()=>prof(me())?.ruolo==='admin'||AUTH.user?.ruolo==='admin',testo:'Dai questi colori a tutto il team',fatto:'Fatto: arrivano a tutto il team',salva:v=>save('config',{...cfg(),id:'cfg',tema:'zampa',colori2:v},{silent:true})}}).segui();
 // Dama Group: di chi è l'app, privacy, condizioni, segnalazioni, persone bloccate, elimina account (gruppo.js, uguale in tutte le app)
 Gruppo.prepara({app:'zampa',nome:'Dama Zampa',versione:'__RELEASE__',segreto:'PIN',copie:'due settimane',chat:true,
  io:()=>AUTH.token&&AUTH.user?{id:AUTH.user.id,nome:AUTH.user.nome}:null,persone:()=>CL.profili.filter(p=>p.id!==me()).map(p=>({id:p.id,nome:p.nome})),

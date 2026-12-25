@@ -68,6 +68,7 @@ export function insieme(c) {
   const segno = (h) => sha("sessione:" + h).slice(0, 16); // alla pagina va un segno, mai l'impronta vera della sessione
   const avvisa = (...a) => { try { Promise.resolve(c.avvisa?.(...a)).catch(() => {}); } catch {} };
   const pulizia = () => { const t = Date.now(); fai("DELETE FROM in_richieste WHERE creato<? AND scade<?", t - 7 * GIORNO, t); fai("DELETE FROM in_freno WHERE reset<?", t); fai("DELETE FROM in_accessi WHERE quando<?", t - 14 * GIORNO); fai("DELETE FROM in_telefoni WHERE ultimo<?", t - 400 * GIORNO); };
+  const giro = () => { try { pulizia(); } catch {} }; giro(); setInterval(giro, ORA).unref?.(); // l'indirizzo internet di chi ha chiesto aiuto non resta scritto più del necessario
   const passati = new Map(); // indirizzo => ultima volta scritta nell'archivio
 
   const I = {

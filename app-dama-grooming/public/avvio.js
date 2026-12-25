@@ -8,7 +8,7 @@
     const chiedi = async (...a) => { try { return await P.rpc(...a); } catch (e) { throw e.status ? e : Error("Sei senza rete: riprova quando torna"); } };
     Insieme.prepara({
       app: "zampa", nome: "Dama Zampa", indirizzo: "app-production-4073aa21.up.railway.app", segreto: "PIN", chi: "Il tuo nome",
-      sorelle: ["dama-work-production.up.railway.app", "dama-home.up.railway.app", "stelvio-production.up.railway.app", "alfanauti-club.up.railway.app", "dama-group.up.railway.app"],
+      sorelle: ["dama-work-production.up.railway.app", "dama-home.up.railway.app", "stelvio-production.up.railway.app", "alfanauti-club.up.railway.app", "dama-group.up.railway.app", "damalog.up.railway.app", "dama-shield.up.railway.app", "dama-sea-trade.up.railway.app"],
       io: () => { const u = P.io(); return u && { nome: u.nome, ruolo: u.ruolo === "admin" ? "Amministratore" : "Operatore", foto: P.foto(u), colore: u.colore || "" }; },
       api: (metodo, via, corpo) => chiedi(via, metodo === "POST" ? corpo || {} : undefined),
       musica: { file: "/public/zampa-rock.m4a?v=" + V, inizio: 0, fine: 16.842109, volume: 0.24 },
@@ -21,7 +21,7 @@
     return {
       /** appena si sa chi è entrato. Chi entra su un telefono usato da più persone non trova, e non si porta via, le cose di chi c'era prima: sono già nel cloud di ognuno */
       entra(id) {
-        try { const prima = localStorage.getItem("dg.persona"); if (prima !== id) { localStorage.setItem("dg.persona", id); if (prima) for (const k of Object.keys(localStorage)) if (k.startsWith("d10.") && k !== "d10.colori") localStorage.removeItem(k); } } catch {}
+        try { const prima = localStorage.getItem("dg.persona"); if (prima !== id) { localStorage.setItem("dg.persona", id); if (prima) for (const k of Object.keys(localStorage)) if (k.startsWith("d10.") && k !== "d10.colori2") localStorage.removeItem(k); } } catch {}
         Colori.di(id); Insieme.entrato();
       },
       /** dal cloud, subito: una richiesta di PIN dimenticato, un accesso da un telefono nuovo, una foto o un nome cambiati, oppure questo telefono è stato scollegato */

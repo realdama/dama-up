@@ -6,7 +6,7 @@ const team = () => { try { const l = CL.profili.map((p) => p.nome).filter(Boolea
 const haTel = (d) => String(d.tel || "").replace(/\D/g, "").length > 7;
 const codice = () => { const a = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; return "DZ-" + [...crypto.getRandomValues(new Uint8Array(6))].map((x) => a[x % a.length]).join(""); };
 window.ZampaAttrezzi = DamaCassetta.crea({
-  app: "zampa", titolo: "Attrezzi del salone", tema: { fondo: "#101C1B", carta: "#19302D", carta2: "#264842", testo: "#F7F4EA", tenue: "#AFC7C0", accento: "#F2B84B", su: "#1C1303", riga: "#33594F" },
+  app: "zampa", titolo: "Attrezzi del salone", tema: { fondo: "#14240b", carta: "#203b11", carta2: "#2c5118", testo: "#ffffff", tenue: "#d6edbf", accento: "#b4ff14", su: "#0c0d0b", riga: "#417325" },
   chi: () => (AUTH.token && AUTH.user ? { id: AUTH.user.id, nome: AUTH.user.nome, capo: true } : null),
   api: async (corpo, da) => { const r = await fetch("/api/cassetta" + (corpo ? "" : "?da=" + (da || 0)), { method: corpo ? "POST" : "GET", cache: "no-store", headers: { Authorization: "Bearer " + AUTH.token, ...(corpo ? { "Content-Type": "application/json" } : {}) }, body: corpo ? JSON.stringify(corpo) : undefined }), j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Non riesco a salvare."); return j; },
   conto: () => DamaRubrica.aggiorna(), chiuso: () => DamaRubrica.aggiorna(),

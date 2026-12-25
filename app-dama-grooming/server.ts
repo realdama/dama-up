@@ -27,7 +27,7 @@ const DATA = Bun.env.DATA_DIR || (existsSync("/data") ? "/data" : join(ROOT, ".d
 const MEDIA = join(DATA, "media");
 const BACKUP = join(DATA, "backup");
 for (const d of [DATA, MEDIA, BACKUP]) mkdirSync(d, { recursive: true });
-const RELEASE = "10.7"; // la versione che si legge nell'app: si cambia solo qui
+const RELEASE = "1.0 definitiva"; // la versione che si legge nell'app: si cambia solo qui
 const STARTED = Date.now();
 const VOC = vocali({ cartella: join(DATA, "vocali") }); // messaggi vocali della chat
 const DAY = 86400000;
@@ -106,7 +106,8 @@ function rotateRequestedPins() {
 }
 rotateRequestedPins();
 
-const pubUser = (u: any) => ({ id: u.id, nome: u.nome, avatar: u.avatar || "", colore: u.colore || "", ruolo: u.ruolo });
+/** l'arancione di prima è diventato il lime del logo: chi l'aveva scelto si ritrova il colore nuovo */
+const pubUser = (u: any) => ({ id: u.id, nome: u.nome, avatar: u.avatar || "", colore: u.colore === "#ff8a1f" ? "#a8ff00" : u.colore || "", ruolo: u.ruolo });
 function nuovoUtente(nome: string, hash: string, ruolo: string) {
   let id = nome.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "").slice(0, 24) || "utente";
   while (db.query("SELECT 1 FROM users WHERE id=?").get(id)) id += Math.floor(Math.random() * 10);

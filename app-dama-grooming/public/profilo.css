@@ -11,8 +11,8 @@ html:not(#_) .suoni .ins-ic{display:grid}html:not(#_) .suoni[aria-pressed=false]
 html:not(#_) .foto-io{padding:0;min-height:0;border:0;border-radius:50%;flex:none;background:none;box-shadow:none}
 /* ingresso */
 .login>.ins-au{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;z-index:2}
-html:not(#_) .login .ins-au[aria-pressed=true]{background:var(--sole);color:var(--su-sole)}
+html:not(#_) .login .ins-au{background:var(--barra);color:#fff;border-color:var(--sole-b)}html:not(#_) .login .ins-au[aria-pressed=true]{background:var(--barra);color:var(--sole-b)}
 html:not(#_) .login .ins-piede{color:#fff;margin-top:6px}html:not(#_) .ins-piede button{box-shadow:none}
 @media(max-height:700px){html:not(#_) .login .ins-piede{margin-top:0}}
-/* sullo sfondo blu le scritte restano chiare anche con lo stile chiaro */
-html:not(#_) .login .lg-in :is(.lg-s,label){color:#e3eaff}
+/* sulla collina nera le scritte restano chiare anche con lo stile chiaro */
+html:not(#_) .login .lg-in :is(.lg-s,label){color:var(--su-barra2)}

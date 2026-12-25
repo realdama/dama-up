@@ -94,7 +94,7 @@ function install10(title,theme,launch){
 }
 
 
-install10('Turno in salone','#ffb46f',({esc,bt,field,select,row,euro,day,dateAdd,dd,mm,hm,dur,intervals,csv,cal,copy,read,put,val,num,$,msg,draw,close})=>{
+install10('Turno in salone','#b4ff14',({esc,bt,field,select,row,euro,day,dateAdd,dd,mm,hm,dur,intervals,csv,cal,copy,read,put,val,num,$,msg,draw,close})=>{
  const {me,cfg,appOf,operatori,animaleNome,editApp}=window.turnoDama10
  const id=me(),checks=['Piani e strumenti puliti','Teli puliti disponibili','Scorte verificate','Vasche e filtri controllati','Appuntamenti di domani rivisti','Cassa chiusa']
  let d=day(),gap=15,size=60,cost=0,by='',week=6,info,slots
