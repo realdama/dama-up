@@ -1,0 +1,4 @@
+dino.bin (compresso in dino.bin.br): DINOv2-small, Meta AI, licenza Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0),
+  versione ONNX a 8 bit di onnx-community/dinov2-small su Hugging Face, non modificata.
+ort.wasm.min.mjs, ort-wasm-simd-threaded.mjs, ort-wasm-simd-threaded.wasm: ONNX Runtime Web 1.31.1, Microsoft, licenza MIT.
+testa.json, lavoro.js, riconosci.js: Dama Group. testa.json è addestrata su foto di iNaturalist con licenza CC0, CC BY e CC BY-SA.

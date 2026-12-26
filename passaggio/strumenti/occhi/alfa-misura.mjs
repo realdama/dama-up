@@ -1,0 +1,3 @@
+import { apri, pausa, chiudiTutto } from "./comune.mjs"; const p = await apri({ w: 390, h: 844 }); await p.request.post("http://localhost:4502/api/accesso", { data: { email: "dama@prova.it", password: "prova-1234" } }); await p.goto("http://localhost:4502/"); await pausa(3000);
+console.log(await p.evaluate(() => { const e = [...document.querySelectorAll("*")].find((x) => x.children.length === 0 && /Milano|Apri la storia/.test(x.textContent)); const o = []; let n = e; while (n && n.id !== "vista") { const g = getComputedStyle(n); o.push(n.tagName + "." + n.className + " | " + g.backgroundImage.slice(0, 200) + " | " + g.backgroundColor); n = n.parentElement; } return o; }));
+const viste = [...document?.styleSheets ?? []]; await chiudiTutto();

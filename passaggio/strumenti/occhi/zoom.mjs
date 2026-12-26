@@ -1,0 +1,4 @@
+// zoom.mjs <uscita> <larg> <foto...> : poche foto affiancate, grandi
+import fs from "fs"; import { createRequire } from "module"; const pw = createRequire(import.meta.url)("playwright"); const [out, larg, ...F] = process.argv.slice(2);
+const b = await pw.chromium.launch(), p = await b.newPage({ viewport: { width: F.length * (+larg + 10) + 10, height: 400 } });
+await p.setContent(`<style>body{margin:0;background:#777;display:flex;gap:10px;padding:10px;font:700 14px sans-serif;align-items:flex-start}div{width:${larg}px}b{display:block;background:#fff;padding:3px 6px}img{width:100%;display:block}</style>` + F.map((f) => `<div><b>${f.split("/").slice(-2).join("/").replace(".png", "")}</b><img src="data:image/png;base64,${fs.readFileSync(f).toString("base64")}"></div>`).join("")); await p.waitForFunction(() => [...document.images].every((x) => x.complete)); await p.screenshot({ path: out, fullPage: true }); await b.close();

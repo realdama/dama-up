@@ -1,0 +1,6 @@
+// tavola-svg.mjs <uscita.png> <larghezza> <riquadro alto> file.svg[|sfondo|quota] …   (mette tanti SVG in una sola immagine)
+import fs from "fs"; import path from "path"; import { browser, chiudiTutto } from "./comune.mjs"; const [o, w, h, ...ff] = process.argv.slice(2), W = +w, H = +h;
+const c = await (await browser()).newContext({ viewport: { width: W, height: 800 }, deviceScaleFactor: 1 }), p = await c.newPage();
+const html = ff.map((x) => { const [f, bg = "#101214", q = "1"] = x.split("|"); const uri = "data:image/svg+xml;base64," + fs.readFileSync(f).toString("base64"); return `<figure style="background:${bg};flex:${q} 1 0;min-width:${Math.round((W / 4) * +q) - 14}px"><img src="${uri}" style="height:${H - 50}px;max-width:96%;object-fit:contain"><figcaption>${path.basename(f, ".svg")}</figcaption></figure>`; }).join("");
+await p.setContent(`<style>*{margin:0;box-sizing:border-box}body{background:#777;padding:6px;display:flex;flex-wrap:wrap;gap:8px;font:13px sans-serif}figure{height:${H}px;display:grid;place-items:center;align-content:center;gap:6px;padding:6px}figcaption{background:#fff;padding:1px 6px}</style>${html}`); await p.waitForTimeout(400);
+await p.screenshot({ path: o, fullPage: true }); await chiudiTutto(); process.exit(0);
