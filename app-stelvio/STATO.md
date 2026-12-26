@@ -46,6 +46,18 @@ Maggiordomo personale: agenda, promemoria, medicine, note, scadenze, spesa, chat
 - Le pagine `FISSE` (`index.html`) si disegnano da sole: la sincronia non le riscrive.
 - Prove in locale con servizi finti: `PROVA_STRADE`, `DAMA_GROUP_URL`, `PROVA_SOCIAL` (millisecondi tra gli scambi), `PROVA_GIT`, `PROVA_SHIELD`, `CENTRALE_PROVA`.
 
+## 1.0 definitiva (26/12/2026)
+- **Wallet** (`carte.ts`, `public/carte.js`, `public/codici.js` + `codici.wasm`, pagina `#wallet`): carte senza limite pratico (6.000 righe per persona) di sei tipi: pagamento, fedeltà, biglietti, documenti, buoni, «per farmi pagare» (IBAN, PayPal, link). Sono righe della cassetta con attrezzo `carte`, personali. Lettura dei codici con la fotocamera o da una foto: zxing-wasm 3.1.9, licenze in `public/codici-LICENZA.txt`, tutto sul telefono.
+  - Numero completo della carta e foto dei documenti si chiudono **sul telefono** (AES-GCM, chiave dal PIN del Wallet di 6 cifre + mezza chiave del server) e arrivano sul server già chiusi: tabelle `carte_cassaforte` e `carte_foto`. In chiaro restano solo nome, circuito, ultime 4 cifre e scadenza. **Mai** codice di sicurezza né PIN della carta: anche nelle note vengono rifiutati.
+  - PIN sbagliato: 5 errori 15 minuti, 10 errori 1 ora, poi 1 giorno. PIN perso = numeri e foto da rimettere, nessuno può recuperarli. Il file `wallet.chiave` nel volume serve ad aprire le casseforti e **non** sta nelle copie: non cancellarlo.
+  - Pagare avvicinando il telefono non è possibile da un'app web: la pagina spiega come fare con Apple Wallet e Google Wallet.
+  - In `public/cassetta.js` ci sono due righe in più rispetto alle altre app (`di` e `metti` nell'oggetto restituito): tenerle quando si copia il file da un'altra app.
+- **Dama Group** (`gruppo.mjs`, `public/gruppo.js`, `gruppo-testi.mjs`): pagine `/privacy`, `/condizioni`, `/assistenza`, riga «App di proprietà di Dama Group», segnalazioni, blocco di una persona, eliminazione dell'account con il PIN (chi gestisce Stelvio non può eliminare sé stesso). `public/societa.js` pulisce anche il telefono, Wallet compreso. File comuni a tutte le app: non cambiarli solo qui.
+- **Scudo** (`scudo.mjs`, Dama Shield): limiti per rete e per persona, corpi troppo grandi rifiutati, avvisi in `/api/gruppo`. Le foto del Wallet hanno la loro regola (950 kB).
+- **Permesso per le IA esterne**: prima che un messaggio parta verso Claude, ChatGPT o Gemini l'app chiede il permesso, una volta sola, e si può togliere da Privacy e Dama Group. Le carte del Wallet non vanno mai alle IA.
+- **Mappa strade**: i fumetti sono della mappa, non del punto: restano aperti finché non si tocca altrove; da lì si segnala un errore.
+- **Prove**: `bun prove/{anomalie,strade,social,carte}.mjs`, `node prove/societa.mjs`.
+
 ## Voce
 - Modello: Kyutai Pocket TTS italiano (CC-BY-4.0), motore `phonon-tts` (Gradium, MIT/Apache-2.0). Circa 136 MB, scaricati a pezzi da 4 MB con ripresa; restano nella dispensa `voce-stelvio-1` del telefono.
 - Ordine: voce sul telefono → voce del server (a flusso) → voce di iOS solo se manca tutto.
@@ -60,5 +72,5 @@ Maggiordomo personale: agenda, promemoria, medicine, note, scadenze, spesa, chat
 ## Prove
 - Avvio locale: `DATA_DIR=/tmp/st VOCE_DIR=<cartella preparata> PORT=4100 STELVIO_CODICE=PROVA bun server.ts`.
 - Cartella voce: `python voce/prepara.py <cartella>`.
-- Motori: `bun prove/anomalie.mjs` (22), `bun prove/strade.mjs` (17), `bun prove/social.mjs` (46), tutte senza rete.
+- Motori: `bun prove/anomalie.mjs` (22), `bun prove/strade.mjs` (17), `bun prove/social.mjs` (46), `bun prove/carte.mjs` (44), `node prove/societa.mjs` (117), tutte senza rete.
 - Da rifare a ogni versione con il motore WebKit di Playwright: apertura con server spento, aggiunte in coda, ritorno della rete, voce con server spento, tutte le pagine senza scritte fuori dallo schermo.

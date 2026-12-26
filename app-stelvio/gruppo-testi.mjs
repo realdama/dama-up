@@ -1,17 +1,18 @@
 // Stelvio Concierge: quello che c'è di suo nelle pagine Privacy e Condizioni (il resto è uguale in tutte le app: gruppo.mjs).
 // Il deposito è pubblico: qui non vanno nomi, indirizzi, telefoni o email. I dati della società si scrivono nell'app Dama Group.
 export const TESTI = {
-  data: "25 dicembre 2026",
+  data: "26 dicembre 2026",
   raccoglie: [
     ["Il tuo accesso", "nome utente, nome se lo scrivi, PIN (solo la sua impronta) e foto se la metti"],
     ["Quello che segni", "appuntamenti, cose da ricordare, medicine, note, scadenze, spesa, attrezzi, numeri e gruppi WhatsApp che salvi. Le medicine sono dati sulla salute: scrivile solo se vuoi che Stelvio te le ricordi"],
+    ["Il Wallet", "le carte che aggiungi, con nome, codice da far leggere, scadenza e note. Di una carta di pagamento teniamo le ultime quattro cifre. Il numero completo e le foto dei documenti, se scegli di tenerli, si chiudono sul tuo telefono con il PIN del Wallet prima di partire: noi conserviamo solo la copia chiusa. Il codice di sicurezza e il PIN della carta non si salvano mai"],
     ["La chat con Stelvio", "le domande, le risposte e quello che Stelvio ricorda di te, che puoi leggere e correggere in Impostazioni. I vocali li trascrive il nostro server: la registrazione e le foto che mandi in chat non vengono conservate"],
     ["I social", "profili, post in programma, foto dei post e numeri che scrivi tu"],
     ["La posizione", "solo nella Mappa strade e solo se la dai. Non viene salvata, tranne il punto delle segnalazioni che mandi"],
     ["Se dimentichi il PIN", "l’email dove vuoi ricevere le istruzioni. La vede solo chi gestisce Stelvio, che ti risponde da lì. La richiesta si cancella dopo una settimana; l’email resta per riconoscerti la volta dopo, finché usi Stelvio"],
     ["Dati tecnici", "tipo di telefono e ora degli accessi, che trovi in «Telefoni collegati», e l’indirizzo per le notifiche. L’indirizzo internet serve solo a fermare chi prova a entrare e si cancella entro un giorno"],
   ],
-  vede: "Le tue cose le vedi solo tu: gli altri che usano Stelvio non vedono agenda, medicine, note, chat e attrezzi. Chi gestisce Stelvio vede il tuo nome utente, quante cose hai salvato e quando sei entrato l’ultima volta, non che cosa hai scritto. Le segnalazioni che mandi sulla Mappa strade le vedono tutti, con il tuo nome. Dama Group vede solo numeri sul funzionamento e le segnalazioni che le mandi.",
+  vede: "Le tue cose le vedi solo tu: gli altri che usano Stelvio non vedono agenda, medicine, note, chat, attrezzi e Wallet. Chi gestisce Stelvio vede il tuo nome utente, quante cose hai salvato e quando sei entrato l’ultima volta, non che cosa hai scritto. Le segnalazioni che mandi sulla Mappa strade le vedono tutti, con il tuo nome. Dama Group vede solo numeri sul funzionamento e le segnalazioni che le mandi.",
   dove: "nei Paesi Bassi, dentro l’Unione europea (Railway è una società statunitense)",
   terziPrima: "Questi servizi ricevono qualcosa solo se usi quella funzione:",
   terzi: [
@@ -31,6 +32,7 @@ export const TESTI = {
     "Stelvio ti ricorda le medicine, ma non dà consigli medici: per dosi e orari vale quello che dice il medico. In un’emergenza chiama il 112.",
     "Un avviso può arrivare tardi o non arrivare, se manca la rete o il telefono è spento: per le cose importanti metti anche una sveglia.",
     "La Mappa strade usa i dati di OpenStreetMap e di chi segnala: può mancare un controllo o un divieto. Guarda sempre la strada e i cartelli, e non toccare il telefono mentre guidi.",
+    "Il Wallet tiene in ordine carte e documenti, ma non paga al posto tuo e non sostituisce l’originale quando serve. Se perdi una carta, bloccala subito con la tua banca.",
     "Le risposte dell’AI possono contenere errori: controlla le cose importanti.",
   ],
 };

@@ -117,6 +117,6 @@ window.DamaCassetta = { U, crea(C) {
   document.addEventListener("click", (ev) => { const b = ev.target.closest?.("[data-cassetta]"); if (b) { ev.preventDefault(); ev.stopPropagation(); apri(b.dataset.cassetta); } }, true);
   /** chi ha scritto le voci in comune, anche se è bloccato: serve all'elenco delle persone bloccate */
   const persone = () => [...righe.values()].filter((r) => r.chi && r.mio === false).map((r) => ({ id: r.chi, nome: r.da }));
-  return { apri, avvisi, sincronizza, di: ctx.di, persone, ridisegna: () => { if (aperto() && !forma) disegna(); C.conto?.(avvisi()); } };
+  return { apri, avvisi, sincronizza, di: (x) => { carica(); return ctx.di(x); }, metti: (r) => { carica(); metti(r); return sincronizza(); }, persone, ridisegna: () => { if (aperto() && !forma) disegna(); C.conto?.(avvisi()); } };
 } };
 })();

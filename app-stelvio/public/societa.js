@@ -7,6 +7,7 @@
   const cervelli = () => (S.stato?.ai?.prov || []).filter((p) => p.chiave).map((p) => DI[p.id] || p.nome);
   /** dopo «Elimina il mio account»: su questo telefono non resta niente di quella persona */
   async function pulisci() {
+    try { await DamaCarte.dimentica(); } catch {}
     try { for (const k of Object.keys(localStorage)) if (/^(st_|cas\.stelvio\.|insieme\.stelvio\.|gruppo\.|(di\.)?d10\.)/.test(k)) localStorage.removeItem(k); sessionStorage.setItem("stelvio.detto", "Account eliminato"); } catch {}
     try { for (const n of (await caches.keys()).filter((n) => n.startsWith("stelvio-"))) { const c = await caches.open(n); for (const r of await c.keys()) if (r.url.includes("/foto/")) await c.delete(r); } } catch {}
     location.replace("/");
@@ -19,7 +20,7 @@
     // chi gestisce Stelvio non si elimina da qui: senza di lui si ferma per tutti
     get nota() { return admin() ? "Gestisci tu Stelvio per tutti: per questo il tuo account non si elimina da qui. Se vuoi chiudere tutto, o passarlo a un’altra persona, tocca «Segnala o chiedi aiuto»." : ""; },
     get elimina() { return TOKEN && S.stato && !admin() ? (pin) => api("/api/elimina-account", { pin }) : null; },
-    eliminaTesto: "Cancelliamo profilo, agenda, medicine, note, scadenze, spesa, attrezzi, social, chat, memoria, foto e segnalazioni sulla mappa. Non si può tornare indietro.",
+    eliminaTesto: "Cancelliamo profilo, agenda, medicine, note, scadenze, spesa, attrezzi, Wallet, social, chat, memoria, foto e segnalazioni sulla mappa. Non si può tornare indietro.",
     eliminato: pulisci,
     get ai() {
       const l = cervelli(); return l.length ? { nome: unisci(l), testo: "Agenda, promemoria, medicine e spesa li capisce Stelvio da solo. Per le domande libere e per leggere le foto può chiedere a un’intelligenza artificiale di un’altra società.",

@@ -212,4 +212,5 @@ html:not(#_) .card.an-grave{--n:#FF4D7E!important}html:not(#_) .card.an-attenzio
 .an .btns{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.an-v{color:var(--mut);font-weight:700}
 
 /* Social: gli stessi colori del resto, che cambiano con la finestra Colori */
+html:not(#_) dama-wallet{margin:2px 0 34px}
 html:not(#_) dama-social{margin:2px 18px 34px;--so-testo:var(--testo);--so-tenue:var(--mut);--so-carta:var(--punti),linear-gradient(165deg,var(--c1),var(--c2));--so-carta2:var(--f2);--so-accento:var(--gold);--so-su:var(--su-sole);--so-secondo:var(--cyan);--so-su-secondo:var(--su-cielo);--so-bordo:var(--k);--so-fondo:var(--b2);--so-riga:var(--riga);--so-forte:var(--sole-t);--so-ombra:0 0 0 2.5px var(--cyan),5px 6px 0 2.5px var(--k);--so-filo:var(--vio);--so-titolo:R,system-ui;--so-font:Inter,-apple-system,BlinkMacSystemFont,sans-serif}
