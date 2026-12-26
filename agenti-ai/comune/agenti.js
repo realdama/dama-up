@@ -96,7 +96,7 @@ class Palazzo extends HTMLElement {
   disegna(nuova) { const y = scrollY; this.p.innerHTML = this.id ? this.ufficio() : this.palazzo(); if (this.id) { this.cima(); this.fumetto(nuova); if (this.vista === 'parla' && nuova !== false) this.fondo(); } if (!nuova) scrollTo(0, y); else if (this.riprendi) { this.riprendi = false; scrollTo(0, this.alto || 0); } C.contato?.(this.id ? null : this.totale()); }
   // le barre fisse dell'app: quella in alto dice dove si ferma la scena, quella in basso dove finisce lo spazio per scrivere
   barra(y) { return document.elementsFromPoint(innerWidth / 2, y).map((h) => [getComputedStyle(h).position, h.getBoundingClientRect()]).filter(([p, r]) => /sticky|fixed/.test(p) && r.width > innerWidth * 0.9 && r.height < innerHeight * 0.4).map((x) => x[1]); }
-  cima() { this.alta = Math.round(Math.max(0, ...this.barra(1).map((r) => r.bottom))) - 3; this.style.setProperty('--a-cima', this.alta + 'px'); this.scorri(); }
+  cima() { this.alta = Math.round(Math.max(0, ...this.barra(1).map((r) => r.bottom))) - 3 + (parseFloat(getComputedStyle(this).getPropertyValue('--ag-cima')) || 0); this.style.setProperty('--a-cima', this.alta + 'px'); this.scorri(); }
   piani() { return C.piani ? this.d.piani : [this.d]; }
   totale() { return this.piani().reduce((n, p) => n + p.agenti.reduce((s, a) => s + a.attesa, 0), 0); }
   palazzo() {
