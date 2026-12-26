@@ -1,0 +1,5 @@
+import fs from "fs"; import vm from "vm";
+const w = {}; const ctx = { window: w, matchMedia: () => ({ matches: false, addEventListener() {} }), document: { documentElement: { dataset: {}, style: {} } }, localStorage: { getItem: () => null } }; vm.createContext(ctx);
+vm.runInContext(fs.readFileSync("/home/user/dama-up/app-dama-group/public/js/colori.js", "utf8"), ctx);
+const { ruoli, contrasto } = w.Colori.conti, C = { serie: "gruppo", mia: { n: "Dama Group", s: "#0b2d96", c: "#e2eaff", m: "#ff6d00", a: "#ffa72b", d: "#3f8cff" } };
+for (const sc of [true, false]) { const r = ruoli({}, sc, C); console.log(sc ? "SCURO" : "CHIARO"); console.log(Object.entries(r).map(([k, v]) => `--${k}:${v}`).join(";")); console.log("testo/fondo", contrasto(r.testo, r.fondo).toFixed(1), "testo2/fondo", contrasto(r.testo2, r.fondo).toFixed(1), "testo2/piano", contrasto(r.testo2, r.piano).toFixed(1), "suMain/main", contrasto(r.suMain, r.main).toFixed(1), "suCielo", contrasto(r.suCielo, r.cielo).toFixed(1)); }

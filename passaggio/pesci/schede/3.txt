@@ -1,0 +1,663 @@
+@gambero-rosso
+r: Rosso corallo intenso e uniforme, già da crudo / Testa grande e guscio sottile / Punta sulla testa (rostro) corta nel maschio e lunga nella femmina
+x: gambero-viola=Il viola è rosato con la testa viola / gambero-argentino=L'argentino è arancione, più tozzo e quasi sempre decongelato / carabinero=Il carabinero è più grande e rosso scarlatto
+q: Buono: rosso acceso, testa attaccata, profumo di mare. Testa nera: si sta ossidando. Guscio secco o con macchie bianche: bruciato dal freddo.
+t: Prima 18-24, seconda 25-34, terza 35-42, quarta 43-60 pezzi al chilo
+s: 0
+z: Mazara del Vallo e Canale di Sicilia, Sardegna, Ionio, Tunisia
+c: Crudo dopo l'abbattimento, in tartare, primi piatti
+u: Quello di Mazara viene abbattuto a bordo a -40 °C appena pescato: congelato qui vuol dire più fresco.
+n: Il crudo della Vigilia e di Capodanno.
+p: |21|29.50|CV|2026-05 / sotto Natale, asta di Fiumicino|65|70|F|2026-12
+f: gambero,rosso,becco
+@gambero-viola
+r: Corpo rosato con la testa viola / Guscio trasparente e morbido / Rostro molto lungo nella femmina
+x: gambero-rosso=Il rosso è uniforme, senza viola sulla testa
+q: Buono: viola vivo e carne trasparente. Se la testa diventa nera è passato.
+t: Prima, seconda e terza come il gambero rosso: conta il numero di pezzi al chilo
+s: 0
+z: Sanremo, Santa Margherita Ligure, Gallipoli, Sardegna. Dall'estero: Spagna (Palamós, Dénia), Algeria
+c: Crudo dopo l'abbattimento, al sale, appena scottato
+u: È lo stesso gambero famoso con tre nomi: di Sanremo, di Santa e di Gallipoli.
+n: Crudo a Gallipoli e in Liguria per la Vigilia.
+p: |25|25|C|2026-01
+f: gambero,rosa+viola,becco
+@gambero-rosa
+r: Rosa pallido, quasi bianco / Rostro lungo curvo verso l'alto, senza dentini sotto / Guscio sottile
+x: gambero-rosso=Il rosso è rosso anche da crudo
+q: Buono: rosa pulito, testa chiara. Testa scura o molle: vecchio.
+t: Piccolo oltre 100 pezzi al chilo, medio 60-100, grande sotto i 60
+s: 0
+z: Adriatico, Sicilia, Tirreno, Tunisia
+c: Fritto, primi piatti, crudo dopo l'abbattimento
+u: È il gambero più pescato in Italia.
+n: Nei primi e nella frittura della Vigilia.
+p: |6.37|9|C|2026-05
+f: gambero,rosa,becco
+@mazzancolla
+r: Fasce brune sul corpo / Due solchi lungo la testa / Coda con le punte blu e gialle
+x: mazzancolla-tropicale=La tropicale è grigia uniforme, senza fasce, e quasi sempre decongelata
+q: Buona: fasce nette, guscio duro, carne trasparente. Anelli neri tra i segmenti: si sta ossidando.
+t: Grande 15-25, media 25-40 pezzi al chilo
+s: 9-12
+z: Tirreno, Adriatico, Sicilia, Tunisia
+c: Alla griglia, in guazzetto, primi piatti
+u: Di giorno sta sotto la sabbia e di notte esce: per questo si pesca al buio.
+n: Alla griglia e in guazzetto.
+p: Tirreno|22|24|N|2026-10 / media dei mercati|10|16|B|2026-10
+f: gambero,marrone+grigio+giallo,fasce
+@mazzancolla-tropicale
+r: Grigio chiaro uniforme / Antenne rossicce lunghissime / Da cotta rosa chiaro
+x: mazzancolla=La nostrana ha le fasce brune
+q: Quasi sempre decongelata: deve esserci scritto. Attenzione alla glassa: conta il peso netto sgocciolato.
+t: 20-30, 31-40, 41-50, 51-60 pezzi al chilo
+s: 0
+z: Allevata: Ecuador, India, Vietnam, Venezuela
+c: Spiedini, primi, tempura
+u: È il gambero più allevato del mondo.
+n: Il gambero «da aperitivo» delle feste.
+p: 20-30, congelata|9|11|M|2026-09 / 31-40, congelata|5.80|7.80|NM|2026-10 / 41-50, congelata|6|7|N|2026-10
+f: gambero,grigio,
+@black-tiger
+r: Fasce scure, nere e gialle, su tutto il corpo / Molto grande / Guscio spesso
+x: mazzancolla=La mazzancolla ha fasce brune più sottili ed è più piccola
+q: Quasi sempre decongelato. Buono se è sodo e senza macchie bianche da congelatore.
+t: U5 (meno di 5), 6-8, 8-12, 13-15, 16-20 pezzi, al chilo o alla libbra: leggi la scatola
+s: 0
+z: Vietnam, Bangladesh, Madagascar, Mozambico
+c: Alla griglia, tempura, al curry
+u: Può superare i 30 centimetri: è il più grande dei gamberi allevati.
+n: Grigliate di Capodanno.
+e: 3
+f: gambero,nero+grigio+giallo,fasce
+@gambero-argentino
+r: Arancio-rosato già da crudo: sembra cotto ma non lo è / Guscio morbido, corpo tozzo / Occhi grandi
+x: gambero-rosso=Il rosso di Mazara è rosso corallo scuro, più snello, e costa tre volte tanto
+q: Arriva sempre congelato, quasi sempre a bordo: al banco è decongelato e deve esserci scritto. Buono: arancio vivo, testa salda. Molle e con la testa nera: decongelato da troppo.
+t: Interi: L1 10-20, L2 20-30, L3 30-40 pezzi al chilo. Code: C1 30-55, C2 56-100
+s: 0
+z: Argentina, Atlantico sud-occidentale (FAO 41)
+c: Alla griglia, in padella, tartare
+u: La L sta per langostino, cioè intero; la C per cola, cioè coda. Meno pezzi al chilo vuol dire gamberi più grandi.
+n: Il gambero più venduto per le grigliate e gli antipasti delle feste.
+p: code C1 30-55|11.50|15.50|NM|2026-11
+f: gambero,arancio+rosso,
+@carabinero
+r: Rosso scarlatto acceso / Molto grande, fino a 30 cm / Testa enorme piena di succo
+x: gambero-rosso=Il gambero rosso è più piccolo e ha la testa più corta
+q: Quasi sempre congelato a bordo. Buono: colore vivo e testa intera, è la parte più saporita.
+t: 5-10, 10-20 pezzi al chilo
+s: 0
+z: Marocco, Mauritania, Senegal, Spagna, Portogallo
+c: Alla piastra, crudo, nel riso
+u: In Spagna si succhia la testa: per molti vale più della coda.
+n: Il gambero delle grandi occasioni in Spagna.
+e: 4
+f: gambero,rosso,
+@gambero-boreale
+r: Piccolo, rosa acceso, quasi sempre già cotto / Corpo curvo a uncino / Uova verdi o blu sotto la pancia
+x: gambero-rosa=Il gambero rosa si vende crudo ed è più pallido
+q: Controlla la glassa e il sale: buono se è sodo e dolce.
+t: 90-120, 120-150, 150-200 pezzi al chilo
+s: 0
+z: Groenlandia, Canada, Norvegia, Islanda
+c: Insalate, cocktail di gamberi
+u: Nasce maschio e dopo qualche anno diventa femmina.
+n: Il cocktail di gamberi, tornato di moda per il cenone.
+e: 2
+f: gambero,rosa,becco
+@gambero-grigio
+r: Piccolo, trasparente e grigiastro / Corpo schiacciato, senza rostro lungo / Da cotto resta grigio-rosa
+x: gambero-rosa=Il gambero rosa ha il rostro lungo
+q: Si compra vivo: deve saltare.
+t: Da 3 a 6 cm
+s: 9-12,3-5
+z: Laguna di Venezia, Mare del Nord
+c: Con la polenta morbida, fritto
+u: A Venezia sono le «schie», servite con la polenta bianca.
+n: Schie e polenta nel Veneto.
+e: 3
+f: gambero,grigio,
+@gambero-fiume
+r: Rosso scuro con due chele / Guscio duro con bozzi rossi / Corpo da piccolo astice
+x: scampo=Lo scampo è arancio-rosa e ha le chele lunghe e sottili
+q: Da noi si vende cotto e congelato: buono se è sodo e non sa di fango.
+t: 10-20, 20-30 pezzi al chilo
+s: 0
+z: Cina, Spagna, Egitto
+c: In salsa, primi piatti
+u: Viene dalla Louisiana ed è invasivo: in Italia non si può tenere né vendere vivo.
+e: 1
+f: gambero,rosso+marrone,chele
+@scampo
+r: Arancio-rosa con le chele lunghe e sottili / Occhi neri grandi a forma di fagiolo / Corpo stretto
+x: gambero-fiume=Il gambero di fiume è rosso scuro e più tozzo / astice=L'astice piccolo è blu scuro con chele larghe
+q: Buono: occhi nero lucido, guscio lucido, carne trasparente. Macchie nere su testa e coda: vecchio. Odore di ammoniaca: da buttare.
+t: 8-12, 13-15, 16-20, 21-30, 30-40 pezzi al chilo
+s: 0
+z: Adriatico (Ancona, San Benedetto, Fossa di Pomo), Tirreno. Dall'estero: Scozia, Irlanda, Danimarca, spesso congelati a bordo
+c: Crudi dopo l'abbattimento, alla griglia, alla busara
+u: Vive in tane scavate nel fango, tra i 50 e gli 800 metri.
+n: Crudi e alla griglia: nei giorni di festa il prezzo raddoppia.
+p: |19.94|46.68|CG|2026-05 / Tirreno 13-15|35|38|N|2026-10 / sotto Natale, asta di Fiumicino|75|80|F|2026-12
+f: gambero,arancio+rosa,chele+occhio
+@canocchia
+r: Corpo piatto color perla / Due macchie viola sulla coda, come occhi / Zampe davanti a falce
+q: Meglio viva. Premi il dorso: deve essere piena. Se è leggera e vuota ha appena cambiato guscio.
+t: Da 10 a 18 cm
+s: 11-4
+z: Adriatico, Tirreno
+c: Al vapore, nel brodetto, sugo
+u: Le macchie sulla coda sembrano occhi e ingannano i predatori. In inverno la femmina ha il «corallo», le uova arancioni.
+n: Lessata con olio e limone in Romagna e Veneto.
+p: |2.50|14|CNM|2026-10
+f: gambero,grigio+giallo,macchia-coda+chele
+@aragosta
+r: Nessuna chela, antenne lunghissime e grosse / Guscio rosso-bruno con spine e macchie chiare / Due corna sopra gli occhi
+x: astice=L'astice ha due grandi chele
+q: Viva: muove la coda con forza quando la sollevi. Coda molle e distesa: sta morendo. Cotta: coda arrotolata.
+t: Da 400-600 g a oltre 1 kg
+s: 5-8
+z: Sardegna, Sicilia, Corsica. Dall'estero: Marocco, Mauritania; code congelate dai Caraibi (altre specie)
+c: Alla catalana, bollita, con gli spaghetti
+u: Nel Mediterraneo la pesca è chiusa dal 1° gennaio al 30 aprile.
+n: Il crostaceo del cenone. In inverno costa di più.
+p: Tirreno, viva|70|75|R|2026-09 / asta di Giulianova|86.60|86.60|G|2026-05
+f: aragosta,rosso+marrone,spine+antenne
+@astice
+r: Blu scuro quasi nero con macchie gialle / Due chele grandi e diverse / Antenne rosse sottili
+x: astice-americano=L'americano è verde-bruno con l'arancio sotto e ha una spina sotto la punta della testa
+q: Vivo: solleva le chele e batte la coda. Se pende molle non si compra.
+t: 400-600, 600-800 g, oltre 1 kg
+s: 5-10
+z: Bretagna, Irlanda, Scozia, Sardegna
+c: Alla catalana, con le linguine, alla griglia
+u: Il blu è un pigmento legato a una proteina: con il calore si libera e diventa rosso.
+n: Le linguine all'astice del cenone.
+e: 4
+f: aragosta,blu+nero,chele+antenne
+@astice-americano
+r: Verde-bruno con arancio sotto le chele / Due chele larghe / Una spina piccola sotto la punta della testa
+x: astice=L'europeo è blu scuro e costa molto di più
+q: Vivo e reattivo, con gli elastici alle chele. Se è vuoto e leggero ha cambiato guscio da poco.
+t: 400-500, 500-600, 600-800 g
+s: 0
+z: Canada, Stati Uniti (Maine)
+c: Alla catalana, con le linguine, bollito
+u: Arriva vivo in aereo, in cassette fredde e umide.
+n: È l'astice più venduto sotto le feste.
+p: vivo, Canada|22|25.80|RM|2026-11 / vivo, Stati Uniti|23|28|M|2026-11
+f: aragosta,verde+marrone+arancio,chele+antenne
+@magnosa
+r: Corpo largo e piatto, senza chele / Antenne a paletta / Marrone granuloso
+x: aragosta=L'aragosta ha le antenne lunghe e le spine
+q: Viva e pesante. La carne è nella coda.
+t: Da 0,4 a 1,5 kg
+s: 5-9
+z: Sicilia, Sardegna, isole
+c: Bollita, alla griglia, con la pasta
+u: È rara ed è una delle specie che la direttiva europea Habitat chiede di proteggere.
+e: 4
+f: aragosta,marrone,
+@granseola
+r: Guscio a cuore pieno di spine / Zampe lunghe e pelose / Rosso arancio
+x: granciporro=Il granciporro ha il guscio liscio e ovale con le chele nere
+q: Viva e pesante. La femmina con il corallo è la più cercata.
+t: Da 0,5 a 2 kg
+s: 11-3
+z: Venezia, Istria, Croazia. Dall'estero: Francia
+c: Alla veneziana, bollita e servita nel guscio
+u: Si attacca addosso alghe e spugne per nascondersi.
+n: L'antipasto della Vigilia a Venezia.
+e: 3
+f: granchio,rosso+arancio+marrone,spine
+@granciporro
+r: Guscio ovale e liscio con il bordo ondulato, come una crostata / Punte delle chele nere / Marrone arancio
+x: granseola=La granseola ha il guscio a cuore con le spine
+q: Vivo e pesante per la sua misura. Leggero vuol dire vuoto.
+t: 400-600, 600-800, 800-1200 g
+s: 5-12
+z: Francia, Irlanda, Scozia, Norvegia
+c: Bollito, in insalata, chele al forno
+u: Una chela può stringere con la forza di un piccolo schiaccianoci: gli mettono gli elastici.
+n: Le chele già cotte, negli antipasti.
+e: 2
+f: granchio,arancio+marrone,chele
+@granchio-blu
+r: Zampe e chele blu / Guscio largo con una spina lunga per lato / Ultime zampe piatte, a remo
+x: moeca=Il granchio verde è piccolo e senza spine lunghe
+q: Meglio vivo. Controlla che sia pesante.
+t: Da 100 a 400 g
+s: 5-11
+z: Delta del Po, lagune adriatiche, Puglia
+c: Con gli spaghetti, bollito, in polpette
+u: Viene dall'America. Nel 2023 ha divorato le vongole di Goro e Scardovari: mangiarlo aiuta.
+p: |4|4|C|2026-01
+f: granchio,blu+verde,chele+spine
+@granchio-reale
+r: Zampe lunghissime e spinose / Tre paia di zampe che camminano più le chele / Da noi solo zampe rosse già cotte e congelate
+x: granseola=La granseola ha quattro paia di zampe
+q: Buone: pesanti, piene, senza ghiaccio dentro. Se balla l'acqua nel guscio, sono mezze vuote.
+t: Zampe: L, 2L, 3L, 4L: più L ci sono, più sono grandi
+s: 0
+z: Norvegia (Mare di Barents), Alaska
+c: Al vapore, alla griglia, con il burro
+u: Non è un vero granchio: è parente dei paguri.
+n: Le zampe sul ghiaccio nei buffet di Capodanno.
+e: 4
+f: granchio,rosso,spine
+@moeca
+r: Granchio piccolo verde-grigio / Morbido appena ha cambiato il guscio / Cinque dentini per lato sul guscio
+x: granchio-blu=Il granchio blu è più grande, con le spine ai lati
+q: La moeca deve essere viva e tenera. La femmina con le uova si chiama masaneta.
+t: Da 30 a 60 g
+s: 3-5,10-11
+z: Laguna di Venezia: Burano, Chioggia, Giudecca
+c: Moeche fritte, masanete lesse
+u: I «moecanti» controllano i granchi uno per uno per prenderli nelle poche ore in cui sono molli.
+e: 4
+f: granchio,verde+grigio,
+@percebes
+r: Dita scure con un'unghia chiara in punta / Crescono a grappolo sugli scogli / Pelle ruvida come cuoio
+q: Vivi e umidi, con le unghie chiuse e odore di mare.
+t: Corti e grossi i migliori
+s: 10-2
+z: Galizia, Portogallo, Bretagna
+c: Bolliti un minuto in acqua di mare
+u: Si raccolgono tra un'onda e l'altra sugli scogli battuti: è un lavoro pericoloso.
+n: Il lusso della sera di Natale in Spagna.
+e: 4
+f: altro,nero+marrone,chele
+@calamaro
+r: Pinne a rombo lunghe due terzi del corpo / Rosa trasparente con puntini rossi / Dentro ha una penna trasparente
+x: totano=Il totano ha le pinne corte, solo in punta, a triangolo / calamaretto=Il calamaretto è piccolo, con la coda a punta
+q: Buono: pelle viva e puntini accesi, carne bianco perla. Rosa diffuso o giallino: vecchio. Odore di ammoniaca: da scartare.
+t: Piccolo sotto i 100 g, medio 100-300 g, grande 300-500 g e oltre. Sigle del Marocco: G, M, P, 2P, 3P: più P, più piccolo
+s: 10-2
+z: Adriatico, Tirreno, Sicilia. Dall'estero: Marocco, Mauritania, Senegal (FAO 34), Spagna, Sudafrica
+c: Fritto, ripieno, alla griglia
+u: Ha tre cuori e il sangue azzurro. Nuota spruzzando acqua, come un piccolo razzo.
+n: Il fritto della Vigilia: calamari, gamberi e baccalà.
+p: |24|39|CMS|2026-12
+f: tentacoli,rosa+rosso,pinne-lunghe+puntini
+@calamaretto
+r: Piccolo e sottile, 5-10 cm / Coda lunga e appuntita / Trasparente con puntini rossi
+x: calamaro=Il calamaro giovane ha le pinne a rombo più larghe e senza punta lunga
+q: Solo freschissimo: trasparente e lucido.
+t: Da 5 a 12 cm
+s: 0
+z: Adriatico, Tirreno
+c: Fritto intero, in padella
+u: I calamaretti spillo sono lunghi come un dito e si friggono senza pulirli.
+n: Fritti interi nel cartoccio.
+e: 4
+f: tentacoli,rosa,pinne-lunghe+puntini
+@totano
+r: Pinne corte a triangolo, solo in punta: sembrano una freccia / Rosso mattone / Tentacoli che non rientrano
+x: calamaro=Il calamaro ha le pinne lunghe due terzi del corpo
+q: Buono: colore vivo e carne soda. Quello gigante del Pacifico resta duro e un po' amaro.
+t: Da 100 g a oltre 1 kg
+s: 7-12
+z: Tirreno, Praiano e Costiera, Sicilia. Dall'estero: Argentina, Perù
+c: Con le patate, ripieno, ad anelli
+u: Di notte sale verso la luce: si pesca con le lampare.
+n: Totani e patate in Costiera amalfitana.
+p: |6.27|8|CV|2026-05 / grande|16.50|19.50|M|2026-03 / anelli congelati|5.20|5.60|N|2026-10
+f: tentacoli,rosso+marrone,pinne-corte
+@totano-volante
+r: Come il totano ma più piccolo / Pinne a triangolo larghe in punta / Rossiccio con una riga scura sul dorso
+x: calamaro=Il calamaro ha le pinne lunghe a rombo
+q: Buono se è rosso vivo e sodo.
+t: Da 50 a 300 g
+s: 0
+z: Adriatico, Tirreno, Sicilia
+c: Fritto, ripieno, in umido
+u: Salta fuori dall'acqua e plana per qualche metro.
+e: 2
+f: tentacoli,rosso+marrone,pinne-corte
+@seppia
+r: Corpo ovale con una pinna sottile tutto intorno / Osso bianco dentro / Righe a zebra sul dorso del maschio
+x: seppiolina=La seppiolina è piccola come un dito, con due pinne tonde e senza osso
+q: Buona: zebrature nette, carne bianco latte, sacca del nero intera. Carne rosata o gialla: vecchia.
+t: Piccola 100-200 g, media 200-500 g, grande oltre 500 g
+s: 2-5,9-11
+z: Adriatico, Tirreno, Sicilia. Dall'estero: Tunisia, Marocco, Francia, India
+c: Con i piselli, al nero, alla griglia
+u: Con il suo nero si scriveva: il color seppia viene da qui.
+n: Al nero con la polenta a Venezia.
+p: |8|22.50|CV|2026-05 / Adriatico, grande|15|17.50|M|2026-03
+f: tentacoli,marrone+grigio,onde+pinne-lunghe
+@seppiolina
+r: Piccola come una noce / Due pinne tonde ai lati, come orecchie / Niente osso
+x: seppia=La seppia piccola ha l'osso e la pinna tutto intorno
+q: Solo freschissima: lucida e con i puntini vivi.
+t: Da 2 a 5 cm
+s: 0
+z: Adriatico, Tirreno
+c: Fritta, in padella, in umido
+u: Si copre di sabbia con due colpi di tentacolo.
+e: 3
+f: tentacoli,rosa+marrone,puntini
+@polpo
+r: Due file di ventose su ogni tentacolo / Corpo a sacco, pelle ruvida grigio-bruna / Otto braccia robuste
+x: moscardino=Il moscardino ha una sola fila di ventose / polpessa=La polpessa è rossa con macchie bianche e braccia sottili
+q: Buono: colori vivi, pelle che cambia tono, ventose che attaccano, carne soda. Rosa slavato e molle: vecchio.
+t: T1 oltre 4 kg, T2 3-4, T3 2-3, T4 1,5-2, T5 1,2-1,5, T6 0,8-1,2, T7 0,5-0,8, T8 0,3-0,5 kg
+s: 9-4
+z: Tirreno, Puglia, Sardegna, Sicilia. Dall'estero: Marocco, Mauritania, Senegal (FAO 34), Spagna
+c: In insalata, alla Luciana, alla griglia
+u: Ha tre cuori e due terzi dei neuroni nelle braccia: ogni braccio pensa un po' da solo.
+n: L'insalata di polpo è l'antipasto più fatto della Vigilia.
+p: Tirreno|14|16|B|2026-12 / verace, Roma|21|21|R|2026-12 / Atlantico T5|18|22|N|2026-10
+f: tentacoli,marrone+grigio,due-file
+@polpessa
+r: Rosso mattone con macchie bianche / Braccia lunghissime e sottili / Due file di ventose
+x: polpo=Il polpo è più tozzo, senza macchie bianche
+q: Meno pregiata: resta molle e perde molta acqua. Non pagarla come il polpo.
+t: Da 0,3 a 2 kg
+s: 0
+z: Sicilia, Sardegna, Puglia
+c: In umido, bollita a lungo
+u: Esce di notte: di giorno sta sotto la sabbia.
+e: 1
+f: tentacoli,rosso,due-file+punti
+@moscardino
+r: Una sola fila di ventose / Braccia corte unite da una membrana / Marrone aranciato
+x: polpo=Il polpo ha due file di ventose / moscardino-muschiato=Quello muschiato ha macchie scure e odore di muschio
+q: Buono: colore vivo e carne soda. Piccolo è più tenero.
+t: Da 30 a 300 g
+s: 10-4
+z: Tirreno, Adriatico, Sicilia
+c: In umido, fritto se piccolo, affogato
+u: Quelli piccoli come una noce si chiamano «di paranza» e si friggono interi.
+n: Affogati al pomodoro.
+p: |8.47|27|CR|2026-12
+f: tentacoli,marrone+arancio,una-fila
+@moscardino-muschiato
+r: Una sola fila di ventose / Grigio-bruno con macchie scure / Odore di muschio
+x: moscardino=Il bianco è aranciato e non profuma
+q: Buono: odore di muschio leggero, carne soda.
+t: Da 50 a 400 g
+s: 10-4
+z: Adriatico: Chioggia, Ancona, Pescara
+c: In umido con la polenta, lesso
+u: Lavora come una piccola fabbrica di profumo: l'odore di muschio viene dalla pelle.
+n: Lesso con olio e limone in Veneto.
+p: |8.47|25|C|2026-04
+f: tentacoli,marrone+grigio,una-fila+punti
+@cozze
+r: Guscio nero-blu a goccia / Interno madreperla con il bordo viola / Barba che esce dal guscio
+x: cozza-pelosa=La cozza pelosa è marrone e coperta di peli / cozza-atlantica=L'atlantica è più piccola e stretta
+q: Buone: chiuse o che si chiudono se le tocchi, pesanti, profumo di mare. Rotte o aperte: via. Dopo la cottura non mangiare quelle chiuse.
+t: Da 5 a 9 cm
+s: 5-9
+z: Taranto, La Spezia, Goro, Olbia, Golfo di Napoli. In inverno: Spagna (Galizia), Grecia
+c: Impepata, gratinate, ripiene, con la pasta
+u: Le femmine sono arancioni e i maschi bianchi: il sapore è uguale.
+n: In inverno le italiane sono magre: a Natale molte arrivano dalla Spagna. Leggi l'etichetta della retina.
+p: Italia|2.70|6|CN|2026-10 / Spagna|3|3.80|N|2026-10
+f: bivalve,nero+blu,barba
+@cozza-atlantica
+r: Più piccola e stretta della nostra / Nero-blu lucido / Carne giallo arancio che riempie il guscio
+x: cozze=La cozza nostrana è più larga e con la punta curva
+q: Come le cozze: chiuse, pesanti, con la data in etichetta.
+t: Da 4 a 6 cm
+s: 7-2
+z: Francia (moules de bouchot), Olanda, Irlanda
+c: Alla marinara, con le patatine fritte
+u: Le «bouchot» crescono su pali piantati nella spiaggia: niente sabbia dentro.
+n: In inverno, quando le nostre sono magre, sono al loro meglio.
+e: 1
+f: bivalve,nero+blu,barba
+@cozza-pelosa
+r: Marrone, coperta di peli lunghi / Guscio più tozzo / Interno arancio
+x: cozze=La cozza nera è liscia
+q: Viva e chiusa. Da mangiare cruda solo se depurata e con etichetta.
+t: Da 4 a 6 cm
+s: 0
+z: Taranto, Bari
+c: Cruda, gratinata
+u: A Bari e a Taranto è uno dei crudi più amati.
+n: Nel crudo pugliese della Vigilia.
+e: 3
+f: bivalve,marrone,barba
+@vongole
+r: Righe incrociate, come una grata / Guscio ovale beige o grigio / I due sifoni sono separati fino in fondo
+x: vongola-filippina=La filippina ha disegni più forti e i sifoni uniti per metà / lupini=Il lupino è più piccolo, a triangolo, con righe solo orizzontali
+q: Buone: chiuse, pesanti, con l'etichetta della retina. Aperte che non reagiscono: via.
+t: Da 3 a 5 cm; 40-60 pezzi al chilo le grandi
+s: 0
+z: Sardegna, laguna di Marano, Tunisia, Turchia
+c: Con gli spaghetti, sauté
+u: La vera verace è questa, ormai rara. Quella che trovi quasi sempre è la filippina.
+n: Gli spaghetti con le vongole della Vigilia. A dicembre il prezzo sale molto.
+p: viva, Italia|14.80|15.20|N|2026-10 / Roma, dicembre|17|20|R|2026-12
+f: bivalve,grigio+marrone,grata
+@vongola-filippina
+r: Disegni scuri diversi su ogni guscio / Righe incrociate più marcate / Sifoni uniti per metà
+x: vongole=La verace nostrana ha colori più uniformi e i sifoni separati
+q: Chiusa e pesante, con la retina integra e la data di confezione.
+t: Da 3 a 4,5 cm
+s: 0
+z: Goro, Scardovari, Chioggia, Marano
+c: Con gli spaghetti, sauté, nel guazzetto
+u: Arrivata a Chioggia nel 1983, oggi è quasi tutta la «verace» italiana. Il granchio blu ne ha distrutte molte.
+n: È la vongola degli spaghetti di Natale.
+p: allevata|18|20|BC|2026-12
+f: bivalve,grigio+marrone+nero,grata+macchia
+@lupini
+r: Piccolo guscio a triangolo / Solo righe orizzontali fitte / Beige con raggi bruni
+x: vongole=La verace è più grande e ha le righe incrociate
+q: Chiusi e pesanti. Vanno spurgati bene: hanno più sabbia.
+t: Da 2,2 a 3 cm
+s: 0
+z: Adriatico: Marche, Abruzzo, Emilia-Romagna. Golfo di Gaeta e Napoli
+c: Con gli spaghetti, in sauté
+u: Più piccoli delle veraci ma più saporiti: molti a Napoli e in Adriatico li preferiscono.
+n: Spaghetti con i lupini, spendendo un terzo.
+p: |5|7|BC|2026-12
+f: bivalve,marrone+grigio,righe
+@tellina
+r: Guscio allungato a cuneo / Liscio e lucido, interno viola / Piccola, 2-3 cm
+x: lupini=Il lupino è tondo e con le righe
+q: Viva e chiusa. Lasciala in acqua e sale qualche ora.
+t: Da 2,2 a 3,5 cm
+s: 4-10
+z: Litorale romano, Toscana, Campania, Puglia
+c: Con la pasta, sulla bruschetta
+u: Si raccoglie a mano in riva, col rastrello, camminando all'indietro.
+e: 3
+f: bivalve,giallo+marrone,liscio
+@cannolicchio
+r: Lungo e stretto come un astuccio / Guscio fragile beige / Il piede bianco esce da un lato
+q: Vivo: se lo tocchi si ritira. Se il piede pende e non si muove, è morto.
+t: Da 8 a 14 cm
+s: 0
+z: Adriatico, Tirreno, Spagna, Olanda
+c: Gratinato, alla griglia, crudo
+u: Sta dritto nella sabbia e scende in un secondo. Attenzione: resta quasi sempre un po' di sabbia.
+n: Gratinato nell'antipasto caldo.
+e: 3
+f: bivalve,marrone+giallo,lungo
+@fasolaro
+r: Grande, liscio e lucido / Marrone rosato, con raggi chiari / Dentro ha una lingua rossa
+x: cuore=Il cuore di mare ha le coste con le spine
+q: Vivo e chiuso. La lingua rossa deve essere soda.
+t: Da 6 a 9 cm
+s: 0
+z: Veneto, Friuli, Tirreno
+c: Crudo, alla griglia, con la pasta
+u: Può vivere più di vent'anni: conta gli anelli sul guscio.
+n: Crudo o appena scottato.
+e: 2
+f: bivalve,marrone+rosa,liscio
+@tartufo-mare
+r: Guscio tondo e spesso / Creste a rilievo che finiscono in bozzi / Grigio beige
+x: lupini=Il lupino è piccolo e liscio al tatto
+q: Vivo e chiuso ermetico. Crudo solo se depurato e con etichetta.
+t: Da 3 a 6 cm
+s: 0
+z: Napoli, Puglia, Sardegna, Grecia
+c: Crudo, con la pasta
+u: A Napoli è il «taratufolo», il re del crudo.
+n: Il crudo napoletano della Vigilia.
+e: 3
+f: bivalve,grigio+marrone,coste
+@cuore
+r: Guscio gonfio a cuore / Coste alte con piccole spine / Piede rosso lungo
+x: tartufo-mare=Il tartufo ha creste tonde e non spine
+q: Vivo e chiuso. Va spurgato: tiene molta sabbia.
+t: Da 4 a 7 cm
+s: 0
+z: Adriatico, Tirreno
+c: In guazzetto, alla marinara
+u: Con il piede lungo e forte può saltare sul fondo.
+e: 1
+f: bivalve,marrone+rosa,coste+spine
+@ostriche
+r: Guscio tondo e piatto / Fuori a scaglie, dentro madreperla / Carne grigio beige, sapore di nocciola
+x: ostrica-concava=La concava è allungata e profonda
+q: Viva: chiusa e pesante. Quando la apri deve ritirarsi se la tocchi e avere acqua limpida.
+t: Dal n. 5 al n. 000: più zeri, più è grande
+s: 9-4
+z: Bretagna (Belon), Irlanda, Olanda, Adriatico
+c: Cruda
+u: È l'ostrica che mangiavano i Romani. Oggi è rara e costa di più.
+n: Il brindisi di Capodanno.
+p: piatta, Francia|13|15|N|2026-10
+f: bivalve,grigio+verde,scaglie
+@ostrica-concava
+r: Guscio lungo e profondo, a scaglie arricciate / Grigio-verde fuori, bianco dentro / Carne a volte verde se è affinata in claire
+x: ostriche=La piatta è tonda e quasi senza conca
+q: Viva: chiusa, pesante, acqua limpida e profumo di mare. Asciutta o con odore forte: da scartare.
+t: N. 5 30-45 g, n. 4 46-65, n. 3 66-85, n. 2 86-120, n. 1 121-150, n. 0 oltre 150 g
+s: 0
+z: Francia (Normandia, Bretagna, Marennes-Oléron), Sardegna, Goro, La Spezia, Puglia
+c: Cruda, gratinata
+u: Il numero va al contrario: la 5 è piccola, la 0 è grande. Filtra anche cinque litri d'acqua all'ora.
+n: L'ostrica più venduta tra Natale e Capodanno: la n. 3 è la misura classica.
+p: n. 3, Italia|7.20|7.60|N|2026-10 / Francia|6.50|6.90|N|2026-10 / media Coldiretti|14.50|14.50|C|2026-01
+f: bivalve,grigio+verde,scaglie
+@cappasanta
+r: Un guscio piatto e uno curvo / Coste squadrate, a spigolo / Muscolo bianco con il corallo arancione
+x: cappasanta-atlantica=L'atlantica ha le coste tonde ed è più grande / canestrello=Il canestrello è piccolo e curvo da tutti e due i lati
+q: Viva: si chiude se la tocchi. Noce buona: avorio, asciutta e soda. Bianchissima, gonfia e bagnata: ha acqua aggiunta.
+t: Da 8 a 12 cm; noci 10-20, 20-30 pezzi al chilo
+s: 10-4
+z: Alto Adriatico: Chioggia, Caorle
+c: Gratinata, scottata, cruda dopo l'abbattimento
+u: Ha fino a 200 occhi blu lungo il bordo e scappa battendo i gusci.
+n: Gratinata al forno: l'antipasto caldo della Vigilia in Veneto e non solo.
+e: 3
+f: bivalve,rosa+marrone,ventaglio
+@cappasanta-atlantica
+r: Coste tonde e lisce / Un guscio piatto e uno curvo / Più grande della nostra
+x: cappasanta=La nostrana ha le coste squadrate
+q: Noce: avorio, soda, asciutta. «Decongelata» deve essere scritto.
+t: Noci 10-20, 20-30, 30-40 pezzi al chilo
+s: 10-5
+z: Francia (Normandia, Bretagna), Scozia, Irlanda. Noci piccole dalla Patagonia: altra specie
+c: Scottata, gratinata
+u: È la conchiglia dei pellegrini di Santiago.
+n: Le noci scottate dei menu di Capodanno.
+e: 4
+f: bivalve,rosa+marrone,ventaglio
+@canestrello
+r: Piccolo ventaglio colorato, 4-7 cm / Tutti e due i gusci curvi / Circa venti coste
+x: cappasanta=La cappasanta è grande e ha un guscio piatto
+q: Vivo, o noci sode color avorio.
+t: Da 4 a 8 cm
+s: 10-3
+z: Venezia, Chioggia, Francia, Scozia
+c: Gratinato, alla griglia
+u: I «canestrelli bianchi» di Venezia sono parenti ancora più piccoli.
+n: Alla griglia con olio e prezzemolo.
+p: |26.50|26.50|C|2026-01
+f: bivalve,rosa+arancio+marrone,ventaglio
+@murice
+r: Conchiglia a clava con spine / Canale lungo e dritto / Beige giallo
+x: buccino=Il buccino è liscio, senza spine
+q: Vivo: si ritira nel guscio. Va bollito a lungo.
+t: Da 5 a 9 cm
+s: 0
+z: Adriatico, Taranto
+c: Bollito con olio e aglio, in umido
+u: I Fenici ne ricavavano la porpora dei re: ne servivano migliaia per un solo mantello.
+n: I «garusoli» lessi nell'antipasto veneziano.
+p: |4|4|C|2026-04
+f: chiocciola,giallo+marrone,spine
+@buccino
+r: Chiocciola grande e robusta, 7-10 cm / Guscio beige a onde / Apertura larga
+x: murice=Il murice ha le spine e il canale lungo
+q: Spesso già cotto: buono se è sodo e non gommoso.
+t: Da 6 a 10 cm
+s: 0
+z: Normandia, Bretagna, Irlanda, Inghilterra
+c: Bollito con la maionese, in insalata
+u: In Francia sono i «bulots», immancabili nel piatto reale di mare.
+n: Nei plateau di mare alla francese.
+e: 2
+f: chiocciola,giallo+grigio,
+@lumachina
+r: Chiocciola piccola e liscia, 2-3 cm / Beige con macchie brune / Guscio lucido e tondo
+x: murice=Il murice è più grande e con le spine
+q: Viva, da spurgare e bollire bene.
+t: Da 2 a 3 cm
+s: 11-5
+z: Marche, Romagna, Abruzzo, Veneto
+c: In porchetta con il finocchio selvatico, in umido
+u: Si pesca con i cestini e un pezzo di pesce come esca: arriva seguendo l'odore.
+p: |2.50|2.50|C|2026-04
+f: chiocciola,marrone+giallo,macchia
+@patella
+r: Cappello cinese attaccato allo scoglio / Raggi dal centro al bordo / Sotto, un piede largo
+q: Solo freschissima e da acque pulite.
+t: Da 2 a 5 cm
+s: 0
+z: Tutte le coste rocciose
+c: Con la pasta, cruda, gratinata
+u: Ogni patella torna sempre nello stesso punto dello scoglio, dove il guscio combacia perfettamente.
+e: 2
+f: chiocciola,grigio+marrone,coste
+@abalone
+r: Guscio a forma di orecchio / Fila di buchi lungo il bordo / Dentro madreperla di tutti i colori
+x: patella=La patella non ha i buchi
+q: Vivo: il piede si attacca forte alle dita.
+t: Da 4 a 8 cm
+s: 0
+z: Sicilia, Sardegna, Bretagna. Allevato: Irlanda, Cina
+c: Scottato, crudo, battuto
+u: Dai buchi del guscio fa uscire l'acqua che ha respirato.
+e: 4
+f: chiocciola,marrone+verde,
+@riccio
+r: Palla di spine viola, verdi o marroni / Dentro cinque spicchi arancioni / Bocca sotto con cinque denti
+q: Vivo: le spine si muovono. Spicchi arancio o rosso, sodi e lucidi.
+t: Almeno 7 cm con le spine
+s: 11-4
+z: Puglia, Sardegna, Sicilia. Dall'estero: Spagna, Croazia, Grecia
+c: Crudo con il pane, con gli spaghetti
+u: Il «maschio» nero non è un maschio: è un'altra specie. Si mangiano maschi e femmine di quello viola. La pesca è chiusa a maggio e giugno, e in Sardegna per tre anni dal 1° gennaio 2027.
+n: Nel crudo pugliese e sugli spaghetti in Sicilia e Sardegna.
+e: 3
+f: altro,viola+marrone+verde+nero,spine
+@limone-mare
+r: Sembra una patata coperta di alghe / Pelle dura come cuoio / Dentro giallo limone
+q: Vivo e sodo, si apre con il coltello.
+t: Da 4 a 10 cm
+s: 0
+z: Puglia, Alto Adriatico, Francia del sud
+c: Crudo con il limone
+u: Si mangia la parte gialla, dal sapore di iodio fortissimo.
+e: 2
+f: altro,marrone+giallo,
+@cetriolo-mare
+r: Corpo a salsicciotto, marrone / Pelle piena di bozzi / Pancia più chiara
+q: In Italia non è un prodotto da banco.
+t: Da 15 a 30 cm
+s: 0
+z: Mediterraneo; il mercato è in Asia
+c: Nella cucina cinese, seccato
+u: Se ha paura butta fuori l'intestino e poi se lo fa ricrescere.
+e: 4
+f: altro,marrone,

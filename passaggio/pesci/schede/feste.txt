@@ -1,0 +1,119 @@
+# @chiave|nome|zona ; t: testo breve ; poi un piatto per riga: piatto|specie|prodotto|nota
+@romana|Romana|Lazio
+t: La Vigilia è tutta di magro: minestra, fritto e capitone.
+Minestra di broccoli e arzilla|razza||Un'ala di razza da 800 g per quattro.
+Baccalà fritto|merluzzo|baccala|Ammollato da due giorni, in pastella con acqua gassata.
+Capitone alla griglia o fritto|anguilla|capitone|Prenotalo: finisce la mattina del 24.
+Spaghetti con il tonno o con le alici|alici,tonno-pinna-gialla||Il primo della Vigilia di molte famiglie.
+Puntarelle con le alici|alici||Alici salate, aglio e aceto.
+@napoletana|Napoletana|Campania
+t: Il cenone più ricco di mare: vongole, capitone e baccalà.
+Spaghetti con le vongole|vongole,vongola-filippina,lupini|vongole|Calcola 250 g di vongole a testa.
+Capitone fritto e marinato|anguilla|capitone|Quello che avanza si mette sotto aceto.
+Baccalà fritto e in cassuola|merluzzo|baccala|Il «mussillo» è il cuore, il pezzo migliore.
+Insalata di rinforzo|alici||Cavolfiore, papaccelle, olive e acciughe salate.
+Insalata di polpo|polpo|polpo|Il T6, da un chilo circa, basta per quattro.
+Fritto di calamari e gamberi|calamaro,gambero-rosa|calamari|Si frigge all'ultimo.
+@siciliana|Siciliana|Sicilia
+t: Agrodolce, crudi e pesce spada.
+Sarde a beccafico|sarde||Ripiene di pangrattato, uvetta e pinoli.
+Pescestocco a ghiotta|merluzzo|baccala|A Messina: patate, olive, capperi e pomodoro.
+Gambero rosso crudo|gambero-rosso|gambero-rosso|Seconda misura: la più usata al ristorante.
+Involtini di pesce spada|pesce-spada|pesce-spada|Tranci sottili tagliati a mano.
+Pasta con i ricci|riccio||Il riccio si aggiunge a fuoco spento.
+Baccalà fritto|merluzzo|baccala|
+@pugliese|Pugliese|Puglia
+t: Il crudo di mare prima di tutto.
+Crudo misto|cozza-pelosa,riccio,seppiolina,cannolicchio,tartufo-mare||Solo molluschi vivi e con etichetta.
+Gambero viola di Gallipoli|gambero-viola|gambero-viola|
+Capitone alla brace|anguilla|capitone|Spiedini con le foglie d'alloro.
+Riso, patate e cozze|cozze|cozze|In inverno le cozze italiane sono magre: scegli bene.
+Polpo alla griglia|polpo|polpo|
+Baccalà fritto e con i lampascioni|merluzzo|baccala|
+@calabrese|Calabrese|Calabria
+t: Lo stocco di Mammola e le tredici portate.
+Stocco alla mammolese|merluzzo|baccala|Ammollato con l'acqua di sorgente dell'Aspromonte.
+Baccalà fritto|merluzzo|baccala|
+Alici ripiene e marinate|alici||
+Spaghetti con la mollica e le acciughe|alici||
+Pesce spada alla ghiotta|pesce-spada|pesce-spada|A dicembre è ancora di stagione: chiude il 1° gennaio.
+@veneta|Veneta e friulana|Veneto, Friuli
+t: Qui «baccalà» è lo stoccafisso.
+Baccalà mantecato|merluzzo|baccala|Stoccafisso montato con l'olio a filo.
+Baccalà alla vicentina con la polenta|merluzzo|baccala|Tre giorni di ammollo e cinque ore di cottura.
+Sarde in saor|sarde||Più buone il giorno dopo.
+Bigoli in salsa|alici,sarde||Cipolla e acciughe salate.
+Granseola condita|granseola||Una da un chilo per due.
+Capesante gratinate|cappasanta,canestrello|capesante|
+Bisato in tecia|anguilla|capitone|Anguilla in umido.
+@ligure|Ligure|Liguria
+t: Stoccafisso, acciughe e il cappon magro.
+Cappon magro|aragosta,scampo,ostrica-concava,san-pietro||Piramide di verdure, pesce e crostacei.
+Stoccafisso accomodato|merluzzo|baccala|Con patate, olive taggiasche e pinoli.
+Brandacujun|merluzzo|baccala|Stoccafisso e patate scossi nella pentola.
+Gamberi viola di Santa o di Sanremo|gambero-viola|gambero-viola|
+Acciughe ripiene|alici||
+@adriatica|Marche e Abruzzo|Marche, Abruzzo
+t: Stoccafisso, brodetto e frittura.
+Stoccafisso all'anconetana|merluzzo|baccala|Con patate, pomodoro e tanto olio.
+Brodetto|scorfano,gallinella,triglia-scoglio,seppia,canocchia||Ogni porto ha il suo: ad Ancona tredici pesci.
+Frittura dell'Adriatico|suacia,merlano,calamaretto,gambero-rosa||
+Lumachine in porchetta|lumachina||Con il finocchio selvatico.
+Scampi di San Benedetto|scampo|scampi|Asta alle stelle prima di Natale.
+@romagnola|Romagnola e ferrarese|Emilia-Romagna
+t: Anguilla di Comacchio e pesce delle valli.
+Anguilla marinata e alla griglia|anguilla|capitone|A Comacchio si cuoce negli antichi camini della Manifattura.
+Canocchie lesse|canocchia||In dicembre sono piene.
+Vongole di Goro|vongola-filippina|vongole|
+Spaghetti alle vongole|vongola-filippina,lupini|vongole|
+Cefalo alla griglia|cefalo,cefalo-dorato||
+@sarda|Sarda|Sardegna
+t: Bottarga, aragosta e muggine.
+Spaghetti con la bottarga|cefalo|bottarga|Metà nell'olio tiepido, metà sopra.
+Aragosta alla catalana|aragosta|aragosta|In inverno la pesca è chiusa da gennaio.
+Burrida|gattuccio||Gattuccio con noci e aceto.
+Fregola con le arselle|vongole|vongole|
+Muggine arrosto|cefalo||
+@toscana|Toscana|Toscana
+t: Il baccalà e il cacciucco.
+Baccalà alla livornese|merluzzo|baccala|Infarinato, fritto e ripassato nel pomodoro.
+Cacciucco|scorfano,palombo,polpo,seppia,canocchia,tracina||Cinque pesci, come le cinque C del nome.
+Triglie alla livornese|triglia-scoglio||
+Bottarga di Orbetello|cefalo|bottarga|
+Anguilla sfumata|anguilla|capitone|Affumicata, di Orbetello.
+@crudo|Crudo e sushi|Ristoranti e delivery
+t: Tutto quello che si mangia crudo va prima abbattuto a -20 °C per 24 ore. I molluschi vivi no.
+Plateau di mare|ostrica-concava,scampo,gambero-rosso,riccio|ostriche|
+Tartare e sashimi di tonno|tonno-rosso,tonno-pinna-gialla|tonno|Un filone rende circa sei porzioni al chilo.
+Carpaccio di ricciola|ricciola,hamachi||
+Nigiri di salmone|salmone||
+Ostriche e bollicine|ostrica-concava,ostriche|ostriche|
+@francese|Francese|Bistrot e brasserie
+t: Ostriche, salmone affumicato e Saint-Jacques.
+Plateau royal|ostrica-concava,granciporro,buccino,gambero-boreale|ostriche|Su ghiaccio, con pane nero e burro salato.
+Coquilles Saint-Jacques|cappasanta-atlantica|capesante|
+Blinis con salmone affumicato|salmone|salmone-affumicato|
+Caviale|storione,storione-beluga|caviale|
+Moules frites|cozza-atlantica|cozze|
+@spagnola|Spagnola e portoghese|Tapas e marisquerie
+t: Marisco e besugo al forno.
+Besugo al forno|occhialone||È il pesce della Vigilia a Madrid.
+Percebes|percebes||Prezzi altissimi nella settimana di Natale.
+Gambas e carabineros alla piastra|gambero-viola,carabinero|gambero-viola|
+Bacalhau con patate e cavolo|merluzzo|baccala|In Portogallo si mangia la sera del 24: si chiama bacalhau da consoada.
+Polpo alla gallega|polpo|polpo|
+@nordest|Nord ed Est Europa|Cucina polacca, tedesca, scandinava
+t: Carpa, aringa e salmone.
+Carpa fritta|carpa||In Polonia e in Repubblica Ceca è il piatto della Vigilia.
+Aringhe in agrodolce|aringa||Con cipolla, mele e panna acida.
+Gravlax|salmone||Salmone marinato con sale, zucchero e aneto.
+Lutefisk|merluzzo|baccala|Stoccafisso norvegese ammollato nella liscivia.
+Insalata con i gamberi del Nord|gambero-boreale||
+@inglese|Moderna e aperitivo|Bar, hotel, catering
+t: Quello che si ordina di più per buffet e finger food.
+Cocktail di gamberi|gambero-boreale,mazzancolla-tropicale|mazzancolle|
+Tartine con salmone affumicato|salmone|salmone-affumicato|
+Spiedini di gambero argentino|gambero-argentino|gambero-argentino|Code C1: circa 4 al chiodo.
+Linguine all'astice|astice-americano,astice|astice|Un astice da 500 g per due.
+Capesante gratinate|cappasanta,cappasanta-atlantica|capesante|
+Zampe di granchio reale|granchio-reale||

@@ -1,0 +1,8 @@
+import fs from "fs"; import { createRequire } from "module"; const { chromium } = createRequire(import.meta.url)("playwright");
+const S = "/tmp/claude-0/s/866451060960/scratchpad/", A = "/home/user/dama-up/app-dama-group/public/img/", leggi = (n) => fs.readFileSync(S + "logo/svg2/" + n, "utf8"), uri = (s) => "data:image/svg+xml;base64," + Buffer.from(s).toString("base64");
+const b = await chromium.launch(), fai = async (w, h, html, out, opz = {}) => { const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 }); await p.setContent(`<body style="margin:0;width:${w}px;height:${h}px;overflow:hidden">${html}</body>`); await p.waitForTimeout(200); await p.screenshot({ path: out, ...opz }); await p.close(); };
+const sfondo = "background:linear-gradient(180deg,#2F7BFF,#0A2E9C)";
+await fai(512, 512, `<div style="width:512px;height:512px;${sfondo};display:grid;place-items:center"><img src="${uri(leggi("simbolo-per-fondo-blu.svg"))}" style="height:326px"></div>`, A + "icona-maskable-512.png");
+await fai(96, 96, `<div style="width:96px;height:96px;display:grid;place-items:center"><img src="${uri(leggi("simbolo-tutto-bianco.svg"))}" style="height:88px"></div>`, A + "badge-96.png", { omitBackground: true });
+await fai(1200, 630, `<div style="width:1200px;height:630px;${sfondo};display:grid;place-items:center;position:relative"><div style="position:absolute;inset:0;opacity:.09;background:repeating-conic-gradient(#fff 0 25%,transparent 0 50%) 0 0/210px 210px"></div><img src="${uri(leggi("orizzontale-per-fondo-blu.svg"))}" style="width:900px;position:relative"></div>`, A + "condividi.jpg", { type: "jpeg", quality: 86 });
+await b.close();

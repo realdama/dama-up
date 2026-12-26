@@ -1,0 +1,145 @@
+# formato: @chiave|nome|specie collegate ; c: come arriva ; tg: taglie sigla=valore ; pr: provenienze luogo|zona FAO|come si riconosce ; oc: occhio a ; pz: prezzo ; ft: feste
+@gambero-rosso|Gambero rosso di Mazara|gambero-rosso
+c: Pescato lontano, a 400-700 metri. Quasi sempre viene abbattuto a bordo a -40 °C, in vaschette da un chilo, appena tirato su. Al banco lo trovi decongelato: è normale, e spesso è migliore di un fresco di quattro giorni.
+tg: Prima=18-24 pezzi al chilo / Seconda=25-34 / Terza=35-42 / Quarta=43-60
+pr: Mazara e Canale di Sicilia|37.2.2|Rosso corallo intenso, tutto uguale, testa grande. Vaschette con il nome del peschereccio e la data di pesca. / Ionio e Mediterraneo orientale|37.3|Stesso gambero, stessa flotta: cambia solo la zona sull'etichetta. / Algeria e Tunisia|37|Stessa specie, spesso intero e fresco su ghiaccio.
+oc: L'argentino venduto come «gambero rosso»: è arancione, più tozzo, con il guscio molle. Sull'etichetta quello vero è Aristaeomorpha foliacea. Testa nera vuol dire ossidato: puoi cuocerlo solo se la carne è soda e profuma di mare, crudo mai.
+ft: Prezzo doppio nella settimana di Natale. Chi compra a novembre e lo tiene a -20 °C spende la metà.
+@gambero-viola|Gambero viola|gambero-viola
+c: Fresco su ghiaccio la sera stessa nei porti dove si pesca, oppure abbattuto a bordo.
+tg: Prima, seconda, terza=le decide chi vende: a Sanremo le misure sono cinque / 40-50=pezzi al chilo, il viola piccolo d'importazione
+pr: Sanremo e Santa Margherita|37.1.3|Rosato con la testa viola, venduto intero la sera all'arrivo delle barche. / Gallipoli|37.2.2|Stessa specie, più rosso scuro. / Spagna: Palamós, Dénia|37.1.1|Spesso con il sigillo della cofradía, la cooperativa dei pescatori.
+oc: Sanremo, Santa e Gallipoli sono nomi di porti, non di specie diverse. La specie è sempre Aristeus antennatus.
+ft: A Gallipoli e in Liguria è il crudo della Vigilia.
+@gambero-argentino|Gambero argentino|gambero-argentino
+c: Congelato, quasi sempre a bordo, a volte a terra. In Italia non arriva mai fresco: al banco è per forza decongelato e il cartellino deve dirlo.
+tg: Intero L1=10-20 pezzi al chilo / Intero L2=20-30 / Intero L3=30-40 / Code C1=30-55 / Code C2=56-100
+pr: Argentina, Patagonia|41|Arancio-rosato già da crudo, guscio che si stacca facile, carne morbida.
+oc: «Pescato» non vuol dire fresco. Quello congelato a bordo è più bello di quello congelato a terra: chiedilo. Se è molle e con la testa nera è rimasto decongelato troppo a lungo. Non ricongelarlo.
+ft: È tra i gamberi più venduti per grigliate e antipasti: sotto Natale costa un quarto del rosso di Mazara.
+@scampi|Scampi|scampo
+c: Vivi o freschi su ghiaccio dai nostri mari. Quelli del Nord arrivano in scatola, tutti dritti e della stessa misura, congelati a bordo.
+tg: 5-9=pezzi al chilo: giganti / 13-15=grandi / 16-20=medi / 21-30=piccoli / 31-40=da sugo / U5, U8=meno di 5, meno di 8
+pr: Adriatico: San Benedetto, Ancona, Pescara|37.2.1|Arancio rosato, misure miste, chele sottili intere. / Tirreno e Sicilia|37.1.3|Più grandi e più cari, spesso vivi. / Scozia, Irlanda, Danimarca|27|In scatola, dritti, tutti uguali. Se decongelati la carne è opaca. / Nuova Zelanda|81|Un'altra specie, Metanephrops challengeri: rosa con fasce rosse, solo congelata.
+oc: Macchie nere sulla testa e sotto la coda e odore di ammoniaca: da scartare. Il trattamento con i solfiti deve essere scritto: è un allergene.
+ft: Tra il 20 e il 24 dicembre il prezzo raddoppia.
+@mazzancolle|Mazzancolle|mazzancolla,mazzancolla-tropicale,black-tiger
+c: Le nostre sono fresche e a volte vive. Quelle tropicali sono allevate, congelate all'origine e vendute decongelate, crude o già cotte.
+tg: Colossali=fino a 20 pezzi al chilo / Grandi=20-30 / Medie=31-40 / Piccole=41-50 / Piccolissime=51-60 / 16/20, 21/25=pezzi alla libbra, 454 grammi: controlla la scatola
+pr: Tirreno, Adriatico, Sicilia|37|Fasce brune e punta della coda blu e gialla. / Ecuador|allevata|Grigio chiaro uniforme: è la Penaeus vannamei. / India, Vietnam|allevata|Vannamei, o black tiger con le fasce nere e gialle. / Mozambico, Madagascar|51|Black tiger e gamberoni grandi, pescati o allevati.
+oc: La glassa è il ghiaccio attorno al gambero: conta il peso sgocciolato, può mancare un quinto del peso. Le «mazzancolle» senza fasce sono tropicali.
+ft: Le tropicali medie sono il gambero più usato nei cocktail e negli spiedini.
+@astice|Astice|astice,astice-americano
+c: Sempre vivo, in vasca o in cassetta fredda con gli elastici alle chele. Oppure congelato, crudo o precotto.
+tg: Piccolo=400-500 g / Medio=500-600 g / Grande=600-800 g / Gigante=oltre 1 kg
+pr: Canada e Stati Uniti|21|Verde-bruno, arancione sotto le chele, una spina sotto la punta della testa. / Bretagna, Irlanda, Scozia|27|Blu scuro quasi nero, con macchie gialle. Costa anche il doppio. / Sardegna|37.1.3|Blu scuro. Pochissimi.
+oc: L'astice «blu» deve essere blu anche sotto. Se la coda pende e le chele non si alzano sta morendo: chiedine un altro.
+ft: Quello canadese arriva in aereo: ordinalo una settimana prima.
+@aragosta|Aragosta|aragosta
+c: Viva in vasca. Le code che trovi congelate sono quasi sempre di altre specie, dai Caraibi o dall'Africa.
+tg: Porzione=400-600 g / Media=600-800 g / Grande=oltre 1 kg
+pr: Sardegna, Sicilia, Corsica|37|Rosso-bruno violaceo con macchie chiare a coppie sulla coda. / Marocco, Mauritania|34|Aragosta rosa, più chiara, senza macchie nette. Costa meno. / Caraibi, Brasile|31 e 41|Due grandi macchie gialle rotonde sulla coda: solo code congelate. / Sudafrica|47|Guscio a scaglie, arancio scuro.
+oc: Dal 1° gennaio al 30 aprile in Italia la pesca è chiusa: in quei mesi una «locale viva» era già in vasca da prima, o non è locale.
+ft: A Capodanno è spesso d'importazione: guarda la zona FAO.
+@calamari|Calamari|calamaro,totano,calamaretto
+c: Fresco, «sporco» (cioè intero, da pulire). Oppure congelato a bordo in scatola, o già pulito in tubi e anelli.
+tg: G=grande / M=medio / P=piccolo / 2P, 3P, 4P=più P ci sono, più è piccolo / U5=tubi: meno di 5 alla libbra / U10=tubi: meno di 10 alla libbra
+pr: Italia, Mediterraneo|37|Pelle trasparente con puntini rossi accesi che si aprono e si chiudono. Misure miste. Pinne lunghe due terzi del corpo. / Marocco, Mauritania, Senegal|34|È la stessa specie, Loligo vulgaris. Si riconosce perché è congelato a bordo: tutti della stessa misura, pelle rosata sbiadita, puntini spenti, spesso con la sigla della taglia sulla scatola. / Patagonia, Falkland|41|Piccolo e sottile, pinne lunghe meno di metà corpo: Doryteuthis gahi, venduto come calamaro patagonico. / California|77|Molto piccolo, sottile, spesso già pulito: Doryteuthis opalescens. / India, Thailandia, Vietnam|51, 57, 71|Tubi bianchissimi, spessi e lisci, già puliti: Uroteuthis. / Sudafrica|47|Grande e simile al nostro: Loligo reynaudii, sempre congelato.
+oc: Gli «anelli di calamaro» a poco prezzo sono quasi sempre totano: il nome deve essere scritto. Se in padella esce tanta acqua bianca, hanno aggiunto acqua e additivi.
+ft: Il fresco italiano a dicembre passa i 24 € all'asta. Per ripieni e umidi il congelato del Marocco va benissimo.
+@polpo|Polpo|polpo,polpessa,moscardino
+c: Fresco nostrano o, molto più spesso, congelato a bordo da Marocco e Mauritania. Il freddo lo rende più tenero.
+tg: T1=oltre 4 kg / T2=3-4 kg / T3=2-3 kg / T4=1,5-2 kg / T5=1,2-1,5 kg / T6=0,8-1,2 kg / T7=0,5-0,8 kg / T8=0,3-0,5 kg
+pr: Italia: Tirreno, Puglia, Sardegna|37|Colore marrone che cambia, pelle ruvida, braccia robuste e corte. / Marocco, Mauritania, Senegal|34|Stessa specie, Octopus vulgaris. Congelato, spesso già arrotolato «a fiore», con la sigla T sulla scatola. / Spagna e Portogallo|27|Come il nostro. Quello della Galizia è il più famoso. / Indonesia, Filippine|57 e 71|Braccia lunghe e sottili, perde molta acqua, resta molle: altre specie. / Messico|31|Rosso scuro, più tenero: Octopus maya.
+oc: Due file di ventose: polpo. Una fila: moscardino. In cottura perde quasi metà del peso: calcolalo nel prezzo.
+ft: L'insalata di polpo è l'antipasto più ordinato: il T5 e il T6 sono le misure giuste per il ristorante.
+@seppie|Seppie|seppia,seppiolina
+c: Fresca intera, con il suo nero, oppure pulita e congelata, bianca.
+tg: Piccola=100-200 g / Media=200-500 g / Grande=500 g-1 kg / Gigante=oltre 1 kg
+pr: Adriatico e Tirreno|37|Sporca di nero, con la zebratura sul dorso. / Tunisia, Marocco, Senegal|37 e 34|Stessa specie, congelata a bordo o decongelata. / Francia, Inghilterra|27|Grande, fresca in autunno e inverno, molto nera. / India, Yemen, Oman|51|Grande, spessa e bianchissima, già pulita: seppia faraone.
+oc: Bianca come la carta e gonfia: è stata trattata. Quella naturale pulita è bianco latte.
+ft: Con il nero a Venezia, ripiena o con i piselli al Centro.
+@baccala|Baccalà e stoccafisso|merluzzo
+c: È lo stesso merluzzo. Il baccalà è salato, lo stoccafisso è seccato all'aria senza sale. Trovi anche quello già ammollato, pronto.
+tg: Baccalà intero=si vende a peso: da 1 a oltre 6 kg al pezzo / Stocco Ragno=oltre 60 cm, sottile e lucido: il più pregiato / Stocco Westre Magro=da 40 a 80 cm, tre misure / Stocco Bremer, Hollender, Lofoten=altre scelte norvegesi
+pr: Norvegia, isole Lofoten|27|Stoccafisso duro come legno, giallo chiaro. Gadus morhua. / Islanda e Fær Øer|27|Baccalà spesso, chiaro, a scaglie grandi. / Norvegia|27|Baccalà da bianco a giallo paglia. / Alaska, Russia|61 e 67|Merluzzo del Pacifico, Gadus macrocephalus: più magro e stopposo.
+oc: Sotto Natale si vendono come baccalà anche molva, brosmio e carbonaro salati: buoni, ma costano meno e il nome va scritto. Il pezzo più pregiato è il cuore: alto e a scaglie grandi.
+ft: Mettilo in acqua fredda 2-3 giorni prima e cambiala ogni 8 ore. Lo stocco ha bisogno di una settimana. Tienilo in frigorifero.
+@salmone-affumicato|Salmone affumicato|salmone,salmone-rosso
+c: In baffa intera o a fette. Deve stare sotto i 4 °C. Leggi gli ingredienti: salmone, sale e fumo bastano, un po' di zucchero è normale.
+tg: Baffa=0,8-1,5 kg / Preaffettato=50, 100, 200 g / Cuore=solo la parte centrale, la più tenera
+pr: Norvegia|allevato|Arancio, con righe bianche di grasso. Il più venduto. / Scozia, Irlanda|allevato|Più sodo, fumo più deciso. / Fær Øer, Islanda|allevato|Grasso regolare, colore intenso. / Alaska, Canada|67|Selvaggio: rosso scuro, magro, quasi senza righe bianche.
+oc: Fetta lucida e bagnata: è stata iniettata di salamoia. Buona: opaca, asciutta, si stacca senza rompersi. «Aroma di fumo» non è affumicatura. In gravidanza, o con le difese basse, mangialo solo cotto.
+ft: È l'antipasto di tutte le feste. Aprilo 20 minuti prima e finiscilo entro 2 giorni.
+@capitone|Capitone e anguilla|anguilla
+c: Vivo, in vasca o in cassetta umida. Marinato in barattolo a Comacchio. Si uccide e si pulisce al momento.
+tg: Anguilla da brodetto=100-200 g / Anguilla=200-300 g / Capitone=oltre 300-400 g: femmina adulta
+pr: Comacchio, Lesina, Cabras, Orbetello|valli e lagune|Dorso scuro, pancia argento, carne più soda. / Danimarca, Olanda, Grecia|allevata|Verde oliva uniforme, più grassa, tutte della stessa misura.
+oc: È una specie in pericolo. La pesca in mare e in laguna è chiusa per almeno sei mesi l'anno: chiedi sempre i documenti di provenienza.
+ft: A Napoli e a Roma si compra la mattina del 23 o del 24. Prenotalo prima.
+@spigole-orate|Spigole e orate|spigola,orata
+c: Fresche su ghiaccio, pescate o allevate. La maggior parte è allevata, e va scritto.
+tg: Da porzione=300-400 g / Media=400-600 g / Per due=600-800 g / Per tre=800 g-1 kg / Al forno=oltre 1 kg
+pr: Italia, di mare|37|Corpo affusolato, pinne e coda appuntite, colore vivo, banda d'oro netta sull'orata. Misure tutte diverse. / Italia, allevate|allevata|Toscana, Sardegna, Lazio, Puglia: costano un po' di più di quelle greche. / Grecia|allevata|Tutte uguali, più tonde e più scure, coda e pinne un po' consumate. / Turchia, Croazia|allevata|Come le greche. La turca è la più economica.
+oc: Stesso peso in tutta la cassetta: è allevata. «Di mare» vuol dire pescata: deve avere una zona FAO, non un Paese di allevamento.
+ft: Al sale o al forno il 24 sera: una da un chilo basta per tre.
+@vongole|Vongole e lupini|vongole,vongola-filippina,lupini
+c: Vive, in retina chiusa con etichetta: specie, centro di spedizione, data. La retina aperta e «sfusa» al banco deve conservare l'etichetta.
+tg: Verace grande=fino a 50 pezzi al chilo / Verace media=50-70 / Lupino=oltre 100
+pr: Goro, Scardovari, Chioggia|allevata|Filippina: disegni scuri, sifoni uniti a metà. È quella che trovi quasi sempre come «verace». / Sardegna, laguna di Marano|37|Verace nostrana: grata fine, sifoni separati. Rara e cara. / Marche, Abruzzo, Romagna|37.2.1|Lupino: piccolo triangolo liscio con righe. / Turchia, Tunisia, Portogallo|37 e 27|Veraci d'importazione: il Paese è sull'etichetta.
+oc: Se suonano a vuoto quando le agiti, sono morte o piene di sabbia. Scarta quelle rotte e quelle che non si chiudono.
+ft: Il prezzo sale molto dal 20 dicembre. I lupini costano un terzo e hanno più sapore.
+@cozze|Cozze|cozze,cozza-atlantica,cozza-pelosa
+c: Vive in retina. A mezzo guscio congelate sono quasi sempre cilene o neozelandesi.
+tg: Piccola=oltre 60 al chilo / Media=40-60 / Grande=fino a 40
+pr: Taranto, La Spezia, Goro, Olbia, Napoli|allevata|Piene da maggio a settembre. In inverno sono magre. / Spagna, Galizia|allevata|Grandi, arancioni, piene in autunno e inverno. / Francia, Olanda|allevata|Piccole «bouchot», dolci, molto piene. / Grecia|allevata|Economiche, simili alle nostre. / Nuova Zelanda|allevata|Bordo del guscio verde: solo congelate.
+oc: In dicembre se cerchi il ripieno guarda la Spagna. La data è quella di confezionamento: meglio entro 5 giorni.
+ft: Impepata la sera della Vigilia, gratinate negli antipasti caldi.
+@ostriche|Ostriche|ostrica-concava,ostriche
+c: Vive, in cestini di legno con la data. In frigo restano vive 7-10 giorni, con la parte curva in basso e un peso sopra.
+tg: N. 5=30-45 g / N. 4=46-65 g / N. 3=66-85 g / N. 2=86-120 g / N. 1=121-150 g / N. 0=oltre 150 g
+pr: Francia, Marennes-Oléron|allevata|Carne verdina, gusto fine: è la «claire». / Francia, Normandia e Bretagna|allevata|Più salata, sapore di iodio. / Irlanda|allevata|Carnosa e dolce. / Italia: Sardegna, Goro, La Spezia, Puglia|allevata|Meno salata, molto fresca perché viaggia poco.
+oc: «Speciale» vuol dire più carnosa, «fine» meno piena. Se l'acqua dentro è torbida o l'odore è forte, buttala. Va aperta poco prima.
+ft: La n. 3 è la misura classica. Calcola 6 a testa. Ordina entro il 20 dicembre.
+@capesante|Capesante|cappasanta,cappasanta-atlantica,canestrello
+c: Vive nel guscio, o solo la noce, fresca o decongelata.
+tg: Nel guscio=8-10 pezzi al chilo / Noci grandi=10-20 pezzi / Noci medie=20-30 / Noci piccole=30-40 e oltre / U10=meno di 10 alla libbra
+pr: Alto Adriatico|37.2.1|Coste squadrate, corallo arancione. / Normandia, Bretagna, Scozia|27|Coste tonde, più grande. Noce spessa. / Stati Uniti e Canada|21|Noci molto grandi, senza corallo. / Giappone, Cina|61|Noci grandi e bianche, congelate. / Patagonia|41|Noci piccole come una moneta: costano poco.
+oc: Noce bianca lucida, gonfia e in un liquido lattiginoso: ha acqua e fosfati (E450, E451, E452). In padella non si colora, bolle. Quella asciutta è avorio o rosata.
+ft: Gratinata al forno: prepara tutto prima e inforna 8 minuti.
+@tonno|Tonno in tranci|tonno-rosso,tonno-pinna-gialla,tonno-obeso
+c: Filoni freschi in aereo o surgelati a -60 °C. Decongelato al banco: deve essere scritto.
+tg: Akami=la parte magra, rossa / Chutoro=mezza grassa / Otoro=la pancia, rosa e grassa / Grado sashimi=lo decide chi vende: non è una misura di legge
+pr: Mediterraneo: tonno rosso|37|Rosso granata, grasso visibile. Con documento eBCD. / Oceano Indiano: pinna gialla|51 e 57|Rosso chiaro, magro. Da Sri Lanka, Maldive, Oman. / Atlantico e Pacifico: obeso|34 e 71|Rosso scuro e più grasso del pinna gialla. / Vietnam, Filippine|71|Tranci e saku congelati: controlla gli additivi.
+oc: Rosso ciliegia brillante che non cambia mai: può essere trattato. Il tonno vero scurisce in un giorno o due. Marrone ai bordi: è vecchio. Crudo solo se abbattuto a -20 °C per 24 ore.
+ft: Le tartare e il sashimi di Capodanno: ordina un filone, non le fette.
+@pesce-spada|Pesce spada|pesce-spada,verdesca
+c: Fresco intero o in tranci. Fuori stagione è quasi sempre decongelato da oceani lontani.
+tg: Pesce piccolo=11-30 kg / Medio=30-70 kg / Grande=oltre 70 kg: tranci più buoni
+pr: Sicilia, Calabria, Mediterraneo|37|Rosato, disegno a V nella carne, pelle liscia. / Spagna, Atlantico|27 e 34|Più chiaro, tranci grandi. / Pacifico e Oceano Indiano|71, 77, 51|Quasi sempre decongelato, bianco spento.
+oc: Dal 1° gennaio al 31 marzo nel Mediterraneo la pesca è chiusa: in quei mesi quello fresco viene da fuori. La verdesca spacciata per spada ha la pelle che gratta come carta vetrata.
+ft: Involtini e carpaccio affumicato.
+@caviale|Caviale|storione,storione-cobice,storione-beluga
+c: In scatoletta, sempre in frigo tra -2 e +2 °C. «Malossol» vuol dire poco salato. Pastorizzato dura di più, ma perde sapore.
+tg: 10 g=un assaggio / 30 g=per due / 50 g=per tre o quattro / 100 g=da servire al cucchiaio
+pr: Italia: Lombardia, Veneto|allevato|Sull'etichetta trovi IT. Bianco, siberiano, ossetra, cobice. / Cina|allevato|CN sull'etichetta: è il primo Paese al mondo per quantità. / Polonia, Francia, Bulgaria, Germania|allevato|Le sigle sono PL, FR, BG, DE.
+oc: Il sigillo ha un codice come BAE/C/IT/2026. BAE è il siberiano, GUE l'ossetra, HUS il beluga. C vuol dire allevato. IT è il Paese. Poi c'è l'anno. Senza sigillo non comprarlo. Le uova di lompo o di aringa non sono caviale.
+ft: Mai con il cucchiaio di metallo: usa madreperla, osso o plastica.
+@bottarga|Bottarga|cefalo,tonno-rosso
+c: Uova di muggine o di tonno, salate, pressate e asciugate. Intera, a pezzi o grattugiata.
+tg: Baffa piccola=70-100 g / Media=100-150 g / Grande=oltre 150 g
+pr: Cabras, Orbetello|37|Muggine, color ambra, morbida al taglio. / Brasile, Florida, Mauritania|41, 31, 34|Le uova arrivano congelate e si lavorano in Italia: «prodotta in Italia» non vuol dire «pescata in Italia». / Carloforte, Favignana, Marzamemi|37 e altre|Tonno: marrone rosato, più forte e salata.
+oc: Troppo scura e dura è vecchia. Quella grattugiata costa meno perché è fatta con i pezzi secchi: per un piatto importante compra la baffa intera.
+ft: Regalo e spaghetti della Vigilia. Si aggiunge a fuoco spento.
+@rana-pescatrice|Coda di rospo|rana-pescatrice,rana-budego
+c: Con la testa (costa meno, ma metà è scarto) o solo la coda, spellata o no.
+tg: Code piccole=200-500 g / Medie=0,5-1 kg / Grandi=1-2 kg / Molto grandi=oltre 2 kg
+pr: Adriatico, Tirreno|37|Fresca con la testa, carne bianco rosata. / Scozia, Francia, Danimarca|27|Code grandi fresche. / Namibia, Sudafrica|47|Code congelate di Lophius vomerinus. / Stati Uniti, Cina|21 e 61|Code congelate di altre specie: guarda il nome scientifico.
+oc: Mai comprare code spellate senza etichetta: il pesce palla, velenoso, è vietato e gli somiglia. Il vaso sanguigno al centro deve essere rosso.
+ft: In guazzetto con i pomodorini o a medaglioni.
+@filetti|Filetti bianchi: chi è chi|platessa,persico-nilo,pangasio,halibut,merluzzo,pollack,cernia,tilapia
+c: Freschi, decongelati o congelati. Senza testa e senza pelle la specie non si vede: conta solo l'etichetta.
+tg: Sogliola=stretto e sodo, due filetti per lato / Platessa=sottile, forma a foglia / Merluzzo=alto, scaglie grandi / Halibut=tranci molto alti, bianchissimi / Persico del Nilo=spesso e rosato, riga rossa / Pangasio=bianco uniforme, liscio, senza sapore
+pr: Lago Vittoria|allevato o pescato|Persico del Nilo: spesso venduto come cernia. / Vietnam|allevato|Pangasio: spesso venduto come sogliola o persico. / Alaska, Russia|61 e 67|Pollack: bastoncini e filetti economici. / Danimarca, Olanda|27|Platessa vera.
+oc: Cernia in filetti a meno di 15 € al chilo: è probabile che sia persico del Nilo. «Filetto di persico» senza «reale» non è quello del lago.
+ft: Per i bambini e per la frittura: platessa e merluzzo.

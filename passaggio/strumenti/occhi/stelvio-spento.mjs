@@ -1,0 +1,16 @@
+// Stelvio senza rete: apre con il server spento, mette in coda, torna la rete, la coda si svuota
+import fs from "fs"; import { execSync } from "child_process"; import { browser, pausa, chiudiTutto, RAD } from "./comune.mjs";
+const S = "/tmp/claude-0/s/866451060960/scratchpad/", st = JSON.parse(fs.readFileSync(RAD + "stati/stelvio.json")); let ok = 0, no = 0; const v = (n, c, x = "") => { c ? ok++ : no++; console.log((c ? "ok  " : "NO  ") + n + (c ? "" : " " + x)); };
+const c = await (await browser()).newContext({ viewport: { width: 390, height: 844 }, storageState: st, locale: "it-IT", timezoneId: "Europe/Rome", isMobile: true, hasTouch: true }), p = await c.newPage(); const er = []; p.on("pageerror", (e) => er.push(e.message)); p.on("dialog", (d) => d.accept());
+const U = "http://localhost:4503/", spento = (x) => c.setOffline(x), chiudi = () => p.evaluate(() => document.querySelector("#sheet.on [data-act=close]")?.click());
+await p.goto(U + "#spesa"); await p.evaluate(() => navigator.serviceWorker.ready.then(() => 1)); await pausa(2500); await p.reload(); await pausa(2500); v("il service worker controlla la pagina", await p.evaluate(() => !!navigator.serviceWorker.controller));
+const pid = fs.readFileSync(S + "pid/stelvio", "utf8").trim(); execSync(`kill -STOP ${pid}`); await spento(true);
+await p.goto(U + "#spesa").catch((e) => console.log(e.message.slice(0, 80))); await p.reload().catch(() => {}); await pausa(3500); await chiudi(); await pausa(500);
+v("si apre senza rete", await p.evaluate(() => /spesa/i.test(document.querySelector(".h1")?.textContent || "")), await p.evaluate(() => document.body.innerText.slice(0, 120)));
+v("lo stile pop c'è anche senza rete", await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() === "#0C0630" || [...document.styleSheets].some((s) => /pop\.css/.test(s.href || "") && s.cssRules.length > 50)));
+const nome = "Prova " + Date.now().toString().slice(-6); await p.evaluate((n) => { const i = document.querySelector("#view form input"); i.value = n; i.form.requestSubmit(); }, nome); await pausa(900);
+v("l'aggiunta si vede subito", await p.evaluate((n) => document.body.innerText.includes(n), nome)); v("la modifica resta in coda", await p.evaluate((n) => JSON.stringify({ ...localStorage }).includes(n) && Object.keys(localStorage).some((k) => /coda/.test(k)), nome));
+await p.screenshot({ path: RAD + "foto/stelvio-spento.png" }); execSync(`kill -CONT ${pid}`); await spento(false); await p.evaluate(() => dispatchEvent(new Event("online"))); await pausa(6000);
+const coda = await p.evaluate(() => Object.entries(localStorage).filter(([k]) => /coda/.test(k)).map(([k, x]) => k + "=" + x.slice(0, 60))); v("tornata la rete la coda si svuota", !coda.some((x) => x.includes(nome) || /=\[\{/.test(x)), coda.join(" "));
+const c2 = await (await browser()).newContext({ storageState: st, viewport: { width: 390, height: 844 }, serviceWorkers: "block" }), q = await c2.newPage(); await q.goto(U + "#spesa"); await pausa(3000); v("un altro telefono vede l'aggiunta", await q.evaluate((n) => document.body.innerText.includes(n), nome)); v("nessun errore di pagina", !er.length, er.join(" | ").slice(0, 300));
+console.log(`${ok} a posto, ${no} no`); await chiudiTutto(); process.exit(no ? 1 : 0);
