@@ -111,6 +111,6 @@ window.DamaCassetta = { U, crea(C) {
   D.addEventListener("close", () => { pag = ""; forma = null; C.chiuso?.(); });
   const apri = (x = "") => { if (!C.chi()?.id) return C.senza?.(); carica(); pag = T[x] ? x : ""; forma = null; if (!D.open) D.showModal(); disegna(); $("h2").focus(); sincronizza(); };
   document.addEventListener("click", (ev) => { const b = ev.target.closest?.("[data-cassetta]"); if (b) { ev.preventDefault(); ev.stopPropagation(); apri(b.dataset.cassetta); } }, true);
-  return { apri, avvisi, sincronizza, di: ctx.di };
+  return { apri, avvisi, sincronizza, di: (x) => { carica(); return ctx.di(x); }, metti: (r) => { carica(); metti(r); return sincronizza(); } };
 } };
 })();

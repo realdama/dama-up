@@ -62,3 +62,9 @@ Maggiordomo personale: agenda, promemoria, medicine, note, scadenze, spesa, chat
 - Cartella voce: `python voce/prepara.py <cartella>`.
 - Motori: `bun prove/anomalie.mjs` (22), `bun prove/strade.mjs` (17), `bun prove/social.mjs` (46), tutte senza rete.
 - Da rifare a ogni versione con il motore WebKit di Playwright: apertura con server spento, aggiunte in coda, ritorno della rete, voce con server spento, tutte le pagine senza scritte fuori dallo schermo.
+
+## 11.1 · Wallet (26/12/2026, ramo di sviluppo)
+- Modulo integrato da `azienda/stelvio-wallet` (92a2c0c), sulla base 6f17b16. Apertura da Oggi, Altro e chat. Le carte personali usano la cassetta. Lo script dei codici e il relativo file WebAssembly si scaricano al primo utilizzo.
+- All’uscita si chiude il Wallet, si interrompe la fotocamera e si svuotano i moduli. Le operazioni di sblocco controllano che la sessione sia ancora quella iniziale.
+- Prima della pubblicazione verificare la conservazione separata del file wallet.chiave sul volume persistente. Le foto e questa chiave non sono nella copia JSON. Verificare il ripristino in ambiente isolato. I pagamenti NFC non fanno parte del modulo.
+- Prove con dati fittizi: `bun prove/carte.mjs`, `bun prove/anomalie.mjs`, `bun prove/social.mjs`, `bun prove/strade.mjs`. Per Chromium, `python prove/wallet-sessione.py` con Playwright. Restano da verificare WebKit, uso offline dopo riavvio, fotocamera reale e sincronizzazione fra dispositivi.
