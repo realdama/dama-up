@@ -1,0 +1,572 @@
+@alici
+r: Corpo sottile e tondo, dorso blu-verde e fianchi d'argento / Bocca grande che arriva dietro l'occhio: la mascella di sopra sporge / Pancia liscia, senza cresta
+x: sarde=La sarda è più alta, ha squame grandi e la mascella di sotto che sporge / papalina=La papalina ha la pancia tagliente come una seghetta
+q: Buona: rigida, lucida, occhio nero, pancia intera. Da scartare: pancia rotta, guance arrossate, testa che si stacca.
+t: Piccole da friggere 9-11 cm, medie 12-13 cm, grosse da salare 14-16 cm
+s: 4-10
+z: Adriatico, Golfo di Napoli e Cetara, Sciacca, Liguria. Dall'estero: Spagna, Croazia; salate anche da Marocco e Cantabrico
+c: Fritte, marinate dopo l'abbattimento, gratinate, sotto sale
+u: Da alici e sale nasce la colatura di Cetara, che è DOP e somiglia al garum dei Romani.
+n: Nell'insalata di rinforzo a Napoli e negli spaghetti della Vigilia a Roma.
+p: |3.41|4.50|C|2026-05
+f: fuso,argento+blu,
+@sarde
+r: Dorso verde-azzurro, fianchi d'argento con una fila di macchiette scure / Righe a raggiera sull'opercolo / Squame grandi che si staccano, pancia con una piccola cresta
+x: alici=L'alice è più sottile e ha la mascella di sopra che sporge / alaccia=L'alaccia è più grande e ha una riga dorata sul fianco
+q: Buona: iridescente, soda, occhio pieno. Da scartare: pancia rotta, odore di grasso vecchio, squame tutte perse.
+t: Da 12 a 18 cm
+s: 4-10
+z: Adriatico, Sicilia, Liguria. Dall'estero: Croazia, Spagna, Marocco
+c: A beccafico, in saor, alla brace, nella pasta con le sarde
+u: Le sarde in saor nascono sulle barche veneziane: aceto e cipolla le conservavano per giorni.
+n: In saor a Venezia, a beccafico in Sicilia.
+p: |1.75|1.75|C|2026-05
+f: fuso,argento+blu,punti
+@alaccia
+r: Come una sarda ma più grande, fino a 25-30 cm / Riga dorata lungo il fianco / Macchia scura subito dietro l'opercolo
+x: sarde=La sarda è più piccola, con macchiette scure e righe a raggiera sull'opercolo
+q: Molto delicata: va tenuta nel ghiaccio e venduta in giornata. Da scartare se la pancia cede.
+t: Da 20 a 28 cm
+s: 5-10
+z: Lampedusa, Canale di Sicilia, Nord Africa
+c: Sott'olio, salata, alla brace
+u: A Lampedusa la lavorano a mano sotto sale e sott'olio.
+e: 1
+f: fuso,argento+blu,oro+righe
+@papalina
+r: Piccola, 8-12 cm, dorso blu-verde e fianchi d'argento / Pancia tagliente come una seghetta / Muso corto con la mascella di sotto che sporge
+x: sarde=La sarda è più grande e ha le righe a raggiera sull'opercolo / alici=L'alice ha la pancia liscia e il muso che sporge
+q: Buona se è lucida e rigida. Con la pancia rotta non si compra.
+t: Da 8 a 12 cm
+s: 10-4
+z: Alto Adriatico, Mare del Nord, Baltico
+c: Alla brace in Romagna (le saraghine), fritta, affumicata
+u: Le scatolette di «sprotti» affumicati del Baltico sono fatte con questo pesce.
+e: 1
+f: fuso,argento+blu,
+@aringa
+r: Fino a 30-35 cm, dorso blu scuro e fianchi d'argento / Opercolo liscio, senza righe / Pancia appena carenata
+x: sarde=La sarda è più piccola e ha le righe sull'opercolo
+q: Affumicata: pelle dorata e lucida, carne morbida. Troppo secca o con odore rancido è vecchia.
+t: Da 200 a 350 g
+s: 0
+z: Norvegia, Islanda, Danimarca, Olanda, Scozia. Da noi arriva quasi sempre affumicata o sotto sale
+c: Affumicata con la polenta, marinata, in insalata
+u: A Parona, vicino a Verona, la festa della «renga» apre la Quaresima.
+n: In Nord Europa l'aringa marinata è sulla tavola di Natale.
+e: 1
+f: fuso,argento+blu,
+@sgombro
+r: Dorso blu-verde metallico con strisce nere a onde / Pancia bianca senza macchie / Due pinne sul dorso lontane tra loro e pinnette fino alla coda
+x: lanzardo=Il lanzardo ha l'occhio grande e la pancia macchiata di grigio / tombarello=Il biso è più tozzo e la pancia non ha strisce
+q: Buono: rigido ad arco, colori accesi, branchie rosse. Va sempre nel ghiaccio: al caldo forma istamina, che non se ne va con la cottura.
+t: Da 200 a 500 g
+s: 3-10
+z: Adriatico e Tirreno. Dall'estero: Norvegia, Scozia, Irlanda, Spagna
+c: Alla griglia, sott'olio, affumicato
+u: Non ha la vescica natatoria: se smette di nuotare, affonda.
+p: |4.50|5.45|C|2026-05
+f: fuso,blu+verde,onde+pinnule
+@lanzardo
+r: Occhio grande / Strisce sul dorso più fini e spezzate / Pancia con macchie rotonde grigie
+x: sgombro=Lo sgombro ha l'occhio piccolo e la pancia bianca pulita
+q: Come lo sgombro: rigido, lucido, sempre nel ghiaccio.
+t: Da 150 a 400 g
+s: 5-11
+z: Adriatico, Sicilia, Spagna, Portogallo
+c: Alla griglia, in umido, sott'olio
+u: Molti «filetti di sgombro» in scatola sono di questo pesce o del suo parente del Pacifico: lo dice l'etichetta.
+e: 1
+f: fuso,blu+verde,onde+pinnule+punti
+@sugarello
+r: Una fila di scudetti ruvidi lungo tutto il fianco, che fa una curva / Macchia nera sull'opercolo / Occhio grande, corpo grigio-verde e argento
+x: sgombro=Lo sgombro non ha gli scudetti ruvidi sul fianco
+q: Buono: lucido e rigido. Se la pelle è spenta e la pancia cede, si scarta.
+t: Da 100 a 400 g
+s: 5-11
+z: Adriatico, Tirreno, Sicilia
+c: All'acqua pazza, impanato, in zuppa
+u: Da piccolo nuota sotto le meduse per proteggersi.
+p: |1.55|4.16|C|2026-04
+f: fuso,argento+verde,macchia+scudi+occhio
+@aguglia
+r: Corpo lunghissimo e sottile, verde-blu sopra e argento sotto / Becco lungo pieno di dentini / Lische verdi
+x: costardella=La costardella ha il becco corto e le pinnette vicino alla coda
+q: Buona: colori vivi, corpo rigido, occhio nero. Le lische verdi sono normali.
+t: Da 100 a 300 g
+s: 3-5,9-11
+z: Adriatico, Stretto di Messina, Liguria
+c: Fritta a rocchi, al forno, in umido
+u: Le lische sono verdi per la biliverdina, un pigmento che non fa male.
+e: 2
+f: lungo,argento+blu+verde,becco
+@costardella
+r: Simile all'aguglia ma più piccola / Becco corto e sottile / Cinque o sei pinnette staccate prima della coda
+x: aguglia=L'aguglia ha il becco lungo e nessuna pinnetta
+q: Buona se è lucida e soda. Si rovina in fretta: solo di giornata.
+t: Da 20 a 35 cm
+s: 8-12
+z: Stretto di Messina, Calabria, Sicilia
+c: Fritta, a «cipollata» alla messinese
+u: Passa a banchi nello Stretto di Messina tra la fine dell'estate e l'autunno.
+e: 2
+f: lungo,argento+blu,becco+pinnule
+@pesce-sciabola
+r: Un nastro d'argento, anche più lungo di un metro, senza squame / Una pinna sola lungo tutto il dorso / Denti affilati e coda piccolissima
+q: Buono: pelle d'argento intera e brillante. Se la pelle si sfoglia e la carne ingiallisce non è fresco.
+t: Da 0,8 a 3 kg
+s: 0
+z: Stretto di Messina, Sicilia, Calabria, Golfo di Napoli
+c: Involtini, tranci fritti, alla griglia
+u: A Napoli si chiama pesce bandiera, in Sicilia spatola.
+p: |6.50|6.75|C|2026-04
+f: lungo,argento,denti+pinna+occhio
+@tonno-rosso
+r: Il più grande dei tonni: può superare i due metri / Dorso blu notte, pancia d'argento / Pinne ai lati corte, pinnette gialle con il bordo nero / Carne rosso scuro
+x: tonno-pinna-gialla=Il pinna gialla ha le pinne gialle lunghe a falce e la carne rosata / alalunga=L'alalunga ha le pinne ai lati lunghissime e la carne chiara
+q: Buono: carne soda, lucida, rosso scuro. Bordi marroni: è ossidato. Rosso ciliegia acceso che non cambia mai: può essere trattato con monossido o nitriti, vietati.
+t: Interi da 30 kg in su. Tagli: filone (akami), ventresca (toro)
+s: 5-7
+z: Sardegna, Sicilia, Golfo di Salerno. Ingrassato in Malta, Croazia, Spagna
+c: Crudo dopo l'abbattimento, scottato, ventresca alla brace, bottarga
+u: Ha il corpo più caldo dell'acqua: per questo nuota veloce anche nei mari freddi. Quota italiana 2026: 6.182 tonnellate.
+n: Crudo e tartare nei menu delle feste.
+p: |16|26|BM|2026-11
+f: fuso,blu+argento,pinnule
+@tonno-pinna-gialla
+r: Pinne gialle lunghe a falce, sopra e sotto / Pinnette gialle / Carne rosata o rosso chiaro
+x: tonno-rosso=Il tonno rosso ha pinne corte e carne rosso scuro / tonno-obeso=L'obeso ha l'occhio più grande e il corpo più tozzo
+q: Spesso è decongelato: deve esserci scritto. Diffida del rosso ciliegia uguale dappertutto: il tonno vero scurisce con le ore.
+t: Interi da 20 a 60 kg; filoni sottovuoto da 2 a 5 kg
+s: 0
+z: Oceano Indiano (Maldive, Sri Lanka, Oman), Atlantico, Pacifico: FAO 51, 57, 34, 71
+c: Tagliata, tartare, alla griglia
+u: È il tonno di molte scatolette vendute in Italia.
+n: Il trancio più venduto per tagliate e tartare.
+p: filone, Oceano Indiano|9.50|11.50|N|2026-10 / tranci freschi|30|35|M|2026-01
+f: fuso,blu+giallo+argento,pinnule
+@alalunga
+r: Pinne ai lati lunghissime, come nastri / Dorso blu acciaio, coda con il bordo bianco / Carne chiara, quasi rosa
+x: tonno-rosso=Il tonno rosso ha le pinne ai lati corte e la carne scura
+q: Buona: pelle tesa e brillante, carne rosa e soda. Carne grigia e molle: vecchia.
+t: Da 4 a 10 kg
+s: 5-9
+z: Eolie, Calabria, Puglia, Grecia, Cipro
+c: Sott'olio, a tranci, al forno
+u: In Spagna è il «bonito del norte» delle scatolette pregiate.
+p: |5.50|5.50|C|2026-05
+f: fuso,blu+argento,pinnule+occhio
+@tonno-obeso
+r: Corpo tozzo e occhio molto grande / Pinnette gialle con il bordo nero / Carne rosso vivo, più grassa del pinna gialla
+x: tonno-pinna-gialla=Il pinna gialla è più slanciato e ha le pinne gialle lunghe
+q: Come gli altri tonni: soda, lucida, senza bordi marroni.
+t: Interi da 25 a 80 kg, quasi sempre in filoni
+s: 0
+z: Atlantico, Oceano Indiano, Pacifico
+c: Sashimi, tagliata
+u: Di giorno scende a centinaia di metri: l'occhio grande gli serve per vedere nel buio.
+e: 3
+f: fuso,blu+giallo+argento,pinnule+occhio
+@tonnetto
+r: Da 4 a 6 righe scure lungo la pancia / Dorso blu-viola senza disegni / Corpo tondo e tozzo
+x: alletterato=L'alletterato ha i disegni sul dorso e la pancia chiara / palamita=La palamita ha le strisce sul dorso, non sulla pancia
+q: Carne scura: buona se è soda e senza odore forte. Sempre nel ghiaccio.
+t: Da 2 a 5 kg
+s: 7-11
+z: Mediterraneo, oceani tropicali
+c: In scatola, sott'olio, tataki
+u: È il tonno più pescato del mondo e quello più usato nelle scatolette.
+e: 2
+f: fuso,blu+argento,righe+pinnule
+@alletterato
+r: Strisce scure contorte nella metà di dietro del dorso, come una scrittura / Qualche macchia nera sotto la pinna laterale / Pancia chiara
+x: tonnetto=Il tonnetto striato ha le righe sulla pancia / palamita=La palamita ha strisce diritte e denti ben visibili
+q: Carne rossa e saporita: va dissanguata bene e tenuta nel ghiaccio.
+t: Da 2 a 8 kg
+s: 5-11
+z: Sicilia, Tirreno, Ionio
+c: Sott'olio, alla griglia, in agrodolce
+u: Il nome viene proprio dai segni sul dorso, che sembrano lettere.
+e: 2
+f: fuso,blu+argento,onde+pinnule+macchia
+@tombarello
+r: Piccolo, 30-40 cm, corpo tondo / Barrette scure solo nella parte alta di dietro / Le due pinne sul dorso sono molto lontane
+x: sgombro=Lo sgombro ha le strisce su tutto il dorso / alletterato=L'alletterato è più grande e ha macchie sotto la pinna
+q: Attenzione al ghiaccio: è uno dei pesci che formano più in fretta istamina.
+t: Da 0,5 a 1,5 kg
+s: 5-10
+z: Sicilia, Calabria, Sardegna
+c: Sott'olio, marinato, in umido
+u: Passa sotto costa a banchi enormi, per poche settimane.
+e: 1
+f: fuso,blu+argento,onde+pinnule
+@palamita
+r: Da 5 a 11 strisce scure oblique sul dorso / Bocca grande con denti visibili / Pinna del dorso lunga
+x: tonnetto=Il tonnetto ha le righe sulla pancia / alletterato=L'alletterato ha disegni contorti e corpo più tozzo
+q: Buona: soda e lucida. La carne rosa scurisce in fretta fuori dal ghiaccio.
+t: Da 1 a 4 kg
+s: 5-6,9-11
+z: Isola d'Elba e Toscana, Sicilia, Adriatico
+c: Sott'olio, in umido, cruda dopo l'abbattimento
+u: Strabone scriveva che a Bisanzio, nel Corno d'Oro, ne passavano tante da prenderle con le mani.
+p: |6|6|C|2026-05
+f: fuso,blu+argento,righe+pinnule+denti
+@pesce-spada
+r: Spada lunga e piatta, occhio grande, una pinna a falce sul dorso / Pelle liscia e grigia, senza squame / A trancio: carne rosata con la parte scura a forma di V
+x: verdesca=La verdesca a tranci ha la pelle ruvida come carta vetrata e la carne senza disegno / aguglia-imperiale=L'aguglia imperiale ha la spada corta e tonda
+q: Buono: la parte scura è rosso vivo e la carne lucida. Parte scura marrone o carne che perde acqua: vecchio o decongelato male.
+t: Interi da 15 a 80 kg, tranci
+s: 4-9
+z: Sicilia, Calabria, Sardegna, Grecia, Spagna. Importato anche da Oceano Indiano e Pacifico, spesso decongelato
+c: Involtini, alla ghiotta, alla griglia
+u: Scalda gli occhi e il cervello con un muscolo speciale. Nel Mediterraneo la pesca è chiusa dal 1° gennaio al 31 marzo.
+n: Gli involtini sono un classico delle feste in Sicilia.
+p: |12.40|18|NM|2026-11
+f: fuso,grigio+blu,becco+occhio
+@aguglia-imperiale
+r: Spada corta e tonda / Pinna alta e lunga quanto tutto il dorso / Corpo stretto, blu sopra e argento sotto
+x: pesce-spada=Il pesce spada ha la spada lunga e piatta e una pinna corta a falce
+q: Come il pesce spada: carne soda e parte scura rosso vivo.
+t: Da 10 a 25 kg
+s: 5-10
+z: Stretto di Messina, Eolie, Sicilia orientale
+c: Alla ghiotta, a cotoletta, alla griglia
+u: Nello Stretto la pescano ancora con le feluche, le barche con l'antenna altissima.
+e: 3
+f: fuso,blu+argento,becco+pinna
+@ricciola
+r: Fascia scura dall'occhio alla nuca / Riga dorata lungo il fianco / Corpo robusto, dorso grigio-azzurro
+x: leccia=La leccia ha la linea del fianco a S e il corpo più schiacciato / hamachi=La ricciola giapponese arriva quasi sempre già in filetti
+q: Buona: pelle tesa, carne rosata e soda. Nei pezzi grandi d'estate controlla che non ci siano vermi nella carne.
+t: Da 1 a 3 kg per intero, da 5 a 20 kg a tranci
+s: 5-11
+z: Sicilia, Puglia, Sardegna. Allevata: Olanda, Spagna
+c: Cruda dopo l'abbattimento, tranci alla griglia, al forno
+u: Da piccola è gialla con fasce scure e nuota sotto gli oggetti che galleggiano.
+n: Carpaccio e tartare nei menu delle feste.
+p: |15.50|22.50|CM|2026-11
+f: fuso,argento+blu,oro+righe
+@hamachi
+r: Riga gialla lungo il fianco / Arriva in filetti rosa chiaro con una striscia rosso scuro / Carne grassa e lucida
+x: ricciola=La ricciola del Mediterraneo è più grande e più magra
+q: La striscia rossa deve essere viva: se è marrone il filetto è vecchio.
+t: Filetti da 1 a 1,8 kg, sottovuoto o congelati
+s: 0
+z: Giappone, quasi tutta allevata
+c: Sushi, sashimi, tataki
+u: In Giappone cambia nome mentre cresce: hamachi da giovane, buri da adulta.
+n: In Giappone il buri si mangia a Capodanno.
+e: 4
+f: fuso,blu+giallo+argento,oro+righe
+@lampuga
+r: Oro, verde e blu, colori che si spengono appena muore / Una pinna sola dalla testa alla coda / Il maschio ha la fronte dritta come un muro
+q: Il colore spento è normale. Guarda la carne: rosata, soda, senza parti marroni.
+t: Da 0,5 a 3 kg; grandi fino a 10 kg
+s: 8-12
+z: Sicilia, Calabria, Puglia, Malta, Tunisia. Decongelata da Perù ed Ecuador come mahi-mahi
+c: Impanata, a matalotta, al forno
+u: Si pesca con i «cannizzi», zattere di canne e palme: si mette sotto, all'ombra. È anche il simbolo di Dama Sea Trade.
+e: 2
+f: fuso,verde+giallo+blu,pinna+punti
+@leccia
+r: Corpo alto e schiacciato / Linea del fianco a forma di S / Sette spine basse prima della pinna del dorso
+x: ricciola=La ricciola ha la fascia scura sull'occhio e la riga dorata / leccia-stella=La leccia stella è piccola, con le punte della coda nere
+q: Buona: argento brillante, carne soda e bianca.
+t: Da 2 a 15 kg
+s: 5-10
+z: Tirreno, Puglia, Sicilia, foci dei fiumi
+c: Tranci alla griglia, al forno, cruda dopo l'abbattimento
+u: Caccia i cefali alla foce dei fiumi, in pochi centimetri d'acqua.
+e: 3
+f: alto,argento+blu,spine
+@leccia-stella
+r: Piccola, 20-30 cm, tutta argento / Da 3 a 5 macchie nere sul fianco / Coda a forbice con le punte nere
+x: leccia=La leccia è molto più grande e non ha le macchie
+q: Buona se è brillante e rigida.
+t: Da 150 a 400 g
+s: 6-10
+z: Tirreno, Sicilia, Sardegna
+c: Al forno, in padella
+u: D'estate salta fuori dall'acqua vicino alla riva quando insegue i pesciolini.
+e: 2
+f: alto,argento,macchia+punti
+@spigola
+r: Corpo slanciato grigio argento / Macchia scura sull'opercolo / Due pinne sul dorso ben separate, la prima con le spine
+x: ombrina=L'ombrina ha un barbiglio sotto il mento e righe oblique / cefalo=Il cefalo ha la testa larga e piatta e la bocca piccola
+q: Di mare: pinne grandi e intere, pancia magra. Di allevamento: pinne corte o consumate, grasso bianco nella pancia. Fresca in ogni caso: occhio pieno e branchie rosse.
+t: Allevate: 300-400, 400-600, 600-800, 800-1000 g. Di mare anche oltre 2 kg
+s: 0
+z: Allevate: Italia, Grecia, Turchia, Croazia. Di mare: lagune adriatiche, Tirreno, Orbetello
+c: Al sale, all'acqua pazza, al forno
+u: Spigola al Centro-Sud, branzino al Nord: è lo stesso pesce.
+n: Al sale o al forno, è il pesce intero più venduto della Vigilia.
+p: allevata, Grecia 400-600 g|7.50|9.20|NB|2026-10 / allevata, Italia 400-600 g|12|14|NB|2026-10 / di mare|26.50|30.25|C|2026-05
+f: fuso,argento+grigio,macchia
+@orata
+r: Fascia dorata tra gli occhi / Macchia nera dietro la testa, con un'ombra rossa sotto / Corpo ovale e alto
+x: pagro=Il pagro è rosa e ha le punte della coda bianche / sarago=Il sarago ha fasce scure e la macchia vicino alla coda / dentice=Il dentice ha i canini che si vedono
+q: Di mare: colori forti, pinne intere, pancia magra. Di allevamento: più scura o uniforme, muso corto, grasso nella pancia.
+t: Allevate: 300-400, 400-600, 600-800, 800-1000 g
+s: 0
+z: Allevate: Italia, Grecia, Turchia, Croazia, Malta. Di mare: Adriatico, Tirreno, Sardegna, Portogallo
+c: Al forno con le patate, al sale, alla griglia
+u: Nasce maschio e dopo due o tre anni diventa femmina.
+n: Al forno, per tutta la famiglia.
+p: allevata, Grecia 400-600 g|8.30|8.30|B|2026-03 / allevata, Italia 400-600 g|12|17|BC|2026-05 / di mare|32|35|NC|2026-10
+f: alto,argento+grigio,oro+macchia
+@dentice
+r: Canini grandi che si vedono a bocca chiusa / Corpo argento rosato con puntini blu / Testa robusta, profilo quasi dritto
+x: pagro=Il pagro è rosa, con il muso tondo e la coda dalle punte bianche / orata=L'orata ha la fascia dorata tra gli occhi
+q: Buono: riflessi rosa e blu, carne soda. Se è tutto grigio e molle è passato.
+t: Da 0,8 a 5 kg
+s: 4-10
+z: Sardegna, Sicilia, Puglia, Croazia. Dall'Atlantico (Senegal, Mauritania) arrivano specie parenti, come il dentice gibboso
+c: Al forno, al sale, crudo dopo l'abbattimento
+u: Il nome viene dai denti: con i canini afferra seppie e altri pesci.
+n: Intero al forno, per una cena importante.
+p: |15|18|C|2026-05 / gibboso, Atlantico|15.90|16.80|M|2026-11
+f: alto,argento+rosa+blu,denti+punti
+@pagro
+r: Rosa con puntini blu / Muso tondo e fronte ripida / Punte della coda bianche
+x: dentice=Il dentice ha i canini in vista e il muso più dritto / pagello=Il fragolino è più piccolo, slanciato, con il muso a punta
+q: Buono: rosa acceso e occhio pieno. Rosa spento e pinne secche: vecchio.
+t: Da 0,4 a 2 kg
+s: 4-10
+z: Sicilia, Sardegna, Puglia. Allevato in Grecia. Dall'Atlantico: Marocco, Mauritania, Senegal
+c: Al forno, all'acqua pazza, alla griglia
+u: Nasce femmina e solo più tardi alcuni diventano maschi: il contrario dell'orata.
+e: 3
+f: alto,rosa+rosso,punti
+@pagello
+r: Rosa vivo con puntini blu, soprattutto da fresco / Muso a punta e corpo slanciato / Occhio medio, nessuna macchia nera
+x: occhialone=L'occhialone ha l'occhio enorme e la macchia nera dietro la testa / pagro=Il pagro ha il muso tondo e la coda dalle punte bianche
+q: Il rosa è la spia: acceso quando è fresco, giallastro quando è vecchio.
+t: Da 100 a 500 g
+s: 4-11
+z: Adriatico, Tirreno, Sicilia, Sardegna
+c: Al cartoccio, all'acqua pazza, fritto se piccolo
+u: Lo chiamano fragolino per il colore, che ricorda una fragola.
+p: |10|11.50|C|2026-04
+f: alto,rosa+rosso,punti
+@occhialone
+r: Occhio grandissimo / Macchia nera dietro la testa / Corpo grigio rosato
+x: pagello=Il fragolino ha l'occhio normale e nessuna macchia nera
+q: Buono: occhio pieno e nero, pelle lucida. In questo pesce l'occhio dice tutto.
+t: Da 0,2 a 1,5 kg
+s: 0
+z: Golfo di Napoli e isole, Calabria, Sicilia. Dall'estero: Spagna, Portogallo, Azzorre
+c: All'acqua pazza, al forno, al sale
+u: A Napoli e a Capri è la pezzogna. Vive tra 200 e 700 metri, per questo ha l'occhio così grande.
+n: In Spagna il «besugo» al forno è un piatto della sera di Natale.
+p: |27|31|N|2026-10
+f: alto,rosa+grigio+rosso,macchia+occhio
+@mormora
+r: Muso lungo e bocca bassa / Da 14 a 15 righe scure verticali sottili / Corpo argento allungato
+x: sarago=Il sarago ha la macchia nera vicino alla coda e il corpo alto
+q: Buona: righe nette e occhio lucido. Può sapere di fango: dipende dal fondale.
+t: Da 150 a 600 g
+s: 5-11
+z: Adriatico, Tirreno, Puglia
+c: Alla griglia, al sale, al cartoccio
+u: Aspira la sabbia, trattiene vermi e telline e sputa il resto.
+p: |6|6.30|C|2026-04
+f: alto,argento,fasce
+@sarago
+r: Corpo alto e ovale color argento / Macchia nera sul gambo della coda / Righe verticali sottili e denti davanti come i nostri
+x: sarago-testa-nera=Il testa nera ha due fasce larghe, una sul collo e una sulla coda / sarago-pizzuto=Il pizzuto ha il muso a punta e fasce ben marcate
+q: Buono: argento pulito e labbra bianche. Pancia molle e odore di alga forte: non è stato pulito in tempo.
+t: Da 200 g a 1 kg
+s: 9-3
+z: Tutte le coste italiane, Croazia, Grecia
+c: Alla griglia, al sale, al forno
+u: I denti davanti somigliano ai nostri: con quelli rompe cozze e ricci.
+p: |10|10|C|2026-04
+f: alto,argento,macchia-coda+fasce+denti
+@sarago-pizzuto
+r: Muso lungo e a punta / Da 6 a 8 fasce scure ben nette / Macchia nera vicino alla coda
+x: sarago=Il sarago maggiore ha il muso corto e righe più leggere
+q: D'estate può sapere di alga: meglio in inverno.
+t: Da 200 g a 1 kg
+s: 10-3
+z: Puglia, Sicilia, Grecia
+c: Alla griglia, al forno
+u: Il muso a punta gli serve per pescare tra gli spacchi degli scogli.
+e: 2
+f: alto,argento+nero,fasce+macchia-coda
+@sarago-testa-nera
+r: Due fasce nere larghe: una sul collo, una alla coda / Righe dorate lungo il fianco / Corpo ovale argento
+x: sarago=Il sarago maggiore ha solo la macchia alla coda e righe sottili
+q: Buono: fasce nere nette e riflesso dorato.
+t: Da 100 a 400 g
+s: 9-4
+z: Tirreno, Sicilia, Sardegna, Croazia
+c: Al forno, fritto, in zuppa
+u: Si muove in gruppo e segue le triglie per mangiare quello che smuovono dal fondo.
+e: 2
+f: alto,argento+giallo+nero,fasce+righe+macchia-coda
+@sparaglione
+r: Piccolo, di solito sotto i 15 cm / Riflesso giallo e pinne della pancia gialle / Una sola fascia nera, sulla coda
+x: sarago=Il sarago maggiore è più grande e ha le righe verticali
+q: Buono se è lucido e la pancia tiene.
+t: Da 50 a 120 g
+s: 0
+z: Tutte le coste, sulle praterie di posidonia
+c: Fritto, in zuppa
+u: È uno dei pesci più comuni delle praterie di posidonia.
+e: 1
+f: alto,argento+giallo,macchia-coda
+@tanuta
+r: Grigio con righe dorate e azzurre lungo il fianco / Bocca piccola, occhio grande / In primavera il maschio ha la gobba e i colori scuri
+x: sarago=Il sarago ha la macchia nera alla coda / occhiata=L'occhiata ha la macchia nera cerchiata di bianco
+q: Buona: righe visibili e carne soda.
+t: Da 200 g a 1 kg
+s: 10-5
+z: Liguria, Tirreno, Puglia, Croazia, Atlantico
+c: Al forno, al sale, in umido
+u: Il maschio scava il nido nella sabbia e fa la guardia alle uova.
+e: 2
+f: alto,grigio+argento,righe+occhio
+@occhiata
+r: Occhio grande / Macchia nera cerchiata di bianco vicino alla coda / Righe grigie sottili lungo il corpo
+x: boga=La boga è più tonda e non ha la macchia / tanuta=La tanuta non ha la macchia alla coda
+q: Buona: occhio nero pieno e macchia netta.
+t: Da 100 a 400 g
+s: 9-4
+z: Sardegna, Sicilia, Tirreno
+c: Alla griglia, al forno, in umido
+u: Nuota a mezz'acqua in banchi fitti, di giorno e di notte.
+e: 2
+f: alto,argento+grigio,macchia-coda+righe+occhio
+@salpa
+r: Da 10 a 12 righe dorate lungo tutto il corpo / Fondo azzurro argento / Testa piccola e tonda
+x: boga=La boga ha poche righe e l'occhio più grande
+q: Mangia alghe: va pulita subito, altrimenti la carne prende odore.
+t: Da 200 a 800 g
+s: 10-4
+z: Sicilia, Sardegna, Tirreno
+c: Alla griglia, in umido con pomodoro
+u: È uno dei pochi pesci del Mediterraneo che da grande mangia solo piante.
+e: 1
+f: alto,argento+giallo,righe+oro
+@boga
+r: Corpo tondo e allungato / Tre o quattro righe dorate / Occhio grande
+x: salpa=La salpa ha tante righe dorate e il corpo più alto / zerro=Lo zerro ha una macchia scura sul fianco
+q: Delicata: solo di giornata. Se la pancia è rotta si scarta.
+t: Da 80 a 250 g
+s: 0
+z: Tutte le coste italiane
+c: Fritta, alla griglia, in zuppa
+u: Il suo nome scientifico, Boops, in greco vuol dire «occhio di bue».
+e: 1
+f: fuso,argento+giallo,righe+oro+occhio
+@menola
+r: Macchia scura rettangolare sul fianco / Corpo grigio-azzurro, più alto dello zerro / Bocca che si allunga in avanti
+x: zerro=Lo zerro è più slanciato e ha puntini azzurri
+q: Buona se è lucida e rigida.
+t: Da 60 a 150 g
+s: 0
+z: Adriatico, Sicilia, Tirreno
+c: Fritta, marinata
+u: In primavera il maschio diventa azzurro acceso.
+e: 1
+f: alto,grigio+blu+argento,macchia
+@zerro
+r: Corpo slanciato con una macchia scura sul fianco / Puntini e righe azzurre / Bocca che si allunga in avanti
+x: menola=La menola è più alta e grigia / boga=La boga non ha la macchia sul fianco
+q: Buono se è lucido, con la pancia intera.
+t: Da 40 a 120 g
+s: 0
+z: Liguria, Toscana, Puglia, Sicilia
+c: Fritto, sotto aceto
+u: All'Elba e in Liguria si friggeva e si metteva sotto aceto per conservarlo.
+e: 1
+f: fuso,argento+marrone+blu,macchia+punti
+@triglia-scoglio
+r: Due barbigli lunghi sotto il mento / Fronte obliqua / Righe gialle sul fianco e bande scure sulla prima pinna del dorso
+x: triglia-fango=La triglia di fango ha la fronte quasi dritta e la pinna trasparente
+q: Buona: rosso vivo, squame attaccate, pancia soda. Pallida e senza squame: è stata maltrattata o è vecchia.
+t: Da 60 a 300 g
+s: 9-12
+z: Sicilia, Sardegna, Puglia, Croazia. Dall'Atlantico: Marocco, Senegal (specie parenti)
+c: Alla livornese, al cartoccio, fritta
+u: I barbigli sono come dita che sentono il sapore: con quelli cerca il cibo nella sabbia.
+n: Alla livornese nelle cene della Vigilia.
+p: |10|10|C|2026-05
+f: fuso,rosso+rosa+giallo,barbigli+righe
+@triglia-fango
+r: Due barbigli sotto il mento / Fronte quasi verticale / Rosa uniforme, senza righe gialle, pinna del dorso trasparente
+x: triglia-scoglio=La triglia di scoglio ha la fronte obliqua, righe gialle e la pinna a bande
+q: Buona: rosa acceso, corpo sodo. Se la pancia cede o il rosa diventa giallo, si scarta.
+t: Da 40 a 150 g
+s: 9-12
+z: Adriatico, Canale di Sicilia, Tirreno
+c: Fritta, alla livornese, nel brodetto
+u: Gli antichi Romani pagavano le triglie grandi cifre folli.
+p: |7|16|CN|2026-10
+f: fuso,rosa+rosso,barbigli
+@ombrina
+r: Un barbiglio corto sotto il mento / Righe oblique dorate e scure sui fianchi / Bordo nero sull'opercolo
+x: bocca-doro=La boccadoro non ha il barbiglio e ha la bocca gialla dentro / corvina=La corvina è bronzea, con le pinne sotto nere e bianche
+q: Buona: riflessi dorati e occhio lucido.
+t: Da 0,5 a 5 kg
+s: 5-11
+z: Adriatico, Puglia, Lazio, Toscana
+c: Al forno, al sale, cruda dopo l'abbattimento
+u: Il maschio fa un suono con la vescica natatoria, come un tamburo.
+p: |18|22|C|2026-04
+f: fuso,argento+giallo+grigio,barbigli+onde
+@bocca-doro
+r: Interno della bocca giallo oro / Corpo lungo grigio argento, testa grande / Nessun barbiglio sotto il mento
+x: ombrina=L'ombrina ha il barbiglio e le righe oblique / spigola=La spigola ha due pinne sul dorso ben separate
+q: Quasi sempre allevata: carne bianca, soda e magra. Buona se le branchie sono rosse.
+t: Da 0,8 a 3 kg
+s: 0
+z: Allevata: Grecia, Spagna, Italia. Di mare: Atlantico, foci del Mediterraneo
+c: Tranci, al forno, cruda dopo l'abbattimento
+u: Da adulta può superare i 40 chili e si sente «cantare» anche da sopra l'acqua.
+p: allevata, Grecia|10|14|N|2026-10
+f: fuso,argento+grigio,oro
+@corvina
+r: Bronzo scuro con riflessi dorati / Schiena gobba / Pinne sotto nere con il bordo bianco
+x: ombrina=L'ombrina è chiara e ha il barbiglio
+q: Buona: colore metallico e carne soda.
+t: Da 0,3 a 1,5 kg
+s: 5-10
+z: Sardegna, Sicilia, Puglia, Croazia
+c: Al forno, in zuppa, al sale
+u: Nella testa ha due «pietruzze» grandi, gli otoliti: una volta si portavano come amuleto.
+e: 3
+f: alto,marrone+giallo+nero,oro
+@cernia
+r: Marrone-verde con macchie chiare irregolari / Bocca grande con la mascella di sotto che sporge / Coda tonda con il bordo bianco
+x: cernia-bianca=La cernia bianca è più chiara, con righe azzurre sulla guancia / persico-nilo=I filetti di persico del Nilo vengono spacciati per cernia: sono più rosa e costano molto meno
+q: Intera: occhio pieno e branchie rosse. In filetto chiedi sempre la pelle attaccata e il nome scientifico.
+t: Da 2 a 15 kg
+s: 5-11
+z: Sicilia, Sardegna, Puglia, Tunisia. Dall'Atlantico: Mauritania, Senegal
+c: All'acqua pazza, a tranci, in guazzetto
+u: Nasce femmina e diventa maschio solo da grande, dopo circa dieci anni.
+p: |14.65|14.65|G|2026-05
+f: alto,marrone+verde,punti+denti
+@cernia-bianca
+r: Grigio-verde o bronzo chiaro / Due o tre righe azzurre o bianche sulla guancia / Corpo più slanciato della cernia bruna
+x: cernia=La cernia bruna è scura con macchie chiare irregolari
+q: Come la cernia: meglio intera o con la pelle.
+t: Da 1 a 8 kg
+s: 0
+z: Tunisia, Egitto, Sicilia del sud. Dall'Atlantico: Senegal, Mauritania
+c: A tranci, al forno, nel cuscus
+u: In Senegal si chiama thiof ed è il pesce del piatto nazionale, il riso col pesce.
+e: 3
+f: alto,grigio+verde+marrone,righe+fasce
+@cernia-fondale
+r: Marrone scuro quasi nero / Cresta d'osso sull'opercolo / Mascella di sotto molto sporgente, pelle ruvida
+x: cernia=La cernia bruna ha macchie chiare e la coda bordata di bianco
+q: Carne bianca, soda, a scaglie grandi. Buona se è lucida e senza odore.
+t: Da 3 a 20 kg
+s: 0
+z: Ionio, Sicilia, Sardegna, Atlantico (Azzorre, Portogallo)
+c: A tranci, all'acqua pazza, in guazzetto
+u: Da giovane vive sotto i relitti e i tronchi che galleggiano, poi scende a centinaia di metri.
+e: 3
+f: alto,marrone+nero,spine+denti
