@@ -244,8 +244,8 @@ export function agenti(c) {
       }
       if (!chi) no('Entra per continuare', 401); if (!chi.capo) no('Solo il responsabile può farlo', 403); const b = q.metodo === 'POST' ? await q.corpo() : {}, app = String((q.metodo === 'POST' ? b.app : q.cerca?.get('app')) || '');
       if (c.altre) { // solo in Dama Group: tutti i piani del palazzo
-        if (via === 'piani') return { stato: 200, corpo: { piani: [{ ...palazzo(), qui: true }, ...await Promise.all(c.altre().map(async (x) => { try { const p = await oltre(x, { metodo: 'GET', via: '' }); altri.set(x.id, quante(p)); return { ...p, app: x.id, nome: x.nome, url: x.url }; } catch (e) { altri.delete(x.id); return { app: x.id, nome: x.nome, url: x.url, agenti: [], spento: [401, 403, 404, 405].includes(e.stato) ? 'chiave' : 'fermo' }; } }))] } };
-        if (app && app !== c.app) { const x = c.altre().find((y) => y.id === app) || no('App non trovata', 404); return { stato: 200, corpo: { ...await oltre(x, { metodo: q.metodo, via, cerca: q.cerca?.toString() || '', corpo: b, chi: chi.nome }), casa: x.nome, url: x.url } }; }
+        if (via === 'piani') return { stato: 200, corpo: { piani: [{ ...palazzo(), qui: true }, ...await Promise.all(c.altre().map(async (x) => { try { const p = await oltre(x, { metodo: 'GET', via: '' }); segna(x, p); return { ...p, app: x.id, nome: x.nome, url: x.url }; } catch (e) { segna(x); return { app: x.id, nome: x.nome, url: x.url, agenti: [], spento: [401, 403, 404, 405].includes(e.stato) ? 'chiave' : 'fermo' }; } }))] } };
+        if (app && app !== c.app) { const x = c.altre().find((y) => y.id === app) || no('App non trovata', 404); const r = await oltre(x, { metodo: q.metodo, via, cerca: q.cerca?.toString() || '', corpo: b, chi: chi.nome }); if (q.metodo === 'POST') oltre(x, { metodo: 'GET', via: '' }).then((p) => segna(x, p), () => {}); return { stato: 200, corpo: { ...r, casa: x.nome, url: x.url } }; }
       }
       return { stato: 200, corpo: await comanda(q.metodo, via, q.cerca, b, chi) };
     } catch (x) { if (!x?.stato) console.error('agenti', x); const t = x?.stato ? x.message : 'Errore del server'; return { stato: x?.stato >= 400 ? x.stato : 500, corpo: { errore: t, error: t } }; }
@@ -263,10 +263,11 @@ export function agenti(c) {
   }
   /** solo in Dama Group: per le app che da sole non mandano avvisi al telefono (Dama Zampa) avvisa lei, di giorno */
   const altri = new Map(), quante = (p) => (p.agenti || []).reduce((n, a) => n + (Number(a.attesa) || 0), 0); // quante cose aspettano nelle altre app: solo il numero, solo in memoria
+  const segna = (x, p) => { const n = p ? quante(p) : undefined; if (altri.get(x.id) === n) return; if (p) altri.set(x.id, n); else altri.delete(x.id); cambia(); }; // il numero sul tasto «Uffici» cambia da solo
   async function vicini() {
     if (!c.altre || !c.gruppo) return 0; const t = orologio(adesso()), v = conf('g:vicini') || {}, zitto = !c.avvisa || t.ora < '08:00' || t.ora >= '21:00'; let n = 0;
     await Promise.all(c.altre().map(async (x) => {
-      let p; try { p = await oltre(x, { metodo: 'GET', via: '' }); altri.set(x.id, quante(p)); } catch { altri.delete(x.id); return; } const l = (p.agenti || []).filter((a) => a.attesa > 0), u = Number(p.ultima) || 0; if (zitto || p.conAvvisi !== false || !l.length || u <= (v[x.id] || 0)) return; v[x.id] = u; n++;
+      let p; try { p = await oltre(x, { metodo: 'GET', via: '' }); segna(x, p); } catch { segna(x); return; } const l = (p.agenti || []).filter((a) => a.attesa > 0), u = Number(p.ultima) || 0; if (zitto || p.conAvvisi !== false || !l.length || u <= (v[x.id] || 0)) return; v[x.id] = u; n++;
       try { await c.avvisa(`${x.nome}: ${plur(l.reduce((s, a) => s + a.attesa, 0), 'cosa per te', 'cose per te')}`, l.slice(0, 3).map((a) => `${riga(a.nome, 30)}: ${riga(a.fumetto, 60)}`).join(' · '), `${c.dove || '#agenti'}/${x.id}:${l[0].id}`); } catch (e) { console.error('agenti: avviso', e); }
     })); if (n) tieni('g:vicini', v); return n;
   }
