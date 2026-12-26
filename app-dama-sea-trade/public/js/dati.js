@@ -42,10 +42,12 @@ export async function api(metodo, via, corpo, tempo = 20000) {
   } catch (e) { if (e.stato) throw e; throw Object.assign(new Error(navigator.onLine ? 'Il server non risponde. Riprova tra poco.' : 'Sei senza connessione.'), { rete: true }); } finally { clearTimeout(t); }
 }
 
+// Streaming per le modifiche immediate. Il controllo periodico include anche i profili.
+export const PASSO_CLOUD = 10_000;
 let inCorso = false, ancora = false, attesa = 0, prossimo = 0;
 export async function sinc() {
   if (!D.token) return; if (inCorso) { ancora = true; return; }
-  inCorso = true; ancora = false; const invio = D.coda.slice(0, 400), tok = D.token; for (const c of invio) c.via = 1; if (invio.length) { D.stato = 'invio'; avvisa('stato'); }
+  const inizio = Date.now(); inCorso = true; ancora = false; const invio = D.coda.slice(0, 400), tok = D.token; for (const c of invio) c.via = 1; if (invio.length) { D.stato = 'invio'; avvisa('stato'); }
   try {
     const r = await api('POST', '/api/sinc', { dopo: D.seq, epoca: D.epoca, cambi: invio.map(({ via, ...c }) => c) }); if (tok !== D.token) return;
     scarto = Math.abs(r.adesso - Date.now()) > 3000 ? r.adesso - Date.now() : 0;
@@ -62,7 +64,11 @@ export async function sinc() {
   } catch (e) {
     for (const c of D.coda) delete c.via; if (tok !== D.token) return;
     if (e.esci) return esciQui('Accesso scaduto: rimetti il PIN.'); D.stato = e.rete ? 'offline' : 'errore'; attesa = Math.min(60000, (attesa || 2000) * 2); avvisa('stato');
-  } finally { inCorso = false; clearTimeout(prossimo); if (D.token) prossimo = setTimeout(sinc, ancora ? 50 : D.stato === 'ok' ? (document.hidden ? 60000 : 25000) : attesa || 5000); }
+  } finally {
+    inCorso = false; clearTimeout(prossimo);
+    const pausa = Math.max(100, PASSO_CLOUD - Math.max(0, Date.now() - inizio));
+    if (D.token) prossimo = setTimeout(sinc, ancora ? 50 : D.stato === 'ok' ? (document.hidden ? 60000 : pausa) : attesa || 5000);
+  }
 }
 
 /* avvisi in tempo reale: appena un altro telefono salva, qui si aggiorna */
