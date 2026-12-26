@@ -1,0 +1,419 @@
+{
+  "alici": {
+    "nome": "Alici",
+    "altri": "Acciughe",
+    "latino": "Engraulis encrasicolus",
+    "fao": "ANE",
+    "gruppo": "pesce",
+    "chi": "Karim Haddad",
+    "lic": "CC BY",
+    "oss": 79184900
+  },
+  "sarde": {
+    "nome": "Sarde",
+    "altri": "Sardine",
+    "latino": "Sardina pilchardus",
+    "fao": "PIL",
+    "gruppo": "pesce",
+    "chi": "Karim Haddad",
+    "lic": "CC BY",
+    "oss": 37409303
+  },
+  "sgombro": {
+    "nome": "Sgombro",
+    "altri": "Maccarello, lacerto",
+    "latino": "Scomber scombrus",
+    "fao": "MAC",
+    "gruppo": "pesce",
+    "chi": "Dave Hernon",
+    "lic": "CC BY",
+    "oss": 187290011
+  },
+  "triglia-scoglio": {
+    "nome": "Triglia di scoglio",
+    "altri": "",
+    "latino": "Mullus surmuletus",
+    "fao": "MUR",
+    "gruppo": "pesce",
+    "chi": "F. Viczian, Solarboot-Projekte",
+    "lic": "CC BY",
+    "oss": 253325898
+  },
+  "triglia-fango": {
+    "nome": "Triglia di fango",
+    "altri": "",
+    "latino": "Mullus barbatus",
+    "fao": "MUT",
+    "gruppo": "pesce",
+    "chi": "Julien Renoult",
+    "lic": "CC BY",
+    "oss": 50422180
+  },
+  "nasello": {
+    "nome": "Nasello",
+    "altri": "Merluzzo nostrano",
+    "latino": "Merluccius merluccius",
+    "fao": "HKE",
+    "gruppo": "pesce",
+    "chi": "Duarte Frade",
+    "lic": "CC BY",
+    "oss": 36113842
+  },
+  "spigola": {
+    "nome": "Spigola",
+    "altri": "Branzino",
+    "latino": "Dicentrarchus labrax",
+    "fao": "BSS",
+    "gruppo": "pesce",
+    "chi": "Donald Davesne",
+    "lic": "CC BY",
+    "oss": 255705142
+  },
+  "orata": {
+    "nome": "Orata",
+    "altri": "",
+    "latino": "Sparus aurata",
+    "fao": "SBG",
+    "gruppo": "pesce",
+    "chi": "F. Viczian, Solarboot-Projekte",
+    "lic": "CC BY",
+    "oss": 137282590
+  },
+  "ricciola": {
+    "nome": "Ricciola",
+    "altri": "",
+    "latino": "Seriola dumerili",
+    "fao": "AMB",
+    "gruppo": "pesce",
+    "chi": "F. Viczian, Solarboot-Projekte",
+    "lic": "CC BY",
+    "oss": 105394440
+  },
+  "dentice": {
+    "nome": "Dentice",
+    "altri": "",
+    "latino": "Dentex dentex",
+    "fao": "DEC",
+    "gruppo": "pesce",
+    "chi": "F. Viczian, Solarboot-Projekte",
+    "lic": "CC BY",
+    "oss": 255096946
+  },
+  "pagello": {
+    "nome": "Pagello fragolino",
+    "altri": "Fragolino, pagello",
+    "latino": "Pagellus erythrinus",
+    "fao": "PAC",
+    "gruppo": "pesce",
+    "chi": "Donald Davesne",
+    "lic": "CC BY",
+    "oss": 155020756
+  },
+  "sarago": {
+    "nome": "Sarago",
+    "altri": "Sarago maggiore",
+    "latino": "Diplodus sargus",
+    "fao": "SWA",
+    "gruppo": "pesce",
+    "chi": "Radu Teodoreanu",
+    "lic": "CC BY",
+    "oss": 281721631
+  },
+  "sogliola": {
+    "nome": "Sogliola",
+    "altri": "",
+    "latino": "Solea solea",
+    "fao": "SOL",
+    "gruppo": "pesce"
+  },
+  "rombo": {
+    "nome": "Rombo",
+    "altri": "Rombo chiodato",
+    "latino": "Scophthalmus maximus",
+    "fao": "TUR",
+    "gruppo": "pesce",
+    "chi": "",
+    "lic": "CC0",
+    "oss": 368188872
+  },
+  "pesce-spada": {
+    "nome": "Pesce spada",
+    "altri": "",
+    "latino": "Xiphias gladius",
+    "fao": "SWO",
+    "gruppo": "pesce",
+    "chi": "",
+    "lic": "CC0",
+    "oss": 399227408
+  },
+  "tonno-rosso": {
+    "nome": "Tonno rosso",
+    "altri": "",
+    "latino": "Thunnus thynnus",
+    "fao": "BFT",
+    "gruppo": "pesce",
+    "chi": "J. Renoult",
+    "lic": "CC BY",
+    "oss": 0
+  },
+  "palamita": {
+    "nome": "Palamita",
+    "altri": "",
+    "latino": "Sarda sarda",
+    "fao": "BON",
+    "gruppo": "pesce",
+    "chi": "",
+    "lic": "CC0",
+    "oss": 16271313
+  },
+  "lampuga": {
+    "nome": "Lampuga",
+    "altri": "Capone, mahi-mahi",
+    "latino": "Coryphaena hippurus",
+    "fao": "DOL",
+    "gruppo": "pesce",
+    "chi": "",
+    "lic": "CC0",
+    "oss": 408323439
+  },
+  "cefalo": {
+    "nome": "Cefalo",
+    "altri": "Muggine",
+    "latino": "Mugil cephalus",
+    "fao": "MUF",
+    "gruppo": "pesce",
+    "chi": "",
+    "lic": "CC0",
+    "oss": 118265233
+  },
+  "san-pietro": {
+    "nome": "San Pietro",
+    "altri": "Pesce San Pietro",
+    "latino": "Zeus faber",
+    "fao": "JOD",
+    "gruppo": "pesce",
+    "chi": "Libby Keatley",
+    "lic": "CC BY",
+    "oss": 262142217
+  },
+  "rana-pescatrice": {
+    "nome": "Rana pescatrice",
+    "altri": "Coda di rospo",
+    "latino": "Lophius piscatorius",
+    "fao": "MON",
+    "gruppo": "pesce",
+    "chi": "Donald Davesne",
+    "lic": "CC BY",
+    "oss": 155828939
+  },
+  "gallinella": {
+    "nome": "Gallinella",
+    "altri": "Mazzola, coccio",
+    "latino": "Chelidonichthys lucerna",
+    "fao": "GUU",
+    "gruppo": "pesce",
+    "chi": "Julien Renoult",
+    "lic": "CC BY",
+    "oss": 232981484
+  },
+  "scorfano": {
+    "nome": "Scorfano",
+    "altri": "Scorfano rosso",
+    "latino": "Scorpaena scrofa",
+    "fao": "RSE",
+    "gruppo": "pesce",
+    "chi": "Donald Davesne",
+    "lic": "CC BY",
+    "oss": 154402892
+  },
+  "cernia": {
+    "nome": "Cernia",
+    "altri": "Cernia bruna",
+    "latino": "Epinephelus marginatus",
+    "fao": "GPD",
+    "gruppo": "pesce",
+    "chi": "jeyre",
+    "lic": "CC BY",
+    "oss": 82684867
+  },
+  "gambero-rosso": {
+    "nome": "Gambero rosso",
+    "altri": "",
+    "latino": "Aristaeomorpha foliacea",
+    "fao": "ARS",
+    "gruppo": "crostacei",
+    "chi": "Wang J.P.",
+    "lic": "CC BY",
+    "oss": 196920875
+  },
+  "gambero-viola": {
+    "nome": "Gambero viola",
+    "altri": "",
+    "latino": "Aristeus antennatus",
+    "fao": "ARA",
+    "gruppo": "crostacei",
+    "chi": "Karim Haddad",
+    "lic": "CC BY",
+    "oss": 193585509
+  },
+  "gambero-rosa": {
+    "nome": "Gambero rosa",
+    "altri": "Gambero bianco",
+    "latino": "Parapenaeus longirostris",
+    "fao": "DPS",
+    "gruppo": "crostacei",
+    "chi": "Karim Haddad",
+    "lic": "CC BY",
+    "oss": 72372568
+  },
+  "mazzancolla": {
+    "nome": "Mazzancolla",
+    "altri": "",
+    "latino": "Penaeus kerathurus",
+    "fao": "TGS",
+    "gruppo": "crostacei",
+    "chi": "Julien Renoult",
+    "lic": "CC BY",
+    "oss": 281360863
+  },
+  "scampo": {
+    "nome": "Scampo",
+    "altri": "",
+    "latino": "Nephrops norvegicus",
+    "fao": "NEP",
+    "gruppo": "crostacei",
+    "chi": "Dodly",
+    "lic": "CC BY",
+    "oss": 14205657
+  },
+  "canocchia": {
+    "nome": "Canocchia",
+    "altri": "Pannocchia, cicala",
+    "latino": "Squilla mantis",
+    "fao": "MTS",
+    "gruppo": "crostacei",
+    "chi": "Karim Haddad",
+    "lic": "CC BY",
+    "oss": 63521979
+  },
+  "aragosta": {
+    "nome": "Aragosta",
+    "altri": "",
+    "latino": "Palinurus elephas",
+    "fao": "SLO",
+    "gruppo": "crostacei",
+    "chi": "Bernard Picton",
+    "lic": "CC BY",
+    "oss": 44258918
+  },
+  "astice": {
+    "nome": "Astice",
+    "altri": "",
+    "latino": "Homarus gammarus",
+    "fao": "LBE",
+    "gruppo": "crostacei",
+    "chi": "",
+    "lic": "CC0",
+    "oss": 129431705
+  },
+  "calamaro": {
+    "nome": "Calamaro",
+    "altri": "",
+    "latino": "Loligo vulgaris",
+    "fao": "SQR",
+    "gruppo": "molluschi",
+    "chi": "Karim Haddad",
+    "lic": "CC BY",
+    "oss": 144731904
+  },
+  "totano": {
+    "nome": "Totano",
+    "altri": "",
+    "latino": "Todarodes sagittatus",
+    "fao": "SQE",
+    "gruppo": "molluschi",
+    "chi": "Philip Schaffer",
+    "lic": "CC BY",
+    "oss": 149417347
+  },
+  "seppia": {
+    "nome": "Seppia",
+    "altri": "",
+    "latino": "Sepia officinalis",
+    "fao": "CTC",
+    "gruppo": "molluschi",
+    "chi": "F. Viczian, Solarboot-Projekte",
+    "lic": "CC BY",
+    "oss": 253522038
+  },
+  "polpo": {
+    "nome": "Polpo",
+    "altri": "",
+    "latino": "Octopus vulgaris",
+    "fao": "OCC",
+    "gruppo": "molluschi",
+    "chi": "Golfopolikayak",
+    "lic": "CC BY",
+    "oss": 299781028
+  },
+  "moscardino": {
+    "nome": "Moscardino",
+    "altri": "Moscardino bianco",
+    "latino": "Eledone cirrhosa",
+    "fao": "EOI",
+    "gruppo": "molluschi",
+    "chi": "Vsevolod Rudyi",
+    "lic": "CC BY",
+    "oss": 247823513
+  },
+  "cozze": {
+    "nome": "Cozze",
+    "altri": "Mitili",
+    "latino": "Mytilus galloprovincialis",
+    "fao": "MSM",
+    "gruppo": "molluschi",
+    "chi": "Tim Johnson",
+    "lic": "CC BY",
+    "oss": 202152825
+  },
+  "vongole": {
+    "nome": "Vongola verace",
+    "altri": "Vongola",
+    "latino": "Ruditapes decussatus",
+    "fao": "CTG",
+    "gruppo": "molluschi",
+    "chi": "",
+    "lic": "CC0",
+    "oss": 205532199
+  },
+  "lupini": {
+    "nome": "Lupino",
+    "altri": "Vongola comune",
+    "latino": "Chamelea gallina",
+    "fao": "SVE",
+    "gruppo": "molluschi",
+    "chi": "Karim Haddad",
+    "lic": "CC BY",
+    "oss": 20551128
+  },
+  "ostriche": {
+    "nome": "Ostrica",
+    "altri": "Ostrica piatta",
+    "latino": "Ostrea edulis",
+    "fao": "OYF",
+    "gruppo": "molluschi",
+    "chi": "",
+    "lic": "CC0",
+    "oss": 329973930
+  },
+  "cappasanta": {
+    "nome": "Cappasanta",
+    "altri": "Capasanta",
+    "latino": "Pecten jacobaeus",
+    "fao": "SJA",
+    "gruppo": "molluschi",
+    "chi": "anasacuta",
+    "lic": "CC BY",
+    "oss": 83790682
+  }
+}

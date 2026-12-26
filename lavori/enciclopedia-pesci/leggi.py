@@ -1,15 +1,17 @@
 # legge i testi scritti a mano e li controlla: restituisce schede, prodotti, feste, qualita, difetti
 import json, re, os
 Q = os.path.dirname(os.path.abspath(__file__))
-SPECIE = json.load(open(Q + '/dati/specie.json'))
+with open(Q + '/dati/specie.json', encoding='utf8') as fp:
+    SPECIE = json.load(fp)
 K = {s['k'] for s in SPECIE}
 ERR = []
 def ap(t):  # apostrofi e virgolette da tipografia
     return re.sub(r"\s+", " ", t.strip()).replace("'", "’")
 def righe(f):
-    for n, r in enumerate(open(Q + '/schede/' + f, encoding='utf8'), 1):
-        r = r.rstrip('\n')
-        if r.strip() and not r.startswith('#'): yield n, r
+    with open(Q + '/schede/' + f, encoding='utf8') as fp:
+        for n, r in enumerate(fp, 1):
+            r = r.rstrip('\n')
+            if r.strip() and not r.startswith('#'): yield n, r
 FORME = 'fuso lungo alto testone piatto squalo razza gambero aragosta granchio tentacoli bivalve chiocciola altro'.split()
 SEGNI = 'punti righe fasce onde oro macchia macchia-coda barbigli spine pinnule becco occhio denti pinna scudi ali chele antenne pinne-lunghe pinne-corte puntini due-file una-fila barba grata liscio lungo coste scaglie ventaglio'.split()
 FONTI = {'C': 'Coldiretti Pesca', 'B': 'BMTI', 'M': 'Milano, Sogemi', 'N': 'Napoli, CAAN', 'R': 'Roma, CAR', 'G': 'asta di Giulianova', 'V': 'Vibo Valentia', 'F': 'asta di Fiumicino', 'S': 'San Benedetto del Tronto', 'K': 'Comacchio', 'D': 'banco, Napoli Porta Nolana'}
@@ -39,6 +41,8 @@ def schede():
                     x = x.strip()
                     if x == '0': mm = list(range(1, 13)); break
                     a, _, b = x.partition('-'); a = int(a); b = int(b or a)
+                    if not (1 <= a <= 12 and 1 <= b <= 12):
+                        raise ValueError(f'{f} riga {n} · intervallo mensile non valido per {k} ({x})')
                     i = a
                     while True:
                         mm.append(i)
@@ -52,7 +56,7 @@ def schede():
                     if len(p) != 5: ERR.append((f, n, 'prezzo', k, x)); continue
                     a, mn, mx, fo, q = [y.strip() for y in p]
                     if not re.match(r'^[A-Z]+$', fo) or any(y not in FONTI for y in fo): ERR.append((f, n, 'fonte', k, fo))
-                    if not re.match(r'^20\d\d-\d\d$', q): ERR.append((f, n, 'mese', k, q))
+                    if not re.fullmatch(r'20\d{2}-(?:0[1-9]|1[0-2])', q): ERR.append((f, n, 'mese', k, q))
                     mn, mx = float(mn), float(mx); assert mn <= mx, (k, x); l.append([ap(a), mn, mx, fo, q])
                 s['p'] = l
             elif c == 'e': s['e'] = int(v)
@@ -122,6 +126,7 @@ if __name__ == '__main__':
     s = schede(); p = prodotti(); f = feste(p); q = qualita(); d = difetti(q)
     print(len(s), 'schede', len(p), 'prodotti', len(f), 'cucine', sum(len(x['piatti']) for x in f), 'piatti', len(q), 'tipi', len(d), 'difetti')
     print(len(ERR), 'errori'); [print(' ', e) for e in ERR[:60]]
+    if ERR: raise SystemExit(1)
     j = lambda x: len(json.dumps(x, ensure_ascii=False, separators=(',', ':')).encode())
     print('byte', j(s), j(p), j(f), j(q), j(d))
     from collections import Counter

@@ -219,7 +219,7 @@ t: 400-600, 600-800, 800-1200 g
 s: 5-12
 z: Francia, Irlanda, Scozia, Norvegia
 c: Bollito, in insalata, chele al forno
-u: Una chela può stringere con la forza di un piccolo schiaccianoci: gli mettono gli elastici.
+u: Le due chele hanno punte scure. Spesso le trovi tenute chiuse da elastici.
 n: Le chele già cotte, negli antipasti.
 e: 2
 f: granchio,arancio+marrone,chele
@@ -267,7 +267,7 @@ c: Bolliti un minuto in acqua di mare
 u: Si raccolgono tra un'onda e l'altra sugli scogli battuti: è un lavoro pericoloso.
 n: Il lusso della sera di Natale in Spagna.
 e: 4
-f: altro,nero+marrone,chele
+f: altro,nero+marrone,
 @calamaro
 r: Pinne a rombo lunghe due terzi del corpo / Rosa trasparente con puntini rossi / Dentro ha una penna trasparente
 x: totano=Il totano ha le pinne corte, solo in punta, a triangolo / calamaretto=Il calamaretto è piccolo, con la coda a punta
