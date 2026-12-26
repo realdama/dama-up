@@ -1,0 +1,169 @@
+abalone S2 S0
+agone S1 S0
+aguglia S5 S2 S3
+aguglia-imperiale S3
+alaccia S1 S0 S4
+alalunga S0 S4
+alletterato S0 S1 S6
+anguilla V11 V7 V3
+aringa S2 S4
+astice-americano V4 V2 V15
+black-cod S0 S1
+black-tiger S3 S0 S5
+bocca-doro S2 S0
+boga S0 S6
+buccino S0 S6
+calamaretto S3 S1
+canestrello S2 S1
+cannolicchio S2 S0
+cappasanta-atlantica S2 S5
+cappellano S1 S2
+carabinero S0 S1
+carbonaro S0 S7
+carpa S3 S0
+cefalo-dorato S2 S5
+cernia-bianca S7 S6
+cernia-fondale S1 S3
+cetriolo-mare S4 S0
+cicerello S2
+coccio S5 S0 S4
+costardella S7 S4
+cozza-atlantica S0 S7
+cozza-pelosa S0 S3
+cuore S3 S0
+eglefino S3 S2
+fasolaro S0 S3
+gambero-boreale S1 S2
+gambero-fiume V4 V14 V0
+gambero-grigio V13 V6 V14
+gattuccio V0 V14 V1
+granchio-blu S0 S2 S6
+granchio-reale S7 S1
+granciporro S1 S3
+granseola S0 S3
+grongo S0 S7
+halibut S0 S1
+hamachi S1 S0
+lanzardo S7 S1
+latterino V5 V0
+lavarello S1 S0
+leccia S3 S0
+leccia-stella S5 S3
+limone-mare S4 S7
+luccio V1 V10 V12
+lucioperca S7 S4
+lumachina S3 S6
+magnosa S3 S6
+mazzancolla-tropicale S1 S4
+menola S0 S6
+merlano S0 S5
+merluzzo S1 S7
+moeca S10 S12
+alici - S4 S6
+aragosta - S1 S3 S5
+astice - S2 S5
+calamaro - V2
+canocchia - S2 S6
+cappasanta - S0 S5
+cefalo - S4 S3
+cernia - S6 S3
+cozze - S1 S7
+dentice - S0 S6
+gallinella - S4 S6
+gambero-rosa - S0 S1
+gambero-rosso -
+gambero-viola S1 S0
+lampuga - S3 S1
+lupini - S6 S4
+mazzancolla - S1 S2
+molva 03 05
+mormora 03 05
+murena 01 00 06
+murice 04 02 05
+musdea 00 02
+occhialone 00 01 04
+occhiata 06 07
+ombrina 02 06 00
+ostrica-concava 02 03
+pagro 02 06 00
+palombo 06 03 01
+pangasio V1 04
+papalina 00 01
+passera V1 V13 00
+patella 02 05 00
+percebes 06 07 05
+persico V1 V13 V9
+persico-nilo 01 00
+persico-trota 00 02
+pesce-balestra 00 04
+pesce-castagna 12 11
+pesce-gatto 12 15 14
+pesce-pappagallo 14 15 10
+pesce-prete 13 10 16
+pesce-sciabola 10 13
+platessa 13 11
+pollack 12
+polpessa 16 13
+potassolo 10
+rana-budego 10
+razza V1 W0 V0
+riccio W4 W12 W5
+rombo-liscio 12 16
+rossetto 17 16
+salmerino 11 15
+salmone 12 11
+salmone-rosso V14 V10 V2
+salpa 15 12
+sarago-pizzuto 15 12
+sarago-testa-nera 15 14 16
+scorfano-fondale 21 22 25
+scorfano-nero 21 23 26
+seppiolina 20
+sparaglione 26 20 24
+spinarolo V9 V6
+storione W0
+storione-beluga W0
+suacia 24 22
+sugarello 26 20 22
+tanuta 22 21 24
+tartufo-mare 23 20 25
+tellina 21 27 26
+tilapia 27 24 21
+tinca 23 24
+tombarello 26 20 21
+tonnetto 27 21 24
+tonno-obeso 20 24
+tonno-pinna-gialla 24 22 26
+tordo 24 21
+totano-volante S7 S1
+tracina S0 S2 S6
+trota V6 V12 V8
+trota-fario V3 V9 V15
+verdesca W4 W0 W6
+vongola-filippina S0 S4 S2
+zerro S3 S2
+corvina S4 S5
+rombo - a7 a1 a4
+nasello - a3 a6 a0
+scorfano - a0 a5
+ricciola - a2 a4
+tonno-rosso - V5 V6 a4
+pesce-spada - V3
+vongole - a0 a7
+ostriche - a5 a4
+triglia-fango - b4 b3
+seppia - V6 V13 V9
+pagello - b1 b3
+orata b1 - b3
+spigola - b6 b0
+san-pietro - b6 b3 b2
+triglia-scoglio - b4 b3
+rana-pescatrice - b3 b4
+polpo - b4 b7
+sgombro - c2 c0 c4
+moscardino - c2 c6
+sogliola c2 c7
+sarde - c4 c1 c3
+scampo - c4 c2 c3
+sarago - c3 c1
+palamita - W6 W3

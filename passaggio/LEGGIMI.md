@@ -31,7 +31,23 @@ Prezzi: sempre «indicativo», con fonte e mese; mai numeri inventati; prima que
 `python3 -I leggi.py` li legge e li controlla: 173 schede, 24 prodotti, 16 cucine, 86 piatti, 7 tipi di controllo, 29 difetti, 0 errori. Funzioni: `schede() prodotti() feste(prod) qualita() difetti(qual)`.
 Forma di una scheda: `{r:[…], x:[[chiave, differenza]…], q,t,z,c,u,n?, s:[mesi], p:[[che cosa,min,max,fonti,AAAA-MM]…] oppure e:1-4, f:[forma,[colori],[segni]]}`.
 Forme attese da `occhio.mjs`: QUALITA `{k,nome,es,d:[[parte,domanda,ottimo,buono,così così,no]…]}`, DIFETTI `[tipo,chiave,nome,vuol dire,che fare,gravità]`, PRODOTTI `{k,nome,sp,c,tg:[[sigla,valore]],pr:[[luogo,zona,come]],oc,ft}`.
-Due correzioni piccole: in `percebes` togliere il segno «chele»; in `granciporro` togliere «forza di un piccolo schiaccianoci».
+`schede.json` è già pronto (specie, schede, prodotti, feste, qualita, difetti, fonti): basta farne `public/js/schede.js` e il nuovo `catalogo.js`.
+
+### Foto (`pesci/foto`, `pesci/carte`, `foto.json`): finite, guardate a occhio una per una
+413 foto vere di 170 specie. `foto/<k>.webp` principale (lato lungo 760), `foto/<k>-2.webp` e seguenti (520), `carte/<k>.webp` 360×270 per la griglia.
+`foto.json`: `{k:[[file, autore, licenza, osservazione iNaturalist, larghezza, altezza]…]}`. Autore e licenza vanno sempre scritti sotto la foto, con il collegamento
+`https://www.inaturalist.org/observations/<numero>` (337 CC BY, 42 CC0, 34 CC BY-SA). «autore su iNaturalist» compare solo su foto CC0.
+Senza foto vera e libera: `gambero-argentino`, `moscardino-muschiato`, `storione-cobice` (usare un disegno con scritto «disegno», mai la foto di un'altra specie).
+Errore corretto: `raccogli.py` per `palamita` e `storione-beluga` prendeva dei fiori (nome scientifico simile); i nomi giusti sono in `dati/taxa.json`, la correzione in `correggi.py`.
+Per `razza`, `calamaro`, `seppia` l'archivio aveva quasi solo uova e ossi: tolti (`generi.py`, `extra.py`).
+
+### Riconoscitore senza internet (`pesci/riconosci`): finito e provato in Chromium
+Va in `public/pesce/`: `server.js` serve già `dino.bin.br` come `/pesce/dino.bin` e `ort-wasm-simd-threaded.wasm.br` come `/pesce/ort-wasm-simd-threaded.wasm`. Serve la regola CSP `'wasm-unsafe-eval'` (già messa) e `worker-src 'self'`.
+Uso: `const { prime } = await riconosci(foto, avanza)` da `riconosci.js`; primo scarico circa 22 MB, poi resta sul telefono e funziona senza rete. Non va nell'elenco dei file che `sw.js` scarica subito.
+Precisione su 2.400 foto circa mai viste (stesso pesce mai in entrambe le parti), 146 specie: giusto al primo posto 74,5%, tra i primi tre 88%, tra i primi cinque 91%; foto di pesce pescato 70,7% e 86,5%.
+Quando dà 90% o più ha ragione 97 volte su 100 (succede in 4 foto su 10). Nel browser, 70 foto mai viste: 52 al primo posto, 64 tra i primi tre, circa 1 secondo l'una sul server.
+Si confondono le specie quasi uguali (astice europeo e americano, cozza nostrana e atlantica, platessa e passera, vongola verace e filippina): mostrare sempre i primi tre con le foto e «come distinguerli» (`x` della scheda).
+Non le sa riconoscere, per mancanza di foto, 27 specie: tra queste gambero rosso, viola, argentino e carabinero, calamaro, calamaretto e totano. Per queste dire di usare la risposta con Claude, ChatGPT o Gemini. Non provato su iPhone vero.
 
 ## Dama Home: a che punto è
 Sezione Animali fatta (82 prove passate prima degli ultimi ritocchi). Da fare: unità del peso in carattere Testo più piccolo (`partePeso` in `animali.js`), nota «casa di prova» nascosta agli ospiti (`casa.js` riga 119), prova senza rete, collegamenti più semplici in `public/js/guide.js` («Che cosa vuoi collegare?» → «Con quale app lo accendi oggi?» → un passo per schermata con un solo pulsante grande, campi tecnici sotto «Per chi è esperto»), `installa.js`, STATO.md, poi le prove `gruppo server profilo nuove spento occhio animali`.
