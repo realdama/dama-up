@@ -7,9 +7,7 @@
     "indirizzo": "https://app-production-4073aa21.up.railway.app",
     "manifest": "/manifest.json",
     "colori": [
-      "#ff9a2e",
-      "#ff8412",
-      "#0b1020"
+      "#b2ff00", "#9cf000", "#0b1020"
     ],
     "chi": "Solo il team di Dama Zampa. Entri con il tuo PIN, o con il codice d’invito se sei nuovo.",
     "cosa": [
@@ -128,25 +126,23 @@
     "slug": "stelvio",
     "nome": "Stelvio",
     "breve": "Il maggiordomo personale",
-    "frase": "Agenda, medicine e scadenze: tu chiedi, lui ricorda.",
+    "frase": "Agenda, medicine, carte e social: tu chiedi, lui ricorda.",
     "indirizzo": "https://stelvio-production.up.railway.app",
     "manifest": "/manifest.json",
     "colori": [
-      "#8b1fa8",
-      "#7a1696",
-      "#ffffff"
+      "#7c3bff", "#6a2be8", "#ffffff"
     ],
     "chi": "Su invito: per entrare serve un codice.",
     "cosa": [
-      "Agenda e promemoria con avviso",
-      "Medicine, con orari e scorte",
-      "Scadenze, note e lista della spesa",
+      "Agenda, promemoria, medicine e scadenze",
+      "Wallet: tutte le tue carte, senza limite",
+      "Social: calendario dei post, profili e risposte",
       "Gli scrivi o gli parli, risponde a voce"
     ],
     "schermate": [
       "Il punto della giornata",
-      "Agenda del mese",
-      "Medicine e scorte"
+      "Wallet, con tutte le carte",
+      "Agenda del mese"
     ]
   },
   {
