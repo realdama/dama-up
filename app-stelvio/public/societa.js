@@ -15,7 +15,7 @@
     app: "stelvio", nome: "Stelvio", segreto: "PIN", copie: "due settimane", chat: true, get versione() { return S.stato?.versione || APP_LABEL; },
     io: () => (TOKEN && S.utente ? { id: S.stato?.utente?.id || S.utente, nome: imp().nome || S.utente } : null),
     persone: () => Strade.persone(), api: (metodo, via, corpo) => api(via, metodo === "POST" ? corpo || {} : undefined),
-    dove: () => location.hash.slice(0, 40) || "#oggi", dice: (t) => toast(t), cambiato: () => { Strade.ricarica(); sync(); },
+    dove: () => location.hash.slice(0, 40) || "#oggi", dice: (t) => toast(t), cambiato: () => { Strade.ricarica(); sync().then(scheda); },
     // chi gestisce Stelvio non si elimina da qui: senza di lui si ferma per tutti
     get nota() { return admin() ? "Gestisci tu Stelvio per tutti: per questo il tuo account non si elimina da qui. Se vuoi chiudere tutto, o passarlo a un’altra persona, tocca «Segnala o chiedi aiuto»." : ""; },
     get elimina() { return TOKEN && S.stato && !admin() ? (pin) => api("/api/elimina-account", { pin }) : null; },
@@ -28,10 +28,12 @@
     font: "R", titolo: "O", titoloPeso: "700", titoloSpazio: "0",
     stile: { fondo: "var(--panel)", piano: "var(--c1)", testo: "var(--cream)", testo2: "var(--mut)", bordo: "var(--k)", filo: "3px", link: "var(--cyan)", rosso: "var(--bad)" },
   });
+  const scheda = () => { const q = document.getElementById("permesso-ai"); if (q && S.stato?.ai && q.dataset.p !== S.stato.ai.permesso) q.outerHTML = schedaPermesso(S.stato.ai); };
   /** Chiede il permesso per l'AI. Anche il no va al server: così non lo si chiede più e risponde quello che c'è su Stelvio. */
   async function chiedi() {
+    await Gruppo.aggiorna(); // il permesso può essere stato tolto da un altro telefono
     const si = await Gruppo.permesso(); if (!si) try { await api("/api/gruppo/consenso", { cosa: "ai", si: false }); } catch {}
-    if (S.stato?.ai) S.stato.ai.permesso = si ? "si" : "no"; toast(si ? "Permesso dato: puoi toglierlo quando vuoi" : "Va bene: rispondo senza l’AI. Puoi cambiare idea in Altro, «Dama Group»", 4200); if (["oggi", "stelvio"].includes(S.route)) render(); return si;
+    if (S.stato?.ai) S.stato.ai.permesso = si ? "si" : "no"; toast(si ? "Permesso dato: puoi toglierlo quando vuoi" : "Va bene: rispondo senza l’AI. Puoi cambiare idea nelle Impostazioni", 4200); scheda(); if (["oggi", "stelvio"].includes(S.route)) render(); return si;
   }
   // chi usava Stelvio prima della 1.0 continua come prima; alla prima apertura glielo chiediamo una volta sola, quando non sta facendo altro
   let vista = "", attesa = 0, segno = null;
@@ -41,7 +43,7 @@
   window.Societa = {
     chiedi, attende,
     /** a ogni sincronia: avvisi e risposte nuove di Dama Group, e la domanda sull'AI se manca */
-    novita(st) { if (segno !== null && st?.gruppo !== segno) Gruppo.aggiorna(); segno = st?.gruppo ?? null; domanda(); },
+    novita(st) { if (segno !== null && st?.gruppo !== segno) Gruppo.aggiorna(); segno = st?.gruppo ?? null; scheda(); domanda(); },
     /** a ogni accesso o uscita */
     entrato() { segno = null; vista = ""; clearTimeout(attesa); Gruppo.chiudi(); Gruppo.aggiorna(); },
     /** il numero delle risposte nuove, accanto ai pulsanti che portano lì: si rimette a ogni disegno */

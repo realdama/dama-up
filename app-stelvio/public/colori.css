@@ -16,22 +16,27 @@ html:not(#_) .keypad button.dim{font:700 14px/1.25 R,sans-serif;letter-spacing:.
 /* ingresso con il PIN: il tastierino sta tutto nello schermo, anche sui telefoni bassi */
 @media(max-height:1000px){
  html:not(#_) .login:has(.keypad){padding-top:calc(var(--st) + 8px);padding-bottom:calc(var(--sb) + 6px)}
- html:not(#_) .login:has(.keypad) .reactor{width:142px;height:142px}
- html:not(#_) .login:has(.keypad) .wm{margin-top:12px}
- html:not(#_) .login:has(.keypad) .who{margin-top:16px}
- html:not(#_) .login:has(.keypad) :is(.lnks,.ins-piede){margin-top:12px}
-}
-@media(max-height:900px){
- html:not(#_) .login:has(.keypad) .reactor{width:92px;height:92px}
+ html:not(#_) .login:has(.keypad) .reactor{width:118px;height:118px}
  html:not(#_) .login:has(.keypad) .wm{margin-top:8px}
  html:not(#_) .login:has(.keypad) .who{margin-top:10px}
- html:not(#_) .login:has(.keypad) .dots{margin:10px 0 2px}
- html:not(#_) .keypad{gap:9px 24px;margin-top:8px}
- html:not(#_) .login:has(.keypad) .ins-piede{margin-top:4px}
+ html:not(#_) .login:has(.keypad) :is(.lnks,.ins-piede){margin-top:8px}
+ html:not(#_) .login:has(.keypad) .gr-riga{margin-top:0}
+}
+@media(max-height:940px){
+ html:not(#_) .login:has(.keypad) .reactor{width:96px;height:96px}
+}
+@media(max-height:900px){
+ html:not(#_) .login:has(.keypad) .reactor{width:82px;height:82px}
+ html:not(#_) .login:has(.keypad) .dots{margin:9px 0 0}
+ html:not(#_) .keypad{gap:9px 24px;margin-top:6px}
+ html:not(#_) .keypad button{width:68px;height:68px}html:not(#_) .keypad button.dim{width:auto;min-width:68px}
+ html:not(#_) .keypad{grid-template-columns:repeat(3,68px)}
+ html:not(#_) .login:has(.keypad) .ins-piede{margin-top:2px}
+ html:not(#_) .login:has(.keypad) .gr-riga{margin-top:-6px}
 }
 @media(max-height:760px){
  html:not(#_) .login:has(.keypad) .reactor{display:none}
- html:not(#_) .keypad{grid-template-columns:repeat(3,66px)}html:not(#_) .keypad button{width:66px;height:66px}html:not(#_) .keypad button.dim{width:auto;min-width:66px}
+ html:not(#_) .keypad{grid-template-columns:repeat(3,62px);gap:7px 26px}html:not(#_) .keypad button{width:62px;height:62px}html:not(#_) .keypad button.dim{width:auto;min-width:62px}
 }
 @media(max-height:620px){
  html:not(#_) .login:has(.keypad) :is(.wm-rule,.wm-cc,.pin-t){display:none}
