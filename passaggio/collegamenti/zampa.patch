@@ -1,0 +1,465 @@
+diff --git a/app-dama-grooming/collegata.ts b/app-dama-grooming/collegata.ts
+new file mode 100644
+index 0000000..18ba24c
+--- /dev/null
++++ b/app-dama-grooming/collegata.ts
+@@ -0,0 +1,83 @@
++// Dama Zampa · che cosa Stelvio può vedere o fare al salone, un permesso alla volta. Li dà chi amministra, dal suo profilo e con il suo PIN.
++// Come ci si collega sta in legame.mjs, uguale in tutte le app Dama; qui c'è solo quello che è del salone.
++import { randomUUID } from "node:crypto";
++import { legame } from "./legame.mjs";
++
++const euro = (n: number) => n.toLocaleString("it-IT", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }) + " €";
++const conta = (n: number, uno: string, tanti: string) => `${n} ${n === 1 ? uno : tanti}`;
++const piano = (s: any) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
++const minuti = (h: string) => +h.slice(0, 2) * 60 + +h.slice(3), orario = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
++const LAVORO: Record<string, string> = { toelettatura: "Toelettatura", addestramento: "Addestramento" };
++
++export function collegata(o: { db: any; tutti: (c: string) => any[]; giornoDi: (d: Date | number) => string; piu: (g: string, n: number) => string; salva: (c: string, id: string, p: any, uid: string) => boolean; utente: (uid: string) => any; verifica: (uid: string, pin: string) => Promise<boolean> }) {
++  const oggi = () => o.giornoDi(Date.now());
++  const quando = (g: string) => (g === oggi() ? "oggi" : g === o.piu(oggi(), 1) ? "domani" : new Date(g + "T12:00:00Z").toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }));
++  const nomi = () => { const m = new Map(o.tutti("animali").map((a) => [a.id, a.nome])); return (a: any) => m.get(a.animale) || a.nomeLibero || "Cliente"; };
++  const appuntamenti = (da: string, a: string) => o.tutti("appuntamenti").filter((x) => x.stato !== "noshow" && x.data >= da && x.data <= a).sort((x, y) => `${x.data}${x.ora}`.localeCompare(`${y.data}${y.ora}`));
++  const daOrdinare = (x: any) => (x.stato || "da ordinare") === "da ordinare";
++  const sottoScorta = () => o.tutti("prodotti").filter((p) => p.attivo !== false && p.scortaMin != null && p.scortaMin !== "" && +p.scorta <= +p.scortaMin);
++
++  return legame({
++    app: "zampa", nome: "Dama Zampa", db: o.db, segreto: "PIN", stelvio: process.env.PROVA_STELVIO,
++    capo: (uid: string) => o.utente(uid)?.ruolo === "admin", chi: (uid: string) => o.utente(uid)?.nome || "", verifica: o.verifica,
++    permessi: {
++      agenda: {
++        nome: "Appuntamenti", spiega: "Nome dell’animale, servizio e orario", tipo: "vedi", parole: "appuntamenti appuntamento agenda lezioni lezione toelettature cani gatti clienti", conta: ["appuntamento", "appuntamenti"],
++        leggi() {
++          const g = oggi(), l = appuntamenti(g, o.piu(g, 30)), nome = nomi(), di = (d: string) => l.filter((x) => x.data === d), a = di(g), b = di(o.piu(g, 1)), dice = (x: any[]) => (x.length ? conta(x.length, "appuntamento", "appuntamenti") : "nessun appuntamento");
++          return {
++            frase: `Oggi ${dice(a)}${a.length ? `, si comincia alle ${a[0].ora} con ${nome(a[0])}` : ""}. Domani ${b.length || "nessuno"}.`, totale: `oggi ${dice(a)}, domani ${b.length}`,
++            righe: l.map((x) => ({ id: x.id, ic: x.tipo === "addestramento" ? "🎓" : "✂️", t: nome(x), s: [x.servizio || LAVORO[x.tipo] || "Toelettatura", x.operatore, x.stato === "completato" ? "fatto" : ""].filter(Boolean).join(" · "), giorno: x.data, ora: x.ora, fine: x.ora && +x.durata ? orario(minuti(x.ora) + +x.durata) : "" })),
++          };
++        },
++      },
++      lavoro: {
++        nome: "Ordini, scorte e chat", spiega: "Che cosa ordinare e quanti messaggi hai da leggere, non il testo", tipo: "vedi", parole: "ordini ordine ordinare scorte scorta prodotti messaggi finito manca",
++        leggi(uid: string) {
++          const ord = o.tutti("ordini"), da = ord.filter(daOrdinare), arrivo = ord.filter((x) => x.stato === "ordinato"), poche = sottoScorta(), letto = o.tutti("letture").find((x) => x.id === uid)?.chat || "", msg = o.tutti("chat").filter((m) => m.da !== uid && String(m.ts || "") > letto).length;
++          const p = [da.length && conta(da.length, "prodotto da ordinare", "prodotti da ordinare"), arrivo.length && `${arrivo.length} in arrivo`, poche.length && conta(poche.length, "scorta quasi finita", "scorte quasi finite"), msg && conta(msg, "messaggio da leggere", "messaggi da leggere")].filter(Boolean).join(", ");
++          return {
++            frase: p ? p[0].toUpperCase() + p.slice(1) + "." : "Niente da ordinare e nessun messaggio nuovo.", totale: p, fare: da.length + poche.length + msg,
++            righe: [...da.map((x) => ({ id: "o" + x.id, ic: "🛒", t: x.nome, s: `Da ordinare${+x.qta > 1 ? ` · ${x.qta} pezzi` : ""}${x.fornitore ? ` · ${x.fornitore}` : ""}`, tasto: { a: "ordine_stato", v: { id: x.id, stato: "ordinato" }, t: "Ordinato" } })),
++              ...poche.map((x) => ({ id: "s" + x.id, ic: "📦", t: x.nome, s: +x.scorta > 0 ? `Ne ${+x.scorta === 1 ? "resta 1" : "restano " + +x.scorta}` : "Finito", tono: "male", tasto: { a: "ordine", v: { nome: x.nome }, t: "Ordina" } })),
++              ...arrivo.map((x) => ({ id: "a" + x.id, ic: "🚚", t: x.nome, s: "In arrivo", tasto: { a: "ordine_stato", v: { id: x.id, stato: "arrivato" }, t: "Arrivato" } }))],
++          };
++        },
++      },
++      incassi: {
++        nome: "Incassi", spiega: "Quanto è entrato oggi, nella settimana e nel mese. Non arrivano mai a un’intelligenza artificiale esterna", tipo: "vedi", parole: "incassi incasso incassato soldi guadagni guadagnato vendite saldare",
++        leggi() {
++          const g = oggi(), sette = o.piu(g, -6), mese = g.slice(0, 7), v = o.tutti("vendite").map((x) => ({ d: o.giornoDi(new Date(x.data || 0)), p: +x.pagato || 0, r: Math.max(0, (+x.totale || 0) - (+x.pagato || 0)) })), somma = (f: (x: any) => boolean, k: "p" | "r" = "p") => Math.round(v.filter(f).reduce((s, x) => s + x[k], 0) * 100) / 100;
++          const og = somma((x) => x.d === g), me = somma((x) => x.d.startsWith(mese)), saldo = somma(() => true, "r");
++          return { frase: `Oggi ${euro(og)}, questo mese ${euro(me)}.${saldo ? ` Da saldare ${euro(saldo)}.` : ""}`, numeri: [["Oggi", euro(og)], ["Ultimi 7 giorni", euro(somma((x) => x.d >= sette && x.d <= g))], ["Questo mese", euro(me)], ["Da saldare", euro(saldo)]] };
++        },
++      },
++      segna: {
++        nome: "Segnare appuntamenti e ordini", spiega: "Li aggiunge a nome tuo. Non cancella niente", tipo: "fai",
++        azioni: {
++          appuntamento: {
++            t: "Appuntamento", ic: "✂️", campi: [{ k: "nome", t: "Nome dell’animale o del cliente", tipo: "testo", max: 80 }, { k: "giorno", t: "Giorno", tipo: "data" }, { k: "ora", t: "Ora", tipo: "ora" }, { k: "tipo", t: "Che cosa", tipo: "scelta", voci: Object.entries(LAVORO) }, { k: "note", t: "Note", tipo: "testo", max: 300, forse: true }],
++            fai(v: any, uid: string) {
++              if (v.giorno < oggi()) throw Object.assign(new Error("Quel giorno è già passato"), { stato: 400 }); if (v.giorno > o.piu(oggi(), 730)) throw Object.assign(new Error("Quel giorno è troppo lontano"), { stato: 400 });
++              const uguali = o.tutti("animali").filter((a) => piano(a.nome) === piano(v.nome)), a = uguali.length === 1 ? uguali[0] : null, durata = 60, da = minuti(v.ora), nome = nomi(); // due animali con lo stesso nome: si sceglie poi nell'app
++              const altro = appuntamenti(v.giorno, v.giorno).find((x) => x.ora && minuti(x.ora) < da + durata && minuti(x.ora) + (+x.durata || 60) > da), ora = new Date().toISOString();
++              if (!o.salva("appuntamenti", randomUUID(), { data: v.giorno, ora: v.ora, durata, tipo: v.tipo, animale: a?.id || "", ...(a ? {} : { nomeLibero: v.nome }), servizio: "", prezzo: "", stato: "prenotato", operatore: "", ...(v.note && { note: v.note }), creato: ora, agg: ora }, uid)) throw new Error("Appuntamento non salvato");
++              return `${a?.nome || v.nome}, ${LAVORO[v.tipo].toLowerCase()}: ${quando(v.giorno)} alle ${v.ora}${altro ? `. Attenzione: c’è già ${nome(altro)} alle ${altro.ora}` : ""}`;
++            },
++          },
++          ordine: {
++            t: "Da ordinare", ic: "🛒", campi: [{ k: "nome", t: "Prodotto", tipo: "testo", max: 80 }, { k: "qta", t: "Quanti", tipo: "numero", min: 1, max: 999, forse: true }],
++            fai(v: any, uid: string) {
++              if (o.tutti("ordini").some((x) => x.stato !== "arrivato" && piano(x.nome) === piano(v.nome))) return `${v.nome}: era già tra gli ordini`; const ora = new Date().toISOString();
++              if (!o.salva("ordini", randomUUID(), { nome: v.nome, qta: Math.round(+v.qta || 1), stato: "da ordinare", creato: ora, agg: ora }, uid)) throw new Error("Ordine non salvato"); return `${v.nome}: aggiunto agli ordini`;
++            },
++          },
++          ordine_stato: {
++            t: "Stato dell’ordine", muta: true, campi: [{ k: "id", t: "Ordine", tipo: "testo" }, { k: "stato", t: "Stato", tipo: "scelta", voci: [["ordinato", "Ordinato"], ["arrivato", "Arrivato"]] }],
++            fai(v: any, uid: string) { const x = o.tutti("ordini").find((y) => y.id === v.id); if (!x) throw Object.assign(new Error("Questo ordine non c’è più"), { stato: 404 }); o.salva("ordini", x.id, { stato: v.stato, agg: new Date().toISOString() }, uid); return `${x.nome}: ${v.stato}`; },
++          },
++        },
++      },
++    },
++  });
++}
+diff --git a/app-dama-grooming/gruppo-testi.mjs b/app-dama-grooming/gruppo-testi.mjs
+index 51a69d9..f5f5fcc 100644
+--- a/app-dama-grooming/gruppo-testi.mjs
++++ b/app-dama-grooming/gruppo-testi.mjs
+@@ -1,7 +1,7 @@
+ // Dama Zampa · quello che c'è di suo nelle pagine Privacy e Condizioni (il resto è uguale in tutte le app: gruppo.mjs).
+ // Il deposito è pubblico: qui non vanno nomi, indirizzi, telefoni o email. I dati della società si scrivono nell'app Dama Group.
+ export const TESTI = {
+-  data: "24 dicembre 2026",
++  data: "26 dicembre 2026",
+   raccoglie: [
+     ["Il tuo profilo", "nome, PIN (solo la sua impronta), ruolo, foto e colore se li metti"],
+     ["I clienti e i loro animali", "nome, telefono, email, indirizzo, foto dell’animale, razza, età, vaccini, allergie, comportamento e note. Li scrive il team, solo per il servizio che il cliente ha chiesto"],
+@@ -9,7 +9,7 @@ export const TESTI = {
+     ["La chat del team", "messaggi, foto e vocali che mandi ai colleghi. Il microfono si accende solo mentre registri un vocale"],
+     ["Dati tecnici", "tipo di telefono e ora degli accessi. L’indirizzo internet serve solo a fermare gli attacchi e chi prova a indovinare un PIN, e si cancella entro due ore"],
+   ],
+-  vede: "Solo le persone del team, ognuna con il suo PIN. Gli amministratori possono anche invitare, togliere un profilo e scaricare una copia dei dati. Dama Group vede solo numeri sul funzionamento e le segnalazioni che le mandi.",
++  vede: "Solo le persone del team, ognuna con il suo PIN. Gli amministratori possono anche invitare, togliere un profilo e scaricare una copia dei dati. Se un amministratore collega Stelvio, l’assistente personale di Dama Group, Stelvio mostra a lui quello che ha scelto: appuntamenti, ordini e scorte, incassi. Può togliergli il permesso quando vuole. Dama Group vede solo numeri sul funzionamento e le segnalazioni che le mandi.",
+   terziPrima: "L’app non manda dati a nessuno da sola. Riceve qualcosa solo:",
+   terzi: [["WhatsApp", "quando tocchi un pulsante WhatsApp: il numero scelto e il testo che vedi prima di mandarlo"]],
+   durata: "Clienti, appuntamenti e incassi restano finché servono al salone o finché li chiede la legge per i conti. Un cliente può chiedere in ogni momento di vedere, correggere o cancellare la sua scheda. Quando elimini il tuo account, profilo, foto e messaggi si cancellano subito; dalle copie di sicurezza spariscono da soli entro due settimane.",
+diff --git a/app-dama-grooming/index.html b/app-dama-grooming/index.html
+index 25dc8e7..0c962c3 100644
+--- a/app-dama-grooming/index.html
++++ b/app-dama-grooming/index.html
+@@ -482,6 +482,7 @@ schede:[{n:'Colore delle schede',voci:[['toelettatura','Toelettatura',r=>r.main]
+ {n:'Colore delle taglie',voci:[['mini','Mini','#ff8cc3'],['piccola','Piccola','#4fe0e8'],['media','Media','#9df02a'],['grande','Grande','#86a6ff'],['gigante','Gigante','#ffd84a'],['gatto','Gatto','#c79dff']]}]})</script>
+ <script src="/public/insieme.js?v=__VERSION__"></script>
+ <script src="/public/installa.js?v=__VERSION__"></script>
++<script src="/public/legame.js?v=__VERSION__"></script>
+ <script src="/public/avvio.js?v=__VERSION__"></script>
+ <script src="/public/rubrica.js?v=__VERSION__"></script>
+ <script src="/public/vocali.js?v=__VERSION__"></script>
+@@ -759,7 +760,7 @@ function paintPres(){document.querySelectorAll('[data-pres]').forEach(e=>{const
+ const LOGIN={step:'who',user:null,pin:'',profili:[],marchio:{},err:'',busy:false};
+ async function showLogin(){for(const x of document.body.children)x.shadowRoot?.querySelector('dialog[open]')?.close();const L=$('#login');L.hidden=false;document.body.classList.add('locked');stopEvents();{const i=/^#invito=([A-Za-z0-9-]{4,16})$/.exec(location.hash);LOGIN.step=i?'invito':'who';if(i)LOGIN.codice=i[1]}LOGIN.pin='';LOGIN.err='';LOGIN.busy=false;
+  try{const j=await rpc('/api/pubblico');LOGIN.profili=j.profili||[];LOGIN.marchio=j.marchio||{}}catch(e){LOGIN.profili=CL.profili;LOGIN.err=navigator.onLine?'Server non raggiungibile: riprova tra poco':'Sei offline: per entrare serve la rete'}
+- paintLogin();Insieme.entrato()}
++ paintLogin();Insieme.entrato();Legame.entrato(false)}
+ const SUONI='<button type="button" class="ins-au" data-insieme="audio"></button>';
+ function paintLogin(){disegnaLogin();Insieme.disegna()}
+ function disegnaLogin(){const L=$('#login'),m=LOGIN.marchio||{},logo='/public/zampa-logo.webp?v=dz22';
+diff --git a/app-dama-grooming/legame.mjs b/app-dama-grooming/legame.mjs
+new file mode 100644
+index 0000000..f2159e0
+--- /dev/null
++++ b/app-dama-grooming/legame.mjs
+@@ -0,0 +1,148 @@
++/* App collegate, lato server: lo stesso file in tutte le app Dama (va con Bun e con Node).
++   Stelvio, l'assistente, qui può vedere o fare qualcosa solo con i permessi che gli dà, uno per uno, chi gestisce l'app: dal suo profilo e con il suo PIN.
++   Come ci si collega
++   1. In Stelvio chi lo gestisce tocca «Collega»: esce un codice che vale dieci minuti e una volta sola.
++   2. Qui lo scrive, sceglie i permessi e conferma con il PIN (o la password).
++   3. Questa app porta il codice a Stelvio, all'indirizzo scritto qui sotto, e riceve solo l'impronta della chiave. La chiave resta a Stelvio e non passa mai da un telefono.
++   Da lì in poi, a ogni richiesta, si ricontrolla che chi l'ha collegato gestisca ancora l'app. Le cose fatte da Stelvio restano scritte nel diario.
++   Le tabelle iniziano tutte per lg_. */
++import { createHash, timingSafeEqual } from "node:crypto";
++
++const MIN = 60e3, STELVIO = "https://stelvio-production.up.railway.app";
++const sha = (s) => createHash("sha256").update(String(s)).digest("hex");
++const no = (testo, stato = 400) => { throw Object.assign(new Error(testo), { stato }); };
++const riga = (x, max) => String(x ?? "").replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
++const CHIAVE = /^[a-f0-9]{64}$/;
++const codiceOk = (x) => { const c = String(x ?? "").toUpperCase().replace(/[^A-Z0-9]/g, ""); return /^[A-HJKMNP-Z2-9]{8}$/.test(c) ? c : ""; };
++const giornoOk = (x) => { try { return /^\d{4}-\d\d-\d\d$/.test(x) && new Date(x + "T12:00:00Z").toISOString().slice(0, 10) === x; } catch { return false; } };
++const oraOk = (x) => /^([01]\d|2[0-3]):[0-5]\d$/.test(x);
++/** che cosa può contenere ogni campo di un'azione: il resto non passa ("" = manca o non va bene) */
++const CAMPI = {
++  testo: (x, f) => riga(x, f.max || 120), data: (x) => (giornoOk(x) ? x : ""), ora: (x) => (oraOk(x) ? x : ""), scelta: (x, f) => (f.voci.some(([v]) => v === x) ? x : ""), si: (x) => x === true,
++  numero: (x, f) => { const n = x === "" || x == null ? NaN : Number(String(x).replace(",", ".")); return Number.isFinite(n) && n >= (f.min ?? 0) && n <= (f.max ?? 1e6) ? n : ""; },
++};
++/** quello che un permesso fa vedere, in una forma uguale per tutte le app: una frase, qualche numero, delle righe */
++const pulita = (v) => ({
++  frase: riga(v?.frase, 300), totale: riga(v?.totale, 200), fare: Math.min(999, Math.max(0, Math.round(Number(v?.fare) || 0))),
++  numeri: (v?.numeri || []).slice(0, 8).map(([k, n]) => [riga(k, 40), typeof n === "number" ? n : riga(n, 40)]),
++  righe: (v?.righe || []).slice(0, 200).map((r) => ({ id: riga(r.id, 60), ic: riga(r.ic, 8), t: riga(r.t, 120), s: riga(r.s, 160), ...(giornoOk(r.giorno) && { giorno: r.giorno }), ...(oraOk(r.ora) && { ora: r.ora }), ...(oraOk(r.fine) && { fine: r.fine }), ...(r.tono && { tono: riga(r.tono, 10) }),
++    ...(r.tasto && { tasto: { a: riga(r.tasto.a, 30), v: r.tasto.v || {}, ...(typeof r.tasto.si === "boolean" ? { si: r.tasto.si } : { t: riga(r.tasto.t, 24) }) } }) })),
++});
++
++/**
++ * c.app, c.nome  sigla e nome dell'app
++ * c.db           archivio SQLite (Bun o Node: serve prepare ed exec)
++ * c.segreto      "PIN" oppure "password"
++ * c.capo         (uid) => gestisce ancora l'app?
++ * c.chi          (uid) => il suo nome
++ * c.verifica     async (uid, segreto) => il PIN o la password è giusto?
++ * c.permessi     { sigla: { nome, spiega, tipo: "vedi" | "fai", parole, conta, leggi, azioni } }
++ *                parole = come si chiama quando se ne parla in chat; conta = ["appuntamento", "appuntamenti"], se le righe hanno un giorno
++ *                leggi  = (uid) => { frase, totale, fare, numeri: [[nome, quanto]], righe: [{ id, ic, t, s, giorno, ora, fine, tono, tasto }] }
++ *                         frase può avere dei nomi; totale solo numeri, mai nomi: è l'unica cosa che Stelvio può dire a un'intelligenza artificiale esterna; fare = quante cose aspettano
++ *                         tasto = { a: azione, v: valori, si: acceso adesso? } oppure { a, v, t: "scritta" }
++ *                azioni = { sigla: { t, ic, campi: [{ k, t, tipo, voci, max, forse }], fai: async (valori, uid) => "che cosa ha fatto", muta } }; muta = non è un pulsante, la usano solo i tasti delle righe
++ * c.cambiato     () => qualcosa è cambiato: l'app lo dica ai telefoni aperti (facoltativo)
++ * c.stelvio      indirizzo di Stelvio, solo per le prove
++ */
++export function legame(c) {
++  const { db } = c, uno = (q, ...a) => db.prepare(q).get(...a) ?? null, tutti = (q, ...a) => db.prepare(q).all(...a), fai = (q, ...a) => db.prepare(q).run(...a);
++  db.exec("CREATE TABLE IF NOT EXISTS lg_legami(id TEXT PRIMARY KEY, uid TEXT NOT NULL, impronta TEXT NOT NULL, permessi TEXT NOT NULL, creato INTEGER NOT NULL, visto INTEGER NOT NULL DEFAULT 0)");
++  db.exec("CREATE TABLE IF NOT EXISTS lg_diario(id INTEGER PRIMARY KEY AUTOINCREMENT, quando INTEGER NOT NULL, uid TEXT NOT NULL, cosa TEXT NOT NULL)");
++  db.exec("CREATE TABLE IF NOT EXISTS lg_freno(k TEXT PRIMARY KEY, n INTEGER NOT NULL, reset INTEGER NOT NULL)");
++  const P = c.permessi, SIGLE = Object.keys(P), sede = String(c.stelvio || STELVIO).replace(/\/+$/, ""), parola = c.segreto === "password";
++  const troppi = (k, max) => { const r = uno("SELECT n, reset FROM lg_freno WHERE k=?", k); return !!r && r.reset > Date.now() && r.n >= max; };
++  const conta = (k, ms) => { const t = Date.now(); fai("DELETE FROM lg_freno WHERE reset<?", t); fai("INSERT INTO lg_freno(k,n,reset) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1", k, t + ms); };
++  const scrivi = (uid, cosa) => { fai("INSERT INTO lg_diario(quando,uid,cosa) VALUES(?,?,?)", Date.now(), uid, riga(cosa, 300)); fai("DELETE FROM lg_diario WHERE id NOT IN (SELECT id FROM lg_diario ORDER BY id DESC LIMIT 200)"); };
++  /** dice a Stelvio «vieni a guardare»: niente di più, poi è lui che torna con la sua chiave */
++  const avverti = () => { fetch(sede + "/api/legami/cambiato", { method: "POST", redirect: "error", headers: { "Content-Type": "application/json", "X-Stelvio": "1" }, body: JSON.stringify({ app: c.app }), signal: AbortSignal.timeout(8000) }).catch(() => {}); };
++  const legato = () => { const r = uno("SELECT * FROM lg_legami WHERE id='stelvio'"); if (!r) return null; let p = []; try { p = JSON.parse(r.permessi); } catch {} return { ...r, permessi: SIGLE.filter((k) => p.includes(k)) }; };
++  function chiudi(perche) { const l = legato(); if (!l) return; fai("DELETE FROM lg_legami"); scrivi(l.uid, perche); avverti(); c.cambiato?.(); }
++  /** il collegamento, se è ancora buono: se chi l'ha dato non gestisce più l'app, cade da solo */
++  function vivo() { const l = legato(); if (l && !c.capo(l.uid)) { chiudi("Stelvio scollegato: chi l’aveva collegato non gestisce più l’app"); return null; } return l; }
++  const entra = (g) => { if (!CHIAVE.test(g || "")) return null; const l = vivo(); return l && timingSafeEqual(Buffer.from(sha(g)), Buffer.from(l.impronta)) ? l : null; };
++  const elenco = () => SIGLE.map((k) => ({ id: k, nome: P[k].nome, spiega: P[k].spiega || "", tipo: P[k].tipo }));
++  const scelti = (x) => SIGLE.filter((k) => Array.isArray(x) && x.includes(k));
++
++  /* ---------- per chi gestisce l'app, dal suo telefono ---------- */
++  function vista(uid) {
++    if (!uid || !c.capo(uid)) return { puo: false };
++    const l = vivo(), mia = l?.uid === uid;
++    return { puo: true, permessi: elenco(), collegata: l && { mia, nome: riga(c.chi(l.uid), 60), permessi: l.permessi, creato: l.creato, visto: l.visto }, diario: mia ? tutti("SELECT quando, cosa FROM lg_diario WHERE uid=? ORDER BY id DESC LIMIT 20", uid) : [] };
++  }
++  async function conferma(uid, x) {
++    const k = "segreto:" + uid; if (troppi(k, 6)) no("Troppi tentativi: riprova tra un quarto d’ora", 429);
++    conta(k, 15 * MIN); // si conta prima di controllare: così non ne passano tanti insieme
++    if (typeof x !== "string" || !x || x.length > 200 || !(await c.verifica(uid, x))) no(parola ? "La password non è giusta" : "Il PIN non è giusto");
++    fai("DELETE FROM lg_freno WHERE k=?", k);
++  }
++  async function collega(uid, b) {
++    const cod = codiceOk(b.codice), p = scelti(b.permessi), k = "codice:" + uid;
++    if (!cod) no("Il codice ha 8 lettere e numeri: lo trovi in Stelvio, nella pagina App collegate");
++    if (!p.length) no("Scegli almeno una cosa che Stelvio può vedere o fare");
++    if (troppi(k, 10)) no("Troppi codici sbagliati: riprova tra un quarto d’ora", 429);
++    await conferma(uid, b.segreto);
++    let r, j = null;
++    try { r = await fetch(sede + "/api/legami/scambia", { method: "POST", redirect: "error", headers: { "Content-Type": "application/json", "X-Stelvio": "1" }, body: JSON.stringify({ app: c.app, codice: cod, permessi: p }), signal: AbortSignal.timeout(12000) }); j = await r.json(); } catch { no("Stelvio non risponde: riprova tra poco"); }
++    if (!r.ok || !CHIAVE.test(j?.impronta || "")) { if (r.status < 500) conta(k, 15 * MIN); no(riga(j?.error, 160) || "Stelvio non riconosce questo codice"); }
++    fai("DELETE FROM lg_legami"); fai("INSERT INTO lg_legami(id,uid,impronta,permessi,creato) VALUES('stelvio',?,?,?,?)", uid, j.impronta, JSON.stringify(p), Date.now());
++    scrivi(uid, "Stelvio collegato"); c.cambiato?.(); return vista(uid);
++  }
++  async function cambia(uid, b) {
++    const l = vivo(), p = scelti(b.permessi); if (!l) no("Stelvio non è collegato"); if (l.uid !== uid) no("Può cambiare i permessi solo chi ha collegato Stelvio", 403);
++    if (!p.length) no("Se non vuoi dargli niente, tocca «Scollega Stelvio»");
++    const nuovi = p.filter((k) => !l.permessi.includes(k)), tolti = l.permessi.filter((k) => !p.includes(k)); if (nuovi.length) await conferma(uid, b.segreto); // per togliere non serve niente
++    fai("UPDATE lg_legami SET permessi=? WHERE id='stelvio' AND impronta=?", JSON.stringify(p), l.impronta);
++    if (nuovi.length) scrivi(uid, "Permessi dati: " + nuovi.map((k) => P[k].nome).join(", ")); if (tolti.length) scrivi(uid, "Permessi tolti: " + tolti.map((k) => P[k].nome).join(", "));
++    avverti(); c.cambiato?.(); return vista(uid);
++  }
++
++  /* ---------- per Stelvio, con la sua chiave ---------- */
++  const campi = (a, uid) => (typeof a.campi === "function" ? a.campi(uid) : a.campi) || [], puoi = (l, id) => l.permessi.find((x) => Object.hasOwn(P[x].azioni || {}, id));
++  async function leggi(l) {
++    const viste = {}, azioni = [];
++    for (const k of l.permessi) {
++      const come = { nome: P[k].nome, parole: P[k].parole || "", conta: P[k].conta || [] };
++      if (P[k].leggi) try { viste[k] = { ...come, ...pulita(await P[k].leggi(l.uid)) }; } catch (x) { console.error("App collegate", k, x); viste[k] = { ...come, ...pulita({}), errore: true }; }
++      for (const r of viste[k]?.righe || []) if (r.tasto && !puoi(l, r.tasto.a)) delete r.tasto; // niente pulsanti per quello che non può fare
++      for (const [id, a] of Object.entries(P[k].azioni || {})) if (!a.muta) azioni.push({ id, t: a.t, ic: a.ic || "", campi: campi(a, l.uid) });
++    }
++    return { ok: true, app: c.app, nome: c.nome, chi: riga(c.chi(l.uid), 60), permessi: l.permessi, quando: Date.now(), viste, azioni };
++  }
++  const fatte = new Map(); // se la risposta si perde per strada e Stelvio richiede la stessa cosa, non si fa due volte
++  function esegui(l, b) {
++    const id = String(b.azione ?? ""), k = puoi(l, id), volta = riga(b.volta, 60); if (!k) no("Stelvio non ha questo permesso", 403);
++    for (const [x, y] of fatte) if (y.quando < Date.now() - 10 * MIN) fatte.delete(x);
++    if (volta && fatte.has(volta)) return fatte.get(volta).esito;
++    if (troppi("fai", 40)) no("Troppe cose insieme: riprova tra un minuto", 429); conta("fai", MIN);
++    const esito = (async () => {
++      const a = P[k].azioni[id], v = {}; for (const f of campi(a, l.uid)) { v[f.k] = CAMPI[f.tipo](b.valori?.[f.k], f); if (v[f.k] === "" && !f.forse) no(`Manca: ${f.t}`); }
++      const detto = riga(await a.fai(v, l.uid), 300); scrivi(l.uid, detto); c.cambiato?.(); return { detto, ...(await leggi(l)) };
++    })();
++    if (volta) { fatte.set(volta, { quando: Date.now(), esito }); esito.catch(() => fatte.delete(volta)); } return esito;
++  }
++
++  /** via = /api/legame…; chi = { uid } di chi è entrato nell'app, o null; gettone = quello che segue «Bearer», se c'è. Restituisce l'oggetto da mandare, null se la via non esiste, oppure lancia un errore con .stato */
++  async function rispondi(via, metodo, corpo, chi, gettone) {
++    const dove = via.slice(12), b = corpo && typeof corpo === "object" ? corpo : {}, manda = metodo === "POST";
++    if (dove === "pronta" && !manda) return { legame: 1, app: c.app, nome: c.nome };
++    if (["io", "leggi", "fai", "addio"].includes(dove)) {
++      const l = entra(gettone); if (!l) no("Collegamento non valido", 401); if (manda !== (dove === "fai" || dove === "addio")) return null;
++      if (Date.now() - l.visto > MIN) fai("UPDATE lg_legami SET visto=? WHERE id='stelvio'", Date.now());
++      if (dove === "io") return { ok: true, app: c.app, nome: c.nome, permessi: l.permessi }; if (dove === "leggi") return leggi(l); if (dove === "fai") return esegui(l, b);
++      chiudi("Stelvio scollegato da Stelvio"); return { ok: true };
++    }
++    if (!chi) no("Entra di nuovo", 401); if (dove === "" && !manda) return vista(chi.uid);
++    if (!manda || !["collega", "permessi", "scollega"].includes(dove)) return null;
++    if (!c.capo(chi.uid)) no("Può farlo solo chi gestisce l’app", 403);
++    if (dove === "collega") return collega(chi.uid, b); if (dove === "permessi") return cambia(chi.uid, b);
++    const l = vivo(); if (l && l.uid !== chi.uid) no("Può scollegarlo solo chi l’ha collegato", 403); chiudi("Stelvio scollegato da te"); return vista(chi.uid);
++  }
++  return {
++    rispondi, vista,
++    /** per lo scudo dell'app: la chiave di Stelvio non è uno sconosciuto che prova a entrare */
++    persona: (g) => (entra(g) ? "stelvio" : null),
++    /** profilo eliminato: via anche il collegamento che aveva dato e il suo diario */
++    dimentica(uid) { if (legato()?.uid === uid) chiudi("Stelvio scollegato"); fai("DELETE FROM lg_diario WHERE uid=?", uid); fai("DELETE FROM lg_freno WHERE k IN (?,?)", "segreto:" + uid, "codice:" + uid); },
++  };
++}
+diff --git a/app-dama-grooming/public/avvio.js b/app-dama-grooming/public/avvio.js
+index ee5e7a6..77e0c47 100644
+--- a/app-dama-grooming/public/avvio.js
++++ b/app-dama-grooming/public/avvio.js
+@@ -4,7 +4,7 @@
+ (() => {
+   const V = new URL(document.currentScript.src).searchParams.get("v") || "1";
+   window.ZampaAvvio = (P) => {
+-    const { Insieme, Colori } = window;
++    const { Insieme, Colori, Legame } = window;
+     const chiedi = async (...a) => { try { return await P.rpc(...a); } catch (e) { throw e.status ? e : Error("Sei senza rete: riprova quando torna"); } };
+     Insieme.prepara({
+       app: "zampa", nome: "Dama Zampa", indirizzo: "app-production-4073aa21.up.railway.app", segreto: "PIN", chi: "Il tuo nome",
+@@ -15,14 +15,15 @@
+       foto: { salva: async (_, dati) => { let via; try { via = await P.carica(dati); } catch (e) { throw e.status ? e : Error("Sei senza rete: riprova quando torna"); } await P.salva({ avatar: via }); }, togli: () => P.salva({ avatar: "iniziali" }) },
+       cambia: (vecchio, nuovo) => chiedi("/api/pin", { vecchio, nuovo }), esci: P.esci, dice: P.dice, occupato: P.occupato, chiuso: P.chiuso,
+       persone: () => P.persone().map((p) => p.nome), profili: () => P.persone().map(({ id, nome }) => ({ id, nome })),
+-      righe: () => [{ ic: "altro", t: "Personalizza", s: "Nome, colore, orari, team e dati", fai: () => P.vai("impostazioni") }],
++      righe: () => [{ ic: "altro", t: "Personalizza", s: "Nome, colore, orari, team e dati", fai: () => P.vai("impostazioni") }, ...Legame.righe()],
+       rientrato: (r) => P.scegli(r.uid), // dopo il codice si torna al proprio PIN
+     });
++    Legame.prepara({ nome: "Dama Zampa", segreto: "PIN", dice: P.dice, chiuso: P.chiuso, api: (metodo, via, corpo) => chiedi(via, metodo === "POST" ? corpo || {} : undefined) });
+     return {
+       /** appena si sa chi è entrato. Chi entra su un telefono usato da più persone non trova, e non si porta via, le cose di chi c'era prima: sono già nel cloud di ognuno */
+       entra(id) {
+         try { const prima = localStorage.getItem("dg.persona"); if (prima !== id) { localStorage.setItem("dg.persona", id); if (prima) for (const k of Object.keys(localStorage)) if (k.startsWith("d10.") && k !== "d10.colori2") localStorage.removeItem(k); } } catch {}
+-        Colori.di(id); Insieme.entrato();
++        Colori.di(id); Insieme.entrato(); Legame.entrato(!!id);
+       },
+       /** dal cloud, subito: una richiesta di PIN dimenticato, un accesso da un telefono nuovo, una foto o un nome cambiati, oppure questo telefono è stato scollegato */
+       novita(cosa) {
+diff --git a/app-dama-grooming/public/legame.js b/app-dama-grooming/public/legame.js
+new file mode 100644
+index 0000000..227d069
+--- /dev/null
++++ b/app-dama-grooming/public/legame.js
+@@ -0,0 +1,67 @@
++/* App collegate: la finestra dove chi gestisce l'app dà o toglie i permessi a Stelvio, l'assistente. Lo stesso file in tutte le app Dama.
++   Va caricato dopo colori.js, di cui usa la finestra, e prima della pagina: il link che arriva da Stelvio (#collega=CODICE) si legge subito e si toglie dall'indirizzo.
++   L'app chiama Legame.prepara({ nome, segreto, api, dice }) una volta, Legame.entrato() quando sa chi è entrato, e mette Legame.righe() nella finestra Profilo. */
++(() => {
++  const e = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
++  const MEMO = "legame.codice", VALE = 10 * 6e4; let C = null, S = null, W = null, vista = "", codice = "", chi = 0, letto = 0;
++  const memo = (v) => { try { if (v === undefined) { const x = JSON.parse(sessionStorage.getItem(MEMO)); return x?.t > Date.now() - VALE ? x.c : ""; } v ? sessionStorage.setItem(MEMO, JSON.stringify({ c: v, t: Date.now() })) : sessionStorage.removeItem(MEMO); } catch {} return ""; };
++  /** il codice arrivato con il link: resta da parte finché non si sa chi è entrato */
++  function prendi() { const m = /^#\/?collega=([a-z0-9]{4})-?([a-z0-9]{4})$/i.exec(location.hash); if (!m) return false; codice = `${m[1]}-${m[2]}`.toUpperCase(); memo(codice); history.replaceState(history.state, "", location.pathname + location.search); return true; }
++  if (!prendi()) codice = memo();
++  addEventListener("hashchange", () => { if (prendi() && C && chi) entra(); });
++
++  const pw = () => C.segreto === "password", ilS = () => (pw() ? "la password" : "il PIN");
++  const quando = (t) => { const g = (x) => new Date(x).setHours(0, 0, 0, 0), n = Math.round((g(Date.now()) - g(t)) / 864e5), h = new Date(t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }); return Date.now() - t < 18e4 ? "adesso" : !n ? "oggi alle " + h : n === 1 ? "ieri alle " + h : new Date(t).toLocaleDateString("it-IT", { day: "numeric", month: "long" }) + " alle " + h; };
++  const STILE = `p{margin:0 0 12px;line-height:1.45}.t2{color:var(--x-testo2)}form{display:block;margin:0}
++.b{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:9px 16px;border:3px solid var(--k);border-radius:14px;background:#fff;color:#0b1020;font-weight:700;line-height:1.15;text-align:center;box-shadow:3px 4px 0 var(--k);touch-action:manipulation;cursor:pointer}.b.p{background:var(--x-main);color:var(--x-su-main);width:100%;min-height:54px;font-size:18px}.b.r{background:#b3142f;color:#fff}.b.w{width:100%}.b:disabled{opacity:.55}.b[hidden]{display:none}.fila{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}.fila .b{flex:1 1 140px}
++.k{display:block;margin:20px 0 14px;font-weight:700}.k[hidden]{display:none}.k input{display:block;width:100%;margin-top:6px;min-height:54px;border:3px solid var(--k);border-radius:14px;background:#fff;color:#0b1020;font-size:18px;font-weight:600;padding:8px 14px;appearance:none;-webkit-appearance:none}.k input.cod{font:700 25px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;text-align:center}
++input.i{appearance:none;-webkit-appearance:none;flex:none;width:62px;height:36px;border:3px solid var(--k);border-radius:99px;background:#fff;margin:0;position:relative;cursor:pointer;transition:background .15s}input.i::before{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#0b1020;transition:transform .15s}input.i:checked{background:#3ddc84}input.i:checked::before{transform:translateX(26px)}
++.q{border:3px solid var(--k);border-radius:18px;background:var(--x-piano);box-shadow:4px 5px 0 var(--k);padding:14px;margin:0 0 16px}.q strong{font-size:19px}.q p{margin:3px 0 0}
++ol,ul{margin:0;padding:0;list-style:none;counter-reset:n;display:grid;gap:10px}li{border:3px solid var(--k);border-radius:16px;background:var(--x-piano);box-shadow:3px 4px 0 var(--k);padding:10px 14px;line-height:1.4;overflow-wrap:anywhere}ol li{display:flex;gap:12px;align-items:center;counter-increment:n}ol li::before{content:counter(n);flex:none;display:grid;place-items:center;width:32px;height:32px;border:3px solid var(--k);border-radius:50%;background:var(--x-sole);color:var(--x-su-sole);font-weight:800}li small{display:block;color:var(--x-testo2);font-size:14px}
++.er{min-height:1.4em;margin:10px 0 0;font-weight:700;color:var(--x-rosso);text-align:center}.er:empty{min-height:0;margin:0}`;
++  const $ = (s) => W.R.querySelector(s), segreto = (nascosto) => `<label class="k" data-segreto${nascosto ? " hidden" : ""}>${pw() ? "La tua password" : "Il tuo PIN"}<input name="segreto" type="password" autocomplete="current-password" ${pw() ? 'maxlength="200"' : 'inputmode="numeric" pattern="[0-9]{6}" maxlength="6"'}></label>`;
++  const scelte = (si) => [["vedi", "Può vedere"], ["fai", "Può fare"]].map(([k, t]) => { const l = S.permessi.filter((p) => p.tipo === k); return l.length ? `<h3>${t}</h3><div class="l">${l.map((p) => `<label><span>${e(p.nome)}${p.spiega ? `<small>${e(p.spiega)}</small>` : ""}</span><input class="i" type="checkbox" role="switch" name="p" value="${e(p.id)}"${si(p) ? " checked" : ""}></label>`).join("")}</div>` : ""; }).join("");
++  const VISTE = {
++    collega: () => ["Collega Stelvio", `<p>Stelvio è il tuo assistente. Ti dice che cosa succede in ${e(C.nome)} e, se vuoi, fa qualcosa al posto tuo. Decidi tu.</p>${codice ? "" : `<ol><li><span>Apri Stelvio, poi Altro e App collegate</span></li><li><span>Tocca «Collega» vicino a ${e(C.nome)}</span></li><li><span>Scrivi qui il codice che ti dà</span></li></ol>`}
++<form data-f="collega" autocomplete="off"><label class="k">Codice di Stelvio<input name="codice" class="cod" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="ABCD-EFGH" required value="${e(codice)}"></label>${scelte((p) => p.tipo === "vedi")}${segreto()}<button class="b p">Collega Stelvio</button><p class="er" role="alert"></p></form><p class="t2" style="margin-top:14px">Lo puoi scollegare quando vuoi, da qui o da Stelvio.</p>`],
++    collegato() {
++      const L = S.collegata; if (!L.mia) return ["App collegate", `<div class="q"><strong>Stelvio è collegato</strong><p>L’ha collegato ${e(L.nome)}: solo dal suo profilo si cambiano i permessi.</p></div>`];
++      return ["App collegate", `<div class="q"><strong>Stelvio è collegato</strong><p class="t2">${L.visto ? "Ultima visita: " + quando(L.visto) : "Collegato " + quando(L.creato)}</p></div><form data-f="permessi" autocomplete="off">${scelte((p) => L.permessi.includes(p.id))}${segreto(true)}<button class="b p" data-salva hidden style="margin-top:18px">Salva</button><p class="er" role="alert"></p></form>
++<div class="fila"><button type="button" class="b w" data-z="togli">Scollega Stelvio</button></div>${S.diario?.length ? `<h3>Che cosa è successo</h3><ul>${S.diario.map((d) => `<li>${e(d.cosa)}<small>${quando(d.quando)}</small></li>`).join("")}</ul>` : ""}`];
++    },
++    togli: () => ["Scollega Stelvio", `<p>Stelvio non vedrà più niente di ${e(C.nome)} e non potrà fare niente. Per collegarlo di nuovo serve un codice nuovo.</p><div class="fila"><button type="button" class="b r" data-z="via">Scollega</button><button type="button" class="b" data-z="resta">Lascia così</button></div><p class="er" role="alert"></p>`],
++  };
++  function mostra(v, piano) {
++    if (!W) { W = window.Colori.finestra("legame-dama", "App collegate", STILE); W.R.addEventListener("click", tocca); W.R.addEventListener("submit", manda); W.R.addEventListener("change", cambiato); W.D.addEventListener("close", () => { codice = ""; memo(""); C.chiuso?.(); }); }
++    vista = v; const [t, corpo] = VISTE[v](); $("h2").textContent = t; W.D.setAttribute("aria-label", t); const y = W.main.scrollTop; W.main.innerHTML = corpo; if (piano && W.D.open) W.main.scrollTop = y; else W.apri();
++  }
++  const segnati = () => [...W.R.querySelectorAll('[name="p"]:checked')].map((x) => x.value), dentro = () => S?.collegata?.permessi || [];
++  /** solo se si aggiunge un permesso serve il PIN; per toglierlo basta salvare */
++  function cambiato() { if (vista !== "collegato") return; const ora = segnati(), nuovi = ora.some((k) => !dentro().includes(k)), tolti = dentro().some((k) => !ora.includes(k)); $("[data-segreto]").hidden = !nuovi; $("[data-salva]").hidden = !nuovi && !tolti; }
++  async function prova(b, f) { const er = $(".er"); er.textContent = ""; b.disabled = true; try { await f(); } catch (x) { if ($(".er")) $(".er").textContent = x.message || "Non riuscito: riprova"; } finally { b.disabled = false; } }
++  function tocca(x) {
++    const b = x.target.closest("[data-z]"); if (!b) return; const z = b.dataset.z; if (z === "togli") return mostra("togli"); if (z === "resta") return mostra("collegato");
++    prova(b, async () => { S = await C.api("POST", "/api/legame/scollega", {}); W.chiudi(); C.dice?.("Stelvio è scollegato"); });
++  }
++  function manda(x) {
++    x.preventDefault(); const f = x.target, b = f.querySelector(".b.p"), v = { permessi: segnati(), segreto: f.elements.segreto.value };
++    prova(b, async () => {
++      if (!v.permessi.length) throw Error(vista === "collega" ? "Scegli almeno una cosa" : "Se non vuoi dargli niente, tocca «Scollega Stelvio»"); if (!f.elements.segreto.closest("label").hidden && !v.segreto) throw Error(`Scrivi ${ilS()}`);
++      S = await C.api("POST", "/api/legame/" + f.dataset.f, { ...v, ...(vista === "collega" && { codice: f.elements.codice.value }) }); if (vista === "collega") { codice = ""; memo(""); C.dice?.("Stelvio è collegato"); } mostra("collegato", vista === "collegato");
++    });
++  }
++  async function aggiorna() { const io = chi; letto = Date.now(); try { const r = await C.api("GET", "/api/legame"); if (io === chi) S = r; } catch {} return S; }
++  async function entra() {
++    await aggiorna(); if (!codice || !S) return; if (!S.puo) { codice = ""; memo(""); return C.dice?.(`Può collegare Stelvio solo chi gestisce ${C.nome}`); }
++    if (S.collegata && !S.collegata.mia) return mostra("collegato"); mostra("collega");
++  }
++  window.Legame = {
++    prepara(c) { C = c; return this; },
++    /** chi è entrato è cambiato: si rilegge che cosa può fare; con il link di Stelvio la finestra si apre da sola */
++    entrato(si = true) { chi = si ? Date.now() + Math.random() : 0; S = null; if (W?.D.open) W.chiudi(); if (si) entra(); return this; },
++    /** la riga da mettere nella finestra Profilo: la vede solo chi gestisce l'app */
++    righe: () => (chi && Date.now() - letto > 6e4 && aggiorna(), S?.puo ? [{ ic: "chiave", t: "App collegate", s: S.collegata ? `Stelvio · ${dentro().length === 1 ? "1 permesso" : dentro().length + " permessi"}` : "Stelvio non è collegato", fai: () => window.Legame.apri() }] : []),
++    async apri() { await aggiorna(); if (S?.puo) mostra(S.collegata ? "collegato" : "collega"); },
++    aperta: () => !!W?.D.open, get stato() { return S; },
++  };
++})();
+diff --git a/app-dama-grooming/server.ts b/app-dama-grooming/server.ts
+index 2645a68..aee9f8a 100644
+--- a/app-dama-grooming/server.ts
++++ b/app-dama-grooming/server.ts
+@@ -10,6 +10,7 @@ import { scudo } from "./scudo.mjs";
+ import { gruppo } from "./gruppo.mjs";
+ import { TESTI } from "./gruppo-testi.mjs";
+ import { insieme, pinDebole, apparecchio } from "./insieme.mjs";
++import { collegata } from "./collegata.ts";
+ import { mkdirSync, existsSync, readdirSync, readFileSync, statSync, unlinkSync } from "node:fs";
+ import { join, extname } from "node:path";
+ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+@@ -441,7 +442,7 @@ function dimenticaPersona(u: any) {
+     db.query("DELETE FROM users WHERE id=?").run(u.id);
+     if (u.ruolo === "admin" && !users().some((x) => x.ruolo === "admin")) db.query("UPDATE users SET ruolo='admin' WHERE id=?").run(users()[0]?.id ?? ""); // il salone non resta mai senza chi lo amministra: tocca a chi è nel team da più tempo
+   })();
+-  G.dimentica(u.id); I.dimentica(u.id); viaFoto(vie); for (const x of voci) VOC.togli(x);
++  G.dimentica(u.id); I.dimentica(u.id); LEG.dimentica(u.id); viaFoto(vie); for (const x of voci) VOC.togli(x);
+   squadra();
+ }
+ 
+@@ -452,7 +453,7 @@ const indexSrc = await Bun.file(join(ROOT, "index.html")).text();
+ const swSrc = await Bun.file(join(ROOT, "sw.js")).text();
+ const manifest = await Bun.file(join(ROOT, "manifest.json")).text();
+ try { JSON.parse(manifest); } catch (e) { console.error("ERRORE: manifest.json non valido: il telefono non aggiorna nome e icona dell'app", e); }
+-const serverSrc = (await Promise.all([import.meta.path, ...["maintenance.ts", "gruppo.js", "gruppo.mjs", "gruppo.svg", "gruppo-testi.mjs", "scudo.mjs", "vocali.mjs", "insieme.mjs"].map((f) => join(ROOT, f))].map((f) => Bun.file(f).text()))).join("");
++const serverSrc = (await Promise.all([import.meta.path, ...["maintenance.ts", "gruppo.js", "gruppo.mjs", "gruppo.svg", "gruppo-testi.mjs", "scudo.mjs", "vocali.mjs", "insieme.mjs", "legame.mjs", "collegata.ts"].map((f) => join(ROOT, f))].map((f) => Bun.file(f).text()))).join("");
+ const pubFiles = existsSync(PUB) ? readdirSync(PUB) : [];
+ const VERSION = sha(indexSrc + swSrc + manifest + serverSrc + pubFiles.map((f) => f + ":" + (/\.(js|css)$/.test(f) ? sha(readFileSync(join(PUB, f), "utf8")) : statSync(join(PUB, f)).size)).join("|")).slice(0, 12);
+ const HTML = indexSrc.replaceAll("__VERSION__", VERSION).replaceAll("__RELEASE__", RELEASE);
+@@ -516,6 +517,13 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
+     } catch (e: any) { if (!e.stato) throw e; return json({ error: e.message }, e.stato); }
+   }
+ 
++  if (p === "/api/legame" || p.startsWith("/api/legame/")) { // Stelvio, con i permessi che gli ha dato chi amministra
++    if (Number(req.headers.get("content-length") || 0) > 20000) return json({ error: "Troppi dati insieme" }, 413);
++    const s = session(req, url);
++    try { const r = await LEG.rispondi(p, m, m === "POST" ? await req.json().catch(() => ({})) : null, s && { uid: s.user }, (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "")); return r ? json(r) : json({ error: "Non trovato" }, 404); }
++    catch (e: any) { if (!e.stato) throw e; return json({ error: e.message }, e.stato); }
++  }
++
+   if (p === "/api/pubblico" && m === "GET") {
+     const cfg = allOf("config").find((x) => x.id === "cfg") || {};
+     return json({ profili: users().map(pubUser), marchio: { nome: brandText(cfg.nomeAttivita || "Dama Zampa"), logo: "", tema: cfg.tema || "" }, versione: VERSION });
+@@ -668,10 +676,15 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
+ // lo scudo ferma chi manda troppe richieste; chi è già entrato ha un conto tutto suo e continua a lavorare
+ const CHIAVE = sha(Bun.env.CENTRALE_KEY || randomBytes(16).toString("hex")), CHIAVE_G = sha(Bun.env.GRUPPO_KEY || randomBytes(16).toString("hex"));
+ const SCUDO = scudo({
+-  nome: "Dama Zampa", flussi: /^\/api\/events$/, pesanti: /^\/api\/(login|registra|pin|utenti|elimina|insieme\/(dimenticato|nuovo))$/,
++  nome: "Dama Zampa", flussi: /^\/api\/events$/, pesanti: /^\/api\/(login|registra|pin|utenti|elimina|insieme\/(dimenticato|nuovo)|legame\/(collega|permessi))$/,
+   corpi: [[/^\/api\/sync$/, 12_000_000], [/^\/api\/media$/, 8_300_000], [/^\/api\/cassetta$/, 900_000], [/^\/api\/vocale$/, 2_700_000], [/./, 200_000]],
+   gettone: (h: any, via: string) => (h("authorization") || "").replace(/^Bearer\s+/i, "") || (via === "/api/events" && /(?:^|;\s*)dg_s=([a-f0-9]{64})/.exec(h("cookie") || "")?.[1]) || "",
+-  persona: (g: string) => sha(g) === CHIAVE ? "centrale" : sha(g) === CHIAVE_G ? "gruppo" : (db.query("SELECT user FROM sessions WHERE h=? AND exp>?").get(sha(g), Date.now()) as any)?.user,
++  persona: (g: string) => sha(g) === CHIAVE ? "centrale" : sha(g) === CHIAVE_G ? "gruppo" : (db.query("SELECT user FROM sessions WHERE h=? AND exp>?").get(sha(g), Date.now()) as any)?.user || LEG.persona(g),
++});
++// Stelvio, l'assistente: vede o fa solo quello che chi amministra gli permette (collegata.ts, legame.mjs)
++const LEG = collegata({
++  db, tutti: allOf, giornoDi: romeDay, piu: addDays, utente: (uid) => users().find((u) => u.id === uid), salva: (c, id, p, uid) => applyChanges([{ k: "stelvio", c, id, p, full: true }], uid).ok.length === 1,
++  verifica: async (uid, pin) => { const u = users().find((x) => x.id === uid); return !!u && validPin(pin) && (await Bun.password.verify(pin, u.pin)); },
+ });
+ // Dama Group: di chi è l'app, privacy, condizioni, segnalazioni, persone bloccate, avvisi e collegamento con l'app che le gestisce tutte
+ const G = gruppo({ app: "zampa", nome: "Dama Zampa", db, chiave: Bun.env.GRUPPO_KEY || "", cartella: DATA, archivi: [join(DATA, "grooming.sqlite")], scudo: SCUDO, dati: perGruppo, copia: () => backup(true), novita: novitaGruppo, testi: TESTI });
+diff --git a/app-dama-grooming/sw.js b/app-dama-grooming/sw.js
+index c3452fa..14cf9ac 100644
+--- a/app-dama-grooming/sw.js
++++ b/app-dama-grooming/sw.js
+@@ -2,7 +2,7 @@
+ const V = "__VERSION__";
+ const C = "dg-" + V;
+ const MEDIA = "dg-media";
+-const CORE = ["/","/gruppo.js?v="+V,"/gruppo.svg","/public/pop.css?v="+V,"/public/caratteri.css?v="+V,"/public/barlow-400.woff2","/public/barlow-500.woff2","/public/barlow-600.woff2","/public/barlow-700.woff2","/public/barlow-800.woff2","/public/barlow-sc-500.woff2","/public/barlow-sc-700.woff2","/public/barlow-sc-700i.woff2","/public/barlow-sc-800i.woff2","/public/kaushan.woff2","/public/colori.js?v="+V,"/public/insieme.js?v="+V,"/public/installa.js?v="+V,"/public/avvio.js?v="+V,"/public/profilo.css?v="+V,"/public/pop-finestre.css?v="+V,"/public/turno10.js?v="+V, "/public/cassetta.js?v="+V, "/public/bangers.woff2", "/public/rubrica.js?v="+V, "/public/vocali.js?v="+V, "/public/attrezzi.js?v="+V, "/manifest.json", "/public/zampa-logo.webp?v=dz22", "/public/zampa-addestramento.webp?v=dz22", "/public/zampa-toelettatura.webp?v=dz22", "/public/zampa-scritta.webp?v=dz22", "/public/zampa-icon-192.png?v=lime1", "/public/zampa-apple-touch-icon.png?v=lime1", "/public/zampa-badge.png?v=dz22", "/public/zampa-favicon.png?v=lime1", "/public/av2-sinistra.webp?v=dz22", "/public/av2-destra.webp?v=dz22","/public/zampa-rock.m4a?v="+V];
++const CORE = ["/","/gruppo.js?v="+V,"/gruppo.svg","/public/pop.css?v="+V,"/public/caratteri.css?v="+V,"/public/barlow-400.woff2","/public/barlow-500.woff2","/public/barlow-600.woff2","/public/barlow-700.woff2","/public/barlow-800.woff2","/public/barlow-sc-500.woff2","/public/barlow-sc-700.woff2","/public/barlow-sc-700i.woff2","/public/barlow-sc-800i.woff2","/public/kaushan.woff2","/public/colori.js?v="+V,"/public/insieme.js?v="+V,"/public/installa.js?v="+V,"/public/legame.js?v="+V,"/public/avvio.js?v="+V,"/public/profilo.css?v="+V,"/public/pop-finestre.css?v="+V,"/public/turno10.js?v="+V, "/public/cassetta.js?v="+V, "/public/bangers.woff2", "/public/rubrica.js?v="+V, "/public/vocali.js?v="+V, "/public/attrezzi.js?v="+V, "/manifest.json", "/public/zampa-logo.webp?v=dz22", "/public/zampa-addestramento.webp?v=dz22", "/public/zampa-toelettatura.webp?v=dz22", "/public/zampa-scritta.webp?v=dz22", "/public/zampa-icon-192.png?v=lime1", "/public/zampa-apple-touch-icon.png?v=lime1", "/public/zampa-badge.png?v=dz22", "/public/zampa-favicon.png?v=lime1", "/public/av2-sinistra.webp?v=dz22", "/public/av2-destra.webp?v=dz22","/public/zampa-rock.m4a?v="+V];
+ 
+ self.addEventListener("install", (e) => {
+   e.waitUntil(caches.open(C).then(async c=>{
