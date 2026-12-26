@@ -10,6 +10,7 @@ import { scudo } from "./scudo.mjs";
 import { gruppo } from "./gruppo.mjs";
 import { TESTI } from "./gruppo-testi.mjs";
 import { insieme, pinDebole, apparecchio } from "./insieme.mjs";
+import { collegata } from "./collegata.ts";
 import { mkdirSync, existsSync, readdirSync, readFileSync, statSync, unlinkSync } from "node:fs";
 import { join, extname } from "node:path";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
@@ -441,7 +442,7 @@ function dimenticaPersona(u: any) {
     db.query("DELETE FROM users WHERE id=?").run(u.id);
     if (u.ruolo === "admin" && !users().some((x) => x.ruolo === "admin")) db.query("UPDATE users SET ruolo='admin' WHERE id=?").run(users()[0]?.id ?? ""); // il salone non resta mai senza chi lo amministra: tocca a chi è nel team da più tempo
   })();
-  G.dimentica(u.id); I.dimentica(u.id); viaFoto(vie); for (const x of voci) VOC.togli(x);
+  G.dimentica(u.id); I.dimentica(u.id); LEG.dimentica(u.id); viaFoto(vie); for (const x of voci) VOC.togli(x);
   squadra();
 }
 
@@ -452,7 +453,7 @@ const indexSrc = await Bun.file(join(ROOT, "index.html")).text();
 const swSrc = await Bun.file(join(ROOT, "sw.js")).text();
 const manifest = await Bun.file(join(ROOT, "manifest.json")).text();
 try { JSON.parse(manifest); } catch (e) { console.error("ERRORE: manifest.json non valido: il telefono non aggiorna nome e icona dell'app", e); }
-const serverSrc = (await Promise.all([import.meta.path, ...["maintenance.ts", "gruppo.js", "gruppo.mjs", "gruppo.svg", "gruppo-testi.mjs", "scudo.mjs", "vocali.mjs", "insieme.mjs"].map((f) => join(ROOT, f))].map((f) => Bun.file(f).text()))).join("");
+const serverSrc = (await Promise.all([import.meta.path, ...["maintenance.ts", "gruppo.js", "gruppo.mjs", "gruppo.svg", "gruppo-testi.mjs", "scudo.mjs", "vocali.mjs", "insieme.mjs", "legame.mjs", "collegata.ts"].map((f) => join(ROOT, f))].map((f) => Bun.file(f).text()))).join("");
 const pubFiles = existsSync(PUB) ? readdirSync(PUB) : [];
 const VERSION = sha(indexSrc + swSrc + manifest + serverSrc + pubFiles.map((f) => f + ":" + (/\.(js|css)$/.test(f) ? sha(readFileSync(join(PUB, f), "utf8")) : statSync(join(PUB, f)).size)).join("|")).slice(0, 12);
 const HTML = indexSrc.replaceAll("__VERSION__", VERSION).replaceAll("__RELEASE__", RELEASE);
@@ -514,6 +515,13 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
       const r = await I.rispondi(p, m, m === "POST" ? await req.json().catch(() => ({})) : null, s && { uid: s.user, h: s.h, capo: s.ruolo === "admin" }, clientIp(req, srv), req.headers.get("host") || "");
       return r ? json(r) : json({ error: "Non trovato" }, 404);
     } catch (e: any) { if (!e.stato) throw e; return json({ error: e.message }, e.stato); }
+  }
+
+  if (p === "/api/legame" || p.startsWith("/api/legame/")) { // Stelvio, con i permessi che gli ha dato chi amministra
+    if (Number(req.headers.get("content-length") || 0) > 20000) return json({ error: "Troppi dati insieme" }, 413);
+    const s = session(req, url);
+    try { const r = await LEG.rispondi(p, m, m === "POST" ? await req.json().catch(() => ({})) : null, s && { uid: s.user }, (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "")); return r ? json(r) : json({ error: "Non trovato" }, 404); }
+    catch (e: any) { if (!e.stato) throw e; return json({ error: e.message }, e.stato); }
   }
 
   if (p === "/api/pubblico" && m === "GET") {
@@ -668,10 +676,15 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
 // lo scudo ferma chi manda troppe richieste; chi è già entrato ha un conto tutto suo e continua a lavorare
 const CHIAVE = sha(Bun.env.CENTRALE_KEY || randomBytes(16).toString("hex")), CHIAVE_G = sha(Bun.env.GRUPPO_KEY || randomBytes(16).toString("hex"));
 const SCUDO = scudo({
-  nome: "Dama Zampa", flussi: /^\/api\/events$/, pesanti: /^\/api\/(login|registra|pin|utenti|elimina|insieme\/(dimenticato|nuovo))$/,
+  nome: "Dama Zampa", flussi: /^\/api\/events$/, pesanti: /^\/api\/(login|registra|pin|utenti|elimina|insieme\/(dimenticato|nuovo)|legame\/(collega|permessi))$/,
   corpi: [[/^\/api\/sync$/, 12_000_000], [/^\/api\/media$/, 8_300_000], [/^\/api\/cassetta$/, 900_000], [/^\/api\/vocale$/, 2_700_000], [/./, 200_000]],
   gettone: (h: any, via: string) => (h("authorization") || "").replace(/^Bearer\s+/i, "") || (via === "/api/events" && /(?:^|;\s*)dg_s=([a-f0-9]{64})/.exec(h("cookie") || "")?.[1]) || "",
-  persona: (g: string) => sha(g) === CHIAVE ? "centrale" : sha(g) === CHIAVE_G ? "gruppo" : (db.query("SELECT user FROM sessions WHERE h=? AND exp>?").get(sha(g), Date.now()) as any)?.user,
+  persona: (g: string) => sha(g) === CHIAVE ? "centrale" : sha(g) === CHIAVE_G ? "gruppo" : (db.query("SELECT user FROM sessions WHERE h=? AND exp>?").get(sha(g), Date.now()) as any)?.user || LEG.persona(g),
+});
+// Stelvio, l'assistente: vede o fa solo quello che chi amministra gli permette (collegata.ts, legame.mjs)
+const LEG = collegata({
+  db, tutti: allOf, giornoDi: romeDay, piu: addDays, utente: (uid) => users().find((u) => u.id === uid), salva: (c, id, p, uid) => applyChanges([{ k: "stelvio", c, id, p, full: true }], uid).ok.length === 1,
+  verifica: async (uid, pin) => { const u = users().find((x) => x.id === uid); return !!u && validPin(pin) && (await Bun.password.verify(pin, u.pin)); },
 });
 // Dama Group: di chi è l'app, privacy, condizioni, segnalazioni, persone bloccate, avvisi e collegamento con l'app che le gestisce tutte
 const G = gruppo({ app: "zampa", nome: "Dama Zampa", db, chiave: Bun.env.GRUPPO_KEY || "", cartella: DATA, archivi: [join(DATA, "grooming.sqlite")], scudo: SCUDO, dati: perGruppo, copia: () => backup(true), novita: novitaGruppo, testi: TESTI });

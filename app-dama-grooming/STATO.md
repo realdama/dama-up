@@ -260,3 +260,9 @@ Messaggi vocali in chat: `vocali.mjs` (server) e `vocali.js` (telefono), uguali 
 - **Locandina** (Listino, Toelettatura, «Locandina da appendere»): `public/listino-zampa-stampa.pdf` in A3 con scritte vettoriali (si stampa anche in A4), `listino-zampa.jpg` a 300 dpi per l'A4,
   `listino-zampa.webp` per i messaggi. Sono file fermi con i prezzi di partenza (`DEF_PREZZI`): se in Listino i prezzi cambiano, la pagina avvisa e la locandina va rifatta.
 - Prove: `bun prove/gruppo.mjs` (80), `bun prove/profilo.mjs` (42); tutte le pagine e le finestre guardate a 320, 390 e 1280 px, chiaro e scuro.
+
+## Stelvio collegato (27/12/2026)
+- `collegata.ts` dice che cosa Stelvio può vedere (agenda, ordini e scorte, incassi) e fare (segnare un appuntamento, un ordine, un ordine arrivato). `legame.mjs` e `public/legame.js` sono uguali in
+  tutte le app Dama: non si cambiano solo qui. Il permesso lo dà un amministratore da Profilo, «App collegate», con il codice di Stelvio e il suo PIN; si toglie da qui o da Stelvio.
+- Qui resta solo l'impronta della chiave (`lg_legami`), con il diario di quello che Stelvio ha fatto. Se chi l'ha collegato non è più amministratore il collegamento cade da solo.
+- Le righe con i nomi vanno solo a Stelvio di chi ha collegato; `totale` non contiene mai nomi, perché può arrivare a un'IA esterna. In locale: `PROVA_STELVIO` = indirizzo di Stelvio.

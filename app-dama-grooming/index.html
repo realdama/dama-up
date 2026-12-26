@@ -482,6 +482,7 @@ schede:[{n:'Colore delle schede',voci:[['toelettatura','Toelettatura',r=>r.main]
 {n:'Colore delle taglie',voci:[['mini','Mini','#ff8cc3'],['piccola','Piccola','#4fe0e8'],['media','Media','#9df02a'],['grande','Grande','#86a6ff'],['gigante','Gigante','#ffd84a'],['gatto','Gatto','#c79dff']]}]})</script>
 <script src="/public/insieme.js?v=__VERSION__"></script>
 <script src="/public/installa.js?v=__VERSION__"></script>
+<script src="/public/legame.js?v=__VERSION__"></script>
 <script src="/public/avvio.js?v=__VERSION__"></script>
 <script src="/public/rubrica.js?v=__VERSION__"></script>
 <script src="/public/vocali.js?v=__VERSION__"></script>
@@ -759,7 +760,7 @@ function paintPres(){document.querySelectorAll('[data-pres]').forEach(e=>{const 
 const LOGIN={step:'who',user:null,pin:'',profili:[],marchio:{},err:'',busy:false};
 async function showLogin(){for(const x of document.body.children)x.shadowRoot?.querySelector('dialog[open]')?.close();const L=$('#login');L.hidden=false;document.body.classList.add('locked');stopEvents();{const i=/^#invito=([A-Za-z0-9-]{4,16})$/.exec(location.hash);LOGIN.step=i?'invito':'who';if(i)LOGIN.codice=i[1]}LOGIN.pin='';LOGIN.err='';LOGIN.busy=false;
  try{const j=await rpc('/api/pubblico');LOGIN.profili=j.profili||[];LOGIN.marchio=j.marchio||{}}catch(e){LOGIN.profili=CL.profili;LOGIN.err=navigator.onLine?'Server non raggiungibile: riprova tra poco':'Sei offline: per entrare serve la rete'}
- paintLogin();Insieme.entrato()}
+ paintLogin();Insieme.entrato();Legame.entrato(false)}
 const SUONI='<button type="button" class="ins-au" data-insieme="audio"></button>';
 function paintLogin(){disegnaLogin();Insieme.disegna()}
 function disegnaLogin(){const L=$('#login'),m=LOGIN.marchio||{},logo='/public/zampa-logo.webp?v=dz22';
