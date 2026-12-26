@@ -51,12 +51,15 @@ Maggiordomo personale: agenda, promemoria, medicine, note, scadenze, spesa, chat
   - Numero completo della carta e foto dei documenti si chiudono **sul telefono** (AES-GCM, chiave dal PIN del Wallet di 6 cifre + mezza chiave del server) e arrivano sul server già chiusi: tabelle `carte_cassaforte` e `carte_foto`. In chiaro restano solo nome, circuito, ultime 4 cifre e scadenza. **Mai** codice di sicurezza né PIN della carta: anche nelle note vengono rifiutati.
   - PIN sbagliato: 5 errori 15 minuti, 10 errori 1 ora, poi 1 giorno. PIN perso = numeri e foto da rimettere, nessuno può recuperarli. Il file `wallet.chiave` nel volume serve ad aprire le casseforti e **non** sta nelle copie: non cancellarlo.
   - Pagare avvicinando il telefono non è possibile da un'app web: la pagina spiega come fare con Apple Wallet e Google Wallet.
+  - All'uscita (`DamaCarte.esci`, dal ramo `codex/stelvio-11-1-wallet`) il Wallet si chiude, la fotocamera si spegne, i moduli si svuotano e gli sblocchi in corso si fermano: ogni passaggio controlla che la sessione sia ancora quella di partenza.
+  - Il lettore di codici si scarica la prima volta che si apre il Wallet; dopo funziona anche senza rete. Foto e `wallet.chiave` non sono nella copia JSON: stanno solo nel volume.
+  - Provato con Chromium e fotocamera finta. Da provare su telefoni veri: WebKit, fotocamera vera, senza rete dopo un riavvio.
   - In `public/cassetta.js` ci sono due righe in più rispetto alle altre app (`di` e `metti` nell'oggetto restituito): tenerle quando si copia il file da un'altra app.
 - **Dama Group** (`gruppo.mjs`, `public/gruppo.js`, `gruppo-testi.mjs`): pagine `/privacy`, `/condizioni`, `/assistenza`, riga «App di proprietà di Dama Group», segnalazioni, blocco di una persona, eliminazione dell'account con il PIN (chi gestisce Stelvio non può eliminare sé stesso). `public/societa.js` pulisce anche il telefono, Wallet compreso. File comuni a tutte le app: non cambiarli solo qui.
 - **Scudo** (`scudo.mjs`, Dama Shield): limiti per rete e per persona, corpi troppo grandi rifiutati, avvisi in `/api/gruppo`. Le foto del Wallet hanno la loro regola (950 kB).
 - **Permesso per le IA esterne**: prima che un messaggio parta verso Claude, ChatGPT o Gemini l'app chiede il permesso, una volta sola, e si può togliere da Privacy e Dama Group. Le carte del Wallet non vanno mai alle IA.
 - **Mappa strade**: i fumetti sono della mappa, non del punto: restano aperti finché non si tocca altrove; da lì si segnala un errore.
-- **Prove**: `bun prove/{anomalie,strade,social,carte}.mjs`, `node prove/societa.mjs`.
+- **Prove**: `bun prove/{anomalie,strade,social,carte}.mjs`, `node prove/societa.mjs`, `python prove/wallet-sessione.py` (Playwright per Python, `CHROMIUM` = percorso del browser).
 
 ## Voce
 - Modello: Kyutai Pocket TTS italiano (CC-BY-4.0), motore `phonon-tts` (Gradium, MIT/Apache-2.0). Circa 136 MB, scaricati a pezzi da 4 MB con ripresa; restano nella dispensa `voce-stelvio-1` del telefono.

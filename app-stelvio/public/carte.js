@@ -95,32 +95,37 @@ const apriChiuso = async (k, u, aad = "") => new Uint8Array(await S.decrypt({ na
 /** dal PIN: metà serve al server per riconoscerlo, l'altra metà resta qui */
 async function ricava(pin, sale, giri) { const k = await S.importKey("raw", te.encode("wallet:" + pin), "PBKDF2", false, ["deriveBits"]), b = new Uint8Array(await S.deriveBits({ name: "PBKDF2", hash: "SHA-512", salt: ub64(sale), iterations: giri }, k, 512)); return { prova: esa(b.slice(0, 32)), lato: b.slice(32) }; }
 async function unita(lato, mezza, info) { const i = new Uint8Array(lato.length + mezza.length); i.set(lato); i.set(mezza, lato.length); const k = await S.importKey("raw", i, "HKDF", false, ["deriveKey"]); return S.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(0), info: te.encode(info) }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); }
-async function api(metodo, via, corpo) {
-  let r; try { r = await C.chiedi(metodo, via, corpo); } catch { throw Object.assign(Error("Sei senza rete: riprova quando torna"), { rete: true }); }
+async function api(metodo, via, corpo, g = generazione) {
+  verificaSessione(g);
+  let r; try { r = await C.chiedi(metodo, via, corpo); } catch { verificaSessione(g); throw Object.assign(Error("Sei senza rete: riprova quando torna"), { rete: true }); }
+  verificaSessione(g);
   if (r.ok && !/json/.test(r.headers.get("content-type") || "")) return new Uint8Array(await r.arrayBuffer());
-  const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(Error(j.error || "Non ha funzionato: riprova"), { stato: r.status, rete: r.status >= 502 }); return j;
+  const j = await r.json().catch(() => ({})); verificaSessione(g); if (!r.ok) throw Object.assign(Error(j.error || "Non ha funzionato: riprova"), { stato: r.status, rete: r.status >= 502 }); return j;
 }
 const CASSA = {
   chiave: null, fino: 0, url: new Map(),
   aperta() { return !!this.chiave && Date.now() < this.fino; }, usa() { this.fino = Date.now() + 180_000; },
   chiudi() { this.chiave = null; for (const u of this.url.values()) URL.revokeObjectURL(u); this.url.clear(); },
   async com() { try { const j = await api("GET", ""); LS.metti("cassa", j.cassaforte ? { sale: j.cassaforte.sale, giri: j.cassaforte.giri } : null); return j.cassaforte; } catch (x) { if (!x.rete) throw x; const v = LS.leggi("cassa", undefined); if (!v) throw x; return v; } },
-  async tieni(dek, lato, sale) { this.chiave = await gcm(dek); this.usa(); try { const k = await S.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); await IDB.metti("chiavi", C.chi(), { sale, k, loc: await serra(k, await serra(await unita(lato, new Uint8Array(0), "telefono"), dek)) }); LS.metti("prove", 0); } catch {} },
+  async tieni(dek, lato, sale, g) { const key = await gcm(dek); verificaSessione(g); this.chiave = key; this.usa(); try { const k = await S.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); const loc = await serra(k, await serra(await unita(lato, new Uint8Array(0), "telefono"), dek)); verificaSessione(g); await IDB.metti("chiavi", C.chi(), { sale, k, loc }); verificaSessione(g); LS.metti("prove", 0); } catch {} },
   async crea(pin) {
-    const sale = b64(aCaso(16)), r = await ricava(pin, sale, GIRI), { mezza } = await api("POST", "/crea", { sale, giri: GIRI, prova: r.prova }), dek = aCaso(32);
-    await api("POST", "/chiudi", { prova: r.prova, chiusa: b64(await serra(await unita(r.lato, ub64(mezza), "wallet"), dek)) }); LS.metti("cassa", { sale, giri: GIRI }); await this.tieni(dek, r.lato, sale);
+    const g = generazione;
+    const sale = b64(aCaso(16)), r = await ricava(pin, sale, GIRI), { mezza } = await api("POST", "/crea", { sale, giri: GIRI, prova: r.prova }, g), dek = aCaso(32);
+    await api("POST", "/chiudi", { prova: r.prova, chiusa: b64(await serra(await unita(r.lato, ub64(mezza), "wallet"), dek)) }, g); LS.metti("cassa", { sale, giri: GIRI }); await this.tieni(dek, r.lato, sale, g);
   },
   async apri(pin, c) {
+    const g = generazione;
     const r = await ricava(pin, c.sale, c.giri);
-    try { const j = await api("POST", "/apri", { prova: r.prova }); await this.tieni(await apriChiuso(await unita(r.lato, ub64(j.mezza), "wallet"), ub64(j.chiusa)), r.lato, c.sale); return j; }
+    try { const j = await api("POST", "/apri", { prova: r.prova }, g); await this.tieni(await apriChiuso(await unita(r.lato, ub64(j.mezza), "wallet"), ub64(j.chiusa)), r.lato, c.sale, g); return j; }
     catch (x) { // senza rete si apre con la copia chiusa che sta su questo telefono
       if (!x.rete) throw x; const v = await IDB.leggi("chiavi", C.chi()), n = LS.leggi("prove", 0); if (!v || v.sale !== c.sale) throw x; if (n >= 5) throw Error("Troppi tentativi senza rete: riprova quando torna");
-      try { const dek = await apriChiuso(await unita(r.lato, new Uint8Array(0), "telefono"), await apriChiuso(v.k, v.loc)); this.chiave = await gcm(dek); this.usa(); LS.metti("prove", 0); } catch { LS.metti("prove", n + 1); throw Error("PIN sbagliato"); }
+      try { const dek = await apriChiuso(await unita(r.lato, new Uint8Array(0), "telefono"), await apriChiuso(v.k, v.loc)); const key = await gcm(dek); verificaSessione(g); this.chiave = key; this.usa(); LS.metti("prove", 0); } catch { verificaSessione(g); LS.metti("prove", n + 1); throw Error("PIN sbagliato"); }
     }
   },
   async cambia(vecchio, nuovo, c) {
-    const a = await ricava(vecchio, c.sale, c.giri), j = await api("POST", "/apri", { prova: a.prova }), dek = await apriChiuso(await unita(a.lato, ub64(j.mezza), "wallet"), ub64(j.chiusa)), sale = b64(aCaso(16)), n = await ricava(nuovo, sale, GIRI);
-    await api("POST", "/cambia", { prova: a.prova, sale, giri: GIRI, nuova: n.prova, chiusa: b64(await serra(await unita(n.lato, ub64(j.mezza), "wallet"), dek)) }); LS.metti("cassa", { sale, giri: GIRI }); await this.tieni(dek, n.lato, sale);
+    const g = generazione;
+    const a = await ricava(vecchio, c.sale, c.giri), j = await api("POST", "/apri", { prova: a.prova }, g), dek = await apriChiuso(await unita(a.lato, ub64(j.mezza), "wallet"), ub64(j.chiusa)), sale = b64(aCaso(16)), n = await ricava(nuovo, sale, GIRI);
+    await api("POST", "/cambia", { prova: a.prova, sale, giri: GIRI, nuova: n.prova, chiusa: b64(await serra(await unita(n.lato, ub64(j.mezza), "wallet"), dek)) }, g); LS.metti("cassa", { sale, giri: GIRI }); await this.tieni(dek, n.lato, sale, g);
   },
   async azzera() { await api("POST", "/azzera", {}); this.chiudi(); LS.metti("cassa", null); await IDB.via("chiavi", C.chi()); for (const r of righe()) { for (const f of r.foto || []) IDB.via("foto", f.id); if (r.seg || r.foto) { const { id, ...d } = r; delete d.seg; delete d.foto; scrivi(id, d); } } },
   testo: async (id, o) => "v1." + b64(await serra(CASSA.chiave, te.encode(JSON.stringify(o)), "carta:" + id)),
@@ -260,8 +265,6 @@ class Wallet extends HTMLElement {
   vai(v) { this.pila.push(v); this.mostraVista(); } sostituisci(v) { this.pila[this.pila.length - 1] = v; this.mostraVista(); }
   dietro() { if (this.occupato) return; const v = this.vista(); if (v?.v === "modulo" && v.sporco && !confirm("Chiudo senza salvare?")) return; if (v?.v === "camera") this.spegni(); this.pila.pop(); this.pila.length ? this.mostraVista() : this.chiudi(); }
   chiudi() { this.spegni(); this.sveglio(false); this.pila = []; clearTimeout(this.nasc); if (this.d.open) this.d.close(); this.m.innerHTML = ""; this.a.className = "avv"; this.disegna(); C.chiuso?.(); }
-  /** esce o cambia persona: niente di chi c’era resta nella pagina, nemmeno nascosto */
-  svuota() { this.spegni(); this.sveglio(false); clearTimeout(this.nasc); this.pila = []; this.sez = this.cerca = ""; this.esito?.(false); this.esito = null; for (const x of [this.g, this.q, this.d]) if (x.open) x.close(); for (const x of [this.m, this.h, this.q.querySelector("form"), this.g.querySelector(".dentro")]) x.innerHTML = ""; }
   mostraVista() {
     const v = this.vista(), f = this["v_" + v.v](v); this.h.innerHTML = `<button class="tondo" data-x="dietro" aria-label="${this.pila.length > 1 ? "Indietro" : "Chiudi"}">${ic(this.pila.length > 1 ? "sx" : "x", 3)}</button><h2 id="ti" tabindex="-1">${f.t}</h2>${f.az || ""}`; this.m.className = f.cl || ""; this.m.innerHTML = f.h; this.m.scrollTop = 0; if (!this.d.open) this.d.showModal(); this.h.querySelector("h2").focus({ preventScroll: true }); this.sveglio(v.v === "mostra"); f.poi?.();
   }
@@ -441,7 +444,10 @@ class Wallet extends HTMLElement {
 customElements.define("dama-wallet", Wallet);
 
 /* ================= da fuori ================= */
-let prima = "", via = 0;
+let prima = "", via = 0, generazione = 0;
+function verificaSessione(g) {
+  if (g !== generazione || !C.chi()) throw Error("Sessione terminata");
+}
 document.addEventListener("visibilitychange", () => { if (document.hidden) { via = Date.now(); vivo?.nascondi(); } else { if (Date.now() - via > 60_000) CASSA.chiudi(); if (vivo?.vista()?.v === "mostra") vivo.sveglio(true); } });
 document.addEventListener("click", (x) => { const b = x.target.closest?.("[data-wallet]"); if (b && vivo) { x.preventDefault(); vivo.scegli(); } });
 /** «mostrami la carta Conad», «apri la tessera sanitaria», «fammi vedere il wallet» */
@@ -456,8 +462,19 @@ function chiedi(testo) {
 async function pronto() { try { const k = (await caches.keys()).filter((x) => x.startsWith("codici-")); for (const x of k) if (x !== "codici-" + VC) caches.delete(x); if (k.length && navigator.onLine) await fetch("/public/codici.js?v=" + VC); } catch {} }
 window.DamaCarte = {
   avvia(c) { C = c; if (vivo) vivo.disegna(); setTimeout(pronto, 9000); },
+  /** esce o cambia persona: niente di chi c'era resta nella pagina, nemmeno nascosto; quello che era in corso si ferma */
+  esci(el = vivo) {
+    generazione++; memo.clear(); prima = firma = ""; CASSA.chiudi();
+    if (!el?.shadowRoot) return;
+    el.spegni(); el.sveglio(false);
+    clearTimeout(el.nasc); clearTimeout(el.ta); clearTimeout(el.tq);
+    el.esito?.(false); el.esito = el.mp = null; el.pila = []; el.cerca = el.sez = "";
+    for (const d of [el.g, el.q, el.d]) if (d.open) d.close();
+    for (const area of [el.p, el.h, el.m, el.a, el.q.querySelector("form"), el.g.querySelector(".dentro")]) area?.replaceChildren();
+    if (vivo === el && !el.isConnected) vivo = null;
+  },
   /** a ogni giro della cassetta: ridisegna solo se qualcosa è cambiato */
-  aggiorna() { if (!C) return; if (prima !== C.chi()) { prima = C.chi(); CASSA.chiudi(); vivo?.svuota(); } CASSA.manda(); if (!vivo) return; const f = JSON.stringify(righe()); if (f === firma) return; vivo.disegna(); if (vivo.vista()?.v === "mostra" && vivo.d.open && !vivo.g.open && !vivo.shadowRoot.activeElement?.matches?.("input")) vivo.mostraVista(); },
+  aggiorna() { if (!C) return; const chi = C.chi(); if (prima !== chi) { if (prima) window.DamaCarte.esci(); else CASSA.chiudi(); prima = chi; } CASSA.manda(); if (!vivo) return; const f = JSON.stringify(righe()); if (f === firma) return; vivo.disegna(); if (vivo.vista()?.v === "mostra" && vivo.d.open && !vivo.g.open && !vivo.shadowRoot.activeElement?.matches?.("input")) vivo.mostraVista(); },
   apri: (id) => setTimeout(() => (id === "nuova" ? vivo?.scegli() : vivo?.apri(id)), 0), aperto: () => !!vivo && [vivo.d, vivo.q, vivo.g].some((x) => x?.open), chiedi,
   /** dopo «Elimina il mio account»: via da questo telefono la chiave, le foto chiuse e gli appunti di chi c'era */
   async dimentica(chi = C?.chi()) { CASSA.chiudi(); if (!chi) return; for (const id of await IDB.tutte("foto")) if ((await IDB.leggi("foto", id))?.uid === chi) await IDB.via("foto", id); await IDB.via("chiavi", chi); try { for (const k of Object.keys(localStorage)) if (k.startsWith(`wallet.${chi}.`)) localStorage.removeItem(k); } catch {} },
