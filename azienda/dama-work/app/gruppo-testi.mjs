@@ -1,7 +1,7 @@
 // Dama Work: quello che c'è di suo nelle pagine Privacy e Condizioni (il resto è uguale in tutte le app: gruppo.mjs).
 // Il deposito è pubblico: qui non vanno nomi, indirizzi, telefoni o email. I dati della società si scrivono nell'app Dama Group.
 export const TESTI = {
-  data: '25 dicembre 2026',
+  data: '27 dicembre 2026',
   raccoglie: [
     ['Il tuo profilo', 'nome, PIN (solo la sua impronta), foto e colori se li scegli, email solo se la scrivi per recuperare il PIN'],
     ['Il lavoro', 'turni, timbrature, pause, riposi, ferie, permessi e giorni di malattia (solo il giorno, mai il motivo), note, pesate e, se il responsabile la imposta, la paga'],
@@ -9,7 +9,7 @@ export const TESTI = {
     ['La chat', 'messaggi scritti e vocali della squadra'],
     ['Dati tecnici', 'tipo di telefono, ora degli accessi e indirizzo per le notifiche. L’indirizzo internet serve solo a fermare chi prova a entrare e si cancella dopo un giorno']
   ],
-  vede: 'Tu vedi solo le tue ore; il responsabile vede quelle di tutti. La chat la legge tutta la squadra. Ittico lo vede solo chi ha il permesso del responsabile. Dama Group vede solo numeri sul funzionamento e le segnalazioni che le mandi.',
+  vede: 'Tu vedi solo le tue ore; il responsabile vede quelle di tutti. La chat la legge tutta la squadra. Ittico lo vede solo chi ha il permesso del responsabile. Se il responsabile collega Stelvio, l’assistente di Dama Group, Stelvio mostra solo a lui turni, aste, richieste dei clienti e conferme che ha scelto, e segna turni solo se gliel’ha permesso. Dama Group vede solo numeri sul funzionamento e le segnalazioni che le mandi.',
   dove: 'nei Paesi Bassi, dentro l’Unione europea',
   terziPrima: 'Questi servizi ricevono qualcosa solo se usi quella funzione:',
   terzi: [
