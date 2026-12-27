@@ -5,7 +5,7 @@ import { foglioTesto, vistaSoccorso as soccorso } from "./soccorso.js";
 import { quante, vistaPalestra as palestra } from "./palestra.js";
 
 export const HOST = "dama-shield.up.railway.app";
-const VERSIONE = "1.2.0";
+const VERSIONE = "1.2.1";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const e = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -466,8 +466,8 @@ async function vistaGestione() {
 
 /* ================= ENTRA ================= */
 function vistaEntra() {
-  const v = $("#v-entra"); if (IO) { v.innerHTML = `<div class="ingresso"><img class="logo-grande" src="/img/marchio/insegna.webp" alt="Dama Shield" width="190" height="288"><h1 id="t-entra" style="text-align:center">Ciao ${e(IO.nome)}!</h1><div class="carta"><p>Sei dentro Dama Shield.</p><a class="b primo largo" href="#protezione">Vai alla protezione</a></div></div>`; return; }
-  v.innerHTML = `<div class="ingresso"><img class="logo-grande" src="/img/marchio/insegna.webp" alt="Dama Shield" width="190" height="288"><h1 id="t-entra" style="text-align:center">${ATTIVA ? "Attiva Dama Shield" : "Entra"}</h1>
+  const v = $("#v-entra"); if (IO) { v.innerHTML = `<div class="ingresso"><img class="logo-grande" src="/img/marchio/insegna.webp" alt="Dama Shield" width="190" height="311"><h1 id="t-entra" style="text-align:center">Ciao ${e(IO.nome)}!</h1><div class="carta"><p>Sei dentro Dama Shield.</p><a class="b primo largo" href="#protezione">Vai alla protezione</a></div></div>`; return; }
+  v.innerHTML = `<div class="ingresso"><img class="logo-grande" src="/img/marchio/insegna.webp" alt="Dama Shield" width="190" height="311"><h1 id="t-entra" style="text-align:center">${ATTIVA ? "Attiva Dama Shield" : "Entra"}</h1>
   <p class="sotto" style="text-align:center">Per controllare non serve il profilo. Serve per salvare la tua lista di sicurezza, seguire le tue segnalazioni e ricevere avvisi.</p>
   ${ATTIVA ? `<form class="carta" id="f-attiva"><p>Primo accesso: crea il profilo di chi gestisce l’app con il codice di attivazione.</p><label class="campo">Codice di attivazione<input class="in" name="codice" autocomplete="off" autocapitalize="characters" required></label><label class="campo">Il tuo nome<input class="in" name="nome" autocomplete="name" maxlength="40" required></label><label class="campo">Scegli un PIN di 6 cifre<input class="in pin" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" type="password" autocomplete="new-password" required></label><button class="b primo largo grande" type="submit">Attiva</button></form>`
   : `<form class="carta" id="f-entra"><label class="campo">Il tuo nome<input class="in" name="nome" autocomplete="username" maxlength="40" required></label><label class="campo">PIN<input class="in pin" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" type="password" autocomplete="current-password" required></label><button class="b primo largo grande" type="submit">Entra</button>${window.Insieme ? Insieme.piede() : ""}</form>

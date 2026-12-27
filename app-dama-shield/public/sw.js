@@ -1,6 +1,6 @@
 /* Dama Shield · funziona anche senza rete; mostra le notifiche */
-const CACHE = "dama-shield-1.2.0";
-const GUSCIO = ["/", "/css/app.css?v=1.2.0", "/js/app.js?v=1.2.0", "/js/motore.js", "/js/file.js", "/js/soccorso.js", "/js/palestra.js", "/js/installa.js?v=1.2.0", "/gruppo.js?v=1.2.0", "/gruppo.svg", "/js/musica.js?v=1.2.0", "/js/insieme.js?v=1.2.0", "/js/colori.js?v=1.2.0", "/js/avvio.js?v=1.2.0", "/img/marchio/riga.webp", "/img/marchio/mr-dama.webp", "/font/fumetto.woff2", "/manifest.webmanifest", "/img/icona-192.png"];
+const CACHE = "dama-shield-1.2.1";
+const GUSCIO = ["/", "/css/app.css?v=1.2.1", "/js/app.js?v=1.2.1", "/js/motore.js", "/js/file.js", "/js/soccorso.js", "/js/palestra.js", "/js/installa.js?v=1.2.1", "/gruppo.js?v=1.2.1", "/gruppo.svg", "/js/musica.js?v=1.2.1", "/js/insieme.js?v=1.2.1", "/js/colori.js?v=1.2.1", "/js/avvio.js?v=1.2.1", "/img/marchio/riga.webp", "/img/marchio/mr-dama.webp", "/font/fumetto.woff2", "/manifest.webmanifest", "/img/icona-192.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(GUSCIO)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {

@@ -69,7 +69,7 @@ test("attivazione e due persone della squadra", async () => {
 
 test("/health dà solo numeri per la Centrale", async () => {
   const h = await (await fetch(BASE + "/health")).json();
-  expect(h.ok).toBe(true); expect(h.app).toBe("desilog"); expect(h.release).toBe("1.4.2"); expect(typeof h.avviato).toBe("number"); expect(h.archivio).toBe(true);
+  expect(h.ok).toBe(true); expect(h.app).toBe("desilog"); expect(h.release).toBe("1.4.3"); expect(typeof h.avviato).toBe("number"); expect(h.archivio).toBe(true);
   expect(typeof h.errori24h).toBe("number"); expect(typeof h.copie).toBe("number"); expect(typeof h.ultimaCopia).toBe("number");
   expect(Object.keys(h).sort()).toEqual(["app", "archivio", "avviato", "copie", "errori24h", "ok", "release", "ultimaCopia"]);
 });
@@ -166,7 +166,7 @@ test("chiave per Dama Work: sola lettura di turni e piano, si toglie", async () 
   const k = await capo("POST", "/api/integrazioni", { nome: "Dama Work" }); expect(k.stato).toBe(200); expect(k.dati.chiave).toMatch(/^dl_/);
   const leggi = (chiave, origine) => fetch(BASE + "/api/integrazioni/turni", { headers: { Authorization: "Bearer " + chiave, ...(origine ? { Origin: origine } : {}) } });
   const r = await leggi(k.dati.chiave, "https://dama-work.example"); expect(r.status).toBe(200); expect(r.headers.get("access-control-allow-origin")).toBe("https://dama-work.example");
-  const j = await r.json(); expect(j.persone.map((p) => p.nome)).toContain("Anna Verdi"); expect(Array.isArray(j.turni)).toBe(true);
+  const j = await r.json(); expect(j.persone.map((p) => p.nome)).toContain("Anna Verdi"); expect(Array.isArray(j.turni)).toBe(true); expect(j.turni.every((x) => Array.isArray(x.soste))).toBe(true);
   expect((await leggi(k.dati.chiave, "https://sito-cattivo.example")).headers.get("access-control-allow-origin")).toBe(null);
   expect((await leggi("dl_" + "x".repeat(32))).status).toBe(401);
   expect((await capo("GET", "/api/integrazioni")).dati.chiavi[0].usata).toBeGreaterThan(0);

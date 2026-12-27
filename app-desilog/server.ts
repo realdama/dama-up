@@ -11,14 +11,14 @@ import { join } from "node:path";
 import { existsSync } from "node:fs";
 import { randomBytes, createHash } from "node:crypto";
 import { base, riga, testo, sbaglio, no, type Chi } from "./base.ts";
-import { conta, durata, LIMITI, STATI, orario as orarioLavoro, ORARIO } from "./public/js/tempi.js";
+import { conta, durata, LIMITI, STATI, orario as orarioLavoro, ORARIO, pezzi } from "./public/js/tempi.js";
 import { SCADENZE, VOCI, TIPI_CONTROLLO, PARTIRE, DANNI, SERVE, CAMMINA, STATI_PROBLEMA, INCIDENTI, FERITI, AUTORITA, MODULO_BLU, MERCE, STATI_INCIDENTE, FOTO_INCIDENTE, MOTIVI, PROBLEMI, RICHIESTE, PIANO, SPESE, CARBURANTI, PAGAMENTI, TIPI_MEZZO, TIPI_TAPPA, TIPI_CLIENTE, STATI_PREV, MODI_PREZZO, CLASSI, RITORNI, EXTRA, IVA, FREDDO, ARGOMENTI, CATEGORIE_DOC } from "./public/js/voci.js";
 import { scadenzaPrev } from "./public/js/calcolo.js";
 import { dati } from "./dati.ts";
 import { agenti } from "./agenti.mjs"; import { squadra } from "./agenti-squadra.mjs";
 
 process.env.TZ ||= "Europe/Rome";
-const VERSIONE = "1.4.2";
+const VERSIONE = "1.4.3";
 const DATI = process.env.DATA_DIR || "/data";
 if (!process.env.DATA_DIR && !existsSync("/data") && process.env.NODE_ENV === "production") { console.error("Manca il volume /data: senza, i dati sparirebbero. Il server non parte."); process.exit(1); }
 const SHIELD = process.env.SHIELD_URL || "https://dama-shield.up.railway.app";
@@ -466,7 +466,7 @@ async function integrazioni(req: Request, via: string): Promise<Response | null>
     const t0 = Date.parse(da + "T00:00:00"), t1 = Date.parse(spostaG(a, 1) + "T00:00:00"), adesso = Date.now();
     const turni = tutti<{ autore: string; dati: string }>("SELECT autore, dati FROM doc WHERE tipo='turno' AND via=0 AND json_extract(dati,'$.inizio')>=? AND json_extract(dati,'$.inizio')<? ORDER BY json_extract(dati,'$.inizio')", t0, t1).map((r) => {
       const d = JSON.parse(r.dati), c = conta(d.eventi, d.fine, adesso), o = orarioLavoro(d.eventi, d.fine, adesso), m2 = datoDi(d.mezzo, "mezzo");
-      return { persona: r.autore, nome: nome(r.autore), inizio: new Date(d.inizio).toISOString(), fine: d.fine ? new Date(d.fine).toISOString() : null, aperto: !d.fine, ore: { turno: ore((d.fine || adesso) - d.inizio), lavoro: ore(o.lavoro), guida: ore(c.guida), altroLavoro: ore(c.lavoro), pause: ore(c.pausa), disponibilita: ore(c.disponibile), notturne: ore(o.notte) }, km: d.kmFine && d.kmInizio ? d.kmFine - d.kmInizio : null, mezzo: m2 ? `${m2.nome}${m2.targa ? " " + m2.targa : ""}` : "", manuale: !!d.manuale };
+      return { persona: r.autore, nome: nome(r.autore), inizio: new Date(d.inizio).toISOString(), fine: d.fine ? new Date(d.fine).toISOString() : null, aperto: !d.fine, ore: { turno: ore((d.fine || adesso) - d.inizio), lavoro: ore(o.lavoro), guida: ore(c.guida), altroLavoro: ore(c.lavoro), pause: ore(c.pausa), disponibilita: ore(c.disponibile), notturne: ore(o.notte) }, soste: pezzi(d.eventi, d.fine, adesso).filter((x: any) => x.s === "pausa" || x.s === "disponibile").map((x: any) => [new Date(x.a).toISOString(), new Date(x.b).toISOString(), x.s]), km: d.kmFine && d.kmInizio ? d.kmFine - d.kmInizio : null, mezzo: m2 ? `${m2.nome}${m2.targa ? " " + m2.targa : ""}` : "", manuale: !!d.manuale };
     });
     const piano = tutti<{ dati: string }>("SELECT dati FROM doc WHERE tipo='piano' AND via=0 AND json_extract(dati,'$.data') BETWEEN ? AND ? ORDER BY json_extract(dati,'$.data')", da, a).map((r) => { const d = JSON.parse(r.dati); return { persona: d.persona, nome: nome(d.persona), data: d.data, tipo: d.tipo, dalle: d.dalle, alle: d.alle }; });
     return json({ app: "DamaLog", versione: VERSIONE, da, a, persone: tutti<{ id: string; nome: string }>("SELECT id, nome FROM utenti ORDER BY nome"), turni, piano, nota: "Ore in ore decimali. Lavoro = guida + altro lavoro (D.Lgs. 234/2007). Sola lettura." }, 200, cors);
