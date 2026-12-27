@@ -9,11 +9,18 @@ export type Esito = { ok: boolean; ms: number; ts: number; errore?: string; info
 export type Anomalia = { codice: string; livello: 1 | 2 | 3; testo: string; consiglio: string; fai?: "riavvia" | "copia" | "segnalazioni" | "scudo" };
 
 export const APP: App[] = [
-  { id: "zampa", nome: "Dama Zampa", url: "https://app-production-4073aa21.up.railway.app", cosa: "Toelettatura e addestramento", colore: "#ff8a1f", primo: "Appuntamenti", vie: [["Oggi", "/#oggi"], ["Agenda", "/#agenda"], ["Cassa", "/#cassa"], ["Animali", "/#animali"], ["Addestramento", "/#addestramento"], ["Listino", "/#listino"]] },
-  { id: "alfanauti", nome: "Alfanauti Club", url: "https://alfanauti-club.up.railway.app", cosa: "Il club: tessere, raduni e soci", colore: "#c8102e", primo: "Soci con tessera attiva", vie: [["Plancia", "/#/plancia"], ["Soci", "/#/plancia/soci"], ["Tappe", "/#/tappe"], ["Messaggi", "/#/plancia/messaggi"], ["Ordini", "/#/plancia/ordini"], ["Bacheca", "/#/bacheca"]] },
+  { id: "seatrade", nome: "Dama Sea Trade", url: "https://dama-sea-trade.up.railway.app", cosa: "Aste, ordini, listini e pesci", colore: "#0b4dff", primo: "Ordini aperti", vie: [["Oggi", "/#oggi"], ["Aste", "/#aste"], ["Ordini", "/#ordini"], ["Listino", "/#listino"], ["Che pesce è?", "/#pesci/foto"], ["Enciclopedia", "/#pesci"], ["Conti", "/#conti"]] },
+  { id: "damalog", nome: "DamaLog", url: "https://damalog.up.railway.app", cosa: "Logistica: turni, giri, consegne", colore: "#ccff00", primo: "Giri di oggi", vie: [["Turno", "/#turno"], ["Giri", "/#giri"], ["Clienti", "/#clienti"], ["Mezzi", "/#mezzi"], ["Piano dei turni", "/#piano"], ["Preventivi", "/#preventivi"], ["Direzione", "/#direzione"]] },
+  { id: "zampa", nome: "Dama Zampa", url: "https://app-production-4073aa21.up.railway.app", cosa: "Toelettatura e addestramento", colore: "#a8ff00", primo: "Appuntamenti", vie: [["Oggi", "/#oggi"], ["Agenda", "/#agenda"], ["Cassa", "/#cassa"], ["Animali", "/#animali"], ["Addestramento", "/#addestramento"], ["Listino", "/#listino"]] },
   { id: "work", nome: "Dama Work", url: "https://dama-work-production.up.railway.app", cosa: "Ore e schede della squadra", colore: "#ffd21f", primo: "Schede", vie: [["Oggi", "/#oggi"], ["Schede", "/#schede"], ["Conti", "/#conti"], ["Chat", "/#chat"], ["Gruppo WhatsApp", "/#gruppo"]] },
-  { id: "home", nome: "Dama Home", url: "https://dama-home.up.railway.app", cosa: "La casa: luci, telecamere, famiglia", colore: "#19b8b0", primo: "Dispositivi collegati", vie: [["Casa", "/#casa"], ["Telecamere", "/#telecamere"], ["Account", "/#account"], ["Automazioni", "/#automazioni"], ["Famiglia", "/#famiglia"], ["Energia", "/#energia"]] },
+  { id: "shield", nome: "Dama Shield", url: "https://dama-shield.up.railway.app", cosa: "Link, messaggi, file e truffe", colore: "#2350ff", primo: "Controlli fatti", vie: [["Controlla", "/#controlla"], ["Le app Dama", "/#app"]] },
   { id: "stelvio", nome: "Stelvio", url: "https://stelvio-production.up.railway.app", cosa: "L’assistente personale", colore: "#8b5cff", primo: "Elementi salvati", vie: [["Oggi", "/#oggi"], ["Parla con Stelvio", "/#stelvio"], ["Agenda", "/#agenda"], ["Medicine", "/#medicine"], ["Permessi", "/#permessi"], ["Centrale", "/#centrale"]] },
+  { id: "home", nome: "Dama Home", url: "https://dama-home.up.railway.app", cosa: "La casa: luci, telecamere, famiglia", colore: "#55cdf5", primo: "Dispositivi collegati", vie: [["Casa", "/#casa"], ["Telecamere", "/#telecamere"], ["Account", "/#account"], ["Automazioni", "/#automazioni"], ["Famiglia", "/#famiglia"], ["Energia", "/#energia"]] },
+  { id: "alfanauti", nome: "Alfanauti Club", url: "https://alfanauti-club.up.railway.app", cosa: "Il club: tessere, raduni e soci", colore: "#c8102e", primo: "Soci con tessera attiva", vie: [["Plancia", "/#/plancia"], ["Soci", "/#/plancia/soci"], ["Tappe", "/#/tappe"], ["Messaggi", "/#/plancia/messaggi"], ["Ordini", "/#/plancia/ordini"], ["Bacheca", "/#/bacheca"]] },
+];
+/** le pagine pubbliche di Dama Group: non sono app, qui se ne tiene solo l'indirizzo */
+export const SITI: { nome: string; url: string; cosa: string; icona: string }[] = [
+  { nome: "Dama Store", url: "https://le-app-dama.up.railway.app", cosa: "Installa tutte le app, con i passi per ogni telefono", icona: "store" },
 ];
 
 const giornoRoma = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" });
@@ -130,7 +137,7 @@ export function centro(o: Opz) {
     });
     const consigli = (x: any) => anom.get(x.app)?.find((y) => y.codice === x.codice);
     return {
-      ts: Math.max(0, ...[...adesso.values()].map((e) => e.ts)), chiave: !!o.chiave, app,
+      ts: Math.max(0, ...[...adesso.values()].map((e) => e.ts)), chiave: !!o.chiave, app, siti: SITI,
       anomalie: ap.filter((x) => app.some((a) => a.id === x.app)).map((x) => ({ id: x.id, app: x.app, codice: x.codice, livello: x.livello, testo: x.testo, dal: x.dal, vista: !!x.vista, consiglio: consigli(x)?.consiglio || "", fai: consigli(x)?.fai || "" })),
       fare: app.flatMap((a) => (a.ok && a.info?.fare ? a.info.fare.map(([t, n, via]) => ({ app: a.id, testo: t, n, via })) : [])),
       fatti: tutti("SELECT ts,app,tipo,testo,chi FROM fatti ORDER BY id DESC LIMIT 60"), annunci: annunci(),
