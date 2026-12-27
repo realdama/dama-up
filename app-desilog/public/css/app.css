@@ -267,6 +267,7 @@ dialog.foglio form:not(:has(.azioni)) { padding-bottom: calc(18px + env(safe-are
 .ingresso h1 { text-align: center; }
 .piede-dama { text-align: center; color: var(--testo2); font-weight: 700; font-size: 12.5px; margin: 26px 0 0; letter-spacing: .04em; }
 .piede-dama b { font-family: var(--titolo); font-weight: 400; letter-spacing: .08em; color: var(--testo); }
+.piede-dama > span { display: block; font-weight: 600; } .piede-dama .gr-riga b { font-family: inherit; font-weight: 800; letter-spacing: 0; }
 .fab { position: fixed; right: 16px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 35; width: 62px; height: 62px; border-radius: 50%; border: 0; background: var(--main); color: var(--su-main); box-shadow: 0 10px 30px color-mix(in srgb, var(--main) 35%, transparent), 0 4px 12px #0008; display: grid; place-items: center; padding: 0; }
 .fab:active { transform: scale(.95); }
 details.carta summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; }

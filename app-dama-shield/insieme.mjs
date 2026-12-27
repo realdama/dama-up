@@ -1,5 +1,5 @@
 /* Parte comune delle app Dama, lato server: lo stesso file in tutte le app.
-   PIN o password dimenticati, telefoni collegati, avviso di accesso nuovo, foto profilo.
+   PIN o password dimenticati, telefoni collegati, avviso di accesso nuovo, foto profilo, indirizzi dell'app.
    Ogni app dice solo come sono fatti i suoi utenti e le sue sessioni; le tabelle qui sotto iniziano tutte per in_. */
 import { createHash, randomBytes } from "node:crypto";
 
@@ -12,8 +12,23 @@ const no = (testo, stato = 400) => { throw Object.assign(new Error(testo), { sta
 const riga = (x, max) => String(x ?? "").replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 /** indirizzo email scritto bene, minuscolo; altrimenti stringa vuota */
 export const emailOk = (x) => { const s = String(x ?? "").trim().toLowerCase(); return s.length <= 120 && /^[a-z0-9._%+-]+@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,24}$/.test(s) && !s.includes("..") ? s : ""; };
+/** «app.miodominio.it:443» => «app.miodominio.it»; vuoto per gli indirizzi interni, di prova o fatti di numeri */
+export const hostOk = (x) => { const h = String(x ?? "").trim().toLowerCase().replace(/:\d{1,5}$/, ""); return h.length <= 120 && /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/.test(h) && !/(^|\.)(internal|local|localhost|localdomain|test|invalid|example)$|^healthcheck\./.test(h) ? h : ""; };
 /** PIN troppo facili da indovinare: cifre uguali, in fila, a coppie o a blocchi ripetuti */
 export const pinDebole = (p) => /^(\d)\1+$/.test(p) || "01234567890123456789".includes(p) || "98765432109876543210".includes(p) || /^(\d\d)\1\1$/.test(p) || /^(\d{3})\1$/.test(p) || /^(\d)\1(\d)\2(\d)\3$/.test(p);
+/** password troppo facili: parole che usano tutti (con o senza numeri in fondo), tasti o lettere in fila, il proprio nome */
+const IN_FILA = ["abcdefghijklmnopqrstuvwxyz", "01234567890123456789", "98765432109876543210", "qwertyuiopasdfghjklzxcvbnm", "1q2w3e4r5t6y7u8i9o0p", "qazwsxedcrfvtgbyhnujm", "1qaz2wsx3edc4rfv"];
+const USATE = /^(password|passw0rd|passwd|parola|parolachiave|segreto|ciao|ciaociao|amore|amoremio|tesoro|benvenut[oi]|welcome|iloveyou|tiamo|juventus|inter|milan|napoli|roma|lazio|admin|administrator|master|dragon|football|calcio|sunshine|princess|principessa|stella|letmein|changeme|dama(home|work|zampa)|stelvio|alfanauti|alfaromeo)$/;
+export const passwordDebole = (p, ...nomi) => {
+  const s = String(p).toLowerCase(), t = s.replace(/[\d!.?_-]+$/, ""), n = nomi.map((x) => String(x ?? "").toLowerCase().trim()).filter((x) => x.length > 2);
+  return s.length < 8 || /^(.{1,3})\1+$/.test(s) || IN_FILA.some((f) => f.includes(s) || (t.length > 4 && f.includes(t))) || USATE.test(t) || n.some((x) => s === x || s === x + x);
+};
+/** colori scelti nella finestra Colori: passano solo i campi previsti (null = niente di buono) */
+export const coloriOk = (v) => {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null; const hex = (x) => /^#[0-9a-f]{6}$/i.test(x) && x.toLowerCase(), o = { q: Math.round(Math.min(Math.max(Number(v.q) || 0, 0), Date.now() + GIORNO)) };
+  if (/^[a-z]{2,12}$/.test(v.p)) o.p = v.p; if (v.t === "chiaro" || v.t === "scuro") o.t = v.t; for (const k of ["f", "m", "a"]) if (hex(v[k])) o[k] = hex(v[k]);
+  if (v.s && typeof v.s === "object") o.s = Object.fromEntries(Object.entries(v.s).filter(([k, x]) => /^[a-z0-9]{1,16}$/i.test(k) && hex(x)).slice(0, 40).map(([k, x]) => [k, hex(x)])); return o;
+};
 /** «iPhone», «Mac · Chrome»: il nome del telefono o del computer, dal browser */
 export const apparecchio = (ua = "") => {
   ua = String(ua); const t = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? (/Mobile/.test(ua) ? "Telefono Android" : "Tablet Android") : /Macintosh/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Computer Windows" : /CrOS/.test(ua) ? "Chromebook" : /Linux/.test(ua) ? "Computer Linux" : "";
@@ -26,12 +41,14 @@ export const apparecchio = (ua = "") => {
  * c.email     indirizzo che manda le istruzioni (variabile RESET_EMAIL)
  * c.trova     (testo scritto) => id del profilo, o "" se non c'è o se ce ne sono due
  * c.nome      (id) => nome del profilo, o "" se non esiste più
+ * c.utente    (id) => nome utente, se per entrare serve anche quello (facoltativo): chi ha il codice lo ritrova
  * c.valido    (segreto, id) => "" se va bene, altrimenti la frase da mostrare
  * c.imposta   async (id, segreto) => cambia PIN o password e chiude le sessioni di quel profilo
  * c.sessioni  (id) => [{ h, nome, creata, vista }]
  * c.chiudi    (h) => chiude quella sessione
  * c.avvisa    (titolo, testo) => avviso a chi gestisce l'app (facoltativo)
  * c.avvisaLui (id, titolo, testo) => avviso alla persona (facoltativo)
+ * c.indirizzo indirizzo principale, se si vuole fissarlo a mano (facoltativo): di solito si riconosce da solo
  */
 export function insieme(c) {
   const { db } = c, uno = (q, ...a) => db.prepare(q).get(...a) ?? null, tutti = (q, ...a) => db.prepare(q).all(...a), fai = (q, ...a) => db.prepare(q).run(...a);
@@ -42,13 +59,17 @@ export function insieme(c) {
     "in_telefoni(uid TEXT NOT NULL, tel TEXT NOT NULL, ultimo INTEGER NOT NULL, PRIMARY KEY(uid, tel))",
     "in_accessi(id TEXT PRIMARY KEY, uid TEXT NOT NULL, sessione TEXT NOT NULL, nome TEXT NOT NULL, quando INTEGER NOT NULL)",
     "in_foto(id TEXT PRIMARY KEY, uid TEXT NOT NULL UNIQUE, dati BLOB NOT NULL, quando INTEGER NOT NULL)",
+    "in_indirizzi(host TEXT PRIMARY KEY, primo INTEGER NOT NULL, ultimo INTEGER NOT NULL)",
   ]) db.exec("CREATE TABLE IF NOT EXISTS " + q);
 
   const troppi = (k, max) => { const r = uno("SELECT n, reset FROM in_freno WHERE k=?", k); return !!r && r.reset > Date.now() && r.n >= max; };
   const conta = (k, ms) => { const t = Date.now(), r = uno("SELECT reset FROM in_freno WHERE k=?", k); if (!r || r.reset <= t) fai("INSERT INTO in_freno(k,n,reset) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=1, reset=excluded.reset", k, t + ms); else fai("UPDATE in_freno SET n=n+1 WHERE k=?", k); };
+  const utente = (uid) => { const u = c.utente?.(uid); return u ? { utente: String(u) } : {}; };
   const segno = (h) => sha("sessione:" + h).slice(0, 16); // alla pagina va un segno, mai l'impronta vera della sessione
   const avvisa = (...a) => { try { Promise.resolve(c.avvisa?.(...a)).catch(() => {}); } catch {} };
   const pulizia = () => { const t = Date.now(); fai("DELETE FROM in_richieste WHERE creato<? AND scade<?", t - 7 * GIORNO, t); fai("DELETE FROM in_freno WHERE reset<?", t); fai("DELETE FROM in_accessi WHERE quando<?", t - 14 * GIORNO); fai("DELETE FROM in_telefoni WHERE ultimo<?", t - 400 * GIORNO); };
+  const giro = () => { try { pulizia(); } catch {} }; giro(); setInterval(giro, ORA).unref?.(); // l'indirizzo internet di chi ha chiesto aiuto non resta scritto più del necessario
+  const passati = new Map(); // indirizzo => ultima volta scritta nell'archivio
 
   const I = {
     email: emailOk(c.email),
@@ -70,14 +91,14 @@ export function insieme(c) {
     /** solo per chi gestisce l'app */
     richieste() {
       pulizia();
-      return tutti("SELECT * FROM in_richieste ORDER BY creato DESC").map((r) => { const s = r.uid && uno("SELECT email FROM in_email WHERE uid=?", r.uid)?.email; return { id: r.id, chi: r.chi, uid: r.uid, nome: (r.uid && c.nome(r.uid)) || "", email: r.email, creato: r.creato, scade: r.scade > Date.now() ? r.scade : 0, solita: s ? (s === r.email ? 1 : -1) : 0 }; });
+      return tutti("SELECT * FROM in_richieste WHERE email<>'' ORDER BY creato DESC").map((r) => { const s = r.uid && uno("SELECT email FROM in_email WHERE uid=?", r.uid)?.email; return { id: r.id, chi: r.chi, uid: r.uid, nome: (r.uid && c.nome(r.uid)) || "", email: r.email, creato: r.creato, scade: r.scade > Date.now() ? r.scade : 0, solita: s ? (s === r.email ? 1 : -1) : 0 }; });
     },
     /** crea il codice da mandare: si vede una volta sola, nell'archivio resta solo l'impronta */
     codice(b) {
       const r = uno("SELECT * FROM in_richieste WHERE id=?", String(b?.id || "")); if (!r) no("Questa richiesta non c’è più", 404);
       const uid = r.uid || String(b.uid || ""), nome = uid && c.nome(uid); if (!nome) no("Scegli di chi è la richiesta");
       const cod = codice(), scade = Date.now() + 2 * GIORNO; fai("UPDATE in_richieste SET codice=?, scade=?, uid=? WHERE id=?", sha(cod), scade, uid, r.id);
-      return { codice: cod.slice(0, 4) + "-" + cod.slice(4), scade, email: r.email, nome };
+      return { codice: cod.slice(0, 4) + "-" + cod.slice(4), scade, email: r.email, nome, ...utente(uid) };
     },
     togli(b) { fai("DELETE FROM in_richieste WHERE id=?", String(b?.id || "")); return { ok: true }; },
     /** la persona scrive il codice e sceglie il PIN o la password nuova */
@@ -90,9 +111,15 @@ export function insieme(c) {
       if (male) { conta("c:" + r.id, 2 * GIORNO); if (troppi("c:" + r.id, 10)) fai("DELETE FROM in_richieste WHERE id=?", r.id); no(male); }
       fai("DELETE FROM in_richieste WHERE id=?", r.id); // vale una volta sola, anche se arrivano due richieste insieme
       await c.imposta(r.uid, s); fai("DELETE FROM in_richieste WHERE uid=?", r.uid); fai("DELETE FROM in_accessi WHERE uid=?", r.uid);
-      fai("INSERT INTO in_email(uid,email,quando) VALUES(?,?,?) ON CONFLICT(uid) DO UPDATE SET email=excluded.email, quando=excluded.quando", r.uid, r.email, Date.now());
+      if (r.email) fai("INSERT INTO in_email(uid,email,quando) VALUES(?,?,?) ON CONFLICT(uid) DO UPDATE SET email=excluded.email, quando=excluded.quando", r.uid, r.email, Date.now());
       avvisa("Accesso ripristinato", `${c.nome(r.uid)} ha di nuovo l’accesso.`);
-      return { ok: true, uid: r.uid, nome: c.nome(r.uid) };
+      return { ok: true, uid: r.uid, nome: c.nome(r.uid), ...utente(r.uid) };
+    },
+
+    /** se resta fuori proprio chi gestisce l'app: sul server si mette l'impronta sha256 di un codice di 8 caratteri; vale 2 giorni e una volta sola */
+    emergenza(uid, impronta) {
+      const k = "e:" + impronta; if (!/^[a-f0-9]{64}$/.test(impronta || "") || !c.nome(uid) || uno("SELECT 1 AS x FROM in_freno WHERE k=?", k)) return false;
+      fai("INSERT INTO in_freno(k,n,reset) VALUES(?,1,?)", k, Date.now() + 3650 * GIORNO); fai("INSERT INTO in_richieste(id,chi,uid,email,creato,codice,scade) VALUES(?,?,?,'',?,?,?)", randomBytes(9).toString("hex"), c.nome(uid), uid, Date.now(), impronta, Date.now() + 2 * GIORNO); return true;
     },
 
     /* ---- telefoni collegati e accessi nuovi ---- */
@@ -126,15 +153,28 @@ export function insieme(c) {
     /** «/foto/….jpg» => i dati della foto, o null. L'indirizzo non si indovina e cambia a ogni foto nuova */
     leggiFoto: (via) => { const m = /^\/foto\/([a-f0-9]{32})\.jpg$/.exec(via); return m ? uno("SELECT dati FROM in_foto WHERE id=?", m[1])?.dati || null : null; },
 
+    /* ---- indirizzi dell'app: un dominio nuovo si riconosce da solo e quello di prima continua a valere ---- */
+    /** l'indirizzo con cui è arrivata una richiesta. Fin qui arrivano solo quelli collegati al servizio da chi gestisce l'app: gli altri li ferma Railway */
+    passa(host) {
+      const h = hostOk(host), t = Date.now(); if (!h || t - (passati.get(h) || 0) < 12 * ORA) return h; const prima = uno("SELECT 1 AS x FROM in_indirizzi LIMIT 1"), nuovo = !uno("SELECT 1 AS x FROM in_indirizzi WHERE host=?", h);
+      fai("INSERT INTO in_indirizzi(host,primo,ultimo) VALUES(?,?,?) ON CONFLICT(host) DO UPDATE SET ultimo=excluded.ultimo", h, t, t); passati.set(h, t);
+      if (prima && nuovo) avvisa("Indirizzo nuovo", `L’app adesso si apre anche da ${h}. Chi ce l’ha già non deve fare niente.`); return h;
+    },
+    /** vero = quello da scrivere nei messaggi: un dominio tuo, se c'è, altrimenti quello di Railway */
+    indirizzi() {
+      const R = tutti("SELECT host FROM in_indirizzi WHERE ultimo>? ORDER BY primo DESC, length(host)", Date.now() - 60 * GIORNO).map((r) => r.host), fisso = hostOk(c.indirizzo);
+      return { vero: fisso || R.find((h) => !/\.railway\.app$/.test(h)) || R[0] || "", tutti: fisso && !R.includes(fisso) ? [fisso, ...R] : R };
+    },
+
     /** tutto quello che serve alla finestra del profilo */
-    stato: (uid, h, capo) => ({ email: I.email, telefoni: I.telefoni(uid, h), accessi: tutti("SELECT id, sessione, nome, quando FROM in_accessi WHERE uid=? AND sessione<>? ORDER BY quando DESC LIMIT 5", uid, segno(h)), ...(capo ? { richieste: I.richieste() } : {}) }),
+    stato: (uid, h, capo) => ({ email: I.email, indirizzi: I.indirizzi(), telefoni: I.telefoni(uid, h), accessi: tutti("SELECT id, sessione, nome, quando FROM in_accessi WHERE uid=? AND sessione<>? ORDER BY quando DESC LIMIT 5", uid, segno(h)), ...(capo ? { richieste: I.richieste() } : {}) }),
     /** quando un profilo viene eliminato */
     dimentica(uid) { for (const t of ["in_richieste", "in_email", "in_telefoni", "in_accessi", "in_foto"]) fai(`DELETE FROM ${t} WHERE uid=?`, uid); },
 
-    /** le richieste della pagina: /api/insieme/…  chi = { uid, h, capo } oppure null. Torna un oggetto, o null se la via non è sua */
-    async rispondi(via, metodo, corpo, chi, ip) {
-      const p = via.replace(/^\/api\/insieme\/?/, ""); if (p === via) return null; const S = () => chi || no("Entra per continuare", 401), capo = () => S().capo || no("Questo lo può fare solo chi gestisce l’app", 403);
-      if (metodo === "GET") { if (!p) { S(); return I.stato(chi.uid, chi.h, chi.capo); } return null; }
+    /** le richieste della pagina: /api/insieme/…  chi = { uid, h, capo } oppure null; host = intestazione Host. Torna un oggetto, o null se la via non è sua */
+    async rispondi(via, metodo, corpo, chi, ip, host) {
+      const p = via.replace(/^\/api\/insieme\/?/, ""); if (p === via) return null; I.passa(host); const S = () => chi || no("Entra per continuare", 401), capo = () => S().capo || no("Questo lo può fare solo chi gestisce l’app", 403);
+      if (metodo === "GET") { if (!p) { S(); return I.stato(chi.uid, chi.h, chi.capo); } return p === "indirizzi" ? I.indirizzi() : null; }
       if (metodo !== "POST") return null;
       switch (p) {
         case "dimenticato": return I.chiedi(corpo, ip);

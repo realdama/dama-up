@@ -6,7 +6,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { base, id, riga, testo, sbaglio } from "./base.ts";
 import { analizza, analizzaLink, DAMA } from "./public/js/motore.js";
 
-const VERSIONE = "1.1.0";
+const VERSIONE = "1.2.0";
 const DATI = process.env.DATA_DIR || "/data";
 if (!process.env.DATA_DIR && !existsSync("/data") && process.env.NODE_ENV === "production") { console.error("Manca il volume /data: senza, i dati sparirebbero. Il server non parte."); process.exit(1); }
 const CENTRALE = process.env.CENTRALE_KEY || "";
@@ -21,6 +21,16 @@ const B = base({
   permessi: "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
   attivazioneHash: process.env.ATTIVAZIONE_HASH, email: process.env.RESET_EMAIL, centraleKey: CENTRALE, vapidMail: "mailto:sicurezza@damagroup.app",
   numeri: () => ({ segnalazioniNuove: B.uno("SELECT COUNT(*) AS n FROM segnalazioni WHERE stato='nuova'").n, anomalie24h: B.uno("SELECT COUNT(*) AS n FROM anomalie WHERE quando>?", Date.now() - GIORNO).n, controlliOggi: B.uno("SELECT COALESCE(SUM(n),0) AS n FROM controlli WHERE giorno=?", oggi()).n }),
+  sigla: "shield", gruppoChiave: process.env.GRUPPO_KEY, gruppoHash: process.env.GRUPPO_HASH,
+  bella: () => {
+    const n = (q: string, ...v: any[]) => Number(uno<{ n: number }>(q, ...v)?.n || 0);
+    return {
+      fa: [["Controlli fatti", n("SELECT COALESCE(SUM(n),0) AS n FROM controlli")], ["Truffe riconosciute", n("SELECT COALESCE(SUM(n),0) AS n FROM controlli WHERE livello='pericolo'")]],
+      oggi: [["Controlli di oggi", n("SELECT COALESCE(SUM(n),0) AS n FROM controlli WHERE giorno=?", oggi())]],
+      fare: [["Segnalazioni da vedere", n("SELECT COUNT(*) AS n FROM segnalazioni WHERE stato='nuova'"), "/#gestione"]],
+    };
+  },
+  tolto: (uid) => { fai("DELETE FROM sicurezza WHERE uid=?", uid); fai("UPDATE segnalazioni SET uid='', contatto='' WHERE uid=?", uid); },
   anomalia: (tipo, dettagli, livello) => salvaAnomalia({ app: "Dama Shield", tipo, dettagli, livello, origine: "server" }),
 });
 const { db, uno, tutti, fai, json } = B;
@@ -47,10 +57,10 @@ function conta(tipo: string, livello: string) { fai("INSERT INTO controlli(giorn
 function ricorda(r: any) { if (r?.tipo === "link" && r.livello === "pericolo" && r.host && !r.dama) fai("INSERT INTO pericolosi(host,n,primo,ultimo,motivo) VALUES(?,1,?,?,?) ON CONFLICT(host) DO UPDATE SET n=n+1, ultimo=excluded.ultimo", r.host.slice(0, 200), Date.now(), Date.now(), riga(r.motivi?.[0]?.testo, 160)); }
 /** quello che torna a chi chiede: niente di quello che ha scritto oltre al necessario */
 function risultato(r: any): any {
-  const base = { tipo: r.tipo, livello: r.livello, punteggio: r.punteggio, motivi: (r.motivi || []).filter((m: any) => m.testo).slice(0, 8).map((m: any) => m.testo), consigli: (r.consigli || []).slice(0, 6), ufficiale: r.ufficiale || "", dama: r.dama || "", imita: r.imita || "", host: r.host || "" };
+  const base = { tipo: r.tipo, livello: r.livello, punteggio: r.punteggio, motivi: (r.motivi || []).filter((m: any) => m.testo).slice(0, 8).map((m: any) => m.testo), consigli: (r.consigli || []).slice(0, 6), ufficiale: r.ufficiale || "", dama: r.dama || "", imita: r.imita || "", host: r.host || "", schema: r.schema || null, codice: !!r.codice };
   if (r.tipo === "link" && r.host) { const p = uno<{ n: number }>("SELECT n FROM pericolosi WHERE host=?", r.host); if (p && p.n >= 3 && r.livello !== "pericolo") { base.motivi.unshift(`Altre ${p.n} persone hanno controllato questo sito e aveva segnali di pericolo.`); } }
   if (r.trovati) base["trovati"] = { link: r.trovati.link.map(risultato), numeri: r.trovati.numeri.map((n: any) => ({ ...risultato(n), numero: n.numero })), iban: r.trovati.iban.map((i: any) => ({ ...risultato(i), paese: i.paese || "" })) };
-  if (r.tipo === "numero") base["numero"] = r.numero; if (r.tipo === "iban") base["paese"] = r.paese || "";
+  if (r.tipo === "numero") base["numero"] = r.numero; if (r.tipo === "iban") base["paese"] = r.paese || ""; if (r.tipo === "mittente") base["indirizzo"] = r.indirizzo || "";
   return base;
 }
 

@@ -18,7 +18,7 @@ import { dati } from "./dati.ts";
 import { agenti } from "./agenti.mjs"; import { squadra } from "./agenti-squadra.mjs";
 
 process.env.TZ ||= "Europe/Rome";
-const VERSIONE = "1.4.1";
+const VERSIONE = "1.4.2";
 const DATI = process.env.DATA_DIR || "/data";
 if (!process.env.DATA_DIR && !existsSync("/data") && process.env.NODE_ENV === "production") { console.error("Manca il volume /data: senza, i dati sparirebbero. Il server non parte."); process.exit(1); }
 const SHIELD = process.env.SHIELD_URL || "https://dama-shield.up.railway.app";
@@ -36,6 +36,17 @@ const B = base({
     allegati: B.uno<{ n: number }>("SELECT COUNT(*) AS n FROM allegati")!.n,
     allegati_mb: Math.round((B.uno<{ b: number }>("SELECT COALESCE(SUM(byte),0) AS b FROM allegati")!.b / 1048576) * 10) / 10,
   }),
+  sigla: "damalog", gruppoChiave: process.env.GRUPPO_KEY, gruppoHash: process.env.GRUPPO_HASH,
+  bella: () => {
+    const n = (q: string, ...v: any[]) => Number(uno<{ n: number }>("SELECT COUNT(*) AS n FROM doc WHERE via=0 AND " + q, ...v)?.n || 0), g = oggiRoma();
+    const mezzi = Number(uno<{ n: number }>("SELECT COUNT(DISTINCT json_extract(dati,'$.mezzo')) AS n FROM doc WHERE via=0 AND tipo='turno' AND json_extract(dati,'$.fine')=0 AND json_extract(dati,'$.mezzo')<>''")?.n || 0);
+    return {
+      fa: [["Giri di oggi", n("tipo='giro' AND json_extract(dati,'$.data')=?", g)], ["Consegne di oggi", n("tipo='esito' AND json_extract(dati,'$.stato')='fatto' AND json_extract(dati,'$.ora')>=?", Date.parse(g + "T00:00:00"))], ["Persone in turno", n("tipo='turno' AND json_extract(dati,'$.fine')=0")]],
+      oggi: [["Mezzi fuori", mezzi]],
+      fare: [["Problemi aperti", n("tipo='problema' AND json_extract(dati,'$.stato')<>'risolto'"), "/#problemi"], ["Richieste da rispondere", n("tipo='richiesta' AND json_extract(dati,'$.stato')='attesa'"), "/#richieste"]],
+    };
+  },
+  tolto: (uid) => { fai("DELETE FROM tolti WHERE uid=?", uid); fai("DELETE FROM visti WHERE uid=?", uid); },
   anomalia: (tipo, dettagli, livello) => { if (!CHIAVE_SHIELD) return; fetch(SHIELD + "/api/shield/anomalia", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + CHIAVE_SHIELD }, body: JSON.stringify({ app: "DamaLog", tipo, dettagli, livello }), signal: AbortSignal.timeout(6000) }).catch(() => {}); },
 });
 const { db, uno, tutti, fai, json } = B;

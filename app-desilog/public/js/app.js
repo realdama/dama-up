@@ -36,8 +36,8 @@ function vistaAltro() {
   const g = (l) => `<div class="menu-griglia">${l.map(([h, i, t, s]) => `<a href="${h}"><span class="ic">${ic(i)}</span><span>${t}<br><small>${e(s)}</small></span></a>`).join("")}</div>`;
   $("#v-altro").innerHTML = `<h1 id="t-altro"><em>Altro</em></h1><div class="gruppo-tit">Lavoro</div>${g(lavoro)}<div class="gruppo-tit">App e sicurezza</div>${g(sistema)}
   <div class="menu" style="margin-top:14px"><a class="menu-voce" href="${DAMA_WORK}" target="_blank" rel="noopener"><span class="ic">${ic("lavoro")}</span><span>Apri Dama Work<small>Le ore di DamaLog si esportano anche per Dama Work</small></span><span class="freccia">${ic("dx", 20)}</span></a>
-  <a class="menu-voce" href="/privacy.html"><span class="ic">${ic("privacy")}</span><span>Privacy<small>I tuoi dati, spiegati semplice</small></span></a><a class="menu-voce" href="#esci"><span class="ic">${ic("esci")}</span><span>Esci<small>Da questo telefono</small></span></a></div>
-  <p class="piede-dama"><b>DamaLog Logistics</b><br>Proprietà di Dama Group, versione ${VERSIONE}</p>`;
+  <a class="menu-voce" href="/privacy"><span class="ic">${ic("privacy")}</span><span>Privacy<small>I tuoi dati, spiegati semplice</small></span></a><a class="menu-voce" href="#esci"><span class="ic">${ic("esci")}</span><span>Esci<small>Da questo telefono</small></span></a></div>
+  <div class="piede-dama">${window.Gruppo?.riga() || "Proprietà di Dama Group"}<span>DamaLog Logistics, versione ${VERSIONE}</span></div>`;
 }
 
 /* ================= SQUADRA ================= */
@@ -262,6 +262,14 @@ Insieme.prepara({
   api, foto: { salva: salvaFoto, togli: () => salvaFoto(null) }, dice: brindisi, esci, rientrato: () => vai("#entra"),
   cambia: (vecchio, nuovo) => api("POST", "/api/pin", { vecchio, nuovo }), profili: () => st.profili.map((p) => ({ id: p.id, nome: p.nome })),
   righe: () => [{ ic: "persona", t: "La squadra", s: "Chi usa DamaLog", fai: () => vai("#squadra") }],
+  musica: window.DamaMusica && { acceso: () => DamaMusica.stato().si, metti: (si) => (si ? DamaMusica.accendi() : DamaMusica.spegni()) },
+});
+window.Gruppo?.prepara({
+  nome: "DamaLog", api, io: () => (st.io ? { id: st.io.id, nome: st.io.nome } : null), dove: () => location.hash.slice(0, 40), segreto: "PIN", font: "system-ui", titolo: "Titolo", titoloPeso: "400", dice: brindisi,
+  stile: { fondo: "var(--piano2)", piano: "var(--piano)", testo: "var(--testo)", testo2: "var(--testo2)", bordo: "var(--linea2)", filo: "1px", link: "var(--main-t)", rosso: "var(--rosso)" },
+  eliminaTesto: () => (st.io?.ruolo === "capo" ? "Se sei l’unica persona che gestisce DamaLog non puoi eliminarti da qui: prima dai la gestione a un’altra persona da «Squadra»." : "Il tuo profilo, il PIN, la foto e gli avvisi vengono cancellati subito. Il lavoro che hai segnato (turni, consegne, spese) resta alla ditta, che deve conservarlo. Non si può tornare indietro."),
+  elimina: (pin) => api("POST", "/api/io/elimina", { pin }),
+  eliminato: async () => { await chiudiDati(true); st.io = null; salvaIo(); avatar(); Insieme.entrato(); brindisi("Account eliminato"); vai("#entra"); },
 });
 Colori.collega({ salva: () => {} });
 window.DamaMusica?.prepara({ app: "desilog", tasto: "#musica-tasto", dice: brindisi });
