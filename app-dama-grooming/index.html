@@ -487,6 +487,8 @@ schede:[{n:'Colore delle schede',voci:[['toelettatura','Toelettatura',r=>r.main]
 <script src="/public/rubrica.js?v=__VERSION__"></script>
 <script src="/public/vocali.js?v=__VERSION__"></script>
 <script src="/gruppo.js?v=__VERSION__"></script>
+<script src="/public/agenti.js?v=__VERSION__"></script>
+<script src="/public/uffici.js?v=__VERSION__"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -746,7 +748,7 @@ async function tryReload(force){
 
 
 /* ---------- profili del team ---------- */
-const prof=id=>CL.profili.find(p=>p.id===id)||(AUTH.user&&AUTH.user.id===id?AUTH.user:null);
+const prof=id=>CL.profili.find(p=>p.id===id)||(AUTH.user&&AUTH.user.id===id?AUTH.user:String(id).startsWith('agente:')?{id,nome:id.slice(7),colore:'#38c6f4'}:null);
 const profByName=n=>CL.profili.find(p=>p.nome===n);
 function avUrl(p){if(!p)return'';const a=p.avatar||'';if(a==='sinistra'||a==='destra')return'/public/av2-'+a+'.webp?v=dz22';if(/^\/media\/[a-f0-9]{32}\.(jpg|png|webp)$/.test(a))return a;return''}
 function uavP(p,cls=''){const u=avUrl(p),col=(p&&p.colore)||'var(--main)';return`<span class="uav ${cls}" style="--uc:${esc(col)}">${u?`<img src="${esc(u)}" alt="">`:`<b>${esc(((p&&p.nome)||'?').slice(0,1).toUpperCase())}</b>`}</span>`}
@@ -986,7 +988,7 @@ function dayBook(g){
 const UI={giorno:today(),giornoTr:today(),cerca:'',ticket:{righe:[],animale:'',sconto:0,metodo:'Contanti',pagato:'',app:''},prev:{razza:'',taglia:'piccola',pelo:'medio',pack:'A',specie:'cane',min:60},lt:'prev',sp:'mese',trk:{taglia:'media',min:60},dirty:false,bip:null,profilo:null};
 try{const p=JSON.parse(localStorage.getItem(LK+'.ui')||'{}');if(p.passo)UI.passo=p.passo;if(p.vista)UI.vista=p.vista;if(p.lt)UI.lt=p.lt}catch(e){}
 function saveUI(){try{localStorage.setItem(LK+'.ui',JSON.stringify({passo:UI.passo,vista:UI.vista}))}catch(x){}}
-const view=()=>{const h=location.hash.slice(1);return VIEWS.some(v=>v[0]===h)?h:'oggi'};
+const view=()=>{const h=location.hash.slice(1).split('/')[0];return VIEWS.some(v=>v[0]===h)?h:'oggi'};
 
 function navHtml(){const v=view(),n=nonLetti(),bd=k=>k==='chat'?`<span class="bdg" data-bdg="chat" ${n?'':'hidden'}>${n>99?'99+':n}</span>`:'';
  $('#nav').innerHTML=VIEWS.map(([k,nn])=>`<a href="#${k}" class="${k===v?'on':''}">${tic(k)}<span>${nn}</span>${bd(k)}</a>`).join('');
@@ -1042,7 +1044,7 @@ V.oggi=()=>{const d=today(),ap=appOf(d).filter(a=>a.stato!=='noshow'),apT=ap.fil
 function appItem(a){const an=get('animali',a.animale),nome=an?an.nome:(a.nomeLibero||'Cliente');
  const st={prenotato:'',confermato:'<span class="tag ok">Confermato</span>',completato:'<span class="tag gold">Completato</span>',noshow:'<span class="tag bad">Non presentato</span>'}[a.stato||'prenotato']||'';
  const wa=an?waLink(an.tel,tpl(cfg().msgPromemoria,{proprietario:an.proprietario||'',animale:an.nome,data:fmtD(a.data),ora:a.ora})):'';
- return`<div class="item" style="--c:${a.tipo==='addestramento'?cs('tr'):colAn(an)}">${avatar(an)}<div class="grow"><b><span class="chip">${esc(a.ora)}</span> ${esc(nome)} ${an?`<span class="mute">· ${esc(an.razza||an.specie)}</span>`:''}</b><span class="mute">${a.tipo==='addestramento'?'Addestramento':'Toelettatura'} · ${esc(a.servizio||'')} · ${esc(a.durata)} min${a.prezzo?' · '+eur(a.prezzo):''}${a.operatore?' · '+esc(a.operatore):''}</span> ${st}</div>
+ return`<div class="item" style="--c:${a.tipo==='addestramento'?cs('tr'):colAn(an)}">${avatar(an)}<div class="grow"><b><span class="chip">${esc(a.ora)}</span> ${esc(nome)} ${an?`<span class="mute">· ${esc(an.razza||an.specie)}</span>`:''}</b><span class="mute">${a.tipo==='addestramento'?'Addestramento':'Toelettatura'}${a.servizio?' · '+esc(a.servizio):''} · ${esc(a.durata)} min${a.prezzo?' · '+eur(a.prezzo):''}${a.operatore?' · '+esc(a.operatore):''}</span> ${st}</div>
  <div class="row">${wa?`<a class="tag wa" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button class="sm" data-a="editApp" data-id="${a.id}">Modifica</button>${a.stato!=='completato'?`<button class="sm p" data-a="incassa" data-id="${a.id}">Incassa</button>`:''}</div></div>`}
 
 function evHtml(a,H,px,a0,lay){const an=get('animali',a.animale),nome=an?an.nome:(a.nomeLibero||'Cliente'),st=mins(a.ora),du=+a.durata||30;
@@ -1464,7 +1466,8 @@ function barraScontrino(){const b=$('.vaisc'),t=$('.ticket');if(b&&t&&'Intersect
 // i numeri grandi dei riquadri si stringono da soli: una cifra lunga non esce mai dal bordo
 function numeriInteri(){for(const b of document.querySelectorAll('#main .kpi b')){b.style.fontSize='';const w=b.clientWidth,q=b.scrollWidth;if(w&&q>w)b.style.fontSize=Math.max(17,Math.floor(parseFloat(getComputedStyle(b).fontSize)*w/q-.5))+'px'}}
 document.fonts?.ready.then(numeriInteri);window.addEventListener('resize',numeriInteri);
-function render(){applyTheme();navHtml();const v=view();UI.dirty=false;
+function render(){applyTheme();Uffici.menu();navHtml();const v=view();UI.dirty=false;if(v==='agenti'&&$('#main dama-agenti')){updBadge();setCloud(CL.state);return} // gli uffici si aggiornano da soli
+
  if(!$('#razze')){const dl=document.createElement('datalist');dl.id='razze';dl.innerHTML=TAGLIE.flatMap(t=>t.r).map(r=>`<option value="${esc(r)}">`).join('');document.body.appendChild(dl)}
  const foc=document.activeElement&&document.activeElement.id;const sel=foc&&document.activeElement.selectionStart;
  const cal=$('.calbox.scroll'),calK=cal&&cal.dataset.k,calX=cal?cal.scrollLeft:0;
@@ -1654,6 +1657,7 @@ const AVVIO=ZampaAvvio({io:()=>AUTH.token&&AUTH.user?prof(me()):null,foto:avUrl,
  persone:()=>AUTH.token?CL.profili:LOGIN.profili,esci:()=>esci(),dice:toast,occupato:()=>busyUI()||!!document.activeElement?.matches?.('input,textarea,select'),chiuso:()=>{if(newVer)setTimeout(tryReload,400)},vai:v=>{UI.profilo=null;if(view()===v)render();else location.hash=v},
  allinea:()=>syncSoon(50),scegli:id=>{if(AUTH.token)return;const p=LOGIN.profili.find(x=>x.id===id);if(p){LOGIN.user=p;LOGIN.step='pin';LOGIN.pin='';LOGIN.err='';paintLogin()}}});
 window.salone10={AUTH,CL,go:v=>{location.hash=v}};window.turnoDama10={me,cfg,appOf,operatori,animaleNome,editApp};
+Uffici.prepara({VIEWS,V,I,head,rpc,toast,capo:()=>(prof(me())||AUTH.user||{}).ruolo==='admin'});
 boot();
 }
 </script><script src="/public/turno10.js?v=__VERSION__"></script><script src="/public/cassetta.js?v=__VERSION__"></script><script src="/public/attrezzi.js?v=__VERSION__"></script>

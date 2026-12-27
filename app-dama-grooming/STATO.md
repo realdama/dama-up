@@ -266,3 +266,12 @@ Messaggi vocali in chat: `vocali.mjs` (server) e `vocali.js` (telefono), uguali 
   tutte le app Dama: non si cambiano solo qui. Il permesso lo dà un amministratore da Profilo, «App collegate», con il codice di Stelvio e il suo PIN; si toglie da qui o da Stelvio.
 - Qui resta solo l'impronta della chiave (`lg_legami`), con il diario di quello che Stelvio ha fatto. Se chi l'ha collegato non è più amministratore il collegamento cade da solo.
 - Le righe con i nomi vanno solo a Stelvio di chi ha collegato; `totale` non contiene mai nomi, perché può arrivare a un'IA esterna. In locale: `PROVA_STELVIO` = indirizzo di Stelvio.
+
+## Uffici: gli agenti
+- Quattro agenti con un volto e un ufficio, più quelli che il responsabile assume: Giada (segreteria), Marco (clienti), Sara (conti e scorte), Nico (addestramento).
+- Ognuno ha dei compiti. Per ogni compito il responsabile sceglie: lo fa da solo, lo prepara e chiede, oppure spento; e l'ora. Cambia anche nome, volto, ufficio, carattere e orario di lavoro.
+- Quello che preparano aspetta in «Per te». I messaggi WhatsApp li manda sempre la persona, con un tocco.
+- Senza chiave fanno i compiti e rispondono alle domande pronte. Con una chiave Gemini, scritta dal responsabile in fondo a «Uffici», capiscono anche le frasi libere: a Google arrivano sigle al posto di nomi, telefoni ed email.
+- `agenti.mjs` (motore), `agenti-squadra.mjs` (chi sono e che cosa fanno qui), `public/agenti.js` e `public/uffici.js` (pagina), `public/agenti/` (volti e uffici). Motore, pagina e immagini sono uguali in tutte le app: si cambiano in `agenti-ai/` sul ramo `claude/fervent-meitner-wyuynl` e si copiano con `node agenti-ai/porta.mjs`.
+- Dama Group apre questi uffici con la chiave comune su `/api/agenti/gruppo`.
+- Si vedono solo con il ruolo amministratore. Il colore del palazzo in Dama Group è l'opzione `colore` di `AGENTI` in `server.ts`.

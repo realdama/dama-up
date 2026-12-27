@@ -8,6 +8,7 @@ import { maintenance } from "./maintenance.ts";
 import { vocali, pulito as vocePulita, testata, MAX as VOCE_MAX } from "./vocali.mjs";
 import { scudo } from "./scudo.mjs";
 import { gruppo } from "./gruppo.mjs";
+import { agenti } from "./agenti.mjs"; import { squadra as squadraAgenti } from "./agenti-squadra.mjs"; // «squadra» da solo qui è già un’altra funzione
 import { TESTI } from "./gruppo-testi.mjs";
 import { insieme, pinDebole, apparecchio } from "./insieme.mjs";
 import { collegata } from "./collegata.ts";
@@ -28,7 +29,7 @@ const DATA = Bun.env.DATA_DIR || (existsSync("/data") ? "/data" : join(ROOT, ".d
 const MEDIA = join(DATA, "media");
 const BACKUP = join(DATA, "backup");
 for (const d of [DATA, MEDIA, BACKUP]) mkdirSync(d, { recursive: true });
-const RELEASE = "1.0 definitiva"; // la versione che si legge nell'app: si cambia solo qui
+const RELEASE = "1.1 definitiva"; // la versione che si legge nell'app: si cambia solo qui
 const STARTED = Date.now();
 const VOC = vocali({ cartella: join(DATA, "vocali") }); // messaggi vocali della chat
 const DAY = 86400000;
@@ -688,6 +689,9 @@ const LEG = collegata({
 });
 // Dama Group: di chi è l'app, privacy, condizioni, segnalazioni, persone bloccate, avvisi e collegamento con l'app che le gestisce tutte
 const G = gruppo({ app: "zampa", nome: "Dama Zampa", db, chiave: Bun.env.GRUPPO_KEY || "", cartella: DATA, archivi: [join(DATA, "grooming.sqlite")], scudo: SCUDO, dati: perGruppo, copia: () => backup(true), novita: novitaGruppo, testi: TESTI });
+// Agenti: quattro persone nei loro uffici. agenti.mjs è lo stesso in tutte le app Dama, agenti-squadra.mjs è di questa
+const cambiaAg = (c: any, chi: string) => { const r = applyChanges([c], "agente:" + chi, true); if (r.bad.length) throw Object.assign(new Error("Non riesco a salvarlo"), { stato: 409 }); };
+const AGENTI: any = agenti({ db, app: "zampa", nome: "Dama Zampa", colore: ["#a8ff00", "#0c0d0b"], gruppo: Bun.env.GRUPPO_KEY || "", chiave: () => Bun.env.GEMINI_API_KEY || "", squadra: squadraAgenti({ tutte: allOf, scrivi: (c: string, id: string, p: any, chi: string) => cambiaAg({ k: id, c, id, p, full: true }, chi), togli: (c: string, id: string, chi: string) => cambiaAg({ k: id, c, id, del: true }, chi) }) });
 const server = Bun.serve({
   port: PORT,
   idleTimeout: 120,
@@ -706,6 +710,8 @@ const server = Bun.serve({
       }
       if (p === "/api/centrale") return await cartellino(req, Bun.env.CENTRALE_KEY, mioCartellino, () => backup(true));
       if (G.mia(p)) { const s = p.startsWith("/api/") ? session(req, url) : null, r = await G.bun(req, { chi: s && { uid: s.user, nome: s.nome }, ip: clientIp(req, srv), sec: SEC }); if (r) return r; }
+      if (p === "/api/agenti" || p.startsWith("/api/agenti/")) { const s = p === "/api/agenti/gruppo" ? null : session(req, url), r = await AGENTI.rispondi({ metodo: req.method, via: p, ip: clientIp(req, srv), cerca: url.searchParams, corpo: () => req.json(), chi: s && { uid: s.user, nome: s.nome, capo: s.ruolo === "admin" }, testa: (n: string) => req.headers.get(n) || "" }); return json(r.corpo.errore ? { ...r.corpo, error: r.corpo.errore } : r.corpo, r.stato); }
+      if (/^\/agenti\/[a-z-]{3,24}\.webp$/.test(p) && existsSync(join(PUB, p))) return file(join(PUB, p), "public, max-age=2592000");
       if (p.startsWith("/api/")) return await api(req, url, srv);
       if (p === "/" || p === "/index.html") { // la pagina parte già compressa: arriva prima sul telefono e una raffica di richieste costa un quarto
         const a = req.headers.get("accept-encoding") || "", z = /\bbr\b/.test(a) ? "br" : /\bgzip\b/.test(a) ? "gzip" : "";
