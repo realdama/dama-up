@@ -1,6 +1,6 @@
 /* I tre negozi di Dama Group che usano questo motore. Qui ci sono solo testi, colori e catalogo di partenza:
    prezzi e formati sono proposte, dal pannello di gestione si cambia tutto. Prezzi in centesimi. */
-export type Prodotto = { k: string; slug: string; nome: string; cat: string; prezzo: number; peso: string; riga: string; testo: string; profumo?: string; uso?: string; occasione?: string; dentro?: string; mossa: string; tag: string[]; tono: string; tipo: "cosmetico" | "borsa" | "casa" | "regalo" | "oggetto" | "buono" };
+export type Prodotto = { k: string; slug: string; nome: string; cat: string; prezzo: number; peso: string; riga: string; testo: string; profumo?: string; uso?: string; occasione?: string; dentro?: string; sembraCibo?: boolean; mossa: string; tag: string[]; tono: string; tipo: "cosmetico" | "borsa" | "casa" | "regalo" | "oggetto" | "buono" };
 export type Marca = {
   k: string; nome: string; prefisso: string; slogan: string; sotto: string; descr: string; tinta: string; voce: string;
   categorie: { k: string; nome: string; riga: string; tono: string }[]; prodotti: Prodotto[];
@@ -31,10 +31,10 @@ export const damessence: Marca = {
   prodotti: [
     p("p01", "Scacco Matto", "bombe", 750, "180 g", "fucsia", "cosmetico", "vasca festa dolce regalo", "Vortici fucsia e blu per conquistare la vasca.", "Una spirale di colori che si scioglie nell’acqua calda e la riempie di fucsia e di blu. Sopra c’è una piccola corona. Per chi la sera vuole comandare, ma dal bagno.", "Chi arriva in fondo alla vasca fa dama.", { profumo: "Zucchero filato, vaniglia e frutti di bosco", uso: VASCA }),
     p("p02", "Notte in Dama", "bombe", 750, "180 g", "blu", "cosmetico", "vasca calma dolce io", "Un cielo stellato, dentro la vasca.", "Blu profondo, viola e stelline argento: l’acqua diventa una notte d’estate. Dopo una giornata lunga si spegne la luce e si accendono le stelle.", "Di notte si vedono meglio le mosse giuste. Soprattutto a mollo.", { profumo: "Lavanda, mirtillo e un soffio di vaniglia", uso: VASCA }),
-    p("p03", "Fragola Ribelle", "bombe", 690, "180 g", "rosa", "cosmetico", "vasca festa dolce regalo", "Rosa acceso, con il ciuffo bianco.", "Rosa fragola con un ricciolo bianco in cima. Frizza, colora l’acqua e profuma tutta la stanza. È una bomba da bagno: non si mangia, nemmeno se insisti.", "Le ribelli si tuffano per prime.", { profumo: "Fragoline e crema", uso: VASCA }),
-    p("p04", "Limone Sprint", "bombe", 690, "180 g", "giallo", "cosmetico", "vasca carica fresco io", "Metà sole, metà mare.", "Una metà gialla come il sole e una azzurra come l’estate, con un profumo di agrumi che sveglia. Per chi la mattina fa troppa fatica a partire.", "La prima mossa si fa da svegli. Questa aiuta.", { profumo: "Limone, lime e pompelmo rosa", uso: VASCA }),
+    p("p03", "Fragola Ribelle", "bombe", 690, "180 g", "rosa", "cosmetico", "vasca festa dolce regalo", "Rosa acceso, con il ciuffo bianco.", "Rosa fragola con un ricciolo bianco in cima. Frizza, colora l’acqua e profuma tutta la stanza. È una bomba da bagno: non si mangia, nemmeno se insisti.", "Le ribelli si tuffano per prime.", { profumo: "Fragoline e crema", uso: VASCA, sembraCibo: true }),
+    p("p04", "Limone Sprint", "bombe", 690, "180 g", "giallo", "cosmetico", "vasca carica fresco io", "Metà sole, metà mare.", "Una metà gialla come il sole e una azzurra come l’estate, con un profumo di agrumi che sveglia. Per chi la mattina fa troppa fatica a partire.", "La prima mossa si fa da svegli. Questa aiuta.", { profumo: "Limone, lime e pompelmo rosa", uso: VASCA, sembraCibo: true }),
     p("p05", "Fetta di Cielo", "saponi", 790, "100 g", "ciano", "cosmetico", "lavandino doccia calma fresco regalo", "Una nuvola azzurra da tenere in mano.", "Sapone marmorizzato, celeste e bianco. Ogni fetta viene diversa dall’altra, come le nuvole. Sta bene anche solo appoggiato sul lavandino.", "Leggero come una nuvola, ma guarda dove metti il piede.", { profumo: "Cotone pulito, mughetto e aria fresca", uso: "Strofinalo tra le mani bagnate, poi sciacqua." }),
-    p("p06", "Dolce Mossa", "saponi", 790, "100 g", "fucsia", "cosmetico", "lavandino doccia festa dolce regalo", "Fucsia a strati, profumo di bosco.", "Strati fucsia e rosa, schiuma morbida e un profumo allegro che resta in bagno. Un regalo facile per chi ama il colore.", "Con la dolcezza si mangiano più pedine che con la fretta.", { profumo: "Lampone, ribes nero e zucchero a velo", uso: "Passalo sulla pelle bagnata, fai schiuma e sciacqua." }),
+    p("p06", "Dolce Mossa", "saponi", 790, "100 g", "fucsia", "cosmetico", "lavandino doccia festa dolce regalo", "Fucsia a strati, profumo di bosco.", "Strati fucsia e rosa, schiuma morbida e un profumo allegro che resta in bagno. Un regalo facile per chi ama il colore.", "Con la dolcezza si mangiano più pedine che con la fretta.", { profumo: "Lampone, ribes nero e zucchero a velo", uso: "Passalo sulla pelle bagnata, fai schiuma e sciacqua.", sembraCibo: true }),
     p("p07", "Menta Regina", "saponi", 790, "100 g", "verde", "cosmetico", "lavandino doccia carica fresco io", "Verde, fresca e al comando.", "Sapone verde menta con le foglie in superficie. Profuma di fresco e mette ordine nelle idee, almeno fino al caffè.", "Se la regina si muove, gli altri si spostano.", { profumo: "Menta piperita ed eucalipto", uso: "Per le mani o sotto la doccia, sulla pelle bagnata." }),
     p("p08", "Testa Calda", "capelli", 1190, "75 g", "fucsia", "cosmetico", "doccia carica dolce io", "Lo shampoo solido con la spirale.", "Un disco compatto che fa schiuma direttamente sui capelli. Niente flacone da portare in giro: sta in palestra, in valigia e in tasca.", "Prima una bella schiumata, poi si ragiona.", { profumo: "Ciliegia, melograno e mandorla", uso: CAPELLI }),
     p("p09", "Onda Blu", "capelli", 1190, "75 g", "blu", "cosmetico", "doccia calma fresco io", "Il mare in un disco.", "Shampoo solido blu oceano con cristalli di sale in superficie. Fa schiuma in fretta e profuma di spiaggia anche a gennaio.", "Cavalca l’onda, ma tieni d’occhio l’ultima casella.", { profumo: "Brezza marina, salvia e legno bagnato", uso: CAPELLI }),
@@ -69,7 +69,7 @@ export const damessence: Marca = {
 };
 
 export const ilovebags: Marca = {
-  k: "ilovebags", nome: "I love Bags", prefisso: "LB", tinta: "#ff2d55", voce: "I love Bags",
+  k: "ilovebags", nome: "I love Bags", prefisso: "LB", tinta: "#ffa8f0", voce: "I love Bags",
   slogan: "Una borsa per ogni mossa.", sotto: "Dieci borse pop, dieci caratteri. Trova la tua.",
   descr: "I love Bags: borse, zaini e portafogli pop di Dama Group. Colori accesi, cuori in vista e una borsa per ogni occasione.",
   ripiano: "Dall’armadio",
@@ -109,7 +109,7 @@ export const ilovebags: Marca = {
 };
 
 export const shop: Marca = {
-  k: "shop", nome: "Dama Shop", prefisso: "DS", tinta: "#ff6d00", voce: "Dama Shop",
+  k: "shop", nome: "Dama Shop", prefisso: "DS", tinta: "#6a1fe0", voce: "Dama Shop",
   slogan: "Tutto il mondo Dama, in un carrello.", sotto: "Damessence, I love Bags e gli oggetti di Mr Dama.",
   descr: "Dama Shop: il negozio di Dama Group con i prodotti di Damessence, I love Bags e gli oggetti di Mr Dama.",
   ripiano: "Gli oggetti di Mr Dama",

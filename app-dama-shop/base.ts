@@ -1,22 +1,28 @@
 /* Base comune di DamaLog e Dama Shield (lo stesso file nelle due app).
    Sicurezza (freni contro gli attacchi, intestazioni, controlli sulle richieste), profili con PIN, inviti,
-   sessioni sicure nel cookie, notifiche (in app e push), file dell'app, copie di sicurezza, cartellino per la Centrale.
+   sessioni sicure nel cookie, notifiche (in app e push), file dell'app, copie di sicurezza, cartellino per la Centrale,
+   collegamento a Dama Group (gruppo.mjs: stato, avvisi, scudo forte, privacy, assistenza, segnalazioni).
    Proprietà di Dama Group. */
 import { Database } from "bun:sqlite";
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual, randomInt } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync } from "node:fs";
 import { extname, join, normalize, sep } from "node:path";
 import webpush from "web-push";
 import { insieme, pinDebole, apparecchio } from "./insieme.mjs";
 import { cartellino } from "./cartellino.ts";
+import { gruppo } from "./gruppo.mjs";
+import testi from "./gruppo-testi.mjs";
 
-export type Utente = { id: string; nome: string; ruolo: "capo" | "membro"; colore: string; creato: number };
+export type Utente = { id: string; nome: string; ruolo: "capo" | "membro"; colore: string; creato: number; provvisorio?: number };
 export type Chi = Utente & { h: string };
 export type Config = {
   app: string; nome: string; versione: string; dataDir: string; pubblico: string; cookie: string; maxProfili: number;
   csp: string; permessi: string; attivazioneHash?: string; email?: string; centraleKey?: string; vapidMail: string;
-  numeri?: () => Record<string, number | string>; // per la Centrale e Dama Group: solo numeri, mai dati personali
+  numeri?: () => Record<string, number | string>; // per la Centrale: solo numeri, mai dati personali
+  sigla?: string; gruppoChiave?: string; gruppoHash?: string; // come si chiama l'app in Dama Group, e la chiave (basta la sua impronta) con cui Dama Group la guarda
+  bella?: () => { fa?: [string, number | string][]; oggi?: [string, number | string][]; fare?: [string, number, string][] }; // le stesse cose, scritte bene, per le caselle di Dama Group
   anomalia?: (tipo: string, dettagli: string, livello?: string) => void; // a Dama Shield
+  tolto?: (uid: string) => void; // un profilo è stato eliminato
 };
 export class Errore extends Error { constructor(public stato: number, msg: string) { super(msg); } }
 export const no = (stato: number, msg: string): never => { throw new Errore(stato, msg); };
@@ -82,8 +88,10 @@ export function base(cfg: Config) {
   const avvisaCapi = (titolo: string, corpo: string, link = "") => { for (const u of capi()) avvisa(u, titolo, corpo, link); };
 
   /* ---------------- profili e sessioni ---------------- */
-  const utente = (uid: string) => uno<Utente>("SELECT id, nome, ruolo, colore, creato FROM utenti WHERE id=?", uid);
+  const utente = (uid: string) => uno<Utente>("SELECT id, nome, ruolo, colore, creato, provvisorio FROM utenti WHERE id=?", uid);
   const nUtenti = () => uno<{ n: number }>("SELECT COUNT(*) AS n FROM utenti")!.n;
+  if (!tutti<{ name: string }>("PRAGMA table_info(utenti)").some((x) => x.name === "provvisorio")) db.exec("ALTER TABLE utenti ADD COLUMN provvisorio INTEGER NOT NULL DEFAULT 0");
+  const pinCaso = () => { let p = ""; do p = String(randomInt(0, 1_000_000)).padStart(6, "0"); while (pinDebole(p)); return p; };
   const pinOk = (s: string) => (!/^\d{6}$/.test(s) ? "Il PIN deve avere 6 cifre" : pinDebole(s) ? "Questo PIN è troppo facile da indovinare: scegline un altro" : "");
   const I = insieme({
     db, email: cfg.email,
@@ -111,8 +119,10 @@ export function base(cfg: Config) {
     I.accesso(uid, h, nome, tel);
     return `${cfg.cookie}=${t}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${180 * 86400}`;
   }
+  /** toglie un profilo e tutto quello che è solo suo */
+  const via1 = (uid: string) => { for (const t of ["sessioni", "push", "avvisi"]) fai(`DELETE FROM ${t} WHERE uid=?`, uid); fai("DELETE FROM utenti WHERE id=?", uid); I.dimentica(uid); G.dimentica(uid); cfg.tolto?.(uid); };
   const esci = `${cfg.cookie}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`;
-  const vista = (u: Utente) => ({ id: u.id, nome: u.nome, ruolo: u.ruolo, colore: u.colore, foto: I.fotoDi(u.id), creato: u.creato });
+  const vista = (u: Utente) => ({ id: u.id, nome: u.nome, ruolo: u.ruolo, colore: u.colore, foto: I.fotoDi(u.id), creato: u.creato, provvisorio: !!u.provvisorio });
 
   /* ---------------- risposte e sicurezza ---------------- */
   const SICURE: Record<string, string> = {
@@ -122,13 +132,20 @@ export function base(cfg: Config) {
   const json = (o: unknown, stato = 200, extra: Record<string, string> = {}) => new Response(JSON.stringify(o), { status: stato, headers: { ...SICURE, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...extra } });
   const ipDi = (req: Request, server: any) => (req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",")[0] || server?.requestIP?.(req)?.address || "?").trim().slice(0, 60);
   const fTutto = new Freno(900, 5 * MIN), fScrivi = new Freno(150, MIN), fAccesso = new Freno(12, 15 * MIN), fAttiva = new Freno(6, 15 * MIN);
-  let secondo = 0, nelSecondo = 0;
+  let secondo = 0, nelSecondo = 0, forteFino = 0; const fermate = new Map<number, number>(), fermata = () => { const h = Math.floor(Date.now() / ORA); fermate.set(h, (fermate.get(h) || 0) + 1); for (const k of fermate.keys()) if (k < h - 24) fermate.delete(k); };
+  const conosciuto = (req: Request) => { const t = cookie(req); return !!t && !!uno("SELECT 1 AS n FROM sessioni WHERE h=? AND scade>?", sha(t), Date.now()); };
+  /** come lo scudo delle altre app: Dama Group legge quante richieste ha fermato e può stringerlo durante un attacco */
+  const SCUDO = {
+    conto: () => { let bloccati = 0; const t = Date.now(); for (const f of [fTutto, fScrivi, fAccesso]) for (const x of f.m.values()) if (x.t > t && x.n > f.max) bloccati++; return { fermate: [...fermate.values()].reduce((n, x) => n + x, 0), bloccati, forte: forteFino > t ? forteFino : 0, inCorso: 0, flussi: 0 }; },
+    forte: (fino: number) => (forteFino = Math.min(Number(fino) || 0, Date.now() + 7 * GIORNO)),
+  };
   /** freno generale: troppe richieste dallo stesso indirizzo, o il server sotto attacco */
   function freno(req: Request, ip: string, pesante: boolean): Response | null {
     const s = Math.floor(Date.now() / 1000); if (s !== secondo) { secondo = s; nelSecondo = 0; } nelSecondo++;
-    if (pesante && nelSecondo > 400) return json({ errore: "Troppe richieste in questo momento: riprova tra poco" }, 503, { "Retry-After": "5" });
-    if (fTutto.conta(ip)) { if (fTutto.m.get(ip)!.n === fTutto.max + 1) anomalia("troppe-richieste", `Un indirizzo ha superato ${fTutto.max} richieste in 5 minuti`); return json({ errore: "Troppe richieste: riprova tra qualche minuto" }, 429, { "Retry-After": "120" }); }
-    if (req.method !== "GET" && req.method !== "HEAD" && fScrivi.conta(ip)) return json({ errore: "Troppe richieste: rallenta un attimo" }, 429, { "Retry-After": "30" });
+    const stretto = forteFino > Date.now() && !conosciuto(req) ? 4 : 1; I.passa(req.headers.get("host"));
+    if (pesante && nelSecondo > 400) { fermata(); return json({ errore: "Troppe richieste in questo momento: riprova tra poco" }, 503, { "Retry-After": "5" }); }
+    if (fTutto.conta(ip, stretto)) { fermata(); if (fTutto.m.get(ip)!.n <= fTutto.max + stretto) anomalia("troppe-richieste", `Un indirizzo ha superato ${fTutto.max} richieste in 5 minuti`); return json({ errore: "Troppe richieste: riprova tra qualche minuto" }, 429, { "Retry-After": "120" }); }
+    if (req.method !== "GET" && req.method !== "HEAD" && fScrivi.conta(ip, stretto)) { fermata(); return json({ errore: "Troppe richieste: rallenta un attimo" }, 429, { "Retry-After": "30" }); }
     return null;
   }
   /** le richieste che cambiano qualcosa devono arrivare dall'app stessa */
@@ -156,6 +173,16 @@ export function base(cfg: Config) {
   }
   setInterval(() => { const d = new Date().toISOString().slice(0, 10); if (conf("copia") !== d) { try { copia(); metti("copia", d); } catch (e) { console.error("copia non riuscita", e); } } }, 30 * MIN).unref?.();
 
+  const copieFatte = () => { let copie = 0, ultimaCopia = 0; try { for (const x of readdirSync(cartellaCopie)) if (x.endsWith(".sqlite")) { copie++; ultimaCopia = Math.max(ultimaCopia, Math.round(statSync(join(cartellaCopie, x)).mtimeMs)); } } catch {} return { copie, ultimaCopia }; };
+  const errori24h = () => ERRORI.filter((x) => x.quando > Date.now() - GIORNO).reduce((n, x) => n + x.n, 0);
+
+  /* ---------------- Dama Group: lo stesso pezzo che hanno tutte le app ---------------- */
+  const G = gruppo({
+    app: cfg.sigla || cfg.app, nome: cfg.nome, db, chiave: cfg.gruppoChiave || "", impronta: cfg.gruppoHash || "", testi, scudo: SCUDO, copia: async () => copia(), archivi: [join(cfg.dataDir, `${cfg.app}.sqlite`)], cartella: cfg.dataDir,
+    dati: () => { const { copie, ultimaCopia } = copieFatte(), t = Date.now(); return { release: cfg.versione, versione: cfg.versione, avviato: AVVIATO, indirizzo: I.indirizzi().vero, archivio: true, profili: nUtenti(), maxProfili: cfg.maxProfili, attivi24h: uno<{ n: number }>("SELECT COUNT(DISTINCT uid) AS n FROM sessioni WHERE vista>?", t - GIORNO)!.n, ultimaAttivita: uno<{ v: number }>("SELECT MAX(vista) AS v FROM sessioni")?.v || 0, ...(cfg.bella?.() || {}), errori24h: errori24h(), copie, ultimaCopia: ultimaCopia ? new Date(ultimaCopia).toISOString().slice(0, 10) : "" }; },
+    avvisa: (t: string, x: string) => avvisaCapi(t, x), avvisaLui: (uid: string, t: string, x: string) => avvisa(uid, t, x),
+  });
+
   /* ---------------- file dell'app (con compressione) ---------------- */
   const gz = new Map<string, { m: number; dati: Uint8Array }>();
   function statico(req: Request, via: string): Response | null {
@@ -180,10 +207,13 @@ export function base(cfg: Config) {
   /* ---------------- le vie comuni: /api/io, accesso, inviti, profili, PIN, avvisi, push, foto ---------------- */
   async function comuni(req: Request, via: string, ip: string): Promise<Response | null> {
     const m = req.method;
-    if (via === "/health") { // per la Centrale in Stelvio: solo numeri, nessun dato personale
-      let copie = 0, ultimaCopia = 0; try { for (const x of readdirSync(cartellaCopie)) if (x.endsWith(".sqlite")) { copie++; ultimaCopia = Math.max(ultimaCopia, Math.round(statSync(join(cartellaCopie, x)).mtimeMs)); } } catch {}
-      return json({ ok: true, app: cfg.app, release: cfg.versione, avviato: AVVIATO, archivio: existsSync(cfg.dataDir), errori24h: ERRORI.filter((x) => x.quando > Date.now() - GIORNO).reduce((n, x) => n + x.n, 0), copie, ultimaCopia });
+    if (via === "/health") return json({ ok: true, app: cfg.app, release: cfg.versione, avviato: AVVIATO, archivio: existsSync(cfg.dataDir), errori24h: errori24h(), ...copieFatte() }); // per la Centrale in Stelvio: solo numeri, nessun dato personale
+    if (via === "/privacy.html") return new Response(null, { status: 301, headers: { ...SICURE, Location: "/privacy" } });
+    if (G.mia(via)) { // Dama Group arriva con la sua chiave e senza cookie; dal browser si accettano solo le pagine di questa app
+      const o = req.headers.get("origin"), host = req.headers.get("host"); if (m === "POST" && via !== "/api/gruppo" && o && host && new URL(o).host !== host) return json({ errore: "Richiesta non permessa" }, 403);
+      const c = via === "/api/gruppo" ? null : chi(req); return G.bun(req, { chi: c && { uid: c.id, nome: c.nome }, ip, sec: SICURE });
     }
+    if (via === "/api/insieme/indirizzi" && m === "GET") return json(I.indirizzi());
     if (via === "/version.json") return json({ versione: cfg.versione, app: cfg.nome, proprietario: "Dama Group" });
     if (via === "/api/centrale") return cartellino(req, cfg.centraleKey, () => ({ app: cfg.nome, versione: cfg.versione, profili: nUtenti(), sessioni: uno<{ n: number }>("SELECT COUNT(*) AS n FROM sessioni WHERE scade>?", Date.now())!.n, avvisi7g: uno<{ n: number }>("SELECT COUNT(*) AS n FROM avvisi WHERE quando>?", Date.now() - 7 * GIORNO)!.n, anomalie7g: uno<{ n: number }>("SELECT COUNT(*) AS n FROM registro WHERE azione LIKE 'anomalia:%' AND quando>?", Date.now() - 7 * GIORNO)!.n, errori: erroriRecenti(), ...(cfg.numeri?.() || {}) }), copia);
     const leggiFoto = I.leggiFoto(via); if (leggiFoto && m === "GET") { if (!chi(req)) return json({ errore: "Entra per vedere la foto" }, 401); return new Response(leggiFoto, { headers: { ...SICURE, "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=31536000, immutable" } }); }
@@ -234,12 +264,21 @@ export function base(cfg: Config) {
     /* da qui serve essere entrati */
     const c = chi(req); if (!c) return json({ errore: "Entra per continuare" }, 401);
     if (via === "/api/io" && m === "POST") { const b = await corpo(req); if (typeof b.colore === "string" && /^(#[0-9a-f]{6})?$/i.test(b.colore)) fai("UPDATE utenti SET colore=? WHERE id=?", b.colore, c.id); return json({ ok: true, io: vista(utente(c.id)!) }); }
-    if (via === "/api/profili" && m === "GET") return json({ profili: tutti<Utente>("SELECT id, nome, ruolo, colore, creato FROM utenti ORDER BY creato").map(vista) });
+    if (via === "/api/profili" && m === "GET") return json({ profili: tutti<Utente>("SELECT id, nome, ruolo, colore, creato, provvisorio FROM utenti ORDER BY creato").map(vista) });
+    if (via === "/api/profili" && m === "POST") { // chi gestisce crea il profilo di un'altra persona: il PIN è provvisorio e al primo accesso lei sceglie il suo
+      serveCapo(req); const b = await corpo(req), nome = riga(b.nome, 40); if (nome.length < 2) return json({ errore: "Scrivi il nome della persona" }, 400);
+      if (nUtenti() >= cfg.maxProfili) return json({ errore: `Ci sono già ${cfg.maxProfili} profili` }, 409);
+      if (uno("SELECT 1 FROM utenti WHERE chiave=?", chiaveNome(nome))) return json({ errore: "Questo nome c’è già: aggiungi l’iniziale del cognome" }, 409);
+      const pin = String(b.pin || "") || pinCaso(), male = pinOk(pin); if (male) return json({ errore: male }, 400);
+      const uid = id(8), ruolo = b.ruolo === "capo" ? "capo" : "membro"; fai("INSERT INTO utenti(id,nome,chiave,ruolo,pin,colore,creato,provvisorio) VALUES(?,?,?,?,?,?,?,1)", uid, nome, chiaveNome(nome), ruolo, await Bun.password.hash(pin, { algorithm: "argon2id" }), "", Date.now());
+      registra(c.id, "profilo-creato", nome); return json({ ok: true, profilo: vista(utente(uid)!), pin });
+    }
     if (via === "/api/pin" && m === "POST") {
-      const b = await corpo(req), r = uno<{ pin: string }>("SELECT pin FROM utenti WHERE id=?", c.id)!;
-      if (!(await Bun.password.verify(String(b.vecchio || ""), r.pin))) { if (fAccesso.conta(ip)) anomalia("pin-sbagliati", "Cambio PIN con tanti tentativi sbagliati"); return json({ errore: "Il PIN attuale è sbagliato" }, 401); }
+      const b = await corpo(req), r = uno<{ pin: string; provvisorio: number }>("SELECT pin, provvisorio FROM utenti WHERE id=?", c.id)!;
+      if (!r.provvisorio && !(await Bun.password.verify(String(b.vecchio || ""), r.pin))) { if (fAccesso.conta(ip)) anomalia("pin-sbagliati", "Cambio PIN con tanti tentativi sbagliati"); return json({ errore: "Il PIN attuale è sbagliato" }, 401); }
       const male = pinOk(String(b.nuovo || "")); if (male) return json({ errore: male }, 400);
-      fai("UPDATE utenti SET pin=? WHERE id=?", await Bun.password.hash(String(b.nuovo), { algorithm: "argon2id" }), c.id); fai("DELETE FROM sessioni WHERE uid=? AND h<>?", c.id, c.h); registra(c.id, "pin-cambiato");
+      if (r.provvisorio && (await Bun.password.verify(String(b.nuovo), r.pin))) return json({ errore: "Scegli un PIN diverso da quello provvisorio" }, 400);
+      fai("UPDATE utenti SET pin=?, provvisorio=0 WHERE id=?", await Bun.password.hash(String(b.nuovo), { algorithm: "argon2id" }), c.id); fai("DELETE FROM sessioni WHERE uid=? AND h<>?", c.id, c.h); registra(c.id, "pin-cambiato");
       return json({ ok: true });
     }
     if (via === "/api/avvisi" && m === "GET") return json({ avvisi: tutti("SELECT id, titolo, testo, link, quando, letto FROM avvisi WHERE uid=? ORDER BY quando DESC LIMIT 60", c.id) });
@@ -248,6 +287,12 @@ export function base(cfg: Config) {
       const b = await corpo(req, 4000), s = b.sub; if (!s || typeof s.endpoint !== "string" || !/^https:\/\//.test(s.endpoint) || !s.keys?.p256dh || !s.keys?.auth) return json({ errore: "Iscrizione alle notifiche non valida" }, 400);
       fai("INSERT INTO push(endpoint,uid,dati,creato) VALUES(?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET uid=excluded.uid, dati=excluded.dati", s.endpoint.slice(0, 600), c.id, JSON.stringify({ endpoint: s.endpoint, keys: { p256dh: String(s.keys.p256dh).slice(0, 200), auth: String(s.keys.auth).slice(0, 100) } }), Date.now());
       return json({ ok: true });
+    }
+    if (via === "/api/io/elimina" && m === "POST") { // chiunque può eliminare il suo account; se è l'unico che gestisce, prima passa la gestione a un altro
+      const b = await corpo(req), r = uno<{ pin: string }>("SELECT pin FROM utenti WHERE id=?", c.id)!; if (fAccesso.pieno(ip)) return json({ errore: "Troppi tentativi: riprova tra 15 minuti" }, 429);
+      if (!(await Bun.password.verify(String(b.pin || ""), r.pin))) { fAccesso.conta(ip); return json({ errore: "Il PIN è sbagliato" }, 401); }
+      if (c.ruolo === "capo" && capi().length <= 1) return json({ errore: nUtenti() > 1 ? "Sei l’unico che gestisce l’app: prima fai gestire l’app a un’altra persona" : "Sei l’unico profilo dell’app: per eliminarlo scrivi a Dama Group dalla pagina Assistenza" }, 409);
+      via1(c.id); registra("", "account-eliminato"); return json({ ok: true }, 200, { "Set-Cookie": esci });
     }
     if (via === "/api/push/prova" && m === "POST") { avvisa(c.id, "Notifiche attive", `Da ora ${cfg.nome} ti avvisa qui.`); return json({ ok: true }); }
     if (via === "/api/foto" && (m === "POST" || m === "DELETE")) { if (m === "DELETE") return json({ foto: I.togliFoto(c.id) }); const d = new Uint8Array(await req.arrayBuffer()); return json({ foto: I.mettiFoto(c.id, d) }); }
@@ -260,9 +305,14 @@ export function base(cfg: Config) {
     const mp = via.match(/^\/api\/profili\/([a-f0-9]{16})$/);
     if (mp && (m === "DELETE" || m === "POST")) {
       serveCapo(req); const u = utente(mp[1]); if (!u) return json({ errore: "Profilo non trovato" }, 404);
-      if (m === "POST") { const b = await corpo(req); const ruolo = b.ruolo === "capo" ? "capo" : "membro"; if (u.ruolo === "capo" && ruolo === "membro" && capi().length <= 1) return json({ errore: "Serve almeno un profilo che gestisce l’app" }, 409); fai("UPDATE utenti SET ruolo=? WHERE id=?", ruolo, u.id); return json({ ok: true }); }
+      if (m === "POST") { const b = await corpo(req);
+        if (b.pinNuovo) { // PIN dimenticato: chi gestisce ne dà uno provvisorio (solo ai profili che non gestiscono) e i telefoni collegati escono
+          if (u.ruolo === "capo") return json({ errore: "Il PIN di chi gestisce lo cambia solo lui, dal suo profilo" }, 403);
+          const pin = pinCaso(); fai("UPDATE utenti SET pin=?, provvisorio=1, sbagli=0, blocco=0 WHERE id=?", await Bun.password.hash(pin, { algorithm: "argon2id" }), u.id); fai("DELETE FROM sessioni WHERE uid=?", u.id); registra(c.id, "pin-provvisorio", u.nome); return json({ ok: true, pin });
+        }
+        const ruolo = b.ruolo === "capo" ? "capo" : "membro"; if (u.ruolo === "capo" && ruolo === "membro" && capi().length <= 1) return json({ errore: "Serve almeno un profilo che gestisce l’app" }, 409); fai("UPDATE utenti SET ruolo=? WHERE id=?", ruolo, u.id); return json({ ok: true }); }
       if (u.ruolo === "capo" && capi().length <= 1) return json({ errore: "Non puoi eliminare l’unico profilo che gestisce l’app" }, 409);
-      fai("DELETE FROM sessioni WHERE uid=?", u.id); fai("DELETE FROM push WHERE uid=?", u.id); fai("DELETE FROM avvisi WHERE uid=?", u.id); fai("DELETE FROM utenti WHERE id=?", u.id); I.dimentica(u.id); registra(c.id, "profilo-eliminato", u.nome);
+      via1(u.id); registra(c.id, "profilo-eliminato", u.nome);
       return json({ ok: true });
     }
     if (via === "/api/registro" && m === "GET") { serveCapo(req); return json({ registro: tutti("SELECT quando, uid, azione, dettagli FROM registro ORDER BY id DESC LIMIT 150").map((r: any) => ({ ...r, nome: r.uid ? utente(r.uid)?.nome || "" : "" })) }); }
@@ -270,7 +320,7 @@ export function base(cfg: Config) {
     return null;
   }
 
-  return { db, uno, tutti, fai, conf, metti, json, corpo, chi, serveChi, serveCapo, comuni, statico, freno, ipDi, avvisa, avvisaCapi, registra, anomalia, utente, copia, SICURE, Errore, vista, insieme: I };
+  return { db, uno, tutti, fai, conf, metti, json, corpo, chi, serveChi, serveCapo, comuni, statico, freno, ipDi, avvisa, avvisaCapi, registra, anomalia, utente, copia, SICURE, Errore, vista, insieme: I, gruppo: G };
 }
 
 /** ultimi errori imprevisti del server, per la pagina Anomalie della Centrale: senza dati personali (via senza codici, niente email né numeri) */

@@ -4,6 +4,7 @@
    si ferma quando l'app va in secondo piano e si spegne con il tasto ♪. Stesso file per tutte le app di Dama Group:
      DamaMusica.prepara({ app: "desilog", tasto: "#musica-tasto", dice: (testo) => {} });
      DamaMusica.riff("inizio") / riff("fine")   // inizio e fine turno
+     DamaMusica.pausa(true) / pausa(false)      // tace senza spegnersi: mentre si registra o si detta ci pensa da sola (Insieme.microfono)
    Su iPhone la musica rispetta il tasto silenzioso e si mescola con l'altro audio (sessione audio «ambient»). */
 (() => {
   "use strict";
@@ -171,16 +172,18 @@
 
   /* ---------------- comandi ---------------- */
   async function parti() {
-    if (!crea()) return false;
+    if (zitta) { riprende = true; return false; } if (!crea()) return false;
     try { if (A.state !== "running") await A.resume(); } catch {}
     if (A.state !== "running") return false;
     if (!suona) { suona = true; if (!brano) nuovoBrano(); tPasso = A.currentTime + 0.08; clearInterval(timer); timer = setInterval(pianifica, 30); pianifica(); avvisa(); }
     return true;
   }
   function ferma() { suona = false; clearInterval(timer); timer = 0; if (A) { const t = A.currentTime; maestro.gain.cancelScheduledValues(t); maestro.gain.setValueAtTime(maestro.gain.value, t); maestro.gain.linearRampToValueAtTime(0.0001, t + 0.25); setTimeout(() => { if (!suona && A && A.state === "running") A.suspend().catch(() => {}); if (maestro) maestro.gain.value = I.vol; }, 320); } avvisa(); }
+  let zitta = false, riprende = false;
+  function pausa(si) { si = !!si; if (si === zitta) return; zitta = si; if (si) { riprende = suona; if (suona) ferma(); } else if (riprende) { riprende = false; if (I.si) parti(); } }
   function stato() { return { si: I.si, suona, stile: I.stile, vol: I.vol, riff: I.riff, nome: brano?.nome || "", bpm: brano?.bpm || 0, tono: brano?.tono || "", stili: Object.fromEntries(Object.entries(STILI).map(([k, v]) => [k, v.nome])) }; }
   function accendi() { I.si = true; salva(); return parti(); }
-  function spegni() { I.si = false; salva(); ferma(); }
+  function spegni() { I.si = false; riprende = false; salva(); ferma(); }
   function commuta() { if (suona) spegni(); else accendi(); }
   function imposta(x) {
     Object.assign(I, x); salva();
@@ -189,7 +192,7 @@
   }
   function salta() { if (!A) return; nuovoBrano(); tPasso = A.currentTime + 0.1; }
   async function riff(tipo) {
-    if (!I.riff || !crea()) return; try { if (A.state !== "running") await A.resume(); } catch {}
+    if (!I.riff || zitta || !crea()) return; try { if (A.state !== "running") await A.resume(); } catch {}
     if (A.state !== "running") return;
     const t = A.currentTime + 0.05, d = 0.13, su = tipo !== "fine", note = su ? [40, 43, 45, 47, 52] : [52, 50, 47, 43, 40];
     if (suona) { maestro.gain.setTargetAtTime(I.vol * 0.3, A.currentTime, 0.05); maestro.gain.setTargetAtTime(I.vol, t + 2.6, 0.3); }
@@ -218,6 +221,7 @@
   }
   function prepara(o = {}) {
     opz = o; ascolta.add(disegnaTasto); disegnaTasto();
+    const ins = window.Insieme, mic = ins?.microfono; if (mic) ins.microfono = (si) => { pausa(si); return mic(si); };
     const b = o.tasto && document.querySelector(o.tasto); if (b) b.addEventListener("click", (x) => { x.stopPropagation(); sbloccata = true; commuta(); });
     for (const ev of ["pointerdown", "touchend", "click", "keydown"]) addEventListener(ev, primoTocco, { capture: true, passive: true });
     document.addEventListener("visibilitychange", () => {
@@ -226,5 +230,5 @@
       else if (suona) A.resume().then(() => { tPasso = A.currentTime + 0.08; clearInterval(timer); timer = setInterval(pianifica, 30); }).catch(() => {});
     });
   }
-  window.DamaMusica = { prepara, accendi, spegni, commuta, imposta, salta, riff, stato, livelli, suCambio: (f) => { ascolta.add(f); return () => ascolta.delete(f); } };
+  window.DamaMusica = { prepara, accendi, spegni, commuta, imposta, salta, pausa, riff, stato, livelli, suCambio: (f) => { ascolta.add(f); return () => ascolta.delete(f); } };
 })();
