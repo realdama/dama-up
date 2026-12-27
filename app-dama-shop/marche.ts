@@ -70,7 +70,7 @@ export const damessence: Marca = {
 
 export const ilovebags: Marca = {
   k: "ilovebags", nome: "I love Bags", prefisso: "LB", tinta: "#ffa8f0", voce: "I love Bags",
-  slogan: "Una borsa per ogni mossa.", sotto: "Dieci borse pop, dieci caratteri. Trova la tua.",
+  slogan: "Una borsa per ogni mossa.", sotto: "Borse pop, ognuna con il suo carattere. Trova la tua.",
   descr: "I love Bags: borse, zaini e portafogli pop di Dama Group. Colori accesi, cuori in vista e una borsa per ogni occasione.",
   ripiano: "Dall’armadio",
   categorie: [

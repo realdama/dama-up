@@ -6,6 +6,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { MARCHE } from "../marche.ts";
+import { centesimi, leggiElenco } from "../negozio.ts";
 
 const CODICE = "PROVAPROVA234567", FIRMA = "whsec_prova_finta", RADICE = join(import.meta.dir, "..");
 type Vaso = Record<string, string>;
@@ -115,6 +116,26 @@ for (const k of ["damessence", "ilovebags", "shop"]) describe(MARCHE[k].nome, ()
     expect((await N.chiama("POST", "/api/messaggi", { nome: "Anna", contatto: "anna@prova.example", testo: "Avete il fucsia?" })).s).toBe(200); expect((await N.chiama("POST", "/api/messaggi", { nome: "Robot", contatto: "x@y.example", testo: "Compra questo", sito: "http://spam.example" })).s).toBe(200); await g(); expect(tutto.messaggi.length).toBe(1);
     expect((await N.chiama("POST", "/api/g/sede", { sede: { id: '"><img src=x>', nome: "Prova", citta: "Milano" } }, capo)).j.sedi[0].id).toMatch(/^[a-f0-9]+$/); expect((await N.chiama("GET", "/negozi", undefined, {}, { Accept: "text/html" })).t).toContain("Milano"); const c = await N.chiama("GET", "/api/g/ordini.csv", undefined, capo); expect(c.t).toContain("Anna Prova"); expect(c.h.get("cache-control")).toBe("no-store");
   });
+  test("codici articolo: uno per prodotto, si vedono, si cercano e finiscono nell’ordine", async () => {
+    await g(); const [p, q] = tutto.prodotti.filter((x: any) => x.vendibile), r = await N.chiama("POST", "/api/g/prodotto", { prodotto: { ...p, codice: " ilb-9 rosa " } }, capo); expect(r.j.prodotto.codice).toBe("ILB-9 ROSA");
+    const altro = q || tutto.prodotti.find((x: any) => x.k !== p.k), doppio = await N.chiama("POST", "/api/g/prodotto", { prodotto: { ...altro, codice: "ilb-9 rosa" } }, capo); expect(doppio.s).toBe(409); expect(doppio.j.errore).toContain(p.nome); expect((await N.chiama("POST", "/api/g/prodotto", { prodotto: r.j.prodotto }, capo)).s).toBe(200);
+    const pagina = (await N.chiama("GET", "/p/" + r.j.prodotto.slug, undefined, {}, { Accept: "text/html" })).t; expect(pagina).toContain("<dt>Codice</dt><dd>ILB-9 ROSA</dd>"); expect((await N.chiama("GET", "/negozio", undefined, {}, { Accept: "text/html" })).t).toContain("ilb-9 rosa");
+    const o = await ordina({ righe: [{ k: p.k, n: 1 }] }); expect(o.s).toBe(200); await g(); expect(tutto.ordini[0].conto.righe[0].codice).toBe("ILB-9 ROSA"); expect((await N.chiama("GET", "/api/g/ordini.csv", undefined, capo)).t).toContain("(ILB-9 ROSA)");
+  });
+  test("tanti codici insieme: prima la prova, poi si carica; chi c’è già si aggiorna", async () => {
+    await g(); const prima = tutto.prodotti.length, elenco = ["Codice;Nome;Prezzo;Quantità;Colore", "zz-1;Prova rossa;\"1.089,50\";4;Rosso", "ZZ-2;Prova blu;89;;", "zz-1;Ripetuta;10;1;", ";Senza codice;10;1;", "ZZ-3;;;;", "ILB-9 ROSA;;55,5;7;"].join("\r\n");
+    const v = await N.chiama("POST", "/api/g/codici", { elenco, cat: M.categorie[1].k, prova: true }, capo); expect(v.s).toBe(200); expect(v.j.conto).toEqual({ nuovi: 3, cambiati: 1, saltati: 2 }); expect(v.j.righe[0].prezzo).toBe(108950); await g(); expect(tutto.prodotti.length).toBe(prima);
+    const r = await N.chiama("POST", "/api/g/codici", { elenco, cat: M.categorie[1].k }, capo); expect(r.s).toBe(200); expect(r.j.prodotti.length).toBe(prima + 3); const di = (c: string) => r.j.prodotti.find((x: any) => x.codice === c);
+    expect(di("ZZ-1")).toMatchObject({ nome: "Prova rossa", prezzo: 108950, scorte: 4, stato: "presto", cat: M.categorie[1].k, tag: ["rosso"], vendibile: false }); expect(di("ZZ-2")).toMatchObject({ prezzo: 8900, scorte: null, stato: "presto" }); expect(di("ZZ-3").stato).toBe("nascosto"); expect(di("ILB-9 ROSA")).toMatchObject({ prezzo: 5550, scorte: 7 }); expect(di("ILB-9 ROSA").testo).toBe(tutto.prodotti.find((x: any) => x.codice === "ILB-9 ROSA").testo);
+    const pagina = await N.chiama("GET", "/p/" + di("ZZ-1").slug, undefined, {}, { Accept: "text/html" }); expect(pagina.s).toBe(200); expect(pagina.t).toContain("/p/senza.webp"); expect((await N.chiama("GET", "/negozio", undefined, {}, { Accept: "text/html" })).t).not.toContain("ZZ-3"); expect((await fetch(`${N.H}/m/${k}/p/senza.webp`)).status).toBe(200);
+    expect((await N.chiama("POST", "/api/g/codici", { elenco, prova: true }, {})).s).toBe(401); expect((await N.chiama("POST", "/api/g/codici", { elenco: "  " }, capo)).s).toBe(400); const due = await N.chiama("POST", "/api/g/codici", { elenco }, capo); expect(due.j.conto).toEqual({ nuovi: 0, cambiati: 4, saltati: 2 }); expect(due.j.prodotti.length).toBe(prima + 3);
+  });
+  test("gli esempi si nascondono tutti insieme e si possono rimettere", async () => {
+    await g(); const es = tutto.prodotti.filter((x: any) => x.esempio && x.stato === "presto"), mio: Vaso = {}; expect(es.length).toBeGreaterThan(0); expect((await N.chiama("POST", "/api/g/esempi", { nascondi: true }, mio)).s).toBe(401);
+    const r = await N.chiama("POST", "/api/g/esempi", { nascondi: true }, capo); expect(r.j.quanti).toBe(es.length); expect(r.j.prodotti.filter((x: any) => x.esempio && x.stato === "presto").length).toBe(0); expect(r.j.prodotti.find((x: any) => x.codice === "ZZ-1").stato).toBe("presto"); expect((await N.chiama("GET", "/p/" + es[0].slug, undefined, {}, { Accept: "text/html" })).s).toBe(404);
+    const casa = (await N.chiama("GET", "/", undefined, {}, { Accept: "text/html" })).t; expect(casa).toContain(`/p/${r.j.prodotti.find((x: any) => x.codice === "ZZ-1").slug}`); expect(casa).not.toContain(`href="/p/${es[0].slug}"`); expect(casa).not.toMatch(/undefined|NaN|\[object/);
+    expect((await N.chiama("POST", "/api/g/esempi", { nascondi: false }, capo)).j.quanti).toBeGreaterThanOrEqual(es.length); expect((await N.chiama("GET", "/p/" + es[0].slug, undefined, {}, { Accept: "text/html" })).s).toBe(200);
+  });
   test("carta: conta solo la notizia firmata da Stripe", async () => {
     const r = await ordina({ righe: [{ k: tutto.prodotti[2].k, n: 1 }] }); expect(r.s).toBe(200); await g(); const o = tutto.ordini[0], corpo = JSON.stringify({ type: "checkout.session.completed", data: { object: { payment_status: "paid", amount_total: o.totale, currency: "eur", metadata: { ordine: o.id } } } }), t = Math.floor(Date.now() / 1000);
     const manda = (firma: string, b = corpo) => fetch(N.H + "/api/pagamenti/stripe", { method: "POST", headers: { "stripe-signature": firma, "x-real-ip": "10.9.9.9" }, body: b }), segno = (b: string, q = t) => `t=${q},v1=${createHmac("sha256", FIRMA).update(`${q}.${b}`).digest("hex")}`;
@@ -126,6 +147,15 @@ for (const k of ["damessence", "ilovebags", "shop"]) describe(MARCHE[k].nome, ()
   });
 });
 
+describe("elenco incollato: si capisce come lo scrive una persona", () => {
+  test("separatori, prezzi e righe strane", () => {
+    const r = (t: string) => leggiElenco(t).map((x) => [x.codice, x.nome, x.prezzo, x.scorte]);
+    expect(r("ILB-1; Borsa rossa; 79,00; 4\nILB-2; Borsa blu; € 1.250,00; 1 pz")).toEqual([["ILB-1", "Borsa rossa", 7900, 4], ["ILB-2", "Borsa blu", 125000, 1]]);
+    expect(r("ILB-1\tBorsa, con tracolla\t79\t4")).toEqual([["ILB-1", "Borsa, con tracolla", 7900, 4]]); expect(r("ILB-1, Borsa rossa, 79,00, 4")).toEqual([["ILB-1", "Borsa rossa", 7900, 4]]); expect(r("ILB-1, Borsa rossa, 79.5, 4")).toEqual([["ILB-1", "Borsa rossa", 7950, 4]]);
+    expect(r("ILB-1\n\nilb-2\n")).toEqual([["ILB-1", "", null, null], ["ILB-2", "", null, null]]); expect(r("Modello | Codice | Prezzo\nPochette | P 10 | 1.250")).toEqual([["P 10", "Pochette", 125000, null]]); expect(leggiElenco("").length).toBe(0);
+    expect(["89", "89,5", "89.50", "1.250", "1.250,00", "1,250.00", "€ 12", "gratis", "", null].map(centesimi)).toEqual([8900, 8950, 8950, 125000, 125000, 125000, 1200, null, null, null]);
+  });
+});
 describe("le cose che ha un negozio solo", () => {
   test("Damessence: bomba creata, cofanetto e buoni", async () => {
     const N = await accendi("damessence"), capo: Vaso = {}, me: Vaso = {}, M = MARCHE.damessence; await N.chiama("POST", "/api/attiva", { codice: CODICE, nome: "Capo Prova", pin: "482915" }, capo); await N.chiama("POST", "/api/g/negozio", { negozio: DITTA, creaVendita: true }, capo); const P = (await N.chiama("GET", "/api/g/tutto", undefined, capo)).j.prodotti, B = P.filter((p: any) => p.cat === "bombe").slice(0, 4); expect(B.length).toBe(4); for (const x of B) await N.chiama("POST", "/api/g/prodotto", { prodotto: { ...x, ...LEGGE, stato: "vendita", scorte: 3 } }, capo); expect((await N.chiama("POST", "/api/g/apri", { si: true }, capo)).s).toBe(200);

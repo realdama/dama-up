@@ -1,13 +1,16 @@
-# Damessence, I love Bags, Dama Shop (versione 1.0)
+# Damessence, I love Bags, Dama Shop (versione 1.1)
 
 Un motore solo per tre negozi: la variabile `MARCA` (`damessence`, `ilovebags`, `shop`) sceglie prodotti, colori, testi e giochi. Ogni negozio è un
 servizio a parte con il suo archivio in `DATA_DIR` e si addormenta quando nessuno lo usa.
 
-- **Avvio:** `MARCA=damessence bun server.ts`. Prove: `bun run prova` (56).
+- **Avvio:** `MARCA=damessence bun server.ts`. Prove: `bun run prova` (66).
 - **Sito e app insieme:** vetrina, schede, ricerca, preferiti, carrello, cassa, ordini, recesso online (art. 54-bis Codice del consumo), tessera a punti,
   «Crea la tua bomba», cofanetto, gioco del regalo, controllo dei messaggi sospetti, app installabile.
 - **Gestione:** `/gestione`, si attiva una volta con il codice (sul servizio c'è solo l'impronta `ATTIVAZIONE_HASH`). Prodotti, foto, scorte, ordini, sconti, clienti,
   negozi, messaggi, persone e inviti.
+- **Codici articolo:** ogni prodotto può averne uno, unico; si vede nella scheda, si cerca, finisce nell'ordine e nella tabella. «Carica tanti codici» legge un
+  elenco incollato (codice, nome, prezzo, quantità; anche con i titoli delle colonne: materiale, misure, paese, colore), mostra che cosa cambia e poi carica. Gli esempi
+  si nascondono con un tocco. Un prodotto messo in `marche.ts` con `codice` e `vera: true` (foto in `public/m/<marca>/p/<k>.webp`) entra da solo al primo avvio.
 - **Il negozio apre alle vendite solo quando** ci sono dati dell'azienda, partita IVA, indirizzo, email, tempi di consegna, un modo di pagare e un prodotto
   in vendita. Prima si raccolgono solo gli «Avvisami». I prodotti e i prezzi di partenza sono esempi, segnati come «previsto».
 - **Cosmetici:** ingredienti, PAO, responsabile e notifica CPNP sono campi della scheda; una forma che sembra cibo resta ferma finché non si conferma il controllo.

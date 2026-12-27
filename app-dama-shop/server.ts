@@ -8,7 +8,7 @@ import { MARCHE } from "./marche.ts";
 import { apri } from "./negozio.ts";
 import { pagine } from "./pagine.ts";
 
-export const VERSIONE = "1.0";
+export const VERSIONE = "1.1";
 const M = MARCHE[process.env.MARCA || ""];
 if (!M) { console.error("Manca MARCA: damessence, ilovebags o shop."); process.exit(1); }
 const DATI = process.env.DATA_DIR || "/data";
