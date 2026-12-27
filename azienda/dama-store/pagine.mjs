@@ -63,7 +63,7 @@ const testa = (v, dentro, colore = '#04123f') => `<!DOCTYPE html>
 </head>
 <body>
 <a class="salta" href="#inizio">Vai al contenuto</a>
-<header class="testa"><div class="largo"><a class="marchio" href="/" aria-label="Dama Group, tutte le app"><img src="${v.f('/img/marchio.svg')}" alt="" width="266" height="38"></a>${dentro}</div></header>
+<header class="testa"><div class="largo"><a class="marchio" href="/" aria-label="Dama Group, tutte le app"><img src="${v.f('/img/marchio.webp')}" alt="" width="760" height="170"></a>${dentro}</div></header>
 <main id="inizio" tabindex="-1">
 `;
 
@@ -77,7 +77,7 @@ const DOMANDE = [
 const domande = () => `<section class="domande largo"><h2>Domande</h2><div>${DOMANDE.map(([d, r]) => `<details><summary>${e(d)}</summary><p>${e(r)}</p></details>`).join('')}</div></section>`;
 
 const piede = (v, chi) => `</main>
-<footer class="piede"><div class="largo"><div><img src="${v.f('/img/scudo.svg')}" alt="" width="60" height="70"><p>Le app sono di proprietà di <b>Dama Group</b>.<br>Un’app non si apre? Scrivi a chi ti ha mandato il link.</p></div>
+<footer class="piede"><div class="largo"><div><img src="${v.f('/img/scudo.svg')}" alt="" width="60" height="67"><p>Le app sono di proprietà di <b>Dama Group</b>.<br>Un’app non si apre? Scrivi a chi ti ha mandato il link.</p></div>
 ${chi ? `<button class="b chiaro" type="button" data-manda="${e(chi)}" data-url="${e(v.url)}">${icona('manda')}<span>Manda questa pagina</span></button>` : ''}</div></footer>
 <p class="detto" role="status" aria-live="polite" hidden></p>
 </body>
@@ -90,9 +90,10 @@ const primaIlMio = (v) => Object.keys(MODI).sort((x, y) => (y === v.disp) - (x =
 export function elenco(v, app) {
   return testa({ ...v, titolo: 'Dama Store: le app di Dama Group', descrizione: 'Scegli l’app e mettila sul telefono o sul computer, senza App Store.' }, `<a class="voce" href="#come">Come si installa</a>`) + `
 <section class="apertura"><div class="largo">
-<h1>Le app Dama sul tuo telefono</h1>
+<div class="cima"><h1>Le app Dama sul tuo telefono</h1>
 <p>Tocca quella che ti serve e installala da qui, senza App Store.</p>
-<ul class="scacchiera">${app.map((a) => `<li><a href="/${a.slug}"><img src="${v.icona(a.slug, 192)}" alt="" width="96" height="96"><b>${e(a.nome)}</b><span>${e(a.breve)}</span></a></li>`).join('')}${app.length % 2 ? `<li class="aiuto"><a href="#come"><img src="${v.f('/img/scudo.svg')}" alt="" width="82" height="96"><b>Come si fa?</b><span>iPhone, Android e computer</span></a></li>` : ''}</ul>
+<img src="${v.f('/img/mr-dama.webp')}" alt="Mr Dama" width="563" height="620"></div>
+<ul class="scacchiera">${app.map((a) => `<li><a href="/${a.slug}"><img src="${v.icona(a.slug, 192)}" alt="" width="96" height="96"><b>${e(a.nome)}</b><span>${e(a.breve)}</span></a></li>`).join('')}${app.length % 2 ? `<li class="aiuto"><a href="#come"><img src="${v.f('/img/scudo.svg')}" alt="" width="82" height="91"><b>Come si fa?</b><span>iPhone, Android e computer</span></a></li>` : ''}</ul>
 </div></section>
 <section class="come largo" id="come"><h2>Come si installa</h2>
 ${modi(v, primaIlMio(v))}</section>

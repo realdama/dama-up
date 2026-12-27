@@ -7,7 +7,9 @@
     "indirizzo": "https://app-production-4073aa21.up.railway.app",
     "manifest": "/manifest.json",
     "colori": [
-      "#b2ff00", "#9cf000", "#0b1020"
+      "#b2ff00",
+      "#9cf000",
+      "#0b1020"
     ],
     "chi": "Solo il team di Dama Zampa. Entri con il tuo PIN, o con il codice d’invito se sei nuovo.",
     "cosa": [
@@ -75,8 +77,8 @@
   {
     "slug": "sea-trade",
     "nome": "Dama Sea Trade",
-    "breve": "Aste e ordini del pesce",
-    "frase": "Aste, ordini, listini e conti di chi compra e vende pesce.",
+    "breve": "Aste, ordini ed enciclopedia",
+    "frase": "Aste, ordini e conti del pesce, con l’enciclopedia di 173 specie.",
     "indirizzo": "https://dama-sea-trade.up.railway.app",
     "manifest": "/app.webmanifest",
     "colori": [
@@ -88,13 +90,13 @@
     "cosa": [
       "Aste con il prezzo massimo già calcolato",
       "Ordini dei clienti, anche incollati da WhatsApp",
-      "42 pesci con foto, codice FAO e taglia minima",
-      "Porti e mercati sulla mappa, anche senza rete"
+      "173 pesci con foto vere: qualità, taglie, provenienze e prezzi indicativi",
+      "Che pesce è? Fai una foto e il telefono prova a riconoscerlo, anche senza rete"
     ],
     "schermate": [
       "La giornata a colpo d’occhio",
       "Le aste e fin dove arrivare",
-      "I mercati sulla mappa"
+      "Una scheda per ogni pesce"
     ]
   },
   {
@@ -130,7 +132,9 @@
     "indirizzo": "https://stelvio-production.up.railway.app",
     "manifest": "/manifest.json",
     "colori": [
-      "#7c3bff", "#6a2be8", "#ffffff"
+      "#7c3bff",
+      "#6a2be8",
+      "#ffffff"
     ],
     "chi": "Su invito: per entrare serve un codice.",
     "cosa": [
@@ -174,7 +178,7 @@
     "slug": "shield",
     "nome": "Dama Shield",
     "breve": "Contro truffe e file pericolosi",
-    "frase": "Scansiona messaggi, link, QR e file prima che tu li apra.",
+    "frase": "Controlla messaggi, link, QR e file prima che tu li apra. E se è già successo, ti aiuta.",
     "indirizzo": "https://dama-shield.up.railway.app",
     "manifest": "/manifest.webmanifest",
     "colori": [
@@ -184,15 +188,15 @@
     ],
     "chi": "Per tutti, gratis. La usi subito, anche senza profilo.",
     "cosa": [
-      "Lo scudo con 11 controlli in pochi secondi",
-      "Riconosce messaggi, link e QR di truffa",
+      "Riconosce le truffe più comuni e ti dice il loro nome",
+      "Soccorso: che cosa fare subito se hai dato soldi, codici o carta",
       "Smaschera i file travestiti da documenti",
-      "Quarantena e cronologia, solo sul tuo telefono"
+      "«Vero o truffa?»: dieci messaggi per allenarti"
     ],
     "schermate": [
       "Lo scudo dopo la scansione",
       "Il verdetto, con i motivi",
-      "Le minacce in quarantena"
+      "Soccorso, un passo alla volta"
     ]
   }
 ]
