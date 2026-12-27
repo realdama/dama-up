@@ -6,7 +6,7 @@ import { vistaAccount, passiSkill, AC, servizio } from "./guide.js?v=__BUILD__";
 import * as R from "./persone.js?v=__BUILD__";
 import * as G from "./foglio.js?v=__BUILD__";
 import { MODULI, suFile, TOCCHI, usaAnimali, vistaAnimali } from "./animali.js?v=__BUILD__";
-import { Insieme, usa, segui, finestraAperta } from "./profilo.js?v=__BUILD__";
+import { Insieme, musica, usa, segui, finestraAperta } from "./profilo.js?v=__BUILD__";
 import { Gruppo, usaGruppo } from "./societa.js?v=__BUILD__";
 
 /* ---- aspetto ---- */
@@ -76,7 +76,7 @@ async function parla(testo, conferma, ripeti) { // ripeti: la domanda è già in
   S.pensa = false; disegna(true); fondo(); sincronizza(); mem.scrivi("chat", S.chat.slice(-30));
   if (r && mem.leggi("parla", false)) diAlta(r.testo); const a = r?.extra?.find((x) => x.subito); if (a) setTimeout(() => extra(a), 500);
 }
-function diAlta(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/•/g, "").replace(/°/g, " gradi")); u.lang = "it-IT"; const v = speechSynthesis.getVoices().filter((x) => x.lang.startsWith("it")); u.voice = v.find((x) => /premium|enhanced|siri|google/i.test(x.name)) || v[0] || null; Insieme.musica.ferma(); u.onend = u.onerror = () => Insieme.musica.riparti(); speechSynthesis.speak(u); } catch {} }
+function diAlta(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/•/g, "").replace(/°/g, " gradi")); u.lang = "it-IT"; const v = speechSynthesis.getVoices().filter((x) => x.lang.startsWith("it")); u.voice = v.find((x) => /premium|enhanced|siri|google/i.test(x.name)) || v[0] || null; musica.zitta(); u.onend = u.onerror = () => setTimeout(musica.riparti, 80); speechSynthesis.speak(u); } catch {} }
 function extra(a, frase) { if (a.t === "vai") location.hash = a.a; else if (a.t === "dispositivo") G.apriDispositivo(a.id); else if (a.t === "conferma") parla(a.frase, true); else if (a.t === "permesso") Gruppo.permesso().then((si) => si && parla(a.frase, false, true)); else if (a.t === "comando") manda(a.id, a.k, a.v, true).then((ok) => ok && avviso("Fatto")); }
 /* ---- voce: riconoscimento del telefono dove c'è, altrimenti ascolta il server ---- */
 let orecchio = null, sordo = mem.leggi("sordo", false);
@@ -164,6 +164,7 @@ const A = {
   energia: (b) => { W.EN.g = +b.dataset.g; W.EN.d = null; disegna(true); caricaEnergia(); },
   "siri-nuova": async () => { if (!confirm("La chiave di prima smette di funzionare. Continuo?")) return; const r = await fai("siri-nuova", {}, "Chiave nuova pronta"); if (r) { W.SI.d = r; disegna(true); } },
   lettere: (b) => { mem.scrivi("lettere", b.dataset.v); aspetto(); disegna(true); },
+  musica: (b) => { musica.si(vero(b)); disegna(true); }, "musica-avanti": () => { if (!musica.stato().si) musica.si(true); else musica.avanti(); },
   opzione: (b) => fai("opzioni", { [b.dataset.k]: vero(b) }), "ai-modello": (b) => fai("ai", { modello: b.dataset.v }, "Salvato"), "ai-togli": () => confirm("Scollego l'AI? La chat continua a comandare la casa.") && fai("ai", { togli: true }, "AI scollegata"),
   notifiche: (b) => notifiche(vero(b)), "push-prova": async () => { const r = await fai("push-prova", {}); if (r) avviso(r.inviate ? "Inviata: arriva tra un attimo" : "Non è partita: spegni e riaccendi gli avvisi", r.inviate ? "" : "no"); },
   posizione: (b) => { b.disabled = true; navigator.geolocation?.getCurrentPosition(async (p) => { await fai("casa", { lat: Math.round(p.coords.latitude * 1000) / 1000, lon: Math.round(p.coords.longitude * 1000) / 1000, citta: "La mia posizione" }, "Posizione salvata"); b.disabled = false; }, () => { b.disabled = false; avviso("Non ho il permesso di leggere la posizione. Scrivi la città.", "no"); }, { timeout: 12000 }); },
@@ -213,17 +214,19 @@ document.addEventListener("submit", (ev) => { const f = ev.target.closest("form[
 document.addEventListener("input", (ev) => {
   const t = ev.target; if (t.dataset.r) { S.trascina = true; const u = t.dataset.u, m = document.querySelector(`[data-mostra="${CSS.escape(t.dataset.r)}"]`); t.style.setProperty("--p", ((t.value - t.min) / (t.max - t.min)) * 100); if (m) m.textContent = u === "s" ? G.tempo(+t.value) : n(+t.value) + (u || ""); const k = document.querySelector("[data-tinta]"); if (t.dataset.r === "colore" && k) k.style.background = `hsl(${t.value} 90% 58%)`; }
   if (t.id === "citta") { clearTimeout(A.tc); A.tc = setTimeout(async () => { const q = t.value.trim(), r = $("#citta-ris"); if (q.length < 2) return (r.hidden = true); try { const { citta } = await api("citta?q=" + encodeURIComponent(q)); r.innerHTML = citta.map((c) => `<button data-a="citta" data-lat="${c.lat}" data-lon="${c.lon}" data-n="${e(c.nome)}"><span class="sp"><b>${e(c.nome)}</b><small>${e(c.zona)}</small></span></button>`).join("") || '<div>Nessuna città trovata</div>'; r.hidden = false; } catch (x) { avviso(x.message, "no"); } }, 450); }
+  if (t.id === "mu-vol") { musica.imposta({ vol: t.value / 100 }); t.style.setProperty("--p", ((t.value - t.min) / (t.max - t.min)) * 100); }
   if (t.closest("#ed") && t.tagName !== "SELECT") G.ED.leggi(t);
 });
 document.addEventListener("change", (ev) => {
   const t = ev.target; if (t.dataset.r) { S.trascina = false; const k = t.dataset.r; manda(G.foglio.id, k, k === "colore" ? { h: +t.value, s: 95, v: disp(G.foglio.id).stato.luminosita || 100 } : +t.value); return; }
   const fl = t.files?.[0]; if (t.type === "file") { if (!fl) return; if (suFile(t, fl)) return; t.value = ""; if (t.dataset.c === "avatar") return R.ritaglia(fl); if (t.dataset.c === "posta-foto") { R.mandaPosta(aperta(), "", fl).catch((x) => avviso(x.message, "no")).finally(() => { disegna(true); fondo(); }); return; } if (t.dataset.c === "foto-famiglia") { (async () => { try { const { foto } = await grezzo("carica", await prepara(fl, 1400)); await fai("foto-famiglia", { foto }, "Foto di famiglia cambiata"); disegna(true); } catch (x) { avviso(x.message, "no"); } })(); return; } }
   if (t.dataset.c === "tinta") { t.blur(); return fai("io", { colore: t.value }, "Colore cambiato").then(() => disegna(true)); }
+  if (t.dataset.c === "musica-genere") { t.blur(); return musica.imposta({ stile: t.value }); }
   if (t.dataset.c === "scena-modo") { t.blur(); return fai("opzioni", { sceneModo: { [t.dataset.k]: t.value } }, "Salvato"); }
   if (t.closest("#ed") && t.tagName === "SELECT" && G.ED.leggi(t)) G.disegnaEditor();
 });
 document.addEventListener("focusout", () => setTimeout(() => disegna(), 250));
-$("#foglio").addEventListener("close", () => { G.fermaVideo(); Insieme.musica.riparti(); }); $("#foglio").addEventListener("cancel", () => G.chiudi());
+$("#foglio").addEventListener("close", () => { G.fermaVideo(); musica.riparti(); }); $("#foglio").addEventListener("cancel", () => G.chiudi());
 addEventListener("campanello", (ev) => { vibra([200, 100, 200]); const d = avviso(`Suonano: ${ev.detail.nome}`, "suona", 20000); d.onclick = () => { d.remove(); G.apriDispositivo(ev.detail.campanello); }; });
 addEventListener("allarme", (ev) => { vibra([300, 100, 300]); const d = avviso(`${ev.detail.testo}: ${ev.detail.nome}`, "no"); d.onclick = () => { d.remove(); G.apriDispositivo(ev.detail.allarme); }; });
 

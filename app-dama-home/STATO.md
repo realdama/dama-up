@@ -32,6 +32,13 @@ Il deposito è pubblico: mai password, codici, chiavi o dati della casa in quest
 | `public/js/guide.js` | Collegare i dispositivi, un passo per schermata |
 | `public/js/casa.js` | La facciata: finestre accese = luci accese, cielo secondo l'ora |
 
+## Versione 1.1 (27/12/2026): musica rock
+
+- `public/js/musica.js` è lo stesso file di Dama Work, DamaLog e Dama Shield: rock suonato dal telefono (Web Audio), niente file da scaricare e niente canzoni di altri. Non si cambia solo qui.
+- Parte da sola al primo tocco finché non la spegni. Si spegne dal tasto in alto nel Menu, dal Profilo o da Impostazioni, dove si scelgono anche genere e volume. Tace con la diretta delle telecamere, mentre l'app parla e mentre ascolta (`musica.zitta` e `musica.riparti` in `profilo.js`).
+- La scelta sta sul telefono (`dama.musica`). Chi aveva spento la musica di prima la trova spenta.
+- `public/suoni/casa.m4a` non si usa più: resta per i telefoni che hanno ancora in memoria la versione vecchia.
+
 ## Versione 1.0 definitiva (24/12/2026)
 
 - È la 11.4 con il cambio di indirizzo: l'utente vuole tutte le app con la scritta «1.0 definitiva». Il numero è solo una scritta: i telefoni si aggiornano guardando l'impronta dei file (`BUILD`), quindi può anche scendere.
