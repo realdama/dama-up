@@ -60,3 +60,8 @@ Rifiniture del 23/12 in coda a `pop.css`: la chat parte dall'alto e il campo di 
 ## Vocali (24/12/2026)
 
 Messaggi vocali in chat: `vocali.mjs` (server) e `vocali.js` (telefono), uguali in Zampa, Alfanauti e Dama Work. File in `DATA_DIR/vocali`, fuori dalle copie di sicurezza; li sente solo chi è entrato. Quelli dei messaggi eliminati spariscono dopo un giorno.
+
+## Stelvio collegato (27/12/2026)
+- `collegata.mjs`: Stelvio può vedere turni e ore, aste e lotti, richieste dei clienti e cose da confermare, e può segnare un turno. Mai prezzi, telefoni o email.
+- Lo collega solo il responsabile: Profilo, «App collegate», codice di Stelvio e PIN. Si toglie da qui o da Stelvio; anche «Ricomincia da zero» lo toglie.
+- `legame.mjs` e `public/js/legame.js` sono uguali in tutte le app Dama: non si cambiano solo qui. Qui resta solo l'impronta della chiave (`lg_legami`). In locale: `PROVA_STELVIO`.

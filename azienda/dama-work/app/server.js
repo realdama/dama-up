@@ -225,16 +225,21 @@ const preparaInsieme = M => { apparecchio = M.apparecchio; I = M.insieme({ db, e
 let SCUDO, GRU, ferma; const CHIAVE_G = sha(process.env.GRUPPO_KEY || caso());
 const preparaGruppo = (S, M, testi) => {
   SCUDO = S.scudo({
-    nome: 'Dama Work', flussi: /^\/api\/eventi$/, pesanti: /^\/api\/(entra|profilo|pin|pin\/mio|elimina|svuota|insieme\/(dimenticato|nuovo))$/,
+    nome: 'Dama Work', flussi: /^\/api\/eventi$/, pesanti: /^\/api\/(entra|profilo|pin|pin\/mio|elimina|svuota|insieme\/(dimenticato|nuovo)|legame\/(collega|permessi))$/,
     corpi: [[/^\/api\/importa$/, 2.01e7], [/^\/api\/vocale$/, 2.6e6], [/^\/api\/sinc$/, 2.01e6], [/^\/api\/foto$/, 5.2e5], [/./, 4e4]],
     gettone: leggi => /^Bearer (\S{20,200})$/.exec(leggi('authorization') || '')?.[1] || '',
-    persona: g => { const k = sha(g), s = q('SELECT ruolo,scheda FROM sessioni WHERE tok=? AND scade>?').get(k, Date.now()); return s ? uidDi(s) : k === CHIAVE_G ? 'gruppo' : null; },
+    persona: g => { const k = sha(g), s = q('SELECT ruolo,scheda FROM sessioni WHERE tok=? AND scade>?').get(k, Date.now()); return s ? uidDi(s) : k === CHIAVE_G ? 'gruppo' : LEG?.persona(g) || null; },
     avvisa: ({ fermate }) => avvisaCapo('Traffico insolito', 'Lo scudo ha fermato ' + fermate + ' richieste in un minuto. Chi è già entrato continua a lavorare.', '#oggi')
   });
   const novita = () => { meta('gruppo', (+meta('gruppo') || 0) + 1); nuovaSeq(); avvisa(); }; // i telefoni aperti rileggono avvisi e risposte
   GRU = M.gruppo({ app: 'work', nome: 'Dama Work', db, chiave: process.env.GRUPPO_KEY || '', cartella: DIR, archivi: [FILE], scudo: SCUDO, dati: numeri, testi, novita, copia: () => copia(null, true), riavvia: () => ferma(1),
     avvisa: (t, x) => avvisaCapo(t, x, '#oggi'), avvisaLui: (uid, t, x) => { const [w, ...a] = DI(uid); for (const r of q('SELECT p.* FROM push p JOIN sessioni s ON s.tok=p.tok WHERE ' + w).all(...a)) manda(r, t, x, '#segnalazioni'); } });
 };
+/* ---------- Stelvio, l'assistente: vede e fa solo quello che il responsabile gli permette dal suo profilo (legame.mjs è lo stesso in tutte le app Dama, collegata.mjs dice che cosa c'è qui) ---------- */
+let LEG;
+const preparaLegame = M => { LEG = M.collegata({ db, C, A, schede, nome: nomeDi, verifica: async (uid, pin) => pinOk(pin) && trova(pin)?.ruolo === 'capo', attesa: inAttesa, dimenticati: () => I.richieste(),
+  voci: tipo => q('SELECT id,val FROM voci WHERE tipo=? AND val IS NOT NULL').all(tipo).map(r => ({ id: r.id, ...JSON.parse(r.val) })),
+  segna: t => { const v = pulisci.turno(t); if (!v) return false; insieme(() => scrivi('turno', caso(9), v, Date.now(), 'capo')); avvisa(); return true; } }); };
 /* via PIN, telefoni, foto, colori, permessi, messaggi e vocali di una persona. La scheda con le ore resta: serve ai conti del lavoro, e può eliminarla il responsabile */
 function eliminaPersona(id) {
   const voci = []; insieme(() => {
@@ -348,7 +353,7 @@ const API = {
     if (!pinOk(b.pin) || trova(b.pin)?.ruolo !== 'capo') { sbagliato(ip); return json(res, { errore: 'PIN sbagliato.' }, 401); }
     const tipi = { ore: ['turno', 'timbro', 'kg'], chat: ['chat'], ittico: ['ittico'], tutto: TIPI }[b.cosa]; if (!tipi) return json(res, { errore: 'Scelta non valida.' }, 400);
     const c = copia('prima-svuota-' + Date.now()); let n = 0;
-    insieme(() => { for (const t of tipi) for (const r of q('SELECT id FROM voci WHERE tipo=? AND val IS NOT NULL').all(t)) { q('UPDATE voci SET val=NULL,quando=?,seq=? WHERE tipo=? AND id=?').run(Date.now(), nuovaSeq(), t, r.id); n++; } if (b.cosa === 'tutto') { q('DELETE FROM richieste').run(); q("DELETE FROM pin WHERE scheda<>''").run(); for (const r of q("SELECT tok FROM sessioni WHERE ruolo='scheda'").all()) chiudi(r.tok); } q('DELETE FROM storia').run(); });
+    insieme(() => { for (const t of tipi) for (const r of q('SELECT id FROM voci WHERE tipo=? AND val IS NOT NULL').all(t)) { q('UPDATE voci SET val=NULL,quando=?,seq=? WHERE tipo=? AND id=?').run(Date.now(), nuovaSeq(), t, r.id); n++; } if (b.cosa === 'tutto') { q('DELETE FROM richieste').run(); q("DELETE FROM pin WHERE scheda<>''").run(); for (const r of q("SELECT tok FROM sessioni WHERE ruolo='scheda'").all()) chiudi(r.tok); LEG.dimentica('capo'); } q('DELETE FROM storia').run(); });
     log('svuotato', b.cosa, n); avvisa(); json(res, { ok: 1, n, copia: c });
   } },
   // ognuno può cancellare il suo account: la finestra dice prima che cosa sparisce e che cosa resta
@@ -387,9 +392,10 @@ async function gestisci(req, res) {
   if (p === '/api/versione') return json(res, { v: VERSIONE });
   if (p === '/api/stato') return process.env.STATUS_KEY && uguale(sha(u.searchParams.get('k') || ''), sha(process.env.STATUS_KEY)) ? json(res, stato()) : json(res, { errore: 'Chiave non valida.' }, 403);
   if (GRU.mia(p) && !FILES.has(p)) { const s = sessione(req), uid = s && uidDi(s); if (await GRU.node(req, res, { chi: s && { uid, nome: nomeDi(uid) }, ip: ipDi(req), sec: SICURO })) return; }
-  const a = API[req.method + ' ' + p], comune = p === '/api/insieme' || p.startsWith('/api/insieme/');
-  if ((a || comune) && req.headers['sec-fetch-site'] && !['same-origin', 'none'].includes(req.headers['sec-fetch-site'])) return json(res, { errore: 'Origine non ammessa.' }, 403);
+  const a = API[req.method + ' ' + p], comune = p === '/api/insieme' || p.startsWith('/api/insieme/'), leg = p === '/api/legame' || p.startsWith('/api/legame/');
+  if ((a || comune || leg) && req.headers['sec-fetch-site'] && !['same-origin', 'none'].includes(req.headers['sec-fetch-site'])) return json(res, { errore: 'Origine non ammessa.' }, 403);
   if (comune) { const s = sessione(req), r = await I.rispondi(p, req.method, req.method === 'POST' ? await corpo(req, 4000) : null, s && { uid: uidDi(s), h: s.tok, capo: s.ruolo === 'capo' }, ipDi(req), req.headers.host); return r ? json(res, r) : json(res, { errore: 'Non trovato.' }, 404); }
+  if (leg) { const s = sessione(req), r = await LEG.rispondi(p, req.method, req.method === 'POST' ? await corpo(req, 4000) : null, s && { uid: uidDi(s) }, /^Bearer (\S{20,200})$/.exec(req.headers.authorization || '')?.[1]); return r ? json(res, r) : json(res, { errore: 'Non trovato.' }, 404); }
   if (a) {
     const s = a.libero ? null : sessione(req); if (!a.libero && !s) return json(res, { errore: 'Accesso scaduto.', esci: 1 }, 401);
     if (a.capo && s.ruolo !== 'capo') return json(res, { errore: 'Solo il responsabile può farlo.' }, 403);
@@ -409,7 +415,7 @@ async function gestisci(req, res) {
 
 (async () => {
   C = await import('./public/js/calcoli.js'); A = await import('./public/js/aste.js'); preparaInsieme(await import('./insieme.mjs')); Voc = await import('./vocali.mjs'); VOC = Voc.vocali({ cartella: path.join(DIR, 'vocali') });
-  preparaGruppo(await import('./scudo.mjs'), await import('./gruppo.mjs'), (await import('./gruppo-testi.mjs')).TESTI); primaVolta(); try { copia(); } catch (e) { errore('copia', e.message); }
+  preparaGruppo(await import('./scudo.mjs'), await import('./gruppo.mjs'), (await import('./gruppo-testi.mjs')).TESTI); preparaLegame(await import('./collegata.mjs')); primaVolta(); try { copia(); } catch (e) { errore('copia', e.message); }
   const srv = http.createServer((req, res) => { if (!SCUDO.node(req, res)) gestisci(req, res).catch(e => { if (!e.stato) errore(req.method, req.url.split('?')[0], e); if (!res.headersSent) json(res, { errore: e.stato ? e.message : 'Errore del server.' }, e.stato || 500); else res.end(); }); });
   srv.keepAliveTimeout = 65e3; srv.listen(PORTA, () => log('Dama Work sulla porta', PORTA, 'versione', VERSIONE));
   // un messaggio eliminato si può ancora annullare: il suo vocale se ne va dopo un giorno
