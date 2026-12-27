@@ -2,7 +2,7 @@
 import { join, normalize } from "node:path";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync } from "node:fs";
 import { createHash, randomInt } from "node:crypto";
-import { base, cambiato, CHI, cifraturaPronta, dono, FAMIGLIA, invia, PREFISSO, consumo, DATI, db, env, Errore, evento, fai, flusso, GIORNO, giornoRoma, guarda, J, meta, metaJ, MIN, minuti, nuovoId, oraRoma, qualcunoGuarda, scrivi, sha, SU_RAILWAY, tutte, una, VERSIONE, versioneDati, decifra, ORA } from "./servizi/base";
+import { base, cambiato, CHI, cifraturaPronta, dono, FAMIGLIA, invia, PREFISSO, consumo, DATI, db, env, Errore, evento, fai, flusso, GIORNO, giornoRoma, guarda, J, meta, metaJ, MIN, minuti, nuovoId, oraRoma, prossima, qualcunoGuarda, scrivi, sha, SU_RAILWAY, tutte, una, VERSIONE, versioneDati, decifra, ORA } from "./servizi/base";
 import * as M from "./motore";
 import { alexaDice, avvia, avviaScena, cambiaModo, casa, collega, comanda, datiServizio, dispositivi, dispositivo, modo, MODI, regole, scene, sole } from "./motore";
 import { aggiungiVoce, collegaAI, riassunto, rispondi, salvaRegola, statoAI } from "./cervello";
@@ -12,6 +12,8 @@ import { cartellino } from "./servizi/cartellino";
 import { ascolta, orecchio } from "./servizi/ascolta";
 import { apparecchio, coloriOk, insieme, passwordDebole } from "./insieme.mjs";
 import { bloccatiDi, haBloccato, permessoAI } from "./servizi/gruppo";
+import { collegata } from "./collegata";
+import { animaliPer, copiaAnimali, daAccudire, dimenticaNegliAnimali, strade as stradeAnimali } from "./servizi/animali";
 
 const PUB = join(import.meta.dir, "public"), PORTA = Number(env.PORT || 3000), AVVIATO = Date.now();
 /* ---- file dell'app, con l'impronta della versione ---- */
@@ -20,7 +22,7 @@ const FILE = new Map<string, { b: Buffer; gz: Buffer | null; e: string; t: strin
 const TIPO: Record<string, string> = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", json: "application/json; charset=utf-8", png: "image/png", svg: "image/svg+xml", woff2: "font/woff2", webp: "image/webp", txt: "text/plain; charset=utf-8", py: "text/x-python; charset=utf-8", webmanifest: "application/manifest+json", ico: "image/png", jpg: "image/jpeg", m4a: "audio/mp4" };
 const impronta = createHash("sha256");
 const lista = elencoFile(PUB).sort(); for (const f of lista) impronta.update(f.slice(PUB.length)).update(readFileSync(f));
-for (const f of ["casa.ts", "insieme.mjs", "motore.ts", "cervello.ts", "servizi/ponte.ts", "servizi/homeassistant.ts", "servizi/ascolta.ts", "servizi/gruppo.ts", "gruppo.js", "gruppo.svg", "gruppo.mjs", "gruppo-testi.mjs"]) impronta.update(readFileSync(join(import.meta.dir, f)));
+for (const f of ["casa.ts", "collegata.ts", "legame.mjs", "insieme.mjs", "motore.ts", "cervello.ts", "servizi/ponte.ts", "servizi/homeassistant.ts", "servizi/ascolta.ts", "servizi/gruppo.ts", "servizi/animali.ts", "gruppo.js", "gruppo.svg", "gruppo.mjs", "gruppo-testi.mjs"]) impronta.update(readFileSync(join(import.meta.dir, f)));
 const BUILD = impronta.digest("hex").slice(0, 12);
 for (const f of lista) { const est = f.split(".").pop()!; let b = readFileSync(f); if (["html", "js", "css", "webmanifest", "py"].includes(est) && !/hls/.test(f)) b = Buffer.from(b.toString("utf8").replaceAll("__BUILD__", BUILD).replaceAll("__VERSIONE__", VERSIONE).replaceAll("__PREFISSO__", PREFISSO)); FILE.set(f.slice(PUB.length), { b, gz: /html|js|css|json|svg|webmanifest|txt/.test(est) ? Buffer.from(Bun.gzipSync(b as any, { level: 9 })) : null, e: `"${sha(b.toString("latin1")).slice(0, 16)}"`, t: TIPO[est] || "application/octet-stream" }); }
 
@@ -43,6 +45,8 @@ type U = { id: string; nome: string; login: string; ruolo: string; colore: strin
 const MAX_PERSONE = 20, BISCOTTO = "dh" + (FAMIGLIA ? "_" + FAMIGLIA : ""), quantePersone = () => una<{ n: number }>("SELECT COUNT(*) n FROM utenti WHERE attivo=1")!.n;
 const MEDIA = join(DATI, "media"); mkdirSync(MEDIA, { recursive: true });
 const viaMedia = (f: string | null) => { if (f && /^[a-f0-9]{32}\.(jpg|png|webp)$/.test(f)) try { unlinkSync(join(MEDIA, f)); } catch {} };
+/** Una foto appena caricata. Se è già di qualcun altro (un messaggio, un profilo, un altro animale) non vale: chi la toglie cancellerebbe la sua. */
+const fotoOk = (f: any, gia = "") => { f = String(f || ""); if (!f || f === gia) return f; if (!/^[a-f0-9]{32}\.(jpg|png|webp)$/.test(f) || !existsSync(join(MEDIA, f)) || (casa() as any).foto === f || una("SELECT 1 FROM messaggi WHERE foto=?1 UNION SELECT 1 FROM utenti WHERE foto=?1 UNION SELECT 1 FROM animali WHERE foto=?1 UNION SELECT 1 FROM animali_righe WHERE json_extract(dati,'$.foto')=?1", f)) throw new Errore("Foto non valida."); return f; };
 const COLORI = ["#FFD23F", "#2EC4F1", "#FF7A93", "#3DDC84", "#B394FF", "#FF8A3D", "#FFB3D1", "#7FE0FF"];
 const pubblico = (u: any): U => ({ id: u.id, nome: u.nome, login: u.login, ruolo: u.ruolo, colore: u.colore, foto: u.foto || "" });
 const REC = new RegExp(`(?:^|;\\s*)${BISCOTTO}=([A-Za-z0-9_-]{30,80})`), cookie = (req: Request) => REC.exec(req.headers.get("cookie") || "")?.[1] || "";
@@ -79,6 +83,11 @@ const I = insieme({
   avvisaLui: (uid: string, t: string, x: string) => M.notifica(t, x, { uid, url: "/#profilo", tag: "accesso-nuovo" }),
 });
 M.chiediIndirizzo(() => I.indirizzi().vero);
+/* ---- Stelvio, l'assistente: vede e fa solo quello che il capofamiglia gli permette dal suo profilo (legame.mjs è lo stesso in tutte le app Dama, collegata.ts dice che cosa c'è qui) ---- */
+const LEG = collegata({
+  persona: (uid) => una("SELECT * FROM utenti WHERE id=? AND attivo=1", uid), verifica: async (uid, p) => Bun.password.verify(p, una("SELECT pw FROM utenti WHERE id=? AND attivo=1", uid)?.pw || FINTA).catch(() => false),
+  fatto: (uid, id) => V["POST voce"]({ u: pubblico(una("SELECT * FROM utenti WHERE id=?", uid)), b: { id, fatto: true } } as C), // le faccende che tornano vanno avanti come nell'app
+});
 { const c = !FAMIGLIA && env.RIENTRO_HASH && una("SELECT id FROM utenti WHERE ruolo='capo' AND attivo=1 ORDER BY creato LIMIT 1"); if (c) I.emergenza(c.id, env.RIENTRO_HASH); } // solo se resta fuori il capofamiglia
 
 /* ---- fotografia completa dello stato: quello che l'app riceve ogni 10 secondi ---- */
@@ -97,7 +106,7 @@ function tuttoLoStato(u: U) {
     dispositivi: dispositivi(true).filter((d) => capo || d.di === u.id || !d.nascosto).map((d) => ({ ...d, foto: /telecamera|citofono/.test(d.tipo) ? M.etaFoto(d.id) : undefined, rif: undefined })),
     stanze: tutte("SELECT nome,piano FROM stanze ORDER BY ordine,nome"), scene: scene(), servizi: osp ? [] : M.elencoServizi(),
     regole: osp ? [] : regole(), voci: osp ? [] : tutte("SELECT * FROM voci WHERE (fatto=0 OR cambiata>?) AND (privata=0 OR uid=?) ORDER BY creata", Date.now() - 2 * GIORNO, u.id).filter((v) => v.tipo !== "bacheca" || !bloccati.has(v.uid)).map((v) => ({ ...J<any>(v.dati, {}), ...(v.tipo === "bacheca" ? { uid: v.uid } : {}), id: v.id, tipo: v.tipo, fatto: !!v.fatto, da: v.da, privata: !!v.privata, mia: v.uid === u.id })),
-    memoria: osp ? [] : tutte("SELECT * FROM memoria ORDER BY fissata DESC, ts DESC LIMIT 300"), eventi: tutte(`SELECT * FROM eventi WHERE ${osp ? "tipo IN ('comando','scena') AND " : ""}${VISTA} ORDER BY id DESC LIMIT 80`, u.id, u.id),
+    animali: animaliPer(u), memoria: osp ? [] : tutte("SELECT * FROM memoria ORDER BY fissata DESC, ts DESC LIMIT 300"), eventi: tutte(`SELECT * FROM eventi WHERE ${osp ? "tipo IN ('comando','scena') AND " : ""}${VISTA} ORDER BY id DESC LIMIT 80`, u.id, u.id),
     famiglia: osp ? [] : tutte("SELECT id,nome,login,ruolo,colore,visto,attivo,foto FROM utenti ORDER BY creato"), chat: osp ? {} : chatDi(u), apple: metaJ("apple:" + u.id, []), sole: s, meteo: meteoOra(), ai: statoAI(), opzioni: metaJ("opzioni", {}), sceneModo: metaJ("scene_modo", {}),
     modoDa: Number(meta("modo_da", "0")), pushAttive: una<{ n: number }>("SELECT COUNT(*) n FROM push WHERE uid=?", u.id)!.n,
   };
@@ -116,7 +125,8 @@ const V: Record<string, (c: C) => any> = {
     return { a, messaggi: l.map((m) => ({ id: m.id, da: m.uid, ts: m.ts, testo: m.via ? "" : m.testo, foto: m.via ? "" : m.foto || "", via: !!m.via })), letto: alt[0]?.fino || 0, altri: l.length === 60 }; },
   "POST messaggio": (c) => { casaMia(c); freno("msg:" + c.u.id, 200); const a = String(c.b.a || "tutti"), testo = String(c.b.testo || "").trim().slice(0, 3000), foto = /^[a-f0-9]{32}\.(jpg|png|webp)$/.test(c.b.foto || "") && existsSync(join(MEDIA, c.b.foto)) ? c.b.foto : null; return { id: M.mandaMessaggio(c.u, a, testo, foto) }; },
   "POST letto": (c) => { casaMia(c); const a = String(c.b.a || "tutti"), st = a === "tutti" ? a : stanzaCon(c.u.id, a), i = Number(c.b.fino) || 0, v = una("SELECT fino FROM letti WHERE uid=? AND stanza=?", c.u.id, st)?.fino || 0; if (i > v) { fai("INSERT INTO letti VALUES(?,?,?) ON CONFLICT(uid,stanza) DO UPDATE SET fino=excluded.fino", c.u.id, st, i); cambiato(); } return { ok: true }; },
-  "POST messaggio-via": (c) => { const m = una("SELECT * FROM messaggi WHERE id=? AND uid=?", Number(c.b.id), c.u.id); if (!m) throw new Errore("Puoi eliminare solo i tuoi messaggi.", 403); viaMedia(m.foto); fai("UPDATE messaggi SET via=1, testo='', foto=NULL WHERE id=?", m.id); cambiato(); invia({ messaggio: m.stanza }); return { ok: true }; },
+  "POST messaggio-via": (c) => { const m = una("SELECT * FROM messaggi WHERE id=?", Number(c.b.id)); if (!m || (m.uid !== c.u.id && !(m.stanza === "tutti" && c.u.ruolo === "capo"))) throw new Errore("Puoi eliminare solo i tuoi messaggi.", 403); // nella chat di tutti anche il capofamiglia
+    viaMedia(m.foto); fai("UPDATE messaggi SET via=1, testo='', foto=NULL WHERE id=?", m.id); cambiato(); invia({ messaggio: m.stanza }); return { ok: true }; },
   "POST avatar": (c) => { const f = c.b.foto ? String(c.b.foto) : ""; if (f && (!/^[a-f0-9]{32}\.(jpg|png|webp)$/.test(f) || !existsSync(join(MEDIA, f)))) throw new Errore("Foto non valida."); viaMedia(una("SELECT foto FROM utenti WHERE id=?", c.u.id)?.foto); fai("UPDATE utenti SET foto=? WHERE id=?", f || null, c.u.id); cambiato(); return { ok: true, foto: f }; },
   "POST foto-famiglia": (c) => { capo(c); const f = String(c.b.foto || ""), v = casa(); if (f && (!/^[a-f0-9]{32}\.(jpg|png|webp)$/.test(f) || !existsSync(join(MEDIA, f)))) throw new Errore("Foto non valida."); viaMedia((v as any).foto); scrivi("casa", { ...v, foto: f }); cambiato(); return { ok: true }; },
   "POST colori": (c) => { const v = coloriOk(c.b.colori), k = "colori:" + (c.b.tutti ? "tutti" : c.u.id); if (!v) throw new Errore("Colori non validi."); if (c.b.tutti) capo(c); if (v.q > (metaJ<any>(k, null)?.q || 0)) { scrivi(k, v); cambiato(); } return { ok: true }; },
@@ -146,6 +156,7 @@ const V: Record<string, (c: C) => any> = {
       if (fatto && d.ogni && ["faccenda", "scadenza", "manutenzione", "ricordo"].includes(v.tipo)) { d.ultima = giornoRoma(); d.data = prossima(d.data || giornoRoma(), d.ogni); if (Array.isArray(d.turni) && d.turni.length > 1) { const i = d.turni.indexOf(d.chi); d.chi = d.turni[(i + 1) % d.turni.length]; } fai("UPDATE voci SET dati=?,cambiata=? WHERE id=?", JSON.stringify(d), Date.now(), id); evento("casa", `Fatto: ${d.nome}`, `Da ${c.u.nome}. Prossima volta: ${d.data.split("-").reverse().join("/")}`); return { ok: true, prossima: d.data }; }
       fai("UPDATE voci SET dati=?,fatto=?,cambiata=? WHERE id=?", JSON.stringify(d), fatto == null ? v.fatto : fatto ? 1 : 0, Date.now(), id); if (fatto && !["spesa", "ricordo", "nota"].includes(v.tipo)) evento("casa", `Fatto: ${d.nome}`, `Da ${c.u.nome}`); cambiato(); return { ok: true }; }
     if (!T.includes(tipo)) throw new Errore("Tipo non valido."); const d = voce(c.b.dati || {}); if (!d.nome) { if (tipo === "nota" && d.note) d.nome = d.note.split("\n")[0].slice(0, 60); else throw new Errore("Scrivi il nome."); } const n = aggiungiVoce(tipo, d, c.u.nome); fai("UPDATE voci SET uid=?, privata=? WHERE id=?", c.u.id, c.b.privata ? 1 : 0, (n as any).id || n); if (tipo === "bacheca") for (const x of tutte("SELECT id FROM utenti WHERE attivo=1 AND ruolo<>'ospite' AND id<>?", c.u.id)) if (!haBloccato(x.id, c.u.id)) M.notifica(`Messaggio di ${c.u.nome}`, d.nome, { uid: x.id, url: "/#gestione/bacheca" }); return { ok: true, id: n }; },
+  ...stradeAnimali({ fotoOk, viaFoto: viaMedia, freno }),
   "POST spesa-pulisci": (c) => { casaMia(c); fai("DELETE FROM voci WHERE tipo='spesa' AND fatto=1"); cambiato(); return { ok: true }; },
 
   "POST scena-salva": (c) => { casaMia(c); const s = c.b; if (s.elimina) { fai("DELETE FROM scene WHERE id=?", s.id); cambiato(); return { ok: true }; } const v = s.id && una("SELECT * FROM scene WHERE id=?", s.id); if (v && "preferita" in s && Object.keys(s).length === 2) { fai("UPDATE scene SET preferita=? WHERE id=?", s.preferita ? 1 : 0, s.id); cambiato(); return { ok: true }; } if (!String(s.nome || "").trim()) throw new Errore("Dai un nome alla scena."); if (!s.azioni?.length) throw new Errore("Aggiungi almeno una cosa da fare."); if (M.soloMiei(s.azioni)) throw new Errore("I dispositivi solo tuoi non entrano nelle scene di casa: prima condividili con la famiglia."); const id = v ? s.id : nuovoId(); fai("INSERT INTO scene(id,nome,icona,azioni,origine,preferita,ordine) VALUES(?,?,?,?,'',1,40) ON CONFLICT(id) DO UPDATE SET nome=excluded.nome,icona=excluded.icona,azioni=excluded.azioni,preferita=1", id, String(s.nome).trim().slice(0, 40), String(s.icona || "scena").slice(0, 20), JSON.stringify(s.azioni.slice(0, 40))); cambiato(); return { ok: true, id }; },
@@ -185,7 +196,7 @@ const V: Record<string, (c: C) => any> = {
   "GET push": () => ({ chiave: M.chiaviPush().pub }),
   "POST push": (c) => { const s = c.b.sub; if (c.b.togli) { fai("DELETE FROM push WHERE endpoint=?", String(c.b.endpoint || "")); cambiato(); return { ok: true }; } if (!/^https:\/\//.test(s?.endpoint || "") || !s.keys?.p256dh || !s.keys?.auth) throw new Errore("Notifiche non valide."); const h = sha(cookie(c.req)); if (una("SELECT 1 FROM push WHERE endpoint=? AND uid=? AND h=? AND auth=?", s.endpoint, c.u.id, h, s.keys.auth)) return { ok: true }; fai("INSERT INTO push(endpoint,uid,p256dh,auth,creata,h) VALUES(?,?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET uid=excluded.uid,p256dh=excluded.p256dh,auth=excluded.auth,h=excluded.h", s.endpoint, c.u.id, s.keys.p256dh, s.keys.auth, Date.now(), h); cambiato(); return { ok: true }; },
   "POST push-prova": async (c) => ({ inviate: await M.notifica("Dama Home", "Le notifiche funzionano. Ti avviso io se succede qualcosa.", { uid: c.u.id }) }),
-  "GET copia": (c) => { capo(c); const o = { app: "Dama Home", versione: VERSIONE, quando: new Date().toISOString(), casa: casa(), stanze: tutte("SELECT * FROM stanze"), dispositivi: dispositivi(true).map(({ stato, comandi, ...d }) => d), scene: scene(), automazioni: regole(), voci: tutte("SELECT * FROM voci").map((v) => ({ ...v, dati: J(v.dati, {}) })), memoria: tutte("SELECT * FROM memoria"), eventi: tutte("SELECT * FROM eventi ORDER BY id DESC LIMIT 2000") }; return new Response(JSON.stringify(o, null, 1), { headers: { ...SIC, "Content-Type": "application/json", "Content-Disposition": `attachment; filename="dama-home-${giornoRoma()}.json"` } }); },
+  "GET copia": (c) => { capo(c); const o = { app: "Dama Home", versione: VERSIONE, quando: new Date().toISOString(), casa: casa(), stanze: tutte("SELECT * FROM stanze"), dispositivi: dispositivi(true).map(({ stato, comandi, ...d }) => d), scene: scene(), automazioni: regole(), voci: tutte("SELECT * FROM voci").map((v) => ({ ...v, dati: J(v.dati, {}) })), animali: copiaAnimali(), memoria: tutte("SELECT * FROM memoria"), eventi: tutte("SELECT * FROM eventi ORDER BY id DESC LIMIT 2000") }; return new Response(JSON.stringify(o, null, 1), { headers: { ...SIC, "Content-Type": "application/json", "Content-Disposition": `attachment; filename="dama-home-${giornoRoma()}.json"` } }); },
   "POST esci": (c) => { chiudi(sha(cookie(c.req))); return json({ ok: true }, 200, { "Set-Cookie": `${BISCOTTO}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax` }); },
 };
 /** Toglie dalla casa tutto quello che è di una persona. Le cose comuni (spesa, faccende, scadenze, contatti, ricordi) restano, senza il suo nome. */
@@ -199,18 +210,12 @@ async function dimenticaPersona(u: U) {
     fai("DELETE FROM voci WHERE uid=? AND (privata=1 OR tipo IN ('nota','bacheca','ricordo'))", u.id); fai("UPDATE voci SET da='', uid='' WHERE uid=?", u.id);
     for (const v of tutte("SELECT id,da,dati FROM voci")) { const d = J<any>(v.dati, {}), prima = JSON.stringify(d); if (d.per === u.id) { fai("DELETE FROM voci WHERE id=?", v.id); continue; } if (!omonimo) { if (d.chi === u.nome) delete d.chi; if (Array.isArray(d.turni)) { d.turni = d.turni.filter((x: string) => x !== u.nome); if (d.turni.length < 2) delete d.turni; } if (v.da === u.nome) fai("UPDATE voci SET da='' WHERE id=?", v.id); } const dopo = JSON.stringify(d); if (dopo !== prima) fai("UPDATE voci SET dati=? WHERE id=?", dopo, v.id); }
     if (!omonimo) { fai("UPDATE memoria SET da='' WHERE da=?", u.nome); fai("DELETE FROM inviti WHERE da=?", u.nome); for (const e of tutte("SELECT id,titolo,testo FROM eventi WHERE instr(titolo,?) OR instr(testo,?)", u.nome, u.nome)) fai("UPDATE eventi SET titolo=?, testo=? WHERE id=?", e.titolo.replace(nome, "una persona"), e.testo.replace(nome, "una persona"), e.id); }
-    fai("DELETE FROM utenti WHERE id=?", u.id);
+    dimenticaNegliAnimali(u.id); fai("DELETE FROM utenti WHERE id=?", u.id);
   })();
-  I.dimentica(u.id); for (const f of foto) viaMedia(f); invia({ messaggio: "tutti" });
+  I.dimentica(u.id); LEG.dimentica(u.id); for (const f of foto) viaMedia(f); invia({ messaggio: "tutti" });
 }
 const siriDi = (uid: string) => { let s = una("SELECT siri FROM utenti WHERE id=?", uid)?.siri; if (!s) { s = nuovoId() + nuovoId(); fai("UPDATE utenti SET siri=? WHERE id=?", s, uid); } return s as string; };
 function voce(d: any) { const o: any = {}; for (const k of ["nome", "note", "categoria", "chi", "telefono", "quantita", "luogo", "colore", "per"]) if (k in d) o[k] = String(d[k] ?? "").trim().slice(0, k === "note" ? 4000 : k === "nome" ? 400 : 80); if ("ora" in d) o.ora = /^([01]\d|2[0-3]):[0-5]\d$/.test(d.ora || "") ? d.ora : undefined; if ("fissata" in d) o.fissata = !!d.fissata; if ("data" in d) o.data = /^\d{4}-\d\d-\d\d$/.test(d.data || "") ? d.data : undefined; if ("importo" in d) o.importo = d.importo === "" || d.importo == null ? undefined : Math.round(Number(String(d.importo).replace(",", ".")) * 100) / 100 || undefined; if ("ogni" in d) o.ogni = ["", "giorno", "settimana", "2settimane", "mese", "2mesi", "3mesi", "6mesi", "anno"].includes(d.ogni) ? d.ogni || undefined : undefined; if ("gruppo" in d) { const g = String(d.gruppo || "").trim(), x = /(?:https?:\/\/)?(chat\.whatsapp\.com\/(?:invite\/)?[A-Za-z0-9_-]{10,60})/i.exec(g); if (g && !x) throw new Errore("Incolla il link d'invito del gruppo WhatsApp."); o.gruppo = x ? "https://" + x[1] : undefined; } if (Array.isArray(d.turni)) o.turni = d.turni.map(String).slice(0, 10); if ("pagata" in d) o.pagata = !!d.pagata; return o; }
-function prossima(da: string, ogni: string) {
-  const [a, m, g] = da.split("-").map(Number), oggi = giornoRoma(); let n = 0, r = da;
-  const giorni = ({ giorno: 1, settimana: 7, "2settimane": 14 } as any)[ogni], mesi = ({ mese: 1, "2mesi": 2, "3mesi": 3, "6mesi": 6, anno: 12 } as any)[ogni];
-  do { n++; if (giorni) r = new Date(Date.UTC(a, m - 1, g + giorni * n)).toISOString().slice(0, 10); else { const u = new Date(Date.UTC(a, m - 1 + mesi * n + 1, 0)).getUTCDate(); r = new Date(Date.UTC(a, m - 1 + mesi * n, Math.min(g, u))).toISOString().slice(0, 10); } } while (r <= oggi && n < 800);
-  return r;
-}
 
 async function api(req: Request, url: URL, ip: string): Promise<Response> {
   const via = url.pathname.slice(5), POST = req.method === "POST";
@@ -223,6 +228,11 @@ async function api(req: Request, url: URL, ip: string): Promise<Response> {
   if (via === "insieme" || via.startsWith("insieme/")) {
     const io = chi(req); let r: any;
     try { r = await I.rispondi("/api/" + via, req.method, b, io && { uid: io.id, h: sha(cookie(req)), capo: io.ruolo === "capo" }, ip, req.headers.get("x-indirizzo") || ""); } catch (e: any) { throw e.stato ? new Errore(e.message, e.stato) : e; }
+    if (r) return json(r); throw new Errore("Percorso non disponibile.", 404);
+  }
+  if (via === "legame" || via.startsWith("legame/")) {
+    const io = chi(req); let r: any; // «stelvio» non è nessuna delle persone: i dispositivi «solo miei» non li vede
+    try { r = await CHI.run("stelvio", () => LEG.rispondi("/api/" + via, req.method, b, io && { uid: io.id }, /^Bearer (\S{20,200})$/.exec(req.headers.get("authorization") || "")?.[1])); } catch (e: any) { throw e.stato ? new Errore(e.message, e.stato) : e; }
     if (r) return json(r); throw new Errore("Percorso non disponibile.", 404);
   }
   if (via === "inizio") return json({ primo: primo(), nome: casa().nome, versione: VERSIONE, build: BUILD, io: chi(req) });
@@ -246,7 +256,7 @@ async function api(req: Request, url: URL, ip: string): Promise<Response> {
     evento("casa", `${nome} ora fa parte di Dama Home`); return json({ io: pubblico(una("SELECT * FROM utenti WHERE id=?", id)) }, 200, { "Set-Cookie": entra(id, req, b.tel) });
   }
   const u = chi(req); if (!u) throw new Errore("Accedi di nuovo.", 401);
-  if (via.startsWith("media/")) { const f = via.slice(6); if (!/^[a-f0-9]{32}\.(jpg|png|webp)$/.test(f) || !existsSync(join(MEDIA, f)) || (u.ruolo === "ospite" && una("SELECT 1 FROM messaggi WHERE foto=?", f))) return new Response("Non c'è", { status: 404, headers: SIC }); return new Response(Bun.file(join(MEDIA, f)), { headers: { ...SIC, "Cache-Control": "private, max-age=31536000, immutable" } }); }
+  if (via.startsWith("media/")) { const f = via.slice(6); if (!/^[a-f0-9]{32}\.(jpg|png|webp)$/.test(f) || !existsSync(join(MEDIA, f)) || (u.ruolo === "ospite" && (una("SELECT 1 FROM messaggi WHERE foto=?", f) || una("SELECT 1 FROM animali WHERE foto=? AND ospiti=0", f) || una("SELECT 1 FROM animali_righe WHERE json_extract(dati,'$.foto')=?", f)))) return new Response("Non c'è", { status: 404, headers: SIC }); return new Response(Bun.file(join(MEDIA, f)), { headers: { ...SIC, "Cache-Control": "private, max-age=31536000, immutable" } }); }
   if (via === "flusso") return flusso(req);
   if (via.startsWith("ce/")) return CHI.run(u.id, () => fileCE(via));
   if (via === "foto-file") { const id = url.searchParams.get("id") || "", f = M.fileFoto(id); if (!CHI.run(u.id, () => dispositivo(id)) || !existsSync(f)) return new Response("Non c'è", { status: 404, headers: SIC }); return new Response(Bun.file(f), { headers: { ...SIC, "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=31536000, immutable" } }); }
@@ -338,7 +348,7 @@ async function ponte(req: Request, p: string, ip: string) {
 function mioCartellino() { // per la Centrale delle app dentro Stelvio: solo numeri
   const n = (q: string, ...a: any[]) => Number(una<{ n: number }>(q, ...a)?.n || 0), g = Date.now() - GIORNO, l = M.copie(); errori = errori.filter((x) => x > g);
   return { app: "home", versione: VERSIONE, avviato: AVVIATO, indirizzo: I.indirizzi().vero, archivio: n("SELECT 1 n") === 1, sincronia: 10, profili: quantePersone(), maxProfili: MAX_PERSONE, attivi24h: n("SELECT COUNT(*) n FROM utenti WHERE visto>?", g), ultimaAttivita: n("SELECT MAX(ts) n FROM eventi"),
-    fa: [["Dispositivi collegati", n("SELECT COUNT(*) n FROM dispositivi WHERE servizio<>'prova' AND online=1")], ["Dispositivi spenti o scollegati", n("SELECT COUNT(*) n FROM dispositivi WHERE servizio<>'prova' AND online=0")], ["Account collegati", n("SELECT COUNT(*) n FROM servizi WHERE stato<>'attesa'")], ["Automazioni attive", n("SELECT COUNT(*) n FROM regole WHERE attiva=1")], ["Cose successe in casa, 24 ore", n("SELECT COUNT(*) n FROM eventi WHERE ts>?", g)], ["Messaggi in famiglia, 24 ore", n("SELECT COUNT(*) n FROM messaggi WHERE ts>?", g)]], errori24h: errori.length, ultimaCopia: l.at(-1) || null, copie: l.length };
+    fa: [["Dispositivi collegati", n("SELECT COUNT(*) n FROM dispositivi WHERE servizio<>'prova' AND online=1")], ["Dispositivi spenti o scollegati", n("SELECT COUNT(*) n FROM dispositivi WHERE servizio<>'prova' AND online=0")], ["Account collegati", n("SELECT COUNT(*) n FROM servizi WHERE stato<>'attesa'")], ["Automazioni attive", n("SELECT COUNT(*) n FROM regole WHERE attiva=1")], ["Cose successe in casa, 24 ore", n("SELECT COUNT(*) n FROM eventi WHERE ts>?", g)], ["Messaggi in famiglia, 24 ore", n("SELECT COUNT(*) n FROM messaggi WHERE ts>?", g)], ["Animali con la scheda", n("SELECT COUNT(*) n FROM animali")]], errori24h: errori.length, ultimaCopia: l.at(-1) || null, copie: l.length };
 }
 let errori: number[] = [];
 /** La porta di servizio: la apre solo la porta d'ingresso (server.ts), con un segreto che cambia a ogni avvio. */
@@ -355,7 +365,7 @@ function oggiQui() {
   const n = (q: string, ...a: any[]) => Number(una<{ n: number }>(q, ...a)?.n || 0), g = giornoRoma(), da = Date.now() - (minuti(oraRoma()) + 1) * MIN; // dalla mezzanotte
   const v = tutte("SELECT tipo,dati FROM voci WHERE fatto=0 AND privata=0").map((r) => ({ t: r.tipo, d: J<any>(r.dati, {}).data || "" })), acc = dispositivi(true).filter((d) => d.servizio !== "prova" && d.online && d.stato?.acceso === true).length;
   return {
-    oggi: [["Dispositivi accesi adesso", acc], ["Cose successe oggi", n("SELECT COUNT(*) n FROM eventi WHERE ts>?", da)], ["Messaggi in famiglia oggi", n("SELECT COUNT(*) n FROM messaggi WHERE ts>? AND via=0", da)], ["Da comprare", v.filter((x) => x.t === "spesa").length], ["Da fare oggi", v.filter((x) => x.t !== "spesa" && x.d === g).length]],
+    oggi: [["Dispositivi accesi adesso", acc], ["Cose successe oggi", n("SELECT COUNT(*) n FROM eventi WHERE ts>?", da)], ["Messaggi in famiglia oggi", n("SELECT COUNT(*) n FROM messaggi WHERE ts>? AND via=0", da)], ["Da comprare", v.filter((x) => x.t === "spesa").length], ["Da fare oggi", v.filter((x) => x.t !== "spesa" && x.d === g).length], ["Per gli animali oggi", daAccudire()]],
     fare: [["Account da controllare", n("SELECT COUNT(*) n FROM servizi WHERE stato='errore'"), "/#account"], ["Dispositivi scollegati", n("SELECT COUNT(*) n FROM dispositivi WHERE servizio<>'prova' AND online=0 AND nascosto=0"), "/#dispositivi"], ["Cose in ritardo", v.filter((x) => x.d && x.d < g).length, "/#gestione"], ["Password da ripristinare", n("SELECT COUNT(*) n FROM in_richieste WHERE email<>'' AND codice=''"), "/#dimenticati"]].filter((x) => x[1]),
   };
 }

@@ -27,6 +27,9 @@ Il deposito è pubblico: mai password, codici, chiavi o dati della casa in quest
 | `servizi/ascolta.ts` | Comandi a voce trascritti sul server con whisper.cpp (serve all'iPhone dalla schermata Home) |
 | `servizi/cartellino.ts` | `/api/centrale`: risponde alla Centrale delle app, che sta in Stelvio |
 | `servizi/prova.ts` | Casa di prova: dispositivi finti, sempre indicati come tali |
+| `servizi/animali.ts` | Gli animali di casa: schede, giornata, salute, peso, spese, avvisi |
+| `collegata.ts` | Che cosa Stelvio può vedere e fare, con i permessi dati dal capofamiglia |
+| `public/js/guide.js` | Collegare i dispositivi, un passo per schermata |
 | `public/js/casa.js` | La facciata: finestre accese = luci accese, cielo secondo l'ora |
 
 ## Versione 1.0 definitiva (24/12/2026)
@@ -34,6 +37,21 @@ Il deposito è pubblico: mai password, codici, chiavi o dati della casa in quest
 - È la 11.4 con il cambio di indirizzo: l'utente vuole tutte le app con la scritta «1.0 definitiva». Il numero è solo una scritta: i telefoni si aggiornano guardando l'impronta dei file (`BUILD`), quindi può anche scendere.
 - **Cambio di indirizzo, senza reinstallare niente**: su Railway si *aggiunge* il dominio nuovo al servizio (Settings → Networking → Custom Domain) e quello vecchio **non si toglie mai**. L'app riconosce da sola il dominio nuovo al primo accesso (`in_indirizzi`, in `insieme.mjs`; la porta d'ingresso lo passa alla casa in `x-indirizzo`), lo usa in inviti, email, Siri, Alexa, ponte e «L'app vera», e avvisa il capofamiglia. Chi ha già l'app sul telefono non deve fare niente. Se un giorno cambia il servizio, il nome `….up.railway.app` vecchio va dato al servizio nuovo.
 - `ponte.py` prende l'indirizzo nel momento in cui si scarica. I ponti già installati continuano a usare quello vecchio, che resta valido.
+
+## Animali, collegamenti a passi, «Installa» (27/12/2026)
+
+- **Animali** (`servizi/animali.ts`; `public/js/animali.js`, `animali-carte.js`, `musi.js`): una scheda per ogni animale con foto, giornata da spuntare, salute con le date e gli avvisi, peso, spese, ricordi, documenti e la scheda da dare a chi lo tiene. Vale la prima spunta. Gli ospiti vedono solo gli animali che la famiglia sceglie di mostrare. Le prossime date sono anche nella pagina Casa.
+- **Collega dispositivi** (`public/js/guide.js`), rifatto perché era troppo complicato: «Che cosa vuoi collegare?», poi «Con quale app lo accendi oggi?», poi un passo per schermata con un pulsante grande. Le cose tecniche stanno chiuse in «Per chi è esperto». I passi stanno in `PASSI` (titolo, spiegazione, pulsante; l'ultimo ha il modulo), le domande in `COSE`. Gli indirizzi sono `#account/luci`, `#account/smartlife/3`, `#account/smartlife` (già collegato).
+- **Installa**: `public/js/installa.js` è uguale in tutte le app Dama e non si cambia qui. Si apre dalle impostazioni o con `/?installa`.
+- L'ospite non vede più inviti a collegare né la nota della casa di prova.
+- **Prove**: `bun prove/animali.ts`; `node prove/collega.mjs [cartella foto]` apre ogni passo su telefono, telefono stretto e computer.
+
+## Stelvio collegato (27/12/2026)
+
+- `collegata.ts`: Stelvio può vedere com'è la casa, faccende e scadenze e la spesa; può accendere e spegnere, muovere le tapparelle, avviare scene e modalità, aggiungere alla spesa e ai promemoria. Lo collega solo il capofamiglia della prima casa: Profilo, «App collegate», codice di Stelvio e password.
+- **Mai da Stelvio**: porte, cancelli, serrature, telecamere, sirena, quello che scalda, le cose private. La sorveglianza si può accendere ma non spegnere, nemmeno con una scena. Le scene passano solo se ogni loro azione sarebbe permessa (`scenaOk`); quelle nate nelle altre app mai. Tutto quello che chiederebbe la conferma sul telefono resta in Dama Home.
+- Le azioni passano da `CHI.run("stelvio", …)`: nel diario di casa si legge «Da Stelvio».
+- `legame.mjs` e `public/js/legame.js` sono uguali in tutte le app Dama: non si cambiano solo qui. Qui resta solo l'impronta della chiave (`lg_legami`).
 
 ## Versione 11.4 (24/12/2026): Dama Group, scudo, segnala e blocca, elimina account
 

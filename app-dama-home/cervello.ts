@@ -2,6 +2,7 @@
 import { cifra, decifra, Errore, evento, fai, giornoRoma, GIORNO, J, meta, metaJ, MIN, minuti, nuovoId, oraRoma, cambiato, scrivi, settimanaRoma, tutte, una } from "./servizi/base";
 import { alexaDice, mandaMessaggio, soloMiei, avviaScena, cambiaModo, casa, comanda, dispositivi, inParole, MODI, modo, regole, scene, sole, type D } from "./motore";
 import { meteo } from "./meteo";
+import { parlaDiAnimali } from "./servizi/animali";
 
 export type Risposta = { testo: string; azioni?: any[]; fatto?: boolean; capito: boolean };
 const N = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['’`]/g, " ").replace(/[^a-z0-9%,.:/ ]/g, " ").replace(/\s+/g, " ").trim();
@@ -108,6 +109,9 @@ export async function capisci(frase: string, u: U, conferma = false): Promise<Ri
   if (!ospite && (x = frase.match(/^\s*(?:prendi nota|nuova nota|scrivi una nota|nota|annota)\s*(?:che|di|:|,)?\s+(.+)$/is))) { const t = grande(x[1].trim()), id = aggiungiVoce("nota", { nome: t.split("\n")[0].slice(0, 60), note: t.length > 60 || t.includes("\n") ? t : "" }, u.nome); fai("UPDATE voci SET uid=? WHERE id=?", u.id, id); return { testo: `Ho scritto la nota: ${t.slice(0, 80)}.`, capito: true, azioni: [{ t: "vai", a: "gestione/nota", n: "Vedi le note" }] }; }
   if (!ospite && (x = frase.match(/^\s*(?:scrivi|manda un messaggio|di(?:'|’)|dillo)\s+(?:a(?:lla| tutta la)?|in|nella chat(?: di)?)\s*(?:tutti in )?famiglia\s*(?:che|di|:|,)?\s+(.+)$/is))) { mandaMessaggio(u, "tutti", grande(x[1].trim())); return { testo: "Scritto nella chat di famiglia.", capito: true, azioni: [{ t: "vai", a: "messaggi/tutti", n: "Apri la chat" }] }; }
 
+  // gli animali di casa: «ho dato la pappa a Rocky», «quando ha il vaccino?»
+  { const r = parlaDiAnimali(frase, N, dataBella, u); if (r) return { capito: true, ...r }; }
+
   // TV, Fire Stick, Chromecast, Apple TV
   { const r = tv(f); if (r) { if ("testo" in r) return { capito: true, ...r }; await comanda(r.d.id, r.k, r.v, { chi: u.nome, conferma }); return { testo: r.dico, capito: true, fatto: true, azioni: [{ t: "dispositivo", id: r.d.id, n: r.d.nome }] }; } }
 
@@ -135,7 +139,7 @@ export async function capisci(frase: string, u: U, conferma = false): Promise<Ri
   if (/\b(com e (la )?(casa|situazione)|come va|situazione|riassunto|riepilogo|stato della casa|come sta la casa)\b/.test(f)) return niente(riassunto());
   if (/^(ciao|buongiorno|buonasera|ehi|salve)\b/.test(f) && parole(f).length < 4) return niente(`Ciao ${u.nome.split(" ")[0]}. ${riassunto()}`);
   if (/^(grazie|perfetto|ok|bene|ottimo)\b/.test(f) && parole(f).length < 3) return niente("Di niente, sono qui.");
-  if (/\b(cosa sai fare|aiuto|cosa posso (chiederti|dire)|come funzioni)\b/.test(f)) return niente("Puoi dirmi per esempio:\n• Accendi le luci del salotto\n• Metti il clima a 21 gradi\n• Spegni tutto alle 23\n• Mostrami il giardino\n• Aggiungi latte e pane alla spesa\n• Ricorda che la caldaia si pulisce a ottobre\n• Apri Netflix sulla Fire Stick\n• Metti in pausa la TV\n• Ricordami domani alle 10 di chiamare Marco\n• Prendi nota: codice del cancello\n• Scrivi alla famiglia: torno tardi\n• È tutto chiuso?");
+  if (/\b(cosa sai fare|aiuto|cosa posso (chiederti|dire)|come funzioni)\b/.test(f)) return niente("Puoi dirmi per esempio:\n• Accendi le luci del salotto\n• Metti il clima a 21 gradi\n• Spegni tutto alle 23\n• Mostrami il giardino\n• Aggiungi latte e pane alla spesa\n• Ricorda che la caldaia si pulisce a ottobre\n• Apri Netflix sulla Fire Stick\n• Metti in pausa la TV\n• Ricordami domani alle 10 di chiamare Marco\n• Prendi nota: codice del cancello\n• Scrivi alla famiglia: torno tardi\n• È tutto chiuso?" + (tutte("SELECT dati FROM animali LIMIT 1").length ? `\n• Ho dato la pappa a ${J<any>(una("SELECT dati FROM animali ORDER BY creato LIMIT 1")?.dati, {}).nome}` : ""));
   if (/\b(mostra\w*|fammi vedere|apri|vedi|guarda|vedere)\b/.test(f)) { const c = trova(frase, (d) => /telecamera|citofono/.test(d.tipo)); if (c.l.length && (/\b(telecamer|citofon|vedere|mostra|guarda|vedi)/.test(f))) return { testo: c.l.length === 1 ? `Ecco ${c.l[0].nome}.` : "Ecco le telecamere.", capito: true, azioni: [c.l.length === 1 ? { t: "dispositivo", id: c.l[0].id, n: "Apri la diretta", subito: true } : { t: "vai", a: "telecamere", n: "Apri le telecamere", subito: true }] }; }
 
   // comandi, anche programmati

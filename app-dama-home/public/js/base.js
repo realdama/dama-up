@@ -38,7 +38,7 @@ export async function grezzo(via, corpo, tempo = 60000) {
 }
 
 /* ---- senza rete: quello che scrivi resta sul telefono e parte appena torna internet ---- */
-export const CODA = new Set(["voce", "memoria", "messaggio", "spesa-pulisci"]);
+export const CODA = new Set(["voce", "memoria", "messaggio", "spesa-pulisci", "animale", "animale-riga"]);
 export const coda = () => mem.leggi("coda", []).filter((q) => q.uid === S.io?.id);
 const togli = (q) => mem.scrivi("coda", mem.leggi("coda", []).filter((x) => x.k !== q.k));
 function applica({ via, corpo: b, tmp }) {
@@ -46,12 +46,31 @@ function applica({ via, corpo: b, tmp }) {
   if (via === "voce") { const v = s.voci.find((x) => x.id === (b.id || tmp)); if (!b.id) { if (!v) s.voci.push({ da: s.io.nome, fatto: false, mia: true, privata: !!b.privata, ...d, id: tmp, tipo: b.tipo, attesa: true }); } else if (v) { if (b.elimina) s.voci = s.voci.filter((x) => x !== v); else { Object.assign(v, d); if ("fatto" in b) v.fatto = !!b.fatto; if ("privata" in b) v.privata = !!b.privata; } } }
   if (via === "memoria") { const v = s.memoria.find((x) => x.id === (b.id || tmp)); if (!b.id) { if (!v) s.memoria.unshift({ id: tmp, testo: b.testo, da: s.io.nome, ts: Date.now(), fissata: 0 }); } else if (v) { if (b.elimina) s.memoria = s.memoria.filter((x) => x !== v); else { if (b.testo) v.testo = b.testo; if ("fissata" in b) v.fissata = b.fissata ? 1 : 0; } } }
   if (via === "spesa-pulisci") s.voci = s.voci.filter((x) => !(x.tipo === "spesa" && x.fatto));
+  if (via === "animale" || via === "animale-riga") applicaAnimali(s, via, b, tmp);
 }
+/* gli animali scritti senza rete: la scheda, le spunte e tutto il resto si vedono subito */
+const CASSETTI = { giro: "giro", cura: "cure", peso: "pesi", spesa: "spese", diario: "diario", documento: "documenti" };
+function applicaAnimali(s, via, b, tmp) {
+  s.animali ||= []; const d = { ...b.dati }; for (const k of ["kg", "importo"]) if (k in d) d[k] = Number(String(d[k]).replace(",", ".")) || 0;
+  if (via === "animale") {
+    const a = s.animali.find((x) => x.id === (b.id || tmp)); if (!b.id) { if (!a) s.animali.push({ specie: "altro", ...d, id: tmp, foto: "", giro: [], cure: [], pesi: [], spese: [], diario: [], documenti: [], mesi: [], generi: [], attesa: true }); return; }
+    if (a) { if (b.elimina) s.animali = s.animali.filter((x) => x !== a); else { Object.assign(a, d); if ("ospiti" in b) a.ospiti = !!b.ospiti; if ("foto" in b) a.foto = b.foto; } } return;
+  }
+  if (!b.id) { const l = s.animali.find((x) => x.id === b.animale)?.[CASSETTI[b.tipo]]; if (l && !l.some((x) => x.id === tmp)) l[/^(giro|cura)$/.test(b.tipo) ? "push" : "unshift"]({ ...d, id: tmp, giorno: b.giorno || "", uid: s.io.id, attesa: true }); return; }
+  for (const a of s.animali) for (const k of Object.values(CASSETTI)) {
+    const r = a[k]?.find((x) => x.id === b.id); if (!r) continue;
+    if (b.elimina) a[k] = a[k].filter((x) => x !== r); else if (b.annulla) { delete r.fatto; r.giorno = r.storia?.[0]?.era || r.giorno; r.storia = (r.storia || []).slice(1); }
+    else if ("fatto" in b) { if (!b.fatto) delete r.fatto; else r.fatto = k === "giro" ? { g: giorno(b.ts), uid: s.io.id, ts: b.ts } : b.giorno || giorno(b.ts); } // la data dopo la calcola il server
+    else { Object.assign(r, d); if ("giorno" in b) r.giorno = b.giorno; }
+  }
+}
+/* una voce scritta senza rete ha un nome provvisorio: quando il server le dà quello vero si usa quello, anche nelle voci che la nominano */
+const vero = (c) => { const m = mem.leggi("codaId", {}), o = { ...c }; for (const k of ["id", "animale"]) if (m[o[k]]) o[k] = m[o[k]]; return o; }, provvisorio = (c) => ["id", "animale"].some((k) => String(c[k] || "").startsWith("tmp"));
 /** Scrive sul server; se manca la rete mette in coda e aggiorna subito la schermata. */
 export async function scrivi(via, corpo) {
   if (S.rete && coda().length) await scarica();
-  const vero = mem.leggi("codaId", {})[corpo.id]; if (vero) corpo = { ...corpo, id: vero };
-  if (!coda().length && !String(corpo.id || "").startsWith("tmp")) { try { return await api(via, corpo, { tempo: 15000 }); } catch (x) { if (!(x instanceof ErroreRete)) throw x; S.rete = false; } }
+  corpo = vero(corpo);
+  if (!coda().length && !provvisorio(corpo)) { try { return await api(via, corpo, { tempo: 15000 }); } catch (x) { if (!(x instanceof ErroreRete)) throw x; S.rete = false; } }
   const q = { k: Date.now() + Math.random(), uid: S.io.id, via, corpo, tmp: corpo.id ? "" : "tmp" + Math.random().toString(36).slice(2, 10), ts: Date.now() };
   mem.scrivi("coda", [...mem.leggi("coda", []), q]); applica(q); mem.scrivi("stato", S.stato); dispatchEvent(new Event("stato")); dispatchEvent(new Event("polso")); return { ok: true, coda: true };
 }
@@ -59,7 +78,7 @@ let scarico = false;
 export async function scarica() {
   if (scarico) return; scarico = true; let fatte = 0;
   try { for (let q; (q = coda()[0]); ) {
-    const nomi = mem.leggi("codaId", {}), corpo = { ...q.corpo }; if (String(corpo.id || "").startsWith("tmp")) { if (!nomi[corpo.id]) { togli(q); continue; } corpo.id = nomi[corpo.id]; }
+    const nomi = mem.leggi("codaId", {}), corpo = vero(q.corpo); if (provvisorio(corpo)) { togli(q); continue; }
     try { const r = await api(q.via, corpo, { tempo: 15000 }), id = r.id?.id || r.id; if (q.tmp && id) mem.scrivi("codaId", Object.fromEntries([...Object.entries(nomi), [q.tmp, id]].slice(-80))); togli(q); fatte++; }
     catch (x) { if (x instanceof ErroreRete) { S.rete = false; break; } if (x.codice === 401 || x.codice >= 500 || x.codice === 429) break; togli(q); avviso("Una cosa scritta senza rete non è stata accettata: " + x.message, "no"); }
   } } finally { scarico = false; } return fatte;

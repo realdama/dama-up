@@ -27,3 +27,5 @@ button.ins-av b{font:400 1.45rem/1 Titoli}button.ins-au{color:#1B1230}button.ins
 .tre_{display:grid;grid-template-columns:48px 48px;gap:10px;justify-content:end;align-self:start;flex:none;direction:rtl}.tre_>*{direction:ltr}.cielo .tondo{background:#fff;color:#1B1230}
 .entra .ins-piede{margin-top:18px}
 @media (max-width:400px){.cielo .testa h1{font-size:1.85rem}} /* telefoni stretti: il saluto resta su due righe */
+/* il foglio «Installa» con i colori di Dama Home */
+dama-installa{--i-titolo:Titoli;--i-colore:var(--giallo);--i-su:var(--su-giallo);--i-sfondo:var(--carta);--i-testo:var(--testo);--i-bordo:var(--ink)}

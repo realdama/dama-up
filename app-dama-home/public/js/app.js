@@ -5,6 +5,7 @@ import * as W from "./viste.js?v=__BUILD__";
 import { vistaAccount, passiSkill, AC, servizio } from "./guide.js?v=__BUILD__";
 import * as R from "./persone.js?v=__BUILD__";
 import * as G from "./foglio.js?v=__BUILD__";
+import { MODULI, suFile, TOCCHI, usaAnimali, vistaAnimali } from "./animali.js?v=__BUILD__";
 import { Insieme, usa, segui, finestraAperta } from "./profilo.js?v=__BUILD__";
 import { Gruppo, usaGruppo } from "./societa.js?v=__BUILD__";
 
@@ -19,7 +20,7 @@ document.addEventListener("gesturestart", (x) => x.preventDefault());
 
 /* ---- pagine ---- */
 const via = () => { const [a, ...b] = decodeURIComponent(location.hash.slice(1)).split("/"); return [a || "casa", b.join("/")]; };
-const PAG = { casa: vistaCasa, dispositivi: W.vistaDispositivi, stanza: W.vistaStanza, telecamere: W.vistaTelecamere, chat: W.vistaChat, gestione: W.vistaGestione, altro: W.vistaAltro, account: vistaAccount, scene: W.vistaScene, automazioni: W.vistaAutomazioni, memoria: W.vistaMemoria, famiglia: R.vistaFamiglia, messaggi: R.vistaMessaggi, profilo: R.vistaProfilo, famiglie: R.vistaFamiglie, energia: W.vistaEnergia, eventi: W.vistaEventi, siri: W.vistaSiri, impostazioni: W.vistaImpostazioni };
+const PAG = { casa: vistaCasa, dispositivi: W.vistaDispositivi, stanza: W.vistaStanza, telecamere: W.vistaTelecamere, chat: W.vistaChat, gestione: W.vistaGestione, altro: W.vistaAltro, account: vistaAccount, scene: W.vistaScene, automazioni: W.vistaAutomazioni, memoria: W.vistaMemoria, famiglia: R.vistaFamiglia, messaggi: R.vistaMessaggi, profilo: R.vistaProfilo, famiglie: R.vistaFamiglie, energia: W.vistaEnergia, eventi: W.vistaEventi, siri: W.vistaSiri, impostazioni: W.vistaImpostazioni, animali: vistaAnimali };
 const BARRE = { fam: [["casa", "house", "Casa"], ["dispositivi", "lightbulb", "Dispositivi"], ["chat", "mic", "Parla"], ["messaggi", "messages-square", "Chat"], ["gestione", "sticky-note", "Note"]], ospite: [["casa", "house", "Casa"], ["dispositivi", "lightbulb", "Dispositivi"], ["chat", "mic", "Parla"], ["telecamere", "telecamera", "Telecamere"], ["altro", "menu", "Menu"]] };
 const GRUPPO = { casa: "casa", stanza: "casa", dispositivi: "dispositivi", chat: "chat", messaggi: "messaggi", gestione: "gestione" }; // il colore della pagina, se ne hai scelto uno
 let pagina = "", ini = null, iniziali = null;
@@ -46,7 +47,7 @@ function vaiPagina() {
   if (p === "dispositivo") { history.replaceState(null, "", "#casa"); vaiPagina(); setTimeout(() => G.apriDispositivo(q), 60); return; }
   if (p === "invito") { history.replaceState(null, "", "#casa"); }
   if (p === "dimenticati") { history.replaceState(null, "", "#casa"); vaiPagina(); if (S.io.ruolo === "capo") setTimeout(() => { Insieme.apri("richieste"); Insieme.aggiorna(); }, 60); return; } // dalla notifica «Accesso da ripristinare»
-  const chiave = p + "/" + q, nuova = chiave !== pagina; pagina = chiave; if (nuova) G.chiudi(); telaio(); disegna(true); if (nuova) scrollTo(0, 0);
+  const chiave = p + "/" + q, nuova = chiave !== pagina, stessa = p === "animali" && q && pagina.split("/")[1] === q.split("/")[0]; pagina = chiave; if (nuova) G.chiudi(); telaio(); disegna(true); if (nuova && !stessa) scrollTo(0, 0); // da una parte all'altra della stessa scheda si resta dove si è
   if (p === "chat") caricaChat(); if (p === "messaggi" && q) posta(q, true); if (p === "famiglie") api("famiglie").then((d) => { R.FM.d = d; disegna(true); }).catch((x) => avviso(x.message, "no")); if (p === "energia") caricaEnergia(); if (p === "siri") api("siri-dati").then((d) => { W.SI.d = d; disegna(true); }).catch((x) => avviso(x.message, "no"));
 }
 addEventListener("hashchange", vaiPagina); addEventListener("stato", () => disegna());
@@ -107,8 +108,10 @@ async function caricaEnergia() { try { W.EN.d = await api("energia?g=" + W.EN.g)
 /* ---- azioni ---- */
 const fai = async (via, corpo, ok, b) => { if (b) { b.disabled = true; } try { const r = CODA.has(via) ? await scrivi(via, corpo) : await api(via, corpo, { tempo: 95000 }); if (r.coda) avviso("Salvato sul telefono: parte appena torna la rete"); else { if (ok) avviso(ok); await sincronizza(); } return r; } catch (x) { avviso(x.message, "no"); return null; } finally { if (b) b.disabled = false; } };
 const vero = (b) => b.dataset.v === "1";
+/** Cambia pagina senza lasciare nella cronologia quella appena finita: «indietro» non riapre un modulo già mandato. */
+const vaiA = (h) => { history.replaceState(null, "", "#" + h); vaiPagina(); scrollTo(0, 0); };
 const A = {
-  chiudi: () => G.chiudi(), ricarica: () => location.reload(),
+  chiudi: () => G.chiudi(), ricarica: () => location.reload(), installa: () => window.Installa.apri(),
   modo: (b) => { const m = b.dataset.m; if (m === S.stato.modo) return; S.stato.modo = m; vibra(); disegna(true); fai("modo", { modo: m }, { casa: "Casa in modalità normale", notte: "Buonanotte", fuori: "Casa protetta: ti avviso io", vacanza: "Buon viaggio: casa protetta" }[m]); },
   accendi: (b) => { const d = disp(b.dataset.id); manda(d.id, "acceso", !d.stato.acceso); },
   dispositivo: (b) => G.apriDispositivo(b.dataset.id),
@@ -144,7 +147,7 @@ const A = {
   invita: async (b) => { const r = await fai("invito", { ruolo: b.dataset.r }); if (r) R.invitoPronto(r, r.ruolo === "ospite" ? "Invito per un ospite" : "Invito per la famiglia"); },
   "manda-invito": async (b) => { const t = `Entra in Dama Home: ${b.dataset.l}\nCodice: ${b.dataset.c}`; try { navigator.share ? await navigator.share({ text: t }) : (await navigator.clipboard.writeText(t), avviso("Invito copiato")); } catch {} },
   persona: (b) => R.apriPersona(b.dataset.id),
-  "foto-grande": (b, ev) => { ev.stopPropagation(); G.apri("Foto", `<img src="/api/media/${e(b.dataset.f)}" alt="" style="width:100%;border-radius:20px;border:3px solid var(--ink)">${R.P.l?.some((m) => m.foto === b.dataset.f && m.da === S.io.id) ? `<button class="bot rosso largo" style="margin-top:14px" data-a="messaggio-via" data-id="${R.P.l.find((m) => m.foto === b.dataset.f).id}">${ic("trash-2")}Elimina per tutti</button>` : b.dataset.chi ? `<button type="button" class="bot largo" style="margin-top:14px" data-gruppo="messaggio" data-chi="${e(b.dataset.chi)}" data-nome="${e(b.dataset.nome)}" data-cosa="${e(b.dataset.quando)}" data-vocale>${ic("info")}Segnala o blocca</button>` : ""}`); },
+  "foto-grande": (b, ev) => { ev.stopPropagation(); G.apri("Foto", `<img src="/api/media/${e(b.dataset.f)}" alt="" style="width:100%;border-radius:20px;border:3px solid var(--ink)">${R.P.l?.some((m) => m.foto === b.dataset.f && m.da === S.io.id) ? `<button class="bot rosso largo" style="margin-top:14px" data-a="messaggio-via" data-id="${R.P.l.find((m) => m.foto === b.dataset.f).id}">${ic("trash-2")}Elimina per tutti</button>` : b.dataset.chi ? `<button type="button" class="bot largo" style="margin-top:14px" data-gruppo="messaggio" data-chi="${e(b.dataset.chi)}" data-nome="${e(b.dataset.nome)}" data-cosa="${e(b.dataset.quando)}" ${b.dataset.id ? `data-id="${e(b.dataset.id)}"` : ""} data-vocale>${ic("info")}Segnala o blocca</button>` : ""}`); },
   "messaggio-mio": (b) => { const m = R.P.l?.find((x) => String(x.id) === b.dataset.id); if (m) G.apri("Il tuo messaggio", `<p class="fumetto" style="margin-top:12px">${e(m.testo || "Foto")}</p><div class="pulsanti">${m.testo ? `<button class="bot" data-a="copia" data-t="${e(m.testo)}">${ic("copy")}Copia</button>` : ""}<button class="bot rosso" data-a="messaggio-via" data-id="${m.id}">${ic("trash-2")}Elimina per tutti</button></div>`); },
   "messaggio-via": async (b) => { if (await fai("messaggio-via", { id: +b.dataset.id }, "Eliminato")) { G.chiudi(); posta(aperta()); } },
   "posta-prima": async (b) => { b.disabled = true; const h = document.body.scrollHeight; await R.caricaPosta(aperta(), R.P.l[0].id); disegna(true); scrollTo(0, scrollY + document.body.scrollHeight - h); },
@@ -167,7 +170,7 @@ const A = {
   citta: async (b) => { await fai("casa", { lat: +b.dataset.lat, lon: +b.dataset.lon, citta: b.dataset.n }, `Città: ${b.dataset.n}`); document.activeElement?.blur(); disegna(true); },
   "cambia-password": () => G.apri("Cambia password", `<form data-f="password"><label class="campo" style="margin-top:4px">Password attuale<input name="vecchia" type="password" autocomplete="current-password" required></label><label class="campo">Nuova password<small>Almeno 8 caratteri. Gli altri telefoni dovranno rientrare.</small><input name="nuova" type="password" autocomplete="new-password" minlength="8" required></label><button class="bot pieno largo" style="margin-top:18px">Cambia</button></form>`),
   esci: async () => { if (!confirm("Esco da Dama Home su questo telefono?")) return; await api("esci", {}).catch(() => {}); fuori(); },
-  "voce-alta": (b) => { const v = !mem.leggi("parla", false); mem.scrivi("parla", v); disegna(true); if (v) diAlta("Va bene, leggo le risposte."); else speechSynthesis?.cancel(); }, suggerisci: (b) => parla(b.dataset.t), extra: (b) => extra(S.chat[+b.dataset.i].extra[+b.dataset.j]), ascolta,
+  "voce-alta": (b) => { const v = !mem.leggi("parla", false); mem.scrivi("parla", v); disegna(true); if (v) diAlta("Va bene, leggo le risposte."); else speechSynthesis?.cancel(); }, suggerisci: (b) => parla(b.dataset.t), extra: (b) => extra(S.chat[+b.dataset.i].extra[+b.dataset.j]), ascolta, ...TOCCHI,
 };
 /** questo telefono dimentica la casa e torna all'entrata */
 function fuori() { S.io = null; S.stato = null; S.chat = []; ini = null; chatPronta = false; for (const k of Object.keys(localStorage)) if (/^dh_(stato|chat|posta_)/.test(k)) localStorage.removeItem(k); chiudiCanale(); G.chiudi(); location.hash = ""; mostraEntra(); segui(); }
@@ -187,11 +190,11 @@ const nuovaFamiglia = (x) => G.apri(e(x.nome), `<p>La casa è pronta. Manda ques
 const M = {
   async entra(d, f) { await accesso("entra", d, f); }, async iscriviti(d, f) { await accesso("iscriviti", d, f); },
   chat(d, f) { f.reset(); f.querySelector("input").blur(); parla(d.t || ""); },
-  async collega(d, f) { const b = f.querySelector("button.pieno"), t = b.innerHTML; b.innerHTML = `${ic("refresh-cw")}Provo il collegamento`; b.classList.add("gira"); const r = await fai("collega", { servizio: f.dataset.s, ...d, mio: AC.mio, privato: AC.privato }, "", b); b.innerHTML = t; b.classList.remove("gira"); if (!r) return; if (r.vai) return (location.href = r.vai); f.reset(); document.activeElement?.blur(); if (r.nota) return avviso(r.nota, "no"); avviso("Collegato"); disegna(true); scrollTo(0, 0); },
+  async collega(d, f) { const b = f.querySelector("button.pieno"), t = b.innerHTML; b.innerHTML = `${ic("refresh-cw")}Provo il collegamento`; b.classList.add("gira"); const r = await fai("collega", { servizio: f.dataset.s, ...d, mio: AC.mio, privato: AC.privato }, "", b); b.innerHTML = t; b.classList.remove("gira"); if (!r) return; if (r.vai) return (location.href = r.vai); f.reset(); document.activeElement?.blur(); if (r.nota) return avviso(r.nota, "no"); avviso("Collegato"); vaiA("account/" + f.dataset.s); },
   async posta(d, f) { const a = aperta(), t = d.t || ""; if (!t.trim()) return; f.reset(); try { await R.mandaPosta(a, t); } catch (x) { avviso(x.message, "no"); f.querySelector("[name=t]").value = t; } disegna(true); fondo(); },
   async profilo(d) { document.activeElement?.blur(); if (await fai("io", { nome: d.nome }, "Salvato")) disegna(true); },
   async "nuova-famiglia"(d, f) { const b = f.querySelector("button"); b.disabled = true; try { const r = await api("famiglie", { azione: "crea", nome: d.nome }, { tempo: 60000 }); R.FM.d = r; f.reset(); document.activeElement?.blur(); disegna(true); nuovaFamiglia(r.nuova); } catch (x) { avviso(x.message, "no"); b.disabled = false; } },
-  async apple(d, f) { if (await fai("apple", { lista: [...(S.stato.apple || []), { nome: d.nome, icona: d.icona }] }, "Pulsante pronto: lo trovi in Casa")) { document.activeElement?.blur(); disegna(true); } },
+  async apple(d, f) { if (await fai("apple", { lista: [...(S.stato.apple || []), { nome: d.nome, icona: d.icona }] }, "Pulsante pronto: lo trovi in Casa")) { document.activeElement?.blur(); vaiA("account/apple"); } },
   async "tv-mano"(d) { document.activeElement?.blur(); await fai("ponte-fai", { mio: AC.mio, k: "mano", v: d.v }, "Aggiunta: compare tra qualche secondo"); },
   async "tv-pin"(d, f) { if (await fai("ponte-fai", { mio: AC.mio, k: "pin", rif: G.foglio.id, v: d.v.trim() }, "TV collegata", f.querySelector("button"))) G.chiudi(); },
   async dispositivo(d) { const x = disp(G.foglio.id); document.activeElement?.blur(); if (await fai("dispositivo", { id: x.id, nome: d.nome, stanza: d.stanza, ...(d.tipo !== x.tipo ? { tipo: d.tipo } : {}) }, "Salvato")) { $("#foglio h2").textContent = d.nome; } },
@@ -199,7 +202,7 @@ const M = {
   async voce(d) { const v = G.foglio.dati, x = { ...d }, pr = d.privata; delete x.privata; if (v.tipo === "nota") { x.fissata = !!d.fissata; if (!x.nome.trim()) x.nome = (x.note || "").trim().split("\n")[0].slice(0, 60); if (!x.nome) return avviso("Scrivi qualcosa.", "no"); } if (v.tipo === "faccenda") { x.turni = d.chi === "*" ? v.fam : []; if (d.chi === "*") x.chi = v.turni?.length ? v.chi : v.fam[0]; } if (await fai("voce", { ...(v.id ? { id: v.id } : { tipo: v.tipo }), dati: x, ...(pr == null ? {} : { privata: !!pr }) }, "Salvato")) G.chiudi(); },
   async spesa(d, f) { const l = (d.nome || "").split(",").map((x) => x.trim()).filter(Boolean); if (!l.length) return; f.reset(); for (const nome of l) await scrivi("voce", { tipo: "spesa", dati: { nome: nome[0].toUpperCase() + nome.slice(1) } }).catch((x) => avviso(x.message, "no")); if (S.rete) await sincronizza(); f.querySelector("input").blur(); disegna(true); },
   async memoria(d, f) { if (!(d.testo || "").trim()) return; if (await fai("memoria", { testo: d.testo }, "Me lo ricordo")) { f.reset(); f.querySelector("input").blur(); disegna(true); } }, async ricordo(d) { if (await fai("memoria", { id: G.foglio.id, testo: d.testo }, "Salvato")) G.chiudi(); },
-  async ai(d, f) { if (await fai("ai", { chiave: d.chiave }, "Claude è collegato", f.querySelector("button"))) { document.activeElement?.blur(); disegna(true); } }, async casa(d) { document.activeElement?.blur(); await fai("casa", d, "Salvato"); disegna(true); }, async password(d) { if (await fai("io", d, "Password cambiata")) G.chiudi(); },
+  async ai(d, f) { if (await fai("ai", { chiave: d.chiave }, "Claude è collegato", f.querySelector("button"))) { document.activeElement?.blur(); disegna(true); } }, async casa(d) { document.activeElement?.blur(); await fai("casa", d, "Salvato"); disegna(true); }, async password(d) { if (await fai("io", d, "Password cambiata")) G.chiudi(); }, ...MODULI,
 };
 async function accesso(v, d, f) { const p = f.querySelector(".errore"), b = f.querySelector("button"); b.disabled = true; p.hidden = true; try { await entrato(await api(v, { ...d, tel: Insieme.telefono })); } catch (x) { p.textContent = x.message; p.hidden = false; b.disabled = false; } }
 
@@ -214,7 +217,7 @@ document.addEventListener("input", (ev) => {
 });
 document.addEventListener("change", (ev) => {
   const t = ev.target; if (t.dataset.r) { S.trascina = false; const k = t.dataset.r; manda(G.foglio.id, k, k === "colore" ? { h: +t.value, s: 95, v: disp(G.foglio.id).stato.luminosita || 100 } : +t.value); return; }
-  const fl = t.files?.[0]; if (t.type === "file") { if (!fl) return; t.value = ""; if (t.dataset.c === "avatar") return R.ritaglia(fl); if (t.dataset.c === "posta-foto") { R.mandaPosta(aperta(), "", fl).catch((x) => avviso(x.message, "no")).finally(() => { disegna(true); fondo(); }); return; } if (t.dataset.c === "foto-famiglia") { (async () => { try { const { foto } = await grezzo("carica", await prepara(fl, 1400)); await fai("foto-famiglia", { foto }, "Foto di famiglia cambiata"); disegna(true); } catch (x) { avviso(x.message, "no"); } })(); return; } }
+  const fl = t.files?.[0]; if (t.type === "file") { if (!fl) return; if (suFile(t, fl)) return; t.value = ""; if (t.dataset.c === "avatar") return R.ritaglia(fl); if (t.dataset.c === "posta-foto") { R.mandaPosta(aperta(), "", fl).catch((x) => avviso(x.message, "no")).finally(() => { disegna(true); fondo(); }); return; } if (t.dataset.c === "foto-famiglia") { (async () => { try { const { foto } = await grezzo("carica", await prepara(fl, 1400)); await fai("foto-famiglia", { foto }, "Foto di famiglia cambiata"); disegna(true); } catch (x) { avviso(x.message, "no"); } })(); return; } }
   if (t.dataset.c === "tinta") { t.blur(); return fai("io", { colore: t.value }, "Colore cambiato").then(() => disegna(true)); }
   if (t.dataset.c === "scena-modo") { t.blur(); return fai("opzioni", { sceneModo: { [t.dataset.k]: t.value } }, "Salvato"); }
   if (t.closest("#ed") && t.tagName === "SELECT" && G.ED.leggi(t)) G.disegnaEditor();
@@ -231,7 +234,8 @@ addEventListener("nuova", rinnova); setInterval(() => { if (daRinnovare) { daRin
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(() => {}); navigator.serviceWorker.addEventListener("message", (m) => { if (m.data?.vai) { const h = m.data.vai.split("#")[1] || "casa"; if (location.hash === "#" + h) vaiPagina(); else location.hash = h; }; }); }
 
 usa({ esci: () => A.esci(), disegna: () => disegna(true) });
-usaGruppo({ fuori, disegna: () => { disegna(true); if (!S.io) return; sincronizza(true); const a = aperta(); if (a) posta(a); } }); // dopo «blocca» o «sblocca» la chat si rilegge
+usaAnimali({ fai, disegna: () => disegna(true), vai: (h) => { history.replaceState(null, "", "#" + h); vaiPagina(); } });
+usaGruppo({ fuori, chat: () => { const a = aperta(); if (a) posta(a); }, disegna: () => { disegna(true); if (!S.io) return; sincronizza(true); const a = aperta(); if (a) posta(a); } }); // dopo «blocca» o «sblocca» la chat si rilegge
 (async () => {
   if (S.stato?.io) { S.io = S.stato.io; vaiPagina(); } // si apre subito con l'ultima situazione salvata
   await sincronizza(true);

@@ -26,17 +26,19 @@ const uguali = (a: string, b?: string) => !!b && b.length >= 20 && timingSafeEqu
 const famDi = (via: string, biscotti: string) => { const m = /^\/f\/([a-z0-9]{4,10})(?:\/|$)/.exec(via), id = m ? m[1] : /(?:^|;\s*)casa=([a-z0-9]{4,10})/.exec(biscotti)?.[1] || ""; return id === "casa" || (!m && !case_.has(id)) ? "" : id; };
 /** l'archivio di una casa, solo da leggere */
 function archivio(id: string) { let d = archivi.get(id); if (!d) { const f = join(cartella(id), "dama-home", "home.sqlite"); if (!existsSync(f)) return null; d = new Database(f, { readonly: true }); d.exec("PRAGMA busy_timeout=300"); archivi.set(id, d); } return d; }
+/** la chiave che la prima casa ha dato a Stelvio: per lo scudo non è uno sconosciuto. Che cosa può fare lo decide la casa */
+const stelvio = (g: string) => { try { return /^[a-f0-9]{64}$/.test(g) && !!archivio("")?.query("SELECT 1 FROM lg_legami WHERE id='stelvio' AND impronta=?").get(sha(g)); } catch { return false; } };
 const chiudiArchivio = (id: string) => { try { archivi.get(id)?.close(); } catch {} archivi.delete(id); };
 const rx = (s: string) => new RegExp("^(?:/f/[a-z0-9]{4,10})?" + s);
 const SCUDO = scudo({
-  nome: "Dama Home", api: rx("/(api|ponte|alexa|ganci)/"), flussi: rx("/api/flusso$"), pesanti: rx("/(api/(entra|iscriviti|elimina|io|insieme(/.*)?)|alexa/entra)$"),
+  nome: "Dama Home", api: rx("/(api|ponte|alexa|ganci)/"), flussi: rx("/api/flusso$"), pesanti: rx("/(api/(entra|iscriviti|elimina|io|insieme(/.*)?|legame/(collega|permessi))|alexa/entra)$"),
   corpi: [[rx("/api/(carica|ascolta)$"), 9_100_000], [rx("/(ponte|ganci)/"), 310_000], [/./, 400_000]],
   gettone: (leggi: (n: string) => string | null, via: string) => {
-    if (/^\/api\/(gruppo|centrale)$/.test(via)) return "k:" + (leggi("authorization") || "").replace(/^Bearer\s+/i, "").slice(0, 200);
+    if (/^\/api\/(gruppo|centrale|legame\/(io|leggi|fai|addio))$/.test(via)) return "k:" + (leggi("authorization") || "").replace(/^Bearer\s+/i, "").slice(0, 200);
     const b = leggi("cookie") || "", id = famDi(via, b), t = new RegExp(`(?:^|;\\s*)dh${id ? "_" + id : ""}=([A-Za-z0-9_-]{30,80})`).exec(b)?.[1]; return t ? `${id}:${t}` : "";
   },
   persona: (g: string) => {
-    if (g.startsWith("k:")) return uguali(g.slice(2), env.GRUPPO_KEY) ? "gruppo" : uguali(g.slice(2), env.CENTRALE_KEY) ? "centrale" : null;
+    if (g.startsWith("k:")) return uguali(g.slice(2), env.GRUPPO_KEY) ? "gruppo" : uguali(g.slice(2), env.CENTRALE_KEY) ? "centrale" : stelvio(g.slice(2)) ? "stelvio" : null;
     const i = g.indexOf(":"), id = g.slice(0, i); try { const r: any = archivio(id)?.query("SELECT s.uid FROM sessioni s JOIN utenti u ON u.id=s.uid WHERE s.h=? AND s.scade>? AND u.attivo=1").get(sha(g.slice(i + 1)), Date.now()); return r ? id + "/" + r.uid : null; } catch { chiudiArchivio(id); return null; }
   },
 });

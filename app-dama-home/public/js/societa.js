@@ -10,14 +10,15 @@ const altri = () => (S.stato?.famiglia || []).filter((p) => p.id !== S.io?.id), 
 function chiSeNeVa() {
   const fam = diCasa(), ospite = S.io?.ruolo === "ospite";
   if (ospite) return "Il tuo accesso, le domande che hai fatto alla casa e i tuoi avvisi vengono cancellati subito. Non si può tornare indietro.";
-  if (!fam.length) return "In questa casa non c'è nessun altro di famiglia: insieme al tuo account si cancella tutta la casa, cioè dispositivi collegati, scene, automazioni, note, chat, foto e accesso degli ospiti. Non si può tornare indietro.";
-  return `Il tuo accesso, la foto, i messaggi, le chat private, le note e gli account collegati solo da te vengono cancellati subito. Spesa, faccende, scadenze e contatti restano alla famiglia, senza il tuo nome.${S.io?.ruolo === "capo" && !fam.some((p) => p.ruolo === "capo") ? ` ${fam[0].nome} diventa capofamiglia.` : ""} Non si può tornare indietro.`;
+  if (!fam.length) return "In questa casa non c'è nessun altro di famiglia: insieme al tuo account si cancella tutta la casa, cioè dispositivi collegati, scene, automazioni, note, animali, chat, foto e accesso degli ospiti. Non si può tornare indietro.";
+  return `Il tuo accesso, la foto, i messaggi, le chat private, le note e gli account collegati solo da te vengono cancellati subito. Spesa, faccende, scadenze, contatti e schede degli animali restano alla famiglia, senza il tuo nome.${S.io?.ruolo === "capo" && !fam.some((p) => p.ruolo === "capo") ? ` ${fam[0].nome} diventa capofamiglia.` : ""} Non si può tornare indietro.`;
 }
 Gruppo.prepara({
   app: "home", nome: "Dama Home", segreto: "password", copie: "due settimane", chat: true, get versione() { return S.stato?.versione || ""; },
   io: () => S.io && { id: S.io.id, nome: S.io.nome }, persone: () => altri().map((p) => ({ id: p.id, nome: p.nome })),
   api: (metodo, via, corpo) => api(via.slice(5), metodo === "POST" ? corpo || {} : undefined), dove: () => location.hash.slice(0, 40) || "#casa",
   dice: (t) => avviso(t), cambiato: () => app.disegna?.(), eliminaTesto: chiSeNeVa,
+  puoTogliere: (d) => !!d.id && S.io?.ruolo === "capo", togli: async (d) => { await api("messaggio-via", { id: +d.id }); app.chat?.(); }, // nella chat di tutti il capofamiglia può togliere un messaggio offensivo
   elimina: (password) => api("elimina", { password }, { tempo: 60000 }),
   async eliminato() { try { const r = await navigator.serviceWorker?.getRegistration(), s = await r?.pushManager?.getSubscription(); await s?.unsubscribe(); } catch {} for (const k of Object.keys(localStorage)) if (/^dh_/.test(k)) localStorage.removeItem(k); app.fuori?.(); },
   // il permesso serve solo se in casa qualcuno ha collegato l'AI

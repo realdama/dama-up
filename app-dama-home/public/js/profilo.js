@@ -1,7 +1,7 @@
 // Dama Home · profilo, foto, colori, musica e suoni, password dimenticata, telefoni: le finestre sono in insieme.js e colori.js, uguali in tutte le app Dama. Qui si collegano a Dama Home.
 import { S, api, grezzo, avviso, sincronizza } from "./base.js?v=__BUILD__";
 import { RUOLI } from "./persone.js?v=__BUILD__";
-const { Insieme, Colori } = window, io = () => S.io || S.stato?.io || null, capo = () => io()?.ruolo === "capo";
+const { Insieme, Colori, Legame } = window, io = () => S.io || S.stato?.io || null, capo = () => io()?.ruolo === "capo";
 export { Insieme };
 let app = {};
 /** app.js dice come si esce e come si ridisegna la pagina */
@@ -17,8 +17,10 @@ Insieme.prepara({
   musica: { file: "/suoni/casa.m4a?v=1", inizio: 0.5, fine: 38.9 }, muto: () => !!document.querySelector("#ascolto,#foglio[open] #video video") || !!window.speechSynthesis?.speaking,
   foto: { salva: foto, togli: () => foto(null) }, cambia: (vecchia, nuova) => api("io", { vecchia, nuova }), dice: (t) => avviso(t), esci: () => app.esci?.(),
   profili: () => (S.stato?.famiglia || []).filter((x) => x.attivo).map((x) => ({ id: x.id, nome: x.nome })),
-  righe: () => [{ ic: "persona", t: "Nome e colore", s: "Come ti vedono gli altri", fai: () => { location.hash = "profilo"; } }, { ic: "altro", t: "Menu", s: "Famiglia, dispositivi, impostazioni", fai: () => { location.hash = "altro"; } }],
+  righe: () => [...Legame.righe(), { ic: "persona", t: "Nome e colore", s: "Come ti vedono gli altri", fai: () => { location.hash = "profilo"; } }, { ic: "altro", t: "Menu", s: "Famiglia, dispositivi, impostazioni", fai: () => { location.hash = "altro"; } }],
 });
+// «App collegate»: i permessi che il capofamiglia dà a Stelvio, l'assistente
+Legame.prepara({ nome: "Dama Home", segreto: "password", api: (metodo, via, corpo) => api(via.slice(5), metodo === "POST" ? corpo || {} : undefined), dice: (t) => avviso(t) });
 const manda = (v, tutti) => api("colori", { colori: v, tutti });
 let mandati = 0;
 Colori.collega({
@@ -31,9 +33,9 @@ let prima = "";
 /** gli avvisi del telefono seguono chi è entrato: se qui erano accesi, il server torna a saperlo */
 async function avvisiQui() { try { if (window.Notification?.permission !== "granted") return; const r = await navigator.serviceWorker?.getRegistration(), s = await r?.pushManager?.getSubscription(); if (s) await api("push", { sub: s.toJSON() }); } catch {} }
 export function segui() {
-  const u = S.io?.id || ""; if (u !== prima) { prima = u; if (u) { Colori.di(u); avvisiQui(); } Insieme.entrato(); } if (!u || !S.stato) return;
+  const u = S.io?.id || ""; if (u !== prima) { prima = u; if (u) { Colori.di(u); avvisiQui(); } Insieme.entrato(); Legame.entrato(!!u); } if (!u || !S.stato) return;
   const { mio, tutti } = S.stato.colori || {}, qui = Colori.valore.q; if (tutti) Colori.ricevi(tutti, true); if (mio) Colori.ricevi(mio);
   if (S.stato.colori && qui > 1 && qui > Math.max(mio?.q || 0, tutti?.q || 0) && mandati !== qui) { mandati = qui; manda(Colori.valore).catch(() => { mandati = 0; }); }
 }
 addEventListener("stato", segui); addEventListener("fuori", () => setTimeout(segui));
-export const finestraAperta = () => ["colori-dama", "insieme-dama", "gruppo-dama"].some((k) => document.getElementById(k)?.shadowRoot.querySelector("dialog[open]"));
+export const finestraAperta = () => ["colori-dama", "insieme-dama", "legame-dama", "gruppo-dama"].some((k) => document.getElementById(k)?.shadowRoot.querySelector("dialog[open]"));

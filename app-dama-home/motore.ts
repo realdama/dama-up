@@ -10,6 +10,7 @@ import { CloudEdge, descriviCE } from "./servizi/cloudedge";
 import { annuncia, routine } from "./servizi/alexa";
 import { descriviPonte, Ponte } from "./servizi/ponte";
 import { haBloccato } from "./servizi/gruppo";
+import { allOra as allOraAnimali, mattina as mattinaAnimali } from "./servizi/animali";
 import { comandiHA, descriviHA, HomeAssistant, indirizzoHA } from "./servizi/homeassistant";
 import { dispositiviProva, comandaProva, battitoProva } from "./servizi/prova";
 import type { Disp } from "./servizi/tipi";
@@ -299,7 +300,7 @@ export async function giroServizi(subito?: string) {
 export function sveglia() { for (const [id, s] of Object.entries(vivi)) if (!s.errori) s.prossimo = Math.min(s.prossimo, (s.ultimo_giro || 0) + ogniQuanto(id, s)); }
 
 /* ================= comandi ================= */
-const PERICOLO = (d: any, k: string, v: any) => (d.tipo === "serratura" && v === "unlock") || (d.tipo === "cancello" && ((k === "apri" && v === "open") || (k === "acceso" && v))) ? `Vuoi davvero aprire «${d.nome}»?` : d.tipo === "riscaldamento" && k === "acceso" && v && ["fuori", "vacanza"].includes(modo()) ? `Non c'è nessuno in casa. Vuoi accendere lo stesso «${d.nome}»?` : d.tipo === "riscaldamento" && k === "acceso" && v && /stuf|pellet|camin/i.test(d.nome) ? `Vuoi accendere «${d.nome}»? Controlla che attorno sia tutto libero.` : d.tipo === "presa" && k === "acceso" && !v && /pellet/i.test(d.nome) ? `Togliere la corrente a una stufa a pellet accesa può riempire la stanza di fumo. Spegni comunque «${d.nome}»?` : "";
+export const PERICOLO = (d: any, k: string, v: any) => (d.tipo === "serratura" && v === "unlock") || (d.tipo === "cancello" && ((k === "apri" && v === "open") || (k === "acceso" && v))) ? `Vuoi davvero aprire «${d.nome}»?` : d.tipo === "riscaldamento" && k === "acceso" && v && ["fuori", "vacanza"].includes(modo()) ? `Non c'è nessuno in casa. Vuoi accendere lo stesso «${d.nome}»?` : d.tipo === "riscaldamento" && k === "acceso" && v && /stuf|pellet|camin/i.test(d.nome) ? `Vuoi accendere «${d.nome}»? Controlla che attorno sia tutto libero.` : d.tipo === "presa" && k === "acceso" && !v && /pellet/i.test(d.nome) ? `Togliere la corrente a una stufa a pellet accesa può riempire la stanza di fumo. Spegni comunque «${d.nome}»?` : "";
 export async function comanda(id: string, k: string, v: any, o: { chi?: string; conferma?: boolean; muto?: boolean } = {}) {
   const r = una("SELECT * FROM dispositivi WHERE id=?", id); if (!r || !vede(r)) throw new Errore("Dispositivo non trovato.", 404);
   const d = disp(r), S = base(d.servizio), V = vivi[d.servizio], m = J<any>(r.mappa, {}), c = d.comandi.find((x) => x.k === k);
@@ -502,10 +503,11 @@ function promemoria() {
   const oggi = l.filter((v) => v.data && v.data <= g), presto = l.filter((v) => v.data === dom && v.tipo === "scadenza");
   if (oggi.length) notifica("Da fare oggi in casa", oggi.map((v) => v.nome).slice(0, 5).join(", "), { url: "/#gestione" });
   if (presto.length) notifica("Scade domani", presto.map((v) => v.nome).join(", "), { url: "/#gestione/scadenza" });
+  mattinaAnimali(notifica);
 }
 /** Cose da ricordare con un orario: la notifica arriva a chi le ha scritte, o a tutta la famiglia. */
 function ricordi() {
-  const g = giornoRoma(), o = oraRoma();
+  if (allOraAnimali(notifica)) cambiato(); const g = giornoRoma(), o = oraRoma();
   for (const r of tutte("SELECT * FROM voci WHERE tipo='ricordo' AND fatto=0")) {
     const d = J<any>(r.dati, {}); if (!d.data || d.avvisato === d.data + (d.ora || "")) continue;
     if (d.data > g || (d.data === g && (d.ora || "09:00") > o)) continue;

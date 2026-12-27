@@ -120,6 +120,13 @@ export const giornoRoma = (t = Date.now()) => fmtG.format(t);
 export const oraRoma = (t = Date.now()) => fmtO.format(t);
 export const settimanaRoma = (t = Date.now()) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(fmtS.format(t));
 export const minuti = (hhmm: string) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
+/** la prossima volta di una cosa che si ripete, sempre dopo oggi. A fine mese resta a fine mese: 31 gennaio, 28 febbraio, 31 marzo. */
+export function prossima(da: string, ogni: string) {
+  const [a, m, g] = da.split("-").map(Number), oggi = giornoRoma(); let n = 0, r = da;
+  const giorni = ({ giorno: 1, settimana: 7, "2settimane": 14 } as any)[ogni], mesi = ({ mese: 1, "2mesi": 2, "3mesi": 3, "6mesi": 6, anno: 12 } as any)[ogni];
+  do { n++; if (giorni) r = new Date(Date.UTC(a, m - 1, g + giorni * n)).toISOString().slice(0, 10); else { const u = new Date(Date.UTC(a, m - 1 + mesi * n + 1, 0)).getUTCDate(); r = new Date(Date.UTC(a, m - 1 + mesi * n, Math.min(g, u))).toISOString().slice(0, 10); } } while (r <= oggi && n < 800);
+  return r;
+}
 
 /* ---- registro ---- */
 export function evento(tipo: string, titolo: string, testo = "", o: { dev?: string; uid?: string; foto?: string } = {}) {
