@@ -1,0 +1,172 @@
+{
+ "taglie": [
+  {
+   "k": "mini",
+   "nome": "Taglia mini",
+   "razze": [
+    "Chihuahua",
+    "Yorkshire Terrier",
+    "Maltese",
+    "Volpino di Pomerania",
+    "Papillon",
+    "Pinscher nano",
+    "Russian Toy",
+    "Bolognese",
+    "Affenpinscher",
+    "Biewer Terrier",
+    "Barbone toy",
+    "Chin giapponese",
+    "Griffone di Bruxelles",
+    "Piccolo Brabantino",
+    "Prager Rattler",
+    "Toy Fox Terrier",
+    "English Toy Terrier",
+    "Chinese Crested",
+    "Terrier giapponese",
+    "Piccolo levriero italiano"
+   ]
+  },
+  {
+   "k": "piccola",
+   "nome": "Taglia piccola",
+   "razze": [
+    "Jack Russell Terrier",
+    "Bassotto standard",
+    "Cavalier King Charles Spaniel",
+    "Shih Tzu",
+    "Bichon Frisé",
+    "West Highland White Terrier",
+    "Lhasa Apso",
+    "Carlino",
+    "Cairn Terrier",
+    "Schnauzer nano",
+    "Barbone nano",
+    "Coton de Tuléar",
+    "Bichon havanais",
+    "Border Terrier",
+    "Fox Terrier",
+    "Boston Terrier",
+    "Welsh Terrier",
+    "Norfolk Terrier",
+    "Norwich Terrier",
+    "Spaniel tibetano"
+   ]
+  },
+  {
+   "k": "media",
+   "nome": "Taglia media",
+   "razze": [
+    "Bulldog francese",
+    "Beagle",
+    "Cocker inglese",
+    "Border Collie",
+    "Shiba Inu",
+    "Staffordshire Bull Terrier",
+    "Lagotto romagnolo",
+    "Welsh Corgi Pembroke",
+    "Schnauzer medio",
+    "Springer inglese",
+    "American Pit Bull Terrier",
+    "Bulldog inglese",
+    "Bull Terrier",
+    "Barbone medio",
+    "Australian Shepherd",
+    "Australian Cattle Dog",
+    "Épagneul Breton",
+    "Cane d’acqua portoghese",
+    "Whippet",
+    "Cane d’acqua spagnolo"
+   ]
+  },
+  {
+   "k": "grande",
+   "nome": "Taglia grande",
+   "razze": [
+    "Labrador Retriever",
+    "Golden Retriever",
+    "Pastore tedesco",
+    "Boxer",
+    "Dalmata",
+    "Setter inglese",
+    "Siberian Husky",
+    "Weimaraner",
+    "Bracco ungherese",
+    "Alaskan Malamute",
+    "American Staffordshire Terrier",
+    "Akita Inu",
+    "Dobermann",
+    "Collie a pelo lungo",
+    "Barbone grande mole",
+    "Rottweiler",
+    "Samoiedo",
+    "Flat-Coated Retriever",
+    "Bracco tedesco",
+    "Pastore belga"
+   ]
+  },
+  {
+   "k": "gigante",
+   "nome": "Taglia gigante",
+   "razze": [
+    "Cane Corso",
+    "Alano",
+    "Terranova",
+    "San Bernardo",
+    "Leonberger",
+    "Mastino napoletano",
+    "Mastiff",
+    "Bullmastiff",
+    "Irish Wolfhound",
+    "Dogue de Bordeaux",
+    "Bovaro del Bernese",
+    "Cane da montagna dei Pirenei",
+    "Kangal",
+    "Mastino tibetano",
+    "Pastore del Caucaso",
+    "Boerboel",
+    "Landseer",
+    "Grande bovaro svizzero",
+    "Pastore dell’Asia centrale",
+    "Komondor"
+   ]
+  }
+ ],
+ "peli": [
+  {
+   "k": "raso",
+   "nome": "Raso",
+   "che": "Corto e aderente"
+  },
+  {
+   "k": "medio",
+   "nome": "Medio",
+   "che": "Media lunghezza o sottopelo"
+  },
+  {
+   "k": "lungo",
+   "nome": "Lungo",
+   "che": "Lungo, riccio o da forbice"
+  }
+ ],
+ "pack": [
+  {
+   "k": "A",
+   "che": "Lavaggio, asciugatura, taglio e premio."
+  },
+  {
+   "k": "B",
+   "che": "Tutto il Pack A, più pulizia di orecchie e unghie."
+  }
+ ],
+ "lezioni": {
+  "mini": 20,
+  "piccola": 30,
+  "media": 40,
+  "grande": 50,
+  "gigante": 60
+ },
+ "ore": [
+  40,
+  60
+ ]
+}

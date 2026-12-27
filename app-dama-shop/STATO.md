@@ -1,0 +1,15 @@
+# Damessence, I love Bags, Dama Shop (versione 1.0)
+
+Un motore solo per tre negozi: la variabile `MARCA` (`damessence`, `ilovebags`, `shop`) sceglie prodotti, colori, testi e giochi. Ogni negozio è un
+servizio a parte con il suo archivio in `DATA_DIR` e si addormenta quando nessuno lo usa.
+
+- **Avvio:** `MARCA=damessence bun server.ts`. Prove: `bun run prova` (56).
+- **Sito e app insieme:** vetrina, schede, ricerca, preferiti, carrello, cassa, ordini, recesso online (art. 54-bis Codice del consumo), tessera a punti,
+  «Crea la tua bomba», cofanetto, gioco del regalo, controllo dei messaggi sospetti, app installabile.
+- **Gestione:** `/gestione`, si attiva una volta con il codice (sul servizio c'è solo l'impronta `ATTIVAZIONE_HASH`). Prodotti, foto, scorte, ordini, sconti, clienti,
+  negozi, messaggi, persone e inviti.
+- **Il negozio apre alle vendite solo quando** ci sono dati dell'azienda, partita IVA, indirizzo, email, tempi di consegna, un modo di pagare e un prodotto
+  in vendita. Prima si raccolgono solo gli «Avvisami». I prodotti e i prezzi di partenza sono esempi, segnati come «previsto».
+- **Cosmetici:** ingredienti, PAO, responsabile e notifica CPNP sono campi della scheda; una forma che sembra cibo resta ferma finché non si conferma il controllo.
+- **Pagamenti con carta** solo con le chiavi Stripe messe dal proprietario (`STRIPE_KEY`, `STRIPE_WEBHOOK`); email ai clienti solo con `RESEND_KEY` e `MAIL_DA`.
+- I disegni sono originali; i file da stampa dei loghi non stanno nel repo.

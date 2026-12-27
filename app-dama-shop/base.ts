@@ -17,7 +17,7 @@ export type Utente = { id: string; nome: string; ruolo: "capo" | "membro"; color
 export type Chi = Utente & { h: string };
 export type Config = {
   app: string; nome: string; versione: string; dataDir: string; pubblico: string; cookie: string; maxProfili: number;
-  csp: string; permessi: string; attivazioneHash?: string; email?: string; centraleKey?: string; vapidMail: string;
+  csp: string; permessi: string; attivazioneHash?: string; email?: string; centraleKey?: string; vapidMail: string; /** richieste concesse a un indirizzo in 5 minuti: i siti con tante foto ne vogliono di più */ passaggi?: number;
   numeri?: () => Record<string, number | string>; // per la Centrale: solo numeri, mai dati personali
   sigla?: string; gruppoChiave?: string; gruppoHash?: string; // come si chiama l'app in Dama Group, e la chiave (basta la sua impronta) con cui Dama Group la guarda
   bella?: () => { fa?: [string, number | string][]; oggi?: [string, number | string][]; fare?: [string, number, string][] }; // le stesse cose, scritte bene, per le caselle di Dama Group
@@ -131,7 +131,7 @@ export function base(cfg: Config) {
   };
   const json = (o: unknown, stato = 200, extra: Record<string, string> = {}) => new Response(JSON.stringify(o), { status: stato, headers: { ...SICURE, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...extra } });
   const ipDi = (req: Request, server: any) => (req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",")[0] || server?.requestIP?.(req)?.address || "?").trim().slice(0, 60);
-  const fTutto = new Freno(900, 5 * MIN), fScrivi = new Freno(150, MIN), fAccesso = new Freno(12, 15 * MIN), fAttiva = new Freno(6, 15 * MIN);
+  const fTutto = new Freno(cfg.passaggi || 900, 5 * MIN), fScrivi = new Freno(150, MIN), fAccesso = new Freno(12, 15 * MIN), fAttiva = new Freno(6, 15 * MIN);
   let secondo = 0, nelSecondo = 0, forteFino = 0; const fermate = new Map<number, number>(), fermata = () => { const h = Math.floor(Date.now() / ORA); fermate.set(h, (fermate.get(h) || 0) + 1); for (const k of fermate.keys()) if (k < h - 24) fermate.delete(k); };
   const conosciuto = (req: Request) => { const t = cookie(req); return !!t && !!uno("SELECT 1 AS n FROM sessioni WHERE h=? AND scade>?", sha(t), Date.now()); };
   /** come lo scudo delle altre app: Dama Group legge quante richieste ha fermato e può stringerlo durante un attacco */

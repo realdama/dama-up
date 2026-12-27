@@ -20,7 +20,7 @@ export const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'uns
 const B: any = base({
   app: M.k, nome: M.nome, versione: VERSIONE, dataDir: DATI, pubblico: join(import.meta.dir, "public"), cookie: "ng_s", maxProfili: 12, csp: CSP,
   permessi: "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
-  attivazioneHash: process.env.ATTIVAZIONE_HASH, email: process.env.RESET_EMAIL, centraleKey: process.env.CENTRALE_KEY, vapidMail: "mailto:negozi@damagroup.app",
+  attivazioneHash: process.env.ATTIVAZIONE_HASH, email: process.env.RESET_EMAIL, centraleKey: process.env.CENTRALE_KEY, vapidMail: "https://dama-group.up.railway.app", passaggi: 3000,
   sigla: M.k, gruppoChiave: process.env.GRUPPO_KEY, gruppoHash: process.env.GRUPPO_HASH,
   numeri: () => { const n = N.numeri(); return { ordini30: n.ordini30, daFare: n.daFare, prodotti: n.prodotti, inAttesa: n.attesa }; },
   bella: () => { const n = N.numeri(); return { fa: [["Ordini negli ultimi 30 giorni", n.ordini30], ["Tessere", n.clienti], ["Prodotti in vetrina", n.prodotti]], oggi: [["In attesa dell’apertura", n.attesa]], fare: [["Ordini da preparare", n.daFare, "/gestione#ordini"], ["Messaggi da leggere", n.messaggi, "/gestione#messaggi"], ["Recessi da chiudere", n.recessi, "/gestione#ordini"]].filter((x) => x[1] as number > 0) as any }; },

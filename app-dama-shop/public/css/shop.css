@@ -2,20 +2,19 @@
 :root {
   --titolo: Bangers, Nunito, sans-serif; --linea: #1d0545; --carta: #f6f0ff; --carta2: #e7d9ff; --testo: #1d0545; --testo2: #54407c;
   --vio: #6a1fe0; --gia: #ffd91a; --fuoco: #6a1fe0;
-  --pri: var(--gia); --su-pri: #1d0545; --conta: var(--gia); --su-conta: #1d0545; --cima: #2a0a5e; --su-cima: #fff; --barra: #2a0a5e; --su-barra: #fff; --attivo: var(--gia);
-  --gioco: var(--vio); --su-gioco: #fff; --premio: var(--gia); --su-premio: #1d0545; --sc1: #fff; --sc2: #d8c2ff; --pedina: var(--vio); --pedina2: #a577ff;
-  --storia: #fff; --su-storia: #1d0545; --attesa: var(--vio); --su-attesa: #fff; --segno: var(--vio); --su-segno: #fff; --fumetto: var(--gia); --riga: rgb(29 5 69 / .18); --riga-forte: #1d0545;
-  --banco: var(--gia); --bottega: #fff; --su-bottega: #1d0545; --scatola: var(--gia); --riquadro: #fff; --su-riquadro: #1d0545; --scelto: #ffef9e; --tessera: var(--vio); --su-tessera: #fff; --fondo: #1d0545; --su-fondo: #efe5ff;
-  --punto: rgb(29 5 69 / .2);
-}
+  --pri: var(--gia); --su-pri: #1d0545; --conta: var(--gia); --su-conta: #1d0545; --cima: #2a0a5e; --su-cima: #fffefc; --barra: #2a0a5e; --su-barra: #fffefc; --attivo: var(--gia);
+  --gioco: var(--vio); --su-gioco: #fffefc; --premio: var(--gia); --su-premio: #1d0545; --sc1: #fffefc; --sc2: #d8c2ff; --pedina: var(--vio); --pedina2: #a577ff;
+  --storia: #fffefc; --su-storia: #1d0545; --attesa: var(--vio); --su-attesa: #fffefc; --segno: var(--vio); --su-segno: #fffefc; --fumetto: var(--gia); --riga: rgb(29 5 69 / .18); --riga-forte: #1d0545;
+  --banco: var(--gia); --bottega: #fffefc; --su-bottega: #1d0545; --scatola: var(--gia); --riquadro: #fffefc; --su-riquadro: #1d0545; --scelto: #ffef9e; --tessera: var(--vio); --su-tessera: #fffefc; --fondo: #1d0545; --su-fondo: #efe5ff;
+  --punto: rgb(29 5 69 / .2); --bianco: #fffefc; --t-0b0b0f: #0b0b0f; --t-1a0014: #1a0014; --t-ff0fae: #ff0fae; --t-ffa8f0: #ffa8f0; }
 h1, h2, h3 { letter-spacing: .025em; } h2 { font-size: clamp(2.100rem, 5vw, 3.400rem); } h3 { font-size: 1.45rem; }
-.eroe { padding-block: 20px 44px !important; background: radial-gradient(circle at 50% 50%, var(--punto) 26%, transparent 27%) 0 0 / 15px 15px, var(--vio); color: #fff; border-bottom: var(--filo) solid var(--linea); } .eroe .fig { order: -1; width: min(74%, 420px); margin-inline: auto; }
-.eroe h1 { font-size: clamp(3rem, 13vw, 5.600rem); color: #fff; -webkit-text-stroke: 9px var(--linea); paint-order: stroke fill; text-shadow: 0 6px 0 var(--linea); } .eroe .b { color: var(--linea); }
+.eroe { padding-block: 20px 44px !important; background: radial-gradient(circle at 50% 50%, var(--punto) 26%, transparent 27%) 0 0 / 15px 15px, var(--vio); color: var(--bianco); border-bottom: var(--filo) solid var(--linea); } .eroe .fig { order: -1; width: min(74%, 420px); margin-inline: auto; }
+.eroe h1 { font-size: clamp(3rem, 13vw, 5.600rem); color: var(--bianco); -webkit-text-stroke: 9px var(--linea); paint-order: stroke fill; text-shadow: 0 6px 0 var(--linea); } .eroe .b { color: var(--linea); }
 .vetrine { background: var(--carta2); } .coppia { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); margin-top: 24px; }
 .vetrina { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 4px 16px; align-items: center; padding: 18px; border: 4px solid var(--linea); border-radius: 28px; text-decoration: none; box-shadow: 0 8px 0 var(--linea); transition: transform .15s var(--esce); } .vetrina[href]:hover { transform: translateY(-4px); } .vetrina[href]:active { transform: translateY(6px); }
 .vetrina .ins { grid-row: 1 / 4; width: 116px; } .vetrina b { font: 400 1.7rem/1.05 var(--titolo); letter-spacing: .02em; } .vetrina > span:last-child { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; } .roba { grid-column: 1 / -1; grid-row: 4; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; } .roba img { width: 100%; }
-.v-damessence { background: #ff0fae; color: #1a0014; } .v-ilovebags { background: #ffa8f0; color: #0b0b0f; }
+.v-damessence { background: var(--t-ff0fae); color: var(--t-1a0014); } .v-ilovebags { background: var(--t-ffa8f0); color: var(--t-0b0b0f); }
 .gioco { border-block: 4px solid var(--linea); } .gioco .b { color: var(--linea); } .attesa .b { color: var(--linea); } .storia img { width: min(70%, 380px); }
-.tessera .copia { color: #fff; }
+.tessera .copia { color: var(--bianco); }
 @media (min-width: 640px) { .coppia { grid-template-columns: repeat(2, minmax(0, 1fr)); } .scelte { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 900px) { .eroe { padding-block: 36px 60px !important; } .eroe .fig { order: 0; width: min(100%, 520px); } .p-casa .ripiano .griglia { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
