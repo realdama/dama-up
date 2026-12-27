@@ -335,6 +335,8 @@ html{touch-action:pan-x pan-y}.keypad,.dots{-webkit-user-select:none;user-select
 <link rel="stylesheet" href="/public/pop.css?v=__VERSION__">
 <link rel="stylesheet" href="/public/colori.css?v=__VERSION__">
 <link rel="stylesheet" href="/public/strade.css?v=__VERSION__">
+<link rel="stylesheet" href="/public/calcio.css?v=__VERSION__">
+<link rel="stylesheet" href="/public/posizioni.css?v=__VERSION__">
 <script src="/public/colori.js?v=__VERSION__"></script>
 <script src="/public/installa.js?v=__VERSION__"></script>
 <script src="/public/insieme.js?v=__VERSION__"></script>
@@ -344,6 +346,8 @@ html{touch-action:pan-x pan-y}.keypad,.dots{-webkit-user-select:none;user-select
 <script src="/public/anomalie.js?v=__VERSION__"></script>
 <script src="/public/legami.js?v=__VERSION__"></script>
 <script src="/public/strade.js?v=__VERSION__"></script>
+<script src="/public/calcio.js?v=__VERSION__"></script>
+<script src="/public/posizioni.js?v=__VERSION__"></script>
 <script src="/public/social.js?v=__VERSION__"></script>
 <script src="/public/carte.js?v=__VERSION__"></script>
 <script src="/public/societa.js?v=__VERSION__"></script>
@@ -474,8 +478,8 @@ const T=(l,t)=>imp().tono==="tu"?t:l;
 function toast(t,ms){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),ms||2600)}
 function shell(){return`<div id="banner"></div><main id="view"></main><nav id="tabs"></nav>`}
 const TABS=[["oggi","Oggi","oggi"],["agenda","Agenda","agenda"],["stelvio","Stelvio",""],["medicine","Medicine","med"],["altro","Altro","altro"]];
-const ALTRO=["altro","confronto","ricordare","note","scadenze","spesa","messaggi","impostazioni","permessi","siri","cestino","novita","utenti","centrale","anomalie","collegate","strade","social","wallet"];
-const FISSE={strade:()=>Strade.monta(),social:()=>{const q=$("#social");if(q&&!q.firstChild)q.append(elSocial)},wallet:()=>{const q=$("#wallet");if(q&&!q.firstChild)q.append(elWallet)}},elSocial=document.createElement("dama-social"),elWallet=document.createElement("dama-wallet");/* pagine che si tengono da sole: la sincronia non le ridisegna */
+const ALTRO=["altro","confronto","ricordare","note","scadenze","spesa","messaggi","impostazioni","permessi","siri","cestino","novita","utenti","centrale","anomalie","collegate","strade","social","wallet","calcio","posizioni"];
+const FISSE={strade:()=>Strade.monta(),calcio:()=>Calcio.monta(),posizioni:()=>Posizioni.monta(),social:()=>{const q=$("#social");if(q&&!q.firstChild)q.append(elSocial)},wallet:()=>{const q=$("#wallet");if(q&&!q.firstChild)q.append(elWallet)}},elSocial=document.createElement("dama-social"),elWallet=document.createElement("dama-wallet");/* pagine che si tengono da sole: la sincronia non le ridisegna */
 DamaSocial.avvia({chi:()=>TOKEN?S.stato?.utente?.archivio||S.utente||"":"",avviso:t=>toast(t,Math.max(2600,t.length*65)),marchi:[["Dama Reservèe","🦐","#2BE8FF"],["Dama Zampa","🐾","#FF6D00"],["Alfanauti Club","🏁","#FF4F8B"],["Dama Group","👑","#FFD21F"],["Dama Work","📦","#35D07F"]],
  chiedi:async(metodo,via,corpo)=>{const h={Authorization:"Bearer "+TOKEN};if(metodo==="POST")h["X-Stelvio"]="1";if(corpo!=null)h["Content-Type"]=corpo instanceof Blob?corpo.type:"application/json";const manda=()=>fetch("/api/social"+via,{method:metodo,headers:h,body:corpo==null?undefined:corpo instanceof Blob?corpo:JSON.stringify(corpo),signal:AbortSignal.timeout?.(/idee|parere|foto|collega/.test(via)?90000:20000)});let r=await manda();if(r.status===403&&/idee|parere/.test(via)&&(await r.clone().json().catch(()=>({}))).permesso&&await Societa.chiedi())r=await manda();if(r.status===401&&TOKEN)esci(true);return r}});
 DamaCarte.avvia({chi:()=>TOKEN?S.stato?.utente?.archivio||S.utente||"":"",cassetta:()=>window.StelvioAttrezzi,avviso:(t,male)=>toast(t,Math.max(2600,t.length*65)),suono:k=>blip(k==="fatto"?"ok":"tap"),chiuso:()=>{if(location.hash.startsWith("#wallet/"))history.replaceState(null,"","#wallet")},
@@ -557,7 +561,7 @@ function vOggi(){
  return`<section class="hero"><div class="hud-top"><span class="hud-on"><i></i>${navigator.onLine?"Sistemi online":"Dal telefono"}</span><span class="hud-io">${S.utente?`<b>@${esc(S.utente)}</b>`:""}<button class="ins-au" data-insieme="audio"></button><button class="ins-av" data-insieme="profilo"></button></span></div>
  <div class="hrow">${reactor("md")}<div><div class="clk" id="clk">${clockHTML()}</div><div class="hdate">${lungo(t)}</div><div class="hello">${saluto()}${nome?", "+esc(nome):""}</div></div></div>
  ${heroStats(items.length)}<div class="pills">${statoPills()}</div></section>
- <div class="card"><div class="row tap" data-ten role="button" tabindex="0"><div class="ico i-ev">🗓️</div><div class="rt"><div class="t1">Pianifica la giornata</div><div class="t2">Tempo libero, priorità e focus</div></div>${IC.chev}</div><div class="row tap" data-act="go" data-to="wallet"><div class="ico i-sc">💳</div><div class="rt"><div class="t1">Wallet</div><div class="t2">${esc(DamaCarte.riassunto())}</div></div>${IC.chev}</div><div class="row tap" data-act="go" data-to="social"><div class="ico i-ev">📣</div><div class="rt"><div class="t1">Social</div><div class="t2">${S.stato?.social?.ritardo?(S.stato.social.ritardo===1?"Un post aspetta di uscire":S.stato.social.ritardo+" post aspettano di uscire"):S.stato?.social?.oggi?(S.stato.social.oggi===1?"Un post in programma oggi":S.stato.social.oggi+" post in programma oggi"):"Calendario dei post, profili e risposte"}</div></div>${IC.chev}</div><div class="row tap" data-act="go" data-to="strade"><div class="ico i-rem">🚗</div><div class="rt"><div class="t1">Mappa strade</div><div class="t2">Autovelox, tutor, ZTL, lavori e pericoli</div></div>${IC.chev}</div></div>
+ <div class="card"><div class="row tap" data-ten role="button" tabindex="0"><div class="ico i-ev">🗓️</div><div class="rt"><div class="t1">Pianifica la giornata</div><div class="t2">Tempo libero, priorità e focus</div></div>${IC.chev}</div><div class="row tap" data-act="go" data-to="wallet"><div class="ico i-sc">💳</div><div class="rt"><div class="t1">Wallet</div><div class="t2">${esc(DamaCarte.riassunto())}</div></div>${IC.chev}</div><div class="row tap" data-act="go" data-to="social"><div class="ico i-ev">📣</div><div class="rt"><div class="t1">Social</div><div class="t2">${S.stato?.social?.ritardo?(S.stato.social.ritardo===1?"Un post aspetta di uscire":S.stato.social.ritardo+" post aspettano di uscire"):S.stato?.social?.oggi?(S.stato.social.oggi===1?"Un post in programma oggi":S.stato.social.oggi+" post in programma oggi"):"Calendario dei post, profili e risposte"}</div></div>${IC.chev}</div><div class="row tap" data-act="go" data-to="strade"><div class="ico i-rem">🚗</div><div class="rt"><div class="t1">Mappa strade</div><div class="t2">Autovelox, tutor, ZTL, lavori e pericoli</div></div>${IC.chev}</div>${Posizioni.oggi()}${Calcio.oggi()}</div>
  ${setupCard()}
  ${bol?`<div class="card pad gold tap" data-act="go" data-to="messaggi"><div class="bull"><div class="ico" style="background:rgba(200,16,46,.22)">🦉</div><div class="rt"><div class="t1">${esc(bol.titolo)}</div><div class="t2">${esc(bol.testo.split("\n").slice(2).join("\n").trim()||bol.testo)}</div></div>${IC.chev}</div></div>`:""}
  ${sec("Oggi",items.length?items.length+(items.length===1?" cosa":" cose"):"")}
@@ -588,9 +592,10 @@ function vAgenda(){
  const t=today();if(!S.cal){S.cal={y:+t.slice(0,4),m:+t.slice(5,7),sel:t}}
  const {y,m,sel}=S.cal,first=`${y}-${pad(m)}-01`,start=(wd(first)+6)%7,nd=dim(y,m);
  const ev=list("evento"),sc=list("scadenza").filter(s=>!s.data.fatto),pr=list("promemoria").filter(r=>!r.data.fatto&&r.data.data);
+ const dc=Calcio.punti(first,`${y}-${pad(m)}-${pad(nd)}`);
  let cells=["L","M","M","G","V","S","D"].map(x=>`<div class="wd">${x}</div>`).join("");
  for(let i=0;i<start;i++)cells+='<button class="cd out"></button>';
- for(let d=1;d<=nd;d++){const day=`${y}-${pad(m)}-${pad(d)}`;const de=ev.some(e=>occursOn(e.data,day)),ds=sc.some(s=>s.data.data===day),dr=pr.some(r=>r.data.data===day),dl=puntoLegami(day);
+ for(let d=1;d<=nd;d++){const day=`${y}-${pad(m)}-${pad(d)}`;const de=ev.some(e=>occursOn(e.data,day)),ds=sc.some(s=>s.data.data===day),dr=pr.some(r=>r.data.data===day),dl=puntoLegami(day)||dc.has(day);
   cells+=`<button class="cd${day===t?" oggi":""}${day===sel?" sel":""}" data-act="cal-day" data-day="${day}">${d}${de||ds||dr||dl?`<span class="dt">${de?"<i></i>":""}${dr?'<i class="r"></i>':""}${ds?'<i class="s"></i>':""}${dl?'<i class="l"></i>':""}</span>`:""}</button>`}
  const evS=eventiGiorno(sel),prS=pr.filter(r=>r.data.data===sel),scS=sc.filter(s=>s.data.data===sel);
  let next="";
@@ -599,6 +604,7 @@ function vAgenda(){
  <div class="card"><div class="calh"><button data-act="cal-prev" aria-label="Mese precedente">‹</button><b>${MESI[m-1]} ${y}</b><button data-act="cal-next" aria-label="Mese successivo">›</button></div><div class="calg">${cells}</div></div>
  ${sec(sel===t?"Oggi":quando(sel),lungo(sel))}
  <div class="card">${evS.length||prS.length||scS.length?evS.map(e=>rigaEvento(e,sel)).join("")+prS.map(r=>rigaProm(r,false)).join("")+scS.map(rigaScad).join(""):`<div class="empty">Nessun impegno.<div style="margin-top:12px"><button class="btn sm sec" data-act="nuovo" data-k="evento" data-day="${sel}">${IC.plus}Aggiungi</button></div></div>`}</div>
+ ${Calcio.giorno(sel)}
  ${giornoLegami(sel)}
  ${next?sec("Prossimi giorni","3 settimane")+`<div class="card">${next}</div>`:""}
  <p class="note">Ripetizioni, compleanni e avvisi si impostano aprendo un appuntamento.</p>`}
@@ -645,7 +651,8 @@ async function caricaChat(){if(S.load.chat)return;S.load.chat=1;
 async function invia(testo){
  const ta=$("#cin");testo=(testo!=null?testo:(ta?ta.value:"")).trim();const img=S.foto;
  if(!testo&&!img)return;
- if(!img){const w=DamaCarte.chiedi(testo);if(w){if(ta){ta.value="";autoGrow(ta)}location.hash="#wallet"+(w.id?"/"+w.id:"");return toast(w.testo)}}
+ if(!img){const w=DamaCarte.chiedi(testo);if(w){if(ta){ta.value="";autoGrow(ta)}location.hash="#wallet"+(w.id?"/"+w.id:"");return toast(w.testo)}
+  if(Posizioni.chiedi(testo)){if(ta){ta.value="";autoGrow(ta)}location.hash="#posizioni";return}}
  if(ta){ta.value="";autoGrow(ta)}
  S.foto=null;const pv=$("#prev");if(pv)pv.innerHTML="";aggSend();
  S.chat.push({ruolo:"utente",testo:testo+(img?" 📷":""),ts:Date.now(),info:{fonte:"app"}});S.typing=true;renderMsgs();
@@ -677,7 +684,7 @@ function vAltro(){
  <div class="card"><div class="row tap" data-insieme="profilo" role="button" tabindex="0"><span class="ins-av"></span><div class="rt"><div class="t1">Il mio profilo</div><div class="t2">Foto, telefoni collegati, PIN</div></div>${IC.chev}</div><div class="row tap" data-insieme="colori" role="button" tabindex="0"><div class="ico">🎨</div><div class="rt"><div class="t1">Colori</div><div class="t2">Chiaro o scuro, e un colore per ogni sezione</div></div>${IC.chev}</div><div class="row tap" data-gruppo="proprieta" role="button" tabindex="0"><div class="ico"><img src="/gruppo.svg" alt="" width="24" height="28"></div><div class="rt"><div class="t1">Privacy e Dama Group</div><div class="t2">Dati, segnalazioni, account</div></div>${IC.chev}</div></div>
  <div class="card"><div class="row tap" data-cassetta role="button" tabindex="0"><div class="ico">🧰</div><div class="rt"><div class="t1">I miei attrezzi</div><div class="t2">Abitudini, spese, garanzie, valigia e altri</div></div>${IC.chev}</div><div class="row tap" data-ten role="button" tabindex="0"><div class="ico">🗓️</div><div class="rt"><div class="t1">Pianifica la giornata</div><div class="t2">Tempo libero, priorità e focus</div></div>${IC.chev}</div></div>
  <div class="card">${r("ricordare","🔔","i-rem","Da ricordare",ap?ap+" aperti":"Nessuno in sospeso")}${r("note","📝","i-nt","Note",nt?nt+" note":"")}${r("scadenze","⏳","i-sc","Scadenze e abbonamenti",sc?sc+" nei prossimi 30 giorni":"")}${r("spesa","🛒","i-sp","Lista della spesa",sp?sp+" da comprare":"")}</div>
- <div class="card">${r("wallet","💳","i-sc","Wallet","Carte, documenti e biglietti")}${r("social","📣","i-ev","Social","Calendario dei post, profili e risposte")}${r("strade","🚗","i-rem","Mappa strade","Autovelox, tutor, ZTL, lavori e pericoli")}${r("confronto","✦","","Confronta le IA","ChatGPT, Claude, Gemini e Copilot")}${r("messaggi","🦉","","Messaggi di Stelvio","Bollettini, novità e avvisi",nl?`<span class="bdgs red">${nl}</span>`:"")}${r("permessi","🔗","","Permessi e collegamenti","Notifiche, Siri, Calendario, microfono")}${r("impostazioni","⚙️","","Impostazioni","Account, suoni e voce, AI, PIN, backup")}${adm?r("collegate","🔌","","App collegate",fraseLegami())+r("utenti","👑","","Utenti e inviti","Fino a 20 persone, ognuna con i suoi dati")+r("anomalie","🚨","","Anomalie","Che cosa non va, in tutte le app",segnoAnomalie())+r("centrale","🛰️","","Centrale delle app","Tutte le tue app sotto controllo"):""}</div>
+ <div class="card">${r("wallet","💳","i-sc","Wallet","Carte, documenti e biglietti")}${r("social","📣","i-ev","Social","Calendario dei post, profili e risposte")}${r("strade","🚗","i-rem","Mappa strade","Autovelox, tutor, ZTL, lavori e pericoli")}${r("posizioni","📍","i-med","Posizioni","Dove hai lasciato l’auto, e Dov’è di Apple")}${r("calcio","⚽","i-ev","Calcio","Squadra del cuore, partite e classifiche")}${r("confronto","✦","","Confronta le IA","ChatGPT, Claude, Gemini e Copilot")}${r("messaggi","🦉","","Messaggi di Stelvio","Bollettini, novità e avvisi",nl?`<span class="bdgs red">${nl}</span>`:"")}${r("permessi","🔗","","Permessi e collegamenti","Notifiche, Siri, Calendario, microfono")}${r("impostazioni","⚙️","","Impostazioni","Account, suoni e voce, AI, PIN, backup")}${adm?r("collegate","🔌","","App collegate",fraseLegami())+r("utenti","👑","","Utenti e inviti","Fino a 20 persone, ognuna con i suoi dati")+r("anomalie","🚨","","Anomalie","Che cosa non va, in tutte le app",segnoAnomalie())+r("centrale","🛰️","","Centrale delle app","Tutte le tue app sotto controllo"):""}</div>
  <div class="card">${r("cestino","🗑️","","Cestino","Recupera ciò che hai eliminato")}${r("novita","✨","","Novità",`Versione ${APP_LABEL}`)}<div class="row tap" data-act="esci"><div class="ico">🚪</div><div class="rt"><div class="t1">Esci</div><div class="t2">Per rientrare: nome utente e PIN</div></div></div></div>
  <div class="gr-piede">${Gruppo.riga()}</div><p class="note">Stelvio ${APP_LABEL}${S.utente?" · @"+esc(S.utente):""} · dati nel cloud, sincronizzati su ogni dispositivo</p>`}
 function vRicordare(){
@@ -845,7 +852,7 @@ function vConfronto(){
  <button class="btn block" data-act="copia-sintesi">Copia per la sintesi</button>
  <button class="btn block sec" style="margin-top:12px" data-act="pulisci-ia">Svuota il confronto</button></div>`}
 document.addEventListener("input",e=>{const k=e.target.dataset.ia;if(!k)return;tavolo[k]=e.target.value;$("#conta-ia").textContent=consulenti.filter(([a])=>tavolo[a]?.trim()).length+"/4"});
-const VIEWS={confronto:vConfronto,utenti:vUtenti,centrale:vCentrale,anomalie:()=>vAnomalie(),collegate:()=>vCollegate(),strade:()=>Strade.vista(),social:()=>`${back()}<div class="head"><h1 class="h1">Social</h1></div><div id="social"></div>`,wallet:()=>`${back()}<div class="head"><h1 class="h1">Wallet</h1><button class="btn sm" data-wallet>+ Aggiungi</button></div><div id="wallet"></div>`,oggi:vOggi,agenda:vAgenda,stelvio:vChat,medicine:vMedicine,altro:vAltro,ricordare:vRicordare,note:vNote,scadenze:vScadenze,spesa:vSpesa,messaggi:vMessaggi,impostazioni:vImpostazioni,permessi:vPermessi,siri:vSiri,cestino:vCestino,novita:vNovita};
+const VIEWS={confronto:vConfronto,utenti:vUtenti,centrale:vCentrale,anomalie:()=>vAnomalie(),collegate:()=>vCollegate(),strade:()=>Strade.vista(),calcio:()=>Calcio.vista(),posizioni:()=>Posizioni.vista(),social:()=>`${back()}<div class="head"><h1 class="h1">Social</h1></div><div id="social"></div>`,wallet:()=>`${back()}<div class="head"><h1 class="h1">Wallet</h1><button class="btn sm" data-wallet>+ Aggiungi</button></div><div id="wallet"></div>`,oggi:vOggi,agenda:vAgenda,stelvio:vChat,medicine:vMedicine,altro:vAltro,ricordare:vRicordare,note:vNote,scadenze:vScadenze,spesa:vSpesa,messaggi:vMessaggi,impostazioni:vImpostazioni,permessi:vPermessi,siri:vSiri,cestino:vCestino,novita:vNovita};
 
 /* ---------- fogli (moduli) ---------- */
 let sheetClose=null;
@@ -1087,7 +1094,7 @@ function accesso(j){TOKEN=j.token;LS.set("token",TOKEN);if(j.utente){S.utente=j.
  // dati di un altro utente sul telefono: si riparte da zero
  LS.del("cache");S.items=new Map();S.seq=0;S.chat=[];S.chatOk=false;S.msg=null;S.imp=null;S.utenti=null;S.ultimo=null;
  S.epoch=j.epoch||"";S.pub=undefined;S.modo="";S.np=null;$("#app").innerHTML="";try{history.replaceState(null,"",["#stelvio","#siri","#confronto","#permessi","#impostazioni"].includes(location.hash)?location.hash:"#oggi")}catch(e){}boot(true);if(pref().musica)musicaOn();else suonaSigla();avvio()}
-async function esci(scaduta){tavolo={};DamaCarte.esci(elWallet);Strade.esci();DamaSocial.esci();
+async function esci(scaduta){tavolo={};DamaCarte.esci(elWallet);Strade.esci();Calcio.esci();Posizioni.esci();DamaSocial.esci();
  if(!scaduta){try{await window.StelvioAttrezzi?.sincronizza?.()}catch(e){}let endpoint;try{const reg="serviceWorker"in navigator&&await navigator.serviceWorker.getRegistration();const sub=reg&&reg.pushManager&&await reg.pushManager.getSubscription();if(sub)endpoint=sub.endpoint}catch(e){}try{await api("/api/esci",endpoint?{endpoint}:{})}catch(e){}}
  if(S.rec)fermaRec(true);musicaOff();fermaSigla();fermaVoce();ultimoTesto="";
  TOKEN="";LS.del("token");LS.del("cache");LS.del("push");S.items=new Map();S.seq=0;S.stato=null;S.lg=null;S.chat=[];S.chatOk=false;S.imp=null;S.msg=null;S.utenti=null;S.ultimo=null;S.pub=undefined;S.modo="";DamaCarte.aggiorna();closeSheet(true);$("#app").innerHTML="";renderLogin();Insieme.entrato();Societa.entrato()}

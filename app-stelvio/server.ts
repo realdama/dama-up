@@ -18,6 +18,8 @@ import { legami } from "./legami.ts";
 import { centrale, cartellino, DAMA } from "./centrale.ts";
 import { anomalie, pulito } from "./anomalie.ts";
 import { strade } from "./strade.ts";
+import { calcio } from "./calcio.ts";
+import { posizioni, leggiQui, type Qui } from "./posizioni.ts";
 import { social } from "./social.ts";
 import { insieme, pinDebole, apparecchio } from "./insieme.mjs";
 import { scudo } from "./scudo.mjs";
@@ -46,6 +48,7 @@ const TZ = "Europe/Rome";
 /* Novità: la prima riga è la versione attuale. A ogni aggiornamento si aggiunge una voce in cima
    e l'app manda il messaggio "Stelvio aggiornato" con le novità. */
 const CHANGELOG = [
+  {v:"1.1",data:"2026-12-27",novita:["Calcio: scegli la squadra del cuore di Serie A e trovi posto, punti, prossima partita, risultati e tutto il calendario. Ti avviso prima che giochi e appena arriva il risultato.","Ci sono anche le partite di ogni giorno, le giornate e le classifiche di Serie A, Premier League, Liga, Bundesliga e Ligue 1, più i calendari di Olanda, Portogallo e Championship.","Le partite della tua squadra entrano in Oggi, in Agenda, nel bollettino e, se lo hai collegato, nel calendario dell’iPhone. Puoi chiedermi «quando gioca la Lazio?» o «classifica di Serie A», anche con Siri.","Posizioni: quando parcheggi tocca «Ho parcheggiato qui» e ti riporto all’auto a piedi. Vale anche per la bici, la valigia o qualunque altra cosa, pure senza rete.","Dov’è di Apple si apre da Posizioni, e puoi tenere lì i link degli AirTag che condividi. Con Comandi Rapidi l’iPhone salva il parcheggio da solo quando scendi dall’auto."]},
   {v:"1.0 definitiva",data:"2026-12-26",novita:["Stelvio è pronto: da qui la versione definitiva riparte da 1.0, con il logo nuovo. I tuoi dati restano dove sono e gli aggiornamenti continuano ad arrivare da soli.","Wallet: tutte le tue carte in un posto solo, quante ne vuoi. Fedeltà con il codice a barre a tutto schermo, carte di pagamento, biglietti, buoni, documenti e il tuo IBAN da far inquadrare. Si apre anche senza rete.","App collegate: Stelvio lavora con Dama Zampa, Dama Work, Dama Home e Alfanauti Club. Decidi tu che cosa può vedere e che cosa può fare, dentro ogni app e con il tuo PIN, e lo scolleghi quando vuoi.","Puoi chiedergli «cosa c’è domani al salone?», «chi lavora oggi?» o «spegni le luci», anche con Siri. Porte, cancelli, telecamere e sorveglianza si comandano solo da Dama Home.","Inquadri il codice con la fotocamera e la carta fedeltà si salva da sola. In chat basta dire «mostrami la carta Conad».","Numeri completi e foto dei documenti si chiudono sul telefono con un PIN a parte. Per pagare avvicinando il telefono servono Wallet di Apple, Google Wallet o l’app della tua banca.","Scudo contro i sovraccarichi: chi manda troppe richieste viene fermato, chi è già entrato continua a usare Stelvio. Se qualcuno sbaglia il PIN da un altro telefono, il tuo non resta più bloccato.","Prima di usare l’AI di un’altra società ti chiedo il permesso, e ti dico che cosa riceve. Puoi cambiare idea quando vuoi.","Nuova pagina «Privacy e Dama Group», in Altro: che cosa sa Stelvio di te, condizioni, segnalazioni, persone bloccate ed eliminazione dell’account.","Mappa strade: puoi segnalare o bloccare chi scrive cose sbagliate o offensive."]},
   {v:"11.0",data:"2026-12-24",novita:["Social: il calendario dei tuoi post, con profili, numeri, foto e risposte pronte. All’ora giusta ti avviso, copio il testo e apro il social. La scheda Analisi dice che cosa funziona e quando pubblicare: chiedimi anche «come vanno i social?». Chi gestisce Stelvio usa lo stesso calendario anche in Dama Group.","Mappa strade: autovelox, tutor, semafori con telecamera, ZTL, lavori e pericoli, più quello che segnali tu. In viaggio ti avviso a voce prima di ogni controllo.","Anomalie, per chi gestisce Stelvio: ti dico da solo che cosa non va in tutte le app Dama e come si sistema. Le cose gravi arrivano subito come notifica."]},
   {v:"10.5",data:"2026-12-23",novita:["Colori a scelta: tocca la tua immagine in alto in Oggi, poi Colori. Ci sono tavolozze pronte, chiaro o scuro, e un colore per ogni sezione.","Il tuo profilo: metti la tua foto, guarda i telefoni collegati e scollega quelli che non usi. Se entra un telefono nuovo, ti avviso.","Musica e suoni al tocco partono da soli. Il pulsante con la nota, in alto in Oggi, li spegne e li riaccende.","PIN dimenticato? Dalla schermata di accesso lasci la tua email e ricevi le istruzioni. I PIN troppo facili da indovinare non si possono più scegliere."]},
@@ -728,6 +731,7 @@ Cosa fai:
 - Gestisci agenda, cose da ricordare, medicine, note, scadenze e abbonamenti e la lista della spesa con gli strumenti a disposizione.
 - Quando l'utente chiede di fissare, ricordare, annotare, comprare o cambiare qualcosa, usa subito lo strumento giusto: non chiedere conferma per richieste chiare.
 - Nell'app, sotto Altro, ci sono anche Mappa strade (autovelox, tutor, ZTL, lavori, avvisi a voce in viaggio) e Social (calendario dei post, profili, risposte pronte). Tu quei dati non li vedi: per un autovelox, una ZTL o un post preciso manda lì, senza inventare.
+- C'è anche Calcio (squadra del cuore, calendari, risultati e classifiche dei campionati) e Posizioni (dove ha lasciato l'auto o altre cose, e Dov'è di Apple). Alle domande semplici risponde già l'app da sola: se una partita, un risultato o una posizione arriva a te, non la conosci. Non dare risultati, orari o classifiche a memoria: manda in Calcio o in Posizioni.
 - Interpreta date e ore relative rispetto ad "Adesso" (ora italiana). Senza anno usa la prossima data futura. Un appuntamento senza ora è "tutto il giorno": salvalo così e chiedi l'ora solo se serve davvero.
 - Per modificare, completare o eliminare un elemento usa l'id tra parentesi quadre nel contesto, oppure trovalo con "cerca". Elimina solo se l'utente lo chiede in modo esplicito.
 - Alle domande sull'agenda rispondi dal contesto; per periodi fuori dal contesto usa "cerca".
@@ -1368,7 +1372,9 @@ async function rispondi(testo: string, immagine: { media: string; data: string }
   let r: { testo: string; azioni: string[] } | null = null, via = "locale";
   if (!immagine && io()?.admin && /\banomali[ae]\b|\b(?:come (?:stanno|vanno)|stato delle|controlla|funzionano|tutto a posto con|problemi (?:con|nelle|alle|delle)) (?:tutte )?(?:le |tutte le )?(?:mie )?app(?:licazioni)?\b/.test(fold(testo)) && !/\b(?:ricordami|aggiungi|segna|nota)\b/.test(fold(testo))) r = { testo: ANOM.racconto(), azioni: [] };
   if (!r && !immagine) r = await parlaSocial(testo);
+  if (!r && !immagine) r = await POSTI.chat({ id: UID(), nome: io()?.utente || "", capo: false }, testo); // «dove ho parcheggiato?»
   if (!r && !immagine && io()?.admin) r = await LEGAMI.chat(UID(), testo); // le altre app, con i permessi che ha dato: resta tutto qui
+  if (!r && !immagine) r = CALCIO.chat(UID(), testo); // «quando gioca la Lazio?», «classifica di Serie A»
   if (!r && !immagine) r = comandoLocale(testo, aiOk);
   if (!immagine && io()?.admin) { await LEGAMI.fresche(UID(), 3 * MIN, 1500); const g = estraiQuando(testo).data || romeDay(); if (!r) r = LEGAMI.cerca(UID(), testo); else if (r.testo === rispostaAgenda(g)) { const x = LEGAMI.aggiunta(UID(), g); if (x) r = { ...r, testo: `${r.testo} ${x}.` }; } }
   if (!r && cera && !perm) { // l'AI c'è, ma questa persona non ha ancora detto se vuole usarla
@@ -1594,7 +1600,9 @@ async function manutenzioneUtente(): Promise<string[]> {
 async function inviaBollettino(tipo: "mattina" | "sera" | "manuale") {
   const extra = [...[mioSocial().frase.replace(/\.$/, "")].filter(Boolean), ...(io()?.admin ? [ANOM.racconto().replace(/\.$/, "")] : []), ...(await manutenzioneGlobale()), ...(await manutenzioneUtente())];
   const b = bollettino(tipo, extra);
-  if (io()?.admin) { await LEGAMI.fresche(UID(), MIN); const righe = LEGAMI.bollettino(UID(), tipo === "sera" || (tipo === "manuale" && romeHM() >= "17:00") ? addDays(romeDay(), 1) : romeDay()); if (righe.length) b.testo = b.testo.replace("\n\n⚙️", () => `\n${righe.join("\n")}\n\n⚙️`); }
+  const giorno = tipo === "sera" || (tipo === "manuale" && romeHM() >= "17:00") ? addDays(romeDay(), 1) : romeDay(), righe = CALCIO.eventi(UID(), Date.now() - DAY, true).filter((e) => e.giorno === giorno).map((e) => `⚽ ${e.titolo}${e.ora ? ", ore " + e.ora : / \d+-\d+$/.test(e.titolo) ? "" : ", ora da confermare"}`);
+  if (io()?.admin) { await LEGAMI.fresche(UID(), MIN); righe.push(...LEGAMI.bollettino(UID(), giorno)); }
+  if (righe.length) b.testo = b.testo.replace("\n\n⚙️", () => `\n${righe.join("\n")}\n\n⚙️`);
   messaggio("bollettino", b.titolo, b.testo);
   await push({ title: "🦉 " + b.titolo, body: b.breve || "Tutto in ordine.", url: "/#messaggi", tag: "bollettino" });
   return b;
@@ -1651,6 +1659,8 @@ async function tickUtente() {
       }
       if (g < 0 && g >= -1 && d.rinnovo === "no" && once(`scaduta:${s.id}:${d.data}`)) avviso(`⚠️ Scaduta: ${d.titolo}`, `${d.titolo} è scaduta ${quandoIt(d.data)}. Quando ha rinnovato, aggiorni la data nell'app.`, "/#scadenze");
     }
+    // la squadra del cuore: prima della partita e quando arriva il risultato
+    for (const a of CALCIO.avvisi(uid)) if (once(a.chiave)) await push(a);
     // bollettino ogni 12 ore (orari nelle impostazioni)
     for (const h of imp().bollettino) {
       const ts = romeToTs(t, h);
@@ -1688,6 +1698,7 @@ function calendario() {
   for (const e of all("evento")) ev(e.id, e.updated, e.data.titolo, e.data.data, e.data.ora, e.data.fine, e.data.ripeti, e.data.fino, e.data.luogo, e.data.note);
   for (const s of all("scadenza")) if (!s.data.fatto) ev(s.id, s.updated, "⏳ " + s.data.titolo + (s.data.importo != null ? ` (${fmtNum(s.data.importo)} €)` : ""), s.data.data, "", "", s.data.rinnovo === "no" ? "no" : s.data.rinnovo, "", "", s.data.note);
   for (const r of all("promemoria")) if (!r.data.fatto && r.data.data) ev(r.id, r.updated, "🔔 " + r.data.testo, r.data.data, r.data.ora, "", r.data.ripeti, "");
+  for (const e of CALCIO.eventi(UID(), Date.now() - 30 * DAY)) ev(e.id, CALCIO.stato().aggiornato, "⚽ " + e.titolo, e.giorno, e.ora, e.fine, "no", "", "", e.note);
   L.push("END:VCALENDAR");
   return L.map(icsFold).join("\r\n") + "\r\n";
 }
@@ -1779,11 +1790,11 @@ async function creaUtente(utente: string, pin: string, admin: boolean, nome: any
   return id;
 }
 function eliminaUtente(uid: string) {
-  CAS.cancella(uid); I.dimentica(uid); SOCIAL.dimentica(uid); CARTE.dimentica(uid); LEGAMI.dimentica(uid); STRADE.dimentica(uid); GRU.dimentica(uid);
+  CAS.cancella(uid); I.dimentica(uid); SOCIAL.dimentica(uid); CARTE.dimentica(uid); LEGAMI.dimentica(uid); STRADE.dimentica(uid); CALCIO.dimentica(uid); GRU.dimentica(uid);
   db.query("DELETE FROM items WHERE uid=?").run(uid);
   for (const [id, it] of ITEMS) if (it.uid === uid) ITEMS.delete(id);
   for (const t of ["chat", "messaggi", "push", "sessions"]) db.query(`DELETE FROM ${t} WHERE uid=?`).run(uid);
-  for (const k of ["impostazioni", "tokens", "memoria", "memoria_chat", "versione_annunciata", "musica105", "preferenze51", "ai_prima", "ai_no"]) metaDel(ukey(k, uid));
+  for (const k of ["impostazioni", "tokens", "memoria", "memoria_chat", "versione_annunciata", "musica105", "preferenze51", "ai_prima", "ai_no", "calcio"]) metaDel(ukey(k, uid));
   db.query("DELETE FROM users WHERE id=?").run(uid);
 }
 
@@ -1791,7 +1802,7 @@ function eliminaUtente(uid: string) {
 function esporta() {
   const dati: Record<string, any[]> = {};
   for (const i of miei()) if (!i.del) (dati[i.kind] ||= []).push({ id: i.id, ...i.data, creato: new Date(i.created).toISOString() });
-  return { app: "Stelvio Concierge", versione: APP_LABEL, utente: io()?.utente || "", creato: new Date().toISOString(), impostazioni: imp(), memoria: metaGet(ukey("memoria")) || "", dati, social: SOCIAL.esporta(spazioSocial(UID(), !!io()?.admin)) };
+  return { app: "Stelvio Concierge", versione: APP_LABEL, utente: io()?.utente || "", creato: new Date().toISOString(), impostazioni: imp(), memoria: metaGet(ukey("memoria")) || "", dati, social: SOCIAL.esporta(spazioSocial(UID(), !!io()?.admin)), calcio: CALCIO.mia(UID()) };
 }
 
 /* ---------------- file dell'app e versione ---------------- */
@@ -1846,7 +1857,7 @@ function statoApp() {
   const nonLetti = (db.query("SELECT COUNT(*) AS n FROM messaggi WHERE uid=? AND letto=0").get(u.id) as any).n;
   return {
     voceServer: vocePronta, neurale: vocePronta, cpu:disponibileCPU, ai: { stato: ai.stato, permesso: rispostaPermesso(u.id), testo: testoAI(!!u.admin), via: ai.via, primo: catena()[0], prov: PROVIDER.map((p) => ({ id: p, nome: NOME_PROV[p], chiave: !!chiaveProv(p), stato: statoProv(p).stato })), modello: a.modello, spesa: u.admin ? Math.round(sm.usd * 10000) / 10000 : null, richieste: u.admin ? sm.n : null, budget: u.admin ? a.budget : null },
-    impostazioni: { ...imp(), ...a }, nonLetti, anomalie: u.admin ? ANOM.conto() : null, social: (({ oggi, ritardo }) => ({ oggi, ritardo }))(mioSocial()), versione: APP_LABEL, build: VERSION, gruppo: Number(metaGet("gruppo") || 0),
+    impostazioni: { ...imp(), ...a }, nonLetti, calcio: CALCIO.breve(u.id), anomalie: u.admin ? ANOM.conto() : null, social: (({ oggi, ritardo }) => ({ oggi, ritardo }))(mioSocial()), versione: APP_LABEL, build: VERSION, gruppo: Number(metaGet("gruppo") || 0),
     push: (db.query("SELECT COUNT(*) AS n FROM push WHERE uid=?").get(u.id) as any).n,
     utente: { nome: u.utente, admin: !!u.admin, archivio:sha("offline:"+u.id).slice(0,24), foto: I.fotoDi(u.id) }, vocali: vocaliAttivi(),
   };
@@ -1854,7 +1865,7 @@ function statoApp() {
 const bad = (e: any) => { if (e instanceof Bad) return json({ error: e.message }, 400); throw e; };
 
 /* ---------------- attrezzi personali e Centrale delle app ---------------- */
-const CAS = cassetta(db, Object.fromEntries(["abitudini", "spese", "risparmi", "veicoli", "prestiti", "dove", "regali", "garanzie", "valigia", "luoghi", "whatsapp", "carte"].map((k) => [k, "p" as const])));
+const CAS = cassetta(db, Object.fromEntries(["abitudini", "spese", "risparmi", "veicoli", "prestiti", "dove", "regali", "garanzie", "valigia", "luoghi", "whatsapp", "carte", "posizioni"].map((k) => [k, "p" as const])));
 const CARTE = carte({ db, cartella: DATA }); // Wallet: cassaforte e foto chiuse
 let errori: { t: number; dove: string; cosa: string }[] = []; // per il cartellino: quando e dove, mai i dati
 const disco = () => { try { const d = statfsSync(DATA); return { usato: (d.blocks - d.bavail) * d.bsize, totale: d.blocks * d.bsize }; } catch { return undefined; } };
@@ -1883,7 +1894,7 @@ function mioCartellino() { // solo numeri: niente contenuti
   const n = (q: string, ...p: any[]) => (db.query(q).get(...p) as any).n as number, g = Date.now() - DAY, copie = readdirSync(BACKUP).filter((f) => f.startsWith("stelvio-") && f.endsWith(".json")).sort();
   errori = errori.filter((x) => x.t > g);
   return { app: "stelvio", versione: APP_LABEL, avviato: STARTED, indirizzo: I.indirizzi().vero, archivio: n("SELECT 1 AS n") === 1, sincronia: 10, profili: utenti().length, maxProfili: MAX_UTENTI, attivi24h: n("SELECT COUNT(DISTINCT uid) AS n FROM sessions WHERE seen>?", g), ultimaAttivita: n("SELECT COALESCE(MAX(updated),0) AS n FROM items"),
-    fa: [["Elementi salvati", n("SELECT COUNT(*) AS n FROM items WHERE del=0")], ["Modifiche nelle ultime 24 ore", n("SELECT COUNT(*) AS n FROM items WHERE updated>?", g)], ["Messaggi in chat, 24 ore", n("SELECT COUNT(*) AS n FROM chat WHERE ts>?", g)], ["Voci negli attrezzi", CAS.conta()], ["App collegate", LEGAMI.conta()], ["Carte nel Wallet", n("SELECT COUNT(*) AS n FROM cassetta WHERE tool='carte' AND del=0")], ["Telefoni con le notifiche", n("SELECT COUNT(*) AS n FROM push")], ["Richieste sospette fermate, 24 ore", SCUDO.conto().fermate]], accessiNo24h: SCUDO.conto().accessiNo24h, bloccati24h: SCUDO.conto().bloccati24h, scudo: SCUDO.conto(), errori24h: errori.length, errori: errori.slice(-3).reverse().map((e) => ({ quando: e.t, dove: e.dove, cosa: e.cosa })), salute: { disco: disco() }, strade: STRADE.stato(), ultimaCopia: copie.at(-1) || null, copie: copie.length };
+    fa: [["Elementi salvati", n("SELECT COUNT(*) AS n FROM items WHERE del=0")], ["Modifiche nelle ultime 24 ore", n("SELECT COUNT(*) AS n FROM items WHERE updated>?", g)], ["Messaggi in chat, 24 ore", n("SELECT COUNT(*) AS n FROM chat WHERE ts>?", g)], ["Voci negli attrezzi", CAS.conta()], ["App collegate", LEGAMI.conta()], ["Carte nel Wallet", n("SELECT COUNT(*) AS n FROM cassetta WHERE tool='carte' AND del=0")], ["Squadre del cuore scelte", CALCIO.tifosi()], ["Posizioni salvate", n("SELECT COUNT(*) AS n FROM cassetta WHERE tool='posizioni' AND del=0")], ["Telefoni con le notifiche", n("SELECT COUNT(*) AS n FROM push")], ["Richieste sospette fermate, 24 ore", SCUDO.conto().fermate]], accessiNo24h: SCUDO.conto().accessiNo24h, bloccati24h: SCUDO.conto().bloccati24h, scudo: SCUDO.conto(), errori24h: errori.length, errori: errori.slice(-3).reverse().map((e) => ({ quando: e.t, dove: e.dove, cosa: e.cosa })), salute: { disco: disco() }, strade: STRADE.stato(), calcio: CALCIO.stato(), ultimaCopia: copie.at(-1) || null, copie: copie.length };
 }
 /** per l'app Dama Group: che cosa succede oggi e che cosa c'è da fare. Solo numeri, mai nomi o contenuti. */
 function perGruppo() {
@@ -1894,6 +1905,10 @@ function perGruppo() {
 const CENTRALE = centrale({ db, leggi: jget, scrivi: jset, chiave: Bun.env.CENTRALE_KEY, avvisa: (t, x) => avvisoAdmin(t, x, "/#centrale"), mio: mioCartellino, miaCopia: () => copiaDati(), dopo: () => ANOM.giro(), riavviata: (id) => ANOM.chiesto(id), prova: Bun.env.CENTRALE_PROVA ? JSON.parse(Bun.env.CENTRALE_PROVA) : undefined });
 const STRADE = strade({ db, cartella: DATA, leggi: jget, scrivi: jset, bloccati: (uid) => GRU.bloccati(uid), basi: Bun.env.PROVA_STRADE ? JSON.parse(Bun.env.PROVA_STRADE) : undefined });
 STRADE.avvia();
+/* il calcio (calcio.ts) e dove hai lasciato l'auto e le altre cose (posizioni.ts) */
+const CALCIO = calcio({ cartella: DATA, leggi: jget, scrivi: jset, persone: () => utenti().map((u) => u.id), basi: Bun.env.PROVA_CALCIO ? JSON.parse(Bun.env.PROVA_CALCIO) : undefined });
+CALCIO.avvia();
+const POSTI = posizioni({ db, cassetta: CAS, via: (la, lo) => Promise.race([STRADE.indirizzo(la, lo), new Promise<string>((s) => setTimeout(() => s(""), 3500))]) }); // se la via tarda si salva lo stesso: la aggiunge la pagina
 /* chi amministra usa il calendario di Dama, lo stesso di Dama Group se le due app sono collegate; gli altri hanno il loro, privato */
 const SOCIAL = social({ db, cartella: DATA, sede: (Bun.env.DAMA_GROUP_URL || "https://dama-group.up.railway.app").replace(/\/$/, ""), ogni: Number(Bun.env.PROVA_SOCIAL) || undefined, ai: (s, r) => chiediTesto(s, r, 1600),
   avvisa: (spazio, t, x, url) => { for (const u of utenti().filter((u) => (spazio === "dama" ? u.admin : u.id === spazio))) conUtente(u.id, () => { messaggio("avviso", t, x); push({ title: "📣 " + t, body: x, url, tag: url }); }); } });
@@ -1985,6 +2000,12 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
     const s = sessione(req); if (!s) return json({ error: "Sessione scaduta: entri di nuovo" }, 401);
     if (p === "/api/strade/punti") return STRADE.punti(req, SEC);
     try { const r = await STRADE.api(p.slice(12), m, url.searchParams, m === "POST" ? await req.json().catch(() => ({})) : {}, { uid: s.uid, nome: nomeDi(s.uid), admin: !!s.admin }); return json(r.v, r.s); }
+    catch (e: any) { if (!e.stato) throw e; return json({ error: e.message }, e.stato); }
+  }
+  if (p.startsWith("/api/calcio/")) {
+    const s = sessione(req); if (!s) return json({ error: "Sessione scaduta: entri di nuovo" }, 401);
+    if (p === "/api/calcio/tutto" && m === "GET") return CALCIO.dati(req, SEC);
+    try { return json(await CALCIO.api(p.slice(12), m, m === "POST" ? await req.json().catch(() => ({})) : {}, { uid: s.uid, admin: !!s.admin })); }
     catch (e: any) { if (!e.stato) throw e; return json({ error: e.message }, e.stato); }
   }
   if (p === "/api/pubblico" && m === "GET") {
@@ -2379,18 +2400,20 @@ async function siri(req: Request, url: URL, srv: any) {
   const u = /^[A-Za-z0-9_\-]{10,64}$/.test(k) ? utenteDaToken("siri", k) : null;
   if (!u || !u.pin) { failed("siri:" + ip); return plain("La chiave di Siri non è valida: apra Stelvio, Altro, Siri, e copi di nuovo l'indirizzo.", 401); }
   if (!rateOk("siri:" + u.id, 40, 10 * MIN)) return plain("Troppe richieste in poco tempo: riprovi tra qualche minuto.", 429);
-  let t = url.searchParams.get("t") || url.searchParams.get("testo") || "";
+  let t = url.searchParams.get("t") || url.searchParams.get("testo") || "", corpo: any = {};
   if (req.method === "POST") {
     const ct = req.headers.get("content-type") || "";
     try {
-      if (ct.includes("json")) { const b: any = await req.json(); t = String(b?.testo ?? b?.text ?? b?.t ?? t); }
+      if (ct.includes("json")) { const b: any = await req.json(); corpo = b || {}; t = String(b?.testo ?? b?.text ?? b?.t ?? t); }
       else if (ct.includes("form")) { const f = await req.formData(); t = String(f.get("testo") || f.get("text") || t); }
       else { const raw = await req.text(); if (raw.trim()) t = raw; }
     } catch {}
   }
   return conUtente(u.id, async () => {
     t = text(t, 1000);
-    const risposta = !t ? T("Mi dica pure, sono qui.", "Dimmi pure, sono qui.") : perVoce((await rispondi(t, undefined, "siri")).testo);
+    // il comando rapido che parte quando l'auto si scollega manda il punto: si salva e basta, senza riempire la chat
+    const qui = leggiQui(url.searchParams, corpo), posto = qui && t ? await POSTI.chat({ id: u.id, nome: u.utente, capo: false }, t, qui) : null;
+    const risposta = posto ? posto.testo : !t ? T("Mi dica pure, sono qui.", "Dimmi pure, sono qui.") : perVoce((await rispondi(t, undefined, "siri")).testo);
     if(url.searchParams.get("audio")==="1" && vocePronta) {
       const id=voceValida(imp().suoni?.timbro);
       try {

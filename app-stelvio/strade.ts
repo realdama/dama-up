@@ -143,10 +143,17 @@ export function strade(o: Opz) {
   const mie = (u: { uid: string; admin: boolean }) => (db.query("SELECT id,uid,nome,t,la,lo,nota,ts,fino FROM strade_mie WHERE fino>? ORDER BY id DESC LIMIT 500").all(Date.now()) as any[]).map((r) => ({ id: r.id, t: r.t, la: r.la, lo: r.lo, nota: r.nota, da: r.nome, ts: r.ts, fino: r.fino, mia: r.uid === u.uid || u.admin, chi: r.uid === u.uid ? "" : r.uid }));
   const coord = (p: any) => { const la = Number(p?.la), lo = Number(p?.lo); return la >= 35 && la <= 48 && lo >= 6 && lo <= 19 ? { la: r5(la), lo: r5(lo) } : null; };
   const prendi = async (u: string, ms = 15000) => { const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(ms) }); if (!r.ok) { await r.body?.cancel().catch(() => {}); throw new Error("errore " + r.status); } return r.json() as Promise<any>; };
-  const cercati = new Map<string, any[]>(); let ultimaRicerca = 0;
+  const cercati = new Map<string, any[]>(), vie = new Map<string, string>(); let ultimaRicerca = 0;
+  const nominatim = (via: string) => inFila(async () => { const m = 1100 - (Date.now() - ultimaRicerca); if (m > 0) await new Promise((s) => setTimeout(s, m)); ultimaRicerca = Date.now(); return prendi((basi.nominatim || "https://nominatim.openstreetmap.org") + via); }); // al massimo una domanda al secondo
+  /** la via di un punto, per «Posizioni»: OpenStreetMap riceve solo le coordinate */
+  async function indirizzo(la: number, lo: number): Promise<string> {
+    if (!(la >= -90 && la <= 90 && lo >= -180 && lo <= 180)) no("Punto non valido"); const k = `${r5(la)},${r5(lo)}`; if (vie.has(k)) return vie.get(k)!;
+    const j = await nominatim(`/reverse?format=jsonv2&zoom=18&accept-language=it&lat=${r5(la)}&lon=${r5(lo)}`), a = (j as any)?.address || {}, v = a.road || a.pedestrian || a.square || a.footway || a.path || (j as any)?.name || a.neighbourhood || a.suburb || "", c = a.city || a.town || a.village || a.municipality || a.hamlet || a.county || "";
+    const s = testo([v && a.house_number ? `${v} ${a.house_number}` : v, c].filter(Boolean).join(", "), 110); if (vie.size > 500) vie.clear(); vie.set(k, s); return s;
+  }
   async function cerca(q: string) {
     q = testo(q, 120); if (q.length < 3) no("Scrivi un posto o un indirizzo"); const k = q.toLowerCase(); if (cercati.has(k)) return cercati.get(k)!;
-    const j = await inFila(async () => { const m = 1100 - (Date.now() - ultimaRicerca); if (m > 0) await new Promise((s) => setTimeout(s, m)); ultimaRicerca = Date.now(); return prendi(`${basi.nominatim || "https://nominatim.openstreetmap.org"}/search?format=jsonv2&countrycodes=it&limit=5&accept-language=it&q=${encodeURIComponent(q)}`); }).catch(() => no("La ricerca dei posti non risponde: riprova tra poco", 503));
+    const j = await nominatim(`/search?format=jsonv2&countrycodes=it&limit=5&accept-language=it&q=${encodeURIComponent(q)}`).catch(() => no("La ricerca dei posti non risponde: riprova tra poco", 503));
     const l = (j as any[]).map((x) => ({ la: r5(+x.lat), lo: r5(+x.lon), nome: testo(String(x.display_name || x.name).replace(/, Italia$/, ""), 110) })).filter((x) => coord(x)); if (cercati.size > 300) cercati.clear(); cercati.set(k, l); return l;
   }
   const meteoCache = new Map<string, { ts: number; v: any[] }>();
@@ -174,7 +181,7 @@ export function strade(o: Opz) {
   const freni = new Map<string, number[]>(), freno = (k: string, max: number, ms: number) => { const t = Date.now(), l = (freni.get(k) || []).filter((x) => t - x < ms); if (l.length >= max) no("Troppe richieste: aspetta un minuto", 429); l.push(t); freni.set(k, l); };
   const J = (v: any, s = 200) => ({ v, s });
   return {
-    aggiorna, stato: () => ({ punti: D.punti.length, zone: D.zone.length, aggiornati: D.ts, ...(errore ? { errore } : {}) }), tutteLeMie: () => db.query("SELECT * FROM strade_mie").all(),
+    aggiorna, indirizzo, stato: () => ({ punti: D.punti.length, zone: D.zone.length, aggiornati: D.ts, ...(errore ? { errore } : {}) }), tutteLeMie: () => db.query("SELECT * FROM strade_mie").all(),
     /** quelle di una persona, per la copia dei suoi dati */
     di: (uid: string) => (db.query("SELECT t,la,lo,nota,ts FROM strade_mie WHERE uid=? ORDER BY id").all(uid) as any[]).map((r) => ({ tipo: r.t, la: r.la, lo: r.lo, nota: r.nota, quando: new Date(r.ts).toISOString() })),
     dimentica: (uid: string) => { db.query("DELETE FROM strade_mie WHERE uid=?").run(uid); },
@@ -183,6 +190,7 @@ export function strade(o: Opz) {
     async api(via: string, m: string, q: URLSearchParams, b: any, u: { uid: string; nome: string; admin: boolean }): Promise<{ v: any; s: number }> {
       if (m === "GET" && via === "vivo") { const k = [...new Set((q.get("c") || "").split(",").filter((x) => /^\d{2,3}_\d{2,3}$/.test(x)))].slice(0, 4); if (k.length) freno("c:" + u.uid, 60, 10 * MIN); const r = await Promise.allSettled(k.map(zona)); return J({ celle: Object.fromEntries(k.map((x, i) => [x, r[i].status === "fulfilled" ? (r[i] as any).value : null])), mie: mie(u) }); }
       if (m === "GET" && via === "cerca") { freno("q:" + u.uid, 20, MIN); return J({ posti: await cerca(q.get("q") || "") }); }
+      if (m === "GET" && via === "indirizzo") { freno("i:" + u.uid, 20, MIN); const la = Number(q.get("la") || NaN), lo = Number(q.get("lo") || NaN); return J({ via: await indirizzo(la, lo).catch((e: any) => { if (e.stato) throw e; return ""; }) }); }
       if (m === "GET" && via === "meteo") { const c = coord({ la: q.get("la"), lo: q.get("lo") }) || no("Posizione fuori dall’Italia"); return J({ rischi: await meteo(c.la, c.lo).catch(() => no("Il meteo non risponde: riprova tra poco", 503)) }); }
       if (m === "POST" && via === "percorso") { freno("p:" + u.uid, 8, 5 * MIN); return J(await percorso(b, u)); }
       if (m === "POST" && via === "segnala") { const c = coord(b) || no("Posizione fuori dall’Italia"), t = String(b.t || ""); if (!DURA[t]) no("Scegli che cosa segnalare"); freno("s:" + u.uid, 20, ORA); db.query("INSERT INTO strade_mie(uid,nome,t,la,lo,nota,ts,fino) VALUES(?,?,?,?,?,?,?,?)").run(u.uid, testo(u.nome, 40), t, c.la, c.lo, testo(b.nota, 100), Date.now(), Date.now() + DURA[t]); return J({ mie: mie(u) }); }

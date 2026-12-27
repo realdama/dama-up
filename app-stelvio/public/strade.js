@@ -137,5 +137,5 @@ return{
  /** chi ha segnalato qualcosa sulla mappa: serve all’elenco delle persone bloccate */
  persone:()=>mie.filter(s=>s.chi).map(s=>({id:s.chi,nome:s.da})),
  ricarica(){if(!el)return;map?.closePopup();disegna();vicini()},
- inViaggio:()=>!!viaggio,_:{dist,verso,lontano,dico}};
+ leaflet,inViaggio:()=>!!viaggio,_:{dist,verso,lontano,dico}};
 })();

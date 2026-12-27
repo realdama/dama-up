@@ -61,6 +61,17 @@ Maggiordomo personale: agenda, promemoria, medicine, note, scadenze, spesa, chat
 - **Mappa strade**: i fumetti sono della mappa, non del punto: restano aperti finché non si tocca altrove; da lì si segnala un errore.
 - **Prove**: `bun prove/{anomalie,strade,social,carte}.mjs`, `node prove/societa.mjs`, `python prove/wallet-sessione.py` (Playwright per Python, `CHROMIUM` = percorso del browser).
 
+## Calcio e Posizioni (1.1, 27/12/2026)
+- **Calcio** (`calcio.ts`, `public/calcio.js`, `public/calcio.css`, pagina `#calcio`): squadra del cuore, partite di ogni giorno, giornate e classifiche. Dati aperti, letti da `raw.githubusercontent.com` ogni poche ore e tenuti in `calcio.json` nel volume: calendari da openfootball (pubblico dominio), risultati da DataHub football-datasets (PDDL). Le due fonti si uniscono per nome della squadra (`chiave`, `TOGLI`): se una lega cambia nome a una squadra si aggiunge lì.
+  - I risultati arrivano di solito uno o due giorni dopo. Olanda, Portogallo e Championship: la fonte aperta è ferma a settembre, quindi solo calendario e niente classifica (la pagina lo dice). Serie B e coppe non hanno una fonte aperta affidabile.
+  - Chi gestisce Stelvio può scrivere nella pagina Calcio la chiave gratuita di football-data.org: risultati la sera stessa, orari ufficiali e Champions League. La chiave sta solo nel database (`calcio_org`), mai nelle copie né qui.
+  - Niente stemmi ufficiali: le maglie sono disegni nostri. La classifica si calcola dai risultati (a pari punti gli scontri diretti, se giocati tutti): le penalizzazioni non ci sono.
+  - Le partite della squadra entrano in Oggi, Agenda, bollettino, avvisi (`CALCIO.avvisi` in `tickUtente`) e calendario dell'iPhone; scelte in `calcio:<uid>`.
+- **Posizioni** (`posizioni.ts`, `public/posizioni.js`, `public/posizioni.css`, pagina `#posizioni`): dove ho lasciato l'auto e le altre cose. Sono righe della cassetta con attrezzo `posizioni`, personali, salvate anche senza rete. Il nome della via viene da OpenStreetMap (`/api/strade/indirizzo`, una richiesta al secondo in tutto).
+  - Apple non permette alle altre app di leggere Dov'è: da qui si apre l'app (`findmy://`) e si tengono i link che l'utente crea lì (solo `icloud.com` e `apple.com`, 7 giorni).
+  - Comando rapido dell'iPhone: il link di Siri con `&t=parcheggio&la=…&lo=…` (punto o virgola) salva l'auto e non scrive niente in chat. I passi nella pagina descrivono le azioni con parole nostre: i nomi in Comandi Rapidi possono cambiare con iOS.
+- **Prove**: `bun prove/calcio.mjs` (78) e `bun prove/posizioni.mjs` (30), senza rete. In locale: `PROVA_CALCIO` = `{"of","dh","org"}` e `PROVA_STRADE` = `{"overpass","osrm","nominatim","meteo"}`, indirizzi di servizi finti.
+
 ## Voce
 - Modello: Kyutai Pocket TTS italiano (CC-BY-4.0), motore `phonon-tts` (Gradium, MIT/Apache-2.0). Circa 136 MB, scaricati a pezzi da 4 MB con ripresa; restano nella dispensa `voce-stelvio-1` del telefono.
 - Ordine: voce sul telefono → voce del server (a flusso) → voce di iOS solo se manca tutto.
@@ -75,7 +86,7 @@ Maggiordomo personale: agenda, promemoria, medicine, note, scadenze, spesa, chat
 ## Prove
 - Avvio locale: `DATA_DIR=/tmp/st VOCE_DIR=<cartella preparata> PORT=4100 STELVIO_CODICE=PROVA bun server.ts`.
 - Cartella voce: `python voce/prepara.py <cartella>`.
-- Motori: `bun prove/anomalie.mjs` (22), `bun prove/strade.mjs` (17), `bun prove/social.mjs` (46), `bun prove/carte.mjs` (44), `node prove/societa.mjs` (117), tutte senza rete.
+- Motori: `bun prove/anomalie.mjs` (22), `bun prove/strade.mjs` (17), `bun prove/social.mjs` (46), `bun prove/carte.mjs` (44), `node prove/societa.mjs` (117), `bun prove/calcio.mjs` (78), `bun prove/posizioni.mjs` (30), tutte senza rete.
 - Da rifare a ogni versione con il motore WebKit di Playwright: apertura con server spento, aggiunte in coda, ritorno della rete, voce con server spento, tutte le pagine senza scritte fuori dallo schermo.
 - **Installa** (`public/installa.js`): il foglio con i passi giusti per il telefono che si ha in mano. È lo stesso file in tutte le app Dama: non si modifica. Si apre da Permessi e con `/?installa`.
 - **App collegate** (`legami.ts`, `public/legami.js`, pagina `#collegate`, solo chi gestisce Stelvio): Stelvio legge le altre app Dama e fa le cose permesse. Il codice (8 caratteri, 10 minuti, una volta) nasce qui; i permessi si danno e si tolgono **solo dentro l'altra app**, dal profilo di chi la gestisce e con il suo PIN.
