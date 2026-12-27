@@ -1,6 +1,6 @@
 // Alfanauti Club · profilo, foto, musica e suoni, password dimenticata, telefoni collegati: le finestre sono in insieme.js e colori.js, uguali in tutte le app Dama. Qui si collegano al club.
 import { S, api, io, inStaff, memo, mioTipo, nomeTessera } from "./base.js?v=__VERSIONE__";
-const { Insieme, Colori } = window, RUOLI = { presidente: "Presidente", staff: "Staff del club" };
+const { Insieme, Colori, Legame } = window, RUOLI = { presidente: "Presidente", staff: "Staff del club" };
 export { Insieme };
 let app = {};
 /** app.js dice come si carica, come ci si sposta e come si esce */
@@ -20,10 +20,13 @@ Insieme.prepara({
   righe: () => [
     ...(inStaff() ? [{ ic: "altro", t: "Plancia", s: "Soci, tappe, ordini e messaggi", fai: () => app.vai("#/plancia") }] : [{ ic: "posta", t: "Messaggi", s: "Scrivi al Presidente", fai: () => app.vai("#/messaggi") }]),
     { ic: "persona", t: "I tuoi dati", s: "Nome, telefono e notifiche", fai: () => app.vai("#/profilo") },
+    ...Legame.righe(),
     { ic: "scudo", t: "Privacy e assistenza", s: "App di proprietà di Dama Group", fai: () => window.Gruppo.apri() },
   ],
   rientrato: async () => { S.D = null; await app.carica(); app.vai("#/", true); }, // con il codice si entra subito
 });
+// «App collegate»: i permessi che il Presidente dà a Stelvio, l’assistente
+Legame.prepara({ nome: "Alfanauti Club", segreto: "password", api: (metodo, via, corpo) => api(via.slice(5), metodo === "POST" ? corpo : undefined), dice: (t) => app.avviso?.(t) });
 // un vocale, o la suoneria del club, si ascoltano senza la musica di sottofondo
 addEventListener("vocale", (e) => Insieme.microfono(e.detail));
 for (const [t, si] of [["play", true], ["pause", false], ["ended", false]]) document.addEventListener(t, (e) => e.target.tagName === "AUDIO" && Insieme.microfono(si), true);
@@ -38,7 +41,7 @@ export function segui() {
     const p = memo("persona"); if (p !== id) { memo("persona", id); if (p) for (const k of Object.keys(localStorage)) if (k.startsWith("d10.") && k !== "d10.colori") localStorage.removeItem(k); }
     Colori.di(id); avvisiQui(); window.Gruppo.aggiorna();
   }
-  Insieme.entrato();
+  Insieme.entrato(); Legame.entrato(!!id);
 }
 /** le notifiche «password dimenticata» e gli avvisi di accesso portano qui */
 export function apriFinestra(quale) { if (!io() || (quale === "richieste" && !inStaff())) return; Insieme.apri(quale); Insieme.aggiorna(); }

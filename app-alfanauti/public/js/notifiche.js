@@ -22,7 +22,7 @@ async function disegna(box) {
   box.dataset.pronto = "1";
   if (!S.D?.conf?.push || !io()) { box.hidden = true; return; }
   let h;
-  if (!ok()) h = iOS && !sulDesktop() ? `<p class="picc">Su iPhone le notifiche arrivano solo all’app messa sulla schermata Home: tocca Condividi, poi «Aggiungi alla schermata Home», apri l’app da lì e torna qui.</p><a class="b due stretto" href="#/installa" style="justify-self:start">Come si fa</a>` : `<p class="picc tenue">Questo browser non riceve notifiche. Prova con Chrome, Safari o Firefox aggiornati.</p>`;
+  if (!ok()) h = iOS && !sulDesktop() ? `<p class="picc">Su iPhone le notifiche arrivano solo all’app messa sulla schermata Home: installala, aprila da lì e torna qui.</p><button type="button" class="b due stretto" data-fa="installa" style="justify-self:start">Come si fa</button>` : `<p class="picc tenue">Questo browser non riceve notifiche. Prova con Chrome, Safari o Firefox aggiornati.</p>`;
   else if (Notification.permission === "denied") h = `<p class="picc">Le notifiche sono bloccate per questa app. Riattivale dalle impostazioni del telefono (Notifiche, Alfanauti o il browser) e torna qui.</p>`;
   else {
     const s = Notification.permission === "granted" ? await quella().catch(() => null) : null;

@@ -21,3 +21,5 @@ button.ins-av[data-n]::after{top:-3px;right:-3px;border:0;min-width:20px;height:
 /* Dama Group: di chi è l'app, messaggi e voci da segnalare (le finestre sono in /gruppo.js) */
 footer .gr-riga,.gr-dove .gr-riga{margin:4px 0 0 -10px}.gr-dove{margin-top:20px;color:var(--nebbia)}
 .msg[role=button]{cursor:pointer}.msg small u{text-underline-offset:3px;white-space:nowrap}
+/* foglio «Installa l’app» (installa.js, uguale in tutte le app Dama) */
+dama-installa{--i-colore:var(--rosso);--i-su:var(--su-rosso,#fff);--i-sfondo:var(--notte2);--i-testo:var(--neve);--i-bordo:#ffffff3d;--i-filo:1.5px}

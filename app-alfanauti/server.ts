@@ -8,6 +8,7 @@ import { vocali, pulito, testata, testoVoce, MAX as VOCE_MAX } from "./vocali.mj
 import { scudo } from "./scudo.mjs";
 import { gruppo } from "./gruppo.mjs";
 import { TESTI, chiVede } from "./gruppo-testi.mjs";
+import { collegata } from "./collegata.ts";
 import { Database } from "bun:sqlite";
 import { mkdirSync, existsSync, readdirSync, statSync, unlinkSync, readFileSync, renameSync } from "node:fs";
 import { join, extname } from "node:path";
@@ -245,6 +246,11 @@ function dati(u: any) {
   if (st) o.plancia = plancia(u);
   return o;
 }
+const laCassa = () => ({
+  quote: uno("SELECT COALESCE(SUM(importo),0) AS s FROM tessere WHERE confermato IS NOT NULL AND importo>0 AND stato IN ('attiva','sostituita') AND anno=?", annoSociale()).s + uno("SELECT COALESCE(SUM(importo),0) AS s FROM pronte WHERE anno=?", annoSociale()).s,
+  ordini: uno("SELECT COALESCE(SUM(totale),0) AS s FROM ordini WHERE stato IN ('pagato','consegnato')").s,
+  attesa: uno("SELECT COALESCE(SUM(importo),0) AS s FROM tessere WHERE stato IN ('dapagare','verifica')").s + uno("SELECT COALESCE(SUM(totale),0) AS s FROM ordini WHERE stato IN ('dapagare','verifica')").s,
+});
 function plancia(u: any) {
   const A = annoVero(), us = tutti("SELECT * FROM utenti ORDER BY creato");
   const nomi = new Map(us.map((x) => [x.id, x]));
@@ -259,11 +265,7 @@ function plancia(u: any) {
     messaggi: conVoce(tutti("SELECT * FROM messaggi ORDER BY creato").slice(-1000).map((m) => ({ ...m, chi: nomi.get(m.utente)?.nome || "" }))),
     recuperi: INS.richieste().filter((r: any) => !(r.scade > Date.now())).length, // chi ha già un codice sta solo per rientrare
     pronte: tutti("SELECT * FROM pronte ORDER BY creato DESC").map((t) => ({ id: t.id, nome: t.nome, tipo: t.tipo, anno: t.anno, numero: t.numero, importo: t.importo, tel: t.tel, creato: t.creato, codice: bello(t.codice), scaduta: t.anno < A })),
-    cassa: {
-      quote: uno("SELECT COALESCE(SUM(importo),0) AS s FROM tessere WHERE confermato IS NOT NULL AND importo>0 AND stato IN ('attiva','sostituita') AND anno=?", annoSociale()).s + uno("SELECT COALESCE(SUM(importo),0) AS s FROM pronte WHERE anno=?", annoSociale()).s,
-      ordini: uno("SELECT COALESCE(SUM(totale),0) AS s FROM ordini WHERE stato IN ('pagato','consegnato')").s,
-      attesa: ric.filter((t: any) => t.stato !== "attesa").reduce((s: number, t: any) => s + t.importo, 0) + uno("SELECT COALESCE(SUM(totale),0) AS s FROM ordini WHERE stato IN ('dapagare','verifica')").s,
-    },
+    cassa: laCassa(),
     registro: u.ruolo === "presidente" ? tutti("SELECT r.ts, r.cosa, u.nome AS chi FROM registro r LEFT JOIN utenti u ON u.id=r.chi ORDER BY r.id DESC LIMIT 60") : [],
     impostazioni: u.ruolo === "presidente" ? IMP : null,
   };
@@ -584,7 +586,7 @@ const DASTAFF: Record<string, Az> = {
 };
 function cancellaUtente(id: string) {
   const u = uno("SELECT * FROM utenti WHERE id=?", id); if (!u) return;
-  CAS.cancella(id, true); PUSH.cancella(id); INS.dimentica(id); GRU.dimentica(id); viaVoci(id); viaFoto(u.foto); for (const g of tutti("SELECT foto FROM garage WHERE utente=?", id)) viaFoto(g.foto);
+  CAS.cancella(id, true); PUSH.cancella(id); INS.dimentica(id); GRU.dimentica(id); LEG.dimentica(id); viaVoci(id); viaFoto(u.foto); for (const g of tutti("SELECT foto FROM garage WHERE utente=?", id)) viaFoto(g.foto);
   db.transaction(() => {
     for (const t of ["sessioni", "adesioni", "timbri", "garage", "messaggi", "quiz", "recuperi", "cuori"]) fai(`DELETE FROM ${t} WHERE utente=?`, id);
     // quote e ordini pagati restano in cassa senza nome: servono al rendiconto del club
@@ -698,10 +700,10 @@ function perGruppo() {
 // lo scudo ferma chi manda troppe richieste; chi è già entrato ha un conto tutto suo e continua a usare l'app
 const CHIAVE_C = sha(Bun.env.CENTRALE_KEY || randomBytes(16).toString("hex")), CHIAVE_G = sha(Bun.env.GRUPPO_KEY || randomBytes(16).toString("hex"));
 const SCUDO = scudo({
-  nome: "Alfanauti Club", flussi: /^\/api\/flusso$/, pesanti: /^\/api\/(accesso|iscrizione|password|elimina-account|presidente|tessera\/collega|insieme\/(dimenticato|nuovo))$/,
+  nome: "Alfanauti Club", flussi: /^\/api\/flusso$/, pesanti: /^\/api\/(accesso|iscrizione|password|elimina-account|presidente|tessera\/collega|insieme\/(dimenticato|nuovo)|legame\/(collega|permessi))$/,
   corpi: [[/^\/api\/foto$/, 4_100_000], [/^\/api\/vocale$/, 2_600_000], [/^\/api\/cassetta$/, 950_000], [/./, 70_000]],
   gettone: (h: any) => /(?:^|;\s*)ac_s=([a-f0-9]{64})/.exec(h("cookie") || "")?.[1] || /^Bearer (\S{20,200})$/.exec(h("authorization") || "")?.[1] || "",
-  persona: (g: string) => { const k = sha(g); return k === CHIAVE_C ? "centrale" : k === CHIAVE_G ? "gruppo" : uno("SELECT utente FROM sessioni WHERE h=? AND scade>?", k, Date.now())?.utente || null; },
+  persona: (g: string) => { const k = sha(g); return k === CHIAVE_C ? "centrale" : k === CHIAVE_G ? "gruppo" : uno("SELECT utente FROM sessioni WHERE h=? AND scade>?", k, Date.now())?.utente || LEG.persona(g); },
   avvisa: ({ fermate }: any) => PUSH.a(idStaff(), { titolo: "Traffico insolito", testo: `Lo scudo ha fermato ${fermate} richieste in un minuto. Chi è già entrato continua a usare l’app.`, url: "/#/plancia", tag: "scudo" }),
 });
 // di chi è l'app, privacy, condizioni, segnalazioni, persone bloccate, avvisi e collegamento con l'app che le gestisce tutte
@@ -711,10 +713,17 @@ const GRU = gruppo({
   avvisa: (titolo: string, t: string) => PUSH.a(idStaff(), { titolo, testo: t, url: "/#/plancia", tag: "gruppo" }), avvisaLui: (id: string, titolo: string, t: string) => PUSH.a([id], { titolo, testo: t, url: "/#/profilo/segnalazioni", tag: "gruppo" }),
   novita: () => { metaSet("gruppo", String(Number(metaGet("gruppo") || 0) + 1)); cambia(); }, // i telefoni aperti rileggono avvisi e risposte
 });
+// Stelvio, l'assistente: vede solo quello che il Presidente gli permette dal suo profilo (legame.mjs è lo stesso in tutte le app Dama, collegata.ts dice che cosa c'è qui)
+const LEG = collegata({
+  db, tutti, oggi, tappe: () => righe("eventi"), utente: (id: string) => uno("SELECT nome, ruolo FROM utenti WHERE id=?", id), dimenticati: () => INS.richieste().filter((r: any) => !(r.scade > Date.now())), cassa: laCassa,
+  verifica: async (id: string, p: string) => { const u = uno("SELECT pass FROM utenti WHERE id=?", id); return !!u && Bun.password.verify(p, u.pass); },
+});
+async function conStelvio(req: Request, via: string, b: any, u: any) { const r = await LEG.rispondi(via, req.method, b, u && { uid: u.id }, /^Bearer (\S{20,200})$/.exec(req.headers.get("authorization") || "")?.[1]); return r ? json(r) : json({ errore: "Non trovato" }, 404); }
 async function api(req: Request, url: URL, srv: any): Promise<Response> {
   const p = url.pathname.slice(5), u = chi(req), IP = ip(req, srv), casa = req.headers.get("host") || "", lui = u && { uid: u.id, h: u.h, capo: staff(u) };
   if (req.method === "GET") {
     if (p === "insieme" || p.startsWith("insieme/")) { const r = await INS.rispondi(url.pathname, "GET", null, lui, IP, casa); return r ? json(r) : json({ errore: "Non trovato" }, 404); }
+    if (p === "legame" || p.startsWith("legame/")) return conStelvio(req, url.pathname, null, u);
     if (p === "dati") {
       if (u && assicuraTessera(u)) cambia();
       const et = `W/"${V}-${VERSIONE}-${oggi()}-${u ? u.id + u.ruolo : "x"}"`;
@@ -778,6 +787,7 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
   }
   const grezzo = await req.text(); if (grezzo.length > 60000) no("Troppi dati", 413);
   let b: any = {}; try { b = JSON.parse(grezzo || "{}"); } catch { no("Dati non validi"); } if (!b || typeof b !== "object" || Array.isArray(b)) b = {};
+  if (p.startsWith("legame/")) return conStelvio(req, url.pathname, b, u);
   if (p.startsWith("insieme/")) {
     if (p === "insieme/codice") guardaCodice(b, u);
     const r = await INS.rispondi(url.pathname, "POST", b, lui, IP, casa); if (!r) return json({ errore: "Non trovato" }, 404);

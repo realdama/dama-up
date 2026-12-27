@@ -1,9 +1,9 @@
 // Alfanauti Club: quello che c'è di suo nelle pagine Privacy e Condizioni (il resto è uguale in tutte le app: gruppo.mjs).
 // Il deposito è pubblico: qui non vanno nomi, indirizzi, telefoni o email. I dati della società si scrivono nell'app Dama Group,
 // quelli del club (titolare e contatto) in Plancia, «Impostazioni»: arrivano qui da server.ts.
-const VEDE = "Il Presidente e lo staff vedono i dati dell’iscrizione e i messaggi che mandi al club. Gli altri iscritti vedono solo il soprannome (o il nome), la tessera e le auto del garage; in «Officina e club» anche gli annunci, i passaggi, i consigli e i sondaggi che scrivi tu, con il numero di telefono se lo metti. In classifica e nell’Albo d’oro compari solo se lo scegli tu. Chi inquadra il QR della tua tessera legge nome, tipo, numero e validità. Dama Group vede solo numeri sul funzionamento e le segnalazioni che le mandi.";
+const VEDE = "Il Presidente e lo staff vedono i dati dell’iscrizione e i messaggi che mandi al club. Gli altri iscritti vedono solo il soprannome (o il nome), la tessera e le auto del garage; in «Officina e club» anche gli annunci, i passaggi, i consigli e i sondaggi che scrivi tu, con il numero di telefono se lo metti. In classifica e nell’Albo d’oro compari solo se lo scegli tu. Chi inquadra il QR della tua tessera legge nome, tipo, numero e validità. Se il Presidente collega Stelvio, l’assistente di Dama Group, lì vede solo lui le tappe, la cassa e i nomi di chi aspetta una risposta: telefoni, e-mail e testi dei messaggi restano qui. Dama Group vede solo numeri sul funzionamento e le segnalazioni che le mandi.";
 export const TESTI = {
-  data: "25 dicembre 2026",
+  data: "27 dicembre 2026",
   raccoglie: [
     ["L’iscrizione", "nome, e-mail e password (solo la sua impronta)"],
     ["La tessera", "data di nascita, telefono e città quando la chiedi. Sotto i 18 anni anche nome e telefono di un genitore"],

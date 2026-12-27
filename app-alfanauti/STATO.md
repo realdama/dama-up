@@ -6,6 +6,7 @@ App del club di appassionati Alfa Romeo di Dama (Manuel). Nata il 19/12/2026 dal
 - **Cambio di indirizzo, senza reinstallare niente**: su Railway si *aggiunge* il dominio nuovo al servizio (Settings, Networking, Custom Domain) e quello vecchio **non si toglie mai**. L'app riconosce da sola il dominio nuovo al primo accesso (`in_indirizzi`, in `insieme.mjs`), lo usa nelle email e in «È l'app vera?», avvisa lo staff; chi l'ha già sul telefono non deve fare niente. Se un giorno cambia il servizio, il nome `….up.railway.app` vecchio va dato al servizio nuovo.
 - **Codice**: deposito `realdama/dama-up`, ramo `claude/alfanauti-club`, cartella `app-alfanauti/`. Il ramo contiene solo quest'app.
 - **Server**: Railway, progetto `alfanauti-club` (ea1b9204-49ef-477b-aee6-4f580627d866), servizio `app` (fc8277cd-f963-431c-9fce-344d526bf846), Amsterdam, volume `alfanauti-dati` su `/data`. Ogni push sul ramo pubblica da solo: dopo ogni push controllare che il deploy parta e che `/version.json` cambi.
+- **Installa** (`public/js/installa.js`): il foglio con i passi giusti per il telefono che si ha in mano. È lo stesso file in tutte le app Dama: non si modifica. Si apre dalla pagina «App e suoneria del club» e con `/?installa`.
 - **I telefoni si aggiornano da soli** in pochi secondi, senza reinstallare. Chi sta scrivendo si aggiorna quando cambia pagina.
 - **Sincronizzazione**: dal vivo (canale `/api/flusso`); se il canale cade, ogni minuto l'app rilegge i dati (risposta 304 se non è cambiato nulla) e controlla la versione.
 - **Resoconto ogni 3 ore**: `GET /api/stato?k=<STATUS_KEY>` (variabile Railway `STATUS_KEY`; senza variabile risponde 404). Solo numeri: iscritti, soci, richieste aperte, tessere da collegare, ordini da verificare, messaggi non letti, errori delle ultime 24 ore, ultima copia di sicurezza, integrità del database.
@@ -117,3 +118,9 @@ La numerazione riparte da qui perché l'app è finita: i telefoni si aggiornano 
 - **Elimina l'iscrizione**: dal Profilo o dalla finestra, con la password. Spariscono tutte le righe della persona, foto, vocali e quello che resta sul telefono; resta solo l'importo delle quote. Il Presidente non si elimina da qui.
 - **Collegamento con l'app Dama Group**: `/api/gruppo` con la variabile Railway `GRUPPO_KEY` (senza chiave risponde 404). Solo numeri, mai nomi; da lì si possono chiedere copia, riavvio, scudo forte e avvisi a tutti.
 - La copia di sicurezza si scrive prima in un file provvisorio e poi prende il suo nome: se si interrompe, quella di prima resta buona.
+
+## Stelvio collegato (27/12/2026)
+
+- `collegata.ts`: Stelvio può vedere le prossime tappe, la segreteria (tessere, ordini, messaggi da leggere, password da rifare) e la cassa. Non può fare niente. Mai telefoni, email o testo dei messaggi.
+- Lo collega solo il Presidente: Profilo, «App collegate», codice di Stelvio e password. Si toglie da qui o da Stelvio. Se non è più Presidente il collegamento cade da solo.
+- `legame.mjs` e `public/js/legame.js` sono uguali in tutte le app Dama: non si cambiano solo qui. Qui resta solo l'impronta della chiave (`lg_legami`).
