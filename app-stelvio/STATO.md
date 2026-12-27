@@ -77,3 +77,10 @@ Maggiordomo personale: agenda, promemoria, medicine, note, scadenze, spesa, chat
 - Cartella voce: `python voce/prepara.py <cartella>`.
 - Motori: `bun prove/anomalie.mjs` (22), `bun prove/strade.mjs` (17), `bun prove/social.mjs` (46), `bun prove/carte.mjs` (44), `node prove/societa.mjs` (117), tutte senza rete.
 - Da rifare a ogni versione con il motore WebKit di Playwright: apertura con server spento, aggiunte in coda, ritorno della rete, voce con server spento, tutte le pagine senza scritte fuori dallo schermo.
+- **Installa** (`public/installa.js`): il foglio con i passi giusti per il telefono che si ha in mano. È lo stesso file in tutte le app Dama: non si modifica. Si apre da Permessi e con `/?installa`.
+- **App collegate** (`legami.ts`, `public/legami.js`, pagina `#collegate`, solo chi gestisce Stelvio): Stelvio legge le altre app Dama e fa le cose permesse. Il codice (8 caratteri, 10 minuti, una volta) nasce qui; i permessi si danno e si tolgono **solo dentro l'altra app**, dal profilo di chi la gestisce e con il suo PIN.
+  - Nelle altre app ci sono `legame.mjs` (server) e `legame.js` (finestra), uguali in tutte, e un `collegata.ts`/`.mjs` che dice che cosa si può vedere e fare. Un'app nuova si accende da sola quando risponde a `GET /api/legame/pronta`; se non è in `DAMA` (`centrale.ts`) va aggiunta lì.
+  - La chiave sta solo nella tabella `legami` (l'altra app ne tiene l'impronta): mai nelle copie, nelle pagine o nelle risposte. Quello che arriva resta in memoria. Alle IA esterne vanno solo i totali (`contesto`), mai i nomi.
+  - In chat e con Siri: `chat()` risponde alle domande sulle app, comanda la casa e aggiunge alla spesa, agli ordini e agli appuntamenti. Porte, cancelli, serrature e sorveglianza sono sempre rifiutati, qui e in Dama Home.
+  - Le regole di Dama Home: la modalità che sorveglia si può accendere ma non spegnere da Stelvio, nemmeno con una scena; quello che scalda si accende solo da Dama Home.
+  - Prove in locale: `PROVA_LEGAMI` (sigla → indirizzo), `PROVA_GIRO` (millisecondi tra i giri); nelle altre app `PROVA_STELVIO`.

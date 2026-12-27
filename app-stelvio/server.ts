@@ -14,7 +14,8 @@ import { vocePronta, flusso, wav, a16bit } from "./voce/motore.ts";
 import "./public/pronuncia.js";
 import { cassetta } from "./cassetta.ts";
 import { carte } from "./carte.ts";
-import { centrale, cartellino } from "./centrale.ts";
+import { legami } from "./legami.ts";
+import { centrale, cartellino, DAMA } from "./centrale.ts";
 import { anomalie, pulito } from "./anomalie.ts";
 import { strade } from "./strade.ts";
 import { social } from "./social.ts";
@@ -45,7 +46,7 @@ const TZ = "Europe/Rome";
 /* Novità: la prima riga è la versione attuale. A ogni aggiornamento si aggiunge una voce in cima
    e l'app manda il messaggio "Stelvio aggiornato" con le novità. */
 const CHANGELOG = [
-  {v:"1.0 definitiva",data:"2026-12-26",novita:["Stelvio è pronto: da qui la versione definitiva riparte da 1.0, con il logo nuovo. I tuoi dati restano dove sono e gli aggiornamenti continuano ad arrivare da soli.","Wallet: tutte le tue carte in un posto solo, quante ne vuoi. Fedeltà con il codice a barre a tutto schermo, carte di pagamento, biglietti, buoni, documenti e il tuo IBAN da far inquadrare. Si apre anche senza rete.","Inquadri il codice con la fotocamera e la carta fedeltà si salva da sola. In chat basta dire «mostrami la carta Conad».","Numeri completi e foto dei documenti si chiudono sul telefono con un PIN a parte. Per pagare avvicinando il telefono servono Wallet di Apple, Google Wallet o l’app della tua banca.","Scudo contro i sovraccarichi: chi manda troppe richieste viene fermato, chi è già entrato continua a usare Stelvio. Se qualcuno sbaglia il PIN da un altro telefono, il tuo non resta più bloccato.","Prima di usare l’AI di un’altra società ti chiedo il permesso, e ti dico che cosa riceve. Puoi cambiare idea quando vuoi.","Nuova pagina «Privacy e Dama Group», in Altro: che cosa sa Stelvio di te, condizioni, segnalazioni, persone bloccate ed eliminazione dell’account.","Mappa strade: puoi segnalare o bloccare chi scrive cose sbagliate o offensive."]},
+  {v:"1.0 definitiva",data:"2026-12-26",novita:["Stelvio è pronto: da qui la versione definitiva riparte da 1.0, con il logo nuovo. I tuoi dati restano dove sono e gli aggiornamenti continuano ad arrivare da soli.","Wallet: tutte le tue carte in un posto solo, quante ne vuoi. Fedeltà con il codice a barre a tutto schermo, carte di pagamento, biglietti, buoni, documenti e il tuo IBAN da far inquadrare. Si apre anche senza rete.","App collegate: Stelvio lavora con Dama Zampa, Dama Work, Dama Home e Alfanauti Club. Decidi tu che cosa può vedere e che cosa può fare, dentro ogni app e con il tuo PIN, e lo scolleghi quando vuoi.","Puoi chiedergli «cosa c’è domani al salone?», «chi lavora oggi?» o «spegni le luci», anche con Siri. Porte, cancelli, telecamere e sorveglianza si comandano solo da Dama Home.","Inquadri il codice con la fotocamera e la carta fedeltà si salva da sola. In chat basta dire «mostrami la carta Conad».","Numeri completi e foto dei documenti si chiudono sul telefono con un PIN a parte. Per pagare avvicinando il telefono servono Wallet di Apple, Google Wallet o l’app della tua banca.","Scudo contro i sovraccarichi: chi manda troppe richieste viene fermato, chi è già entrato continua a usare Stelvio. Se qualcuno sbaglia il PIN da un altro telefono, il tuo non resta più bloccato.","Prima di usare l’AI di un’altra società ti chiedo il permesso, e ti dico che cosa riceve. Puoi cambiare idea quando vuoi.","Nuova pagina «Privacy e Dama Group», in Altro: che cosa sa Stelvio di te, condizioni, segnalazioni, persone bloccate ed eliminazione dell’account.","Mappa strade: puoi segnalare o bloccare chi scrive cose sbagliate o offensive."]},
   {v:"11.0",data:"2026-12-24",novita:["Social: il calendario dei tuoi post, con profili, numeri, foto e risposte pronte. All’ora giusta ti avviso, copio il testo e apro il social. La scheda Analisi dice che cosa funziona e quando pubblicare: chiedimi anche «come vanno i social?». Chi gestisce Stelvio usa lo stesso calendario anche in Dama Group.","Mappa strade: autovelox, tutor, semafori con telecamera, ZTL, lavori e pericoli, più quello che segnali tu. In viaggio ti avviso a voce prima di ogni controllo.","Anomalie, per chi gestisce Stelvio: ti dico da solo che cosa non va in tutte le app Dama e come si sistema. Le cose gravi arrivano subito come notifica."]},
   {v:"10.5",data:"2026-12-23",novita:["Colori a scelta: tocca la tua immagine in alto in Oggi, poi Colori. Ci sono tavolozze pronte, chiaro o scuro, e un colore per ogni sezione.","Il tuo profilo: metti la tua foto, guarda i telefoni collegati e scollega quelli che non usi. Se entra un telefono nuovo, ti avviso.","Musica e suoni al tocco partono da soli. Il pulsante con la nota, in alto in Oggi, li spegne e li riaccende.","PIN dimenticato? Dalla schermata di accesso lasci la tua email e ricevi le istruzioni. I PIN troppo facili da indovinare non si possono più scegliere."]},
   {v:"10.4",data:"2026-12-23",novita:["Rifiniture ovunque: i testi non passano più dietro l’orologio, i titoli restano interi anche sui telefoni piccoli, i moduli stanno tutti nello schermo.","Regolazioni della voce più chiare: cursori colorati e menu che si leggono bene.","Nella Centrale c’è Dama Work al posto di Dama Ore, con la versione."]},
@@ -797,6 +798,7 @@ function contesto() {
   if (sc.length) righe.push("", "Scadenze entro 60 giorni:", ...sc.map((s) => `- [${s.id}] ${s.data.titolo} · ${s.data.data}${s.data.importo != null ? " · " + fmtNum(s.data.importo) + " €" : ""}`));
   const sp = all("spesa").filter((x) => !x.data.fatto).slice(0, 30);
   if (sp.length) righe.push("", "Lista della spesa: " + sp.map((x) => `[${x.id}] ${x.data.testo}`).join(", "));
+  if (io()?.admin) righe.push(...LEGAMI.contesto(UID())); // dalle altre app solo totali, mai nomi
   return righe.join("\n");
 }
 
@@ -1366,7 +1368,9 @@ async function rispondi(testo: string, immagine: { media: string; data: string }
   let r: { testo: string; azioni: string[] } | null = null, via = "locale";
   if (!immagine && io()?.admin && /\banomali[ae]\b|\b(?:come (?:stanno|vanno)|stato delle|controlla|funzionano|tutto a posto con|problemi (?:con|nelle|alle|delle)) (?:tutte )?(?:le |tutte le )?(?:mie )?app(?:licazioni)?\b/.test(fold(testo)) && !/\b(?:ricordami|aggiungi|segna|nota)\b/.test(fold(testo))) r = { testo: ANOM.racconto(), azioni: [] };
   if (!r && !immagine) r = await parlaSocial(testo);
+  if (!r && !immagine && io()?.admin) r = await LEGAMI.chat(UID(), testo); // le altre app, con i permessi che ha dato: resta tutto qui
   if (!r && !immagine) r = comandoLocale(testo, aiOk);
+  if (!immagine && io()?.admin) { await LEGAMI.fresche(UID(), 3 * MIN, 1500); const g = estraiQuando(testo).data || romeDay(); if (!r) r = LEGAMI.cerca(UID(), testo); else if (r.testo === rispostaAgenda(g)) { const x = LEGAMI.aggiunta(UID(), g); if (x) r = { ...r, testo: `${r.testo} ${x}.` }; } }
   if (!r && cera && !perm) { // l'AI c'è, ma questa persona non ha ancora detto se vuole usarla
     if (fonte !== "siri") { db.query("DELETE FROM chat WHERE id=?").run(riga); return { testo: T("Per questa domanda uso l'AI di un'altra società: mi serve il suo permesso.", "Per questa domanda uso l'AI di un'altra società: mi serve il tuo permesso."), azioni: [], via: "permesso", permesso: true }; }
     r = { testo: T("Per questa domanda uso l'intelligenza artificiale di un'altra società e mi serve il suo permesso. Apra Stelvio, me la ripeta da lì e tocchi Va bene.", "Per questa domanda uso l'intelligenza artificiale di un'altra società e mi serve il tuo permesso. Apri Stelvio, ripetimela da lì e tocca Va bene."), azioni: [] };
@@ -1590,6 +1594,7 @@ async function manutenzioneUtente(): Promise<string[]> {
 async function inviaBollettino(tipo: "mattina" | "sera" | "manuale") {
   const extra = [...[mioSocial().frase.replace(/\.$/, "")].filter(Boolean), ...(io()?.admin ? [ANOM.racconto().replace(/\.$/, "")] : []), ...(await manutenzioneGlobale()), ...(await manutenzioneUtente())];
   const b = bollettino(tipo, extra);
+  if (io()?.admin) { await LEGAMI.fresche(UID(), MIN); const righe = LEGAMI.bollettino(UID(), tipo === "sera" || (tipo === "manuale" && romeHM() >= "17:00") ? addDays(romeDay(), 1) : romeDay()); if (righe.length) b.testo = b.testo.replace("\n\n⚙️", () => `\n${righe.join("\n")}\n\n⚙️`); }
   messaggio("bollettino", b.titolo, b.testo);
   await push({ title: "🦉 " + b.titolo, body: b.breve || "Tutto in ordine.", url: "/#messaggi", tag: "bollettino" });
   return b;
@@ -1774,7 +1779,7 @@ async function creaUtente(utente: string, pin: string, admin: boolean, nome: any
   return id;
 }
 function eliminaUtente(uid: string) {
-  CAS.cancella(uid); I.dimentica(uid); SOCIAL.dimentica(uid); CARTE.dimentica(uid); STRADE.dimentica(uid); GRU.dimentica(uid);
+  CAS.cancella(uid); I.dimentica(uid); SOCIAL.dimentica(uid); CARTE.dimentica(uid); LEGAMI.dimentica(uid); STRADE.dimentica(uid); GRU.dimentica(uid);
   db.query("DELETE FROM items WHERE uid=?").run(uid);
   for (const [id, it] of ITEMS) if (it.uid === uid) ITEMS.delete(id);
   for (const t of ["chat", "messaggi", "push", "sessions"]) db.query(`DELETE FROM ${t} WHERE uid=?`).run(uid);
@@ -1878,7 +1883,7 @@ function mioCartellino() { // solo numeri: niente contenuti
   const n = (q: string, ...p: any[]) => (db.query(q).get(...p) as any).n as number, g = Date.now() - DAY, copie = readdirSync(BACKUP).filter((f) => f.startsWith("stelvio-") && f.endsWith(".json")).sort();
   errori = errori.filter((x) => x.t > g);
   return { app: "stelvio", versione: APP_LABEL, avviato: STARTED, indirizzo: I.indirizzi().vero, archivio: n("SELECT 1 AS n") === 1, sincronia: 10, profili: utenti().length, maxProfili: MAX_UTENTI, attivi24h: n("SELECT COUNT(DISTINCT uid) AS n FROM sessions WHERE seen>?", g), ultimaAttivita: n("SELECT COALESCE(MAX(updated),0) AS n FROM items"),
-    fa: [["Elementi salvati", n("SELECT COUNT(*) AS n FROM items WHERE del=0")], ["Modifiche nelle ultime 24 ore", n("SELECT COUNT(*) AS n FROM items WHERE updated>?", g)], ["Messaggi in chat, 24 ore", n("SELECT COUNT(*) AS n FROM chat WHERE ts>?", g)], ["Voci negli attrezzi", CAS.conta()], ["Carte nel Wallet", n("SELECT COUNT(*) AS n FROM cassetta WHERE tool='carte' AND del=0")], ["Telefoni con le notifiche", n("SELECT COUNT(*) AS n FROM push")], ["Richieste sospette fermate, 24 ore", SCUDO.conto().fermate]], accessiNo24h: SCUDO.conto().accessiNo24h, bloccati24h: SCUDO.conto().bloccati24h, scudo: SCUDO.conto(), errori24h: errori.length, errori: errori.slice(-3).reverse().map((e) => ({ quando: e.t, dove: e.dove, cosa: e.cosa })), salute: { disco: disco() }, strade: STRADE.stato(), ultimaCopia: copie.at(-1) || null, copie: copie.length };
+    fa: [["Elementi salvati", n("SELECT COUNT(*) AS n FROM items WHERE del=0")], ["Modifiche nelle ultime 24 ore", n("SELECT COUNT(*) AS n FROM items WHERE updated>?", g)], ["Messaggi in chat, 24 ore", n("SELECT COUNT(*) AS n FROM chat WHERE ts>?", g)], ["Voci negli attrezzi", CAS.conta()], ["App collegate", LEGAMI.conta()], ["Carte nel Wallet", n("SELECT COUNT(*) AS n FROM cassetta WHERE tool='carte' AND del=0")], ["Telefoni con le notifiche", n("SELECT COUNT(*) AS n FROM push")], ["Richieste sospette fermate, 24 ore", SCUDO.conto().fermate]], accessiNo24h: SCUDO.conto().accessiNo24h, bloccati24h: SCUDO.conto().bloccati24h, scudo: SCUDO.conto(), errori24h: errori.length, errori: errori.slice(-3).reverse().map((e) => ({ quando: e.t, dove: e.dove, cosa: e.cosa })), salute: { disco: disco() }, strade: STRADE.stato(), ultimaCopia: copie.at(-1) || null, copie: copie.length };
 }
 /** per l'app Dama Group: che cosa succede oggi e che cosa c'è da fare. Solo numeri, mai nomi o contenuti. */
 function perGruppo() {
@@ -1900,6 +1905,10 @@ const ANOM = anomalie({ db, leggi: jget, scrivi: jset, vista: () => CENTRALE.vis
   mio: () => ({ telefoni: (db.query("SELECT COUNT(*) AS n FROM push WHERE uid IN (SELECT id FROM users WHERE admin=1)").get() as any).n, integro: jget("integro", true),
     ai: PROVIDER.filter((p) => chiaveProv(p) && ["chiave_non_valida", "credito_esaurito", "limite_spesa"].includes(statoProv(p).stato)).map((p) => ({ nome: NOME_PROV[p], testo: testoProv(p, statoProv(p).stato) })) }) });
 CENTRALE.avvia();
+/* le altre app Dama, con i permessi dati lì da chi gestisce Stelvio (legami.ts; nelle app: legame.mjs). Le chiavi restano in questo archivio: non sono nelle copie e non vanno ai telefoni */
+const LEGAMI = legami({ db, app: () => DAMA, casa: (id) => CENTRALE.vista().app.find((a: any) => a.id === id)?.url || DAMA.find((a) => a.id === id)?.url || "", capo: (uid) => !!utenteDa(uid)?.admin, unaVolta: once,
+  avvisa: (uid, t, x, url) => conUtente(uid, () => avviso(t, x, url)), suona: (uid, title, body, url, tag) => conUtente(uid, () => push({ title, body, url, tag })), T: (uid, lei, tu) => conUtente(uid, () => T(lei, tu)),
+  oggi: () => romeDay(), piu: addDays, istante: romeToTs, quandoIt, fold, estraiQuando, prova: Bun.env.PROVA_LEGAMI ? JSON.parse(Bun.env.PROVA_LEGAMI) : undefined });
 
 /* ---------------- profilo, foto, PIN dimenticato, telefoni collegati (insieme.mjs è lo stesso file in tutte le app Dama) ---------------- */
 const nomeDi = (uid: string) => { const u = utenteDa(uid); return u ? conUtente(uid, () => imp().nome) || u.utente : ""; };
@@ -1948,6 +1957,12 @@ async function api(req: Request, url: URL, srv: any): Promise<Response> {
       const r = await I.rispondi(p, m, m === "POST" ? await req.json().catch(() => ({})) : null, s && { uid: s.uid, h: s.h, capo: !!s.admin }, clientIp(req, srv), req.headers.get("host") || "");
       return r ? json(r) : json({ error: "Non trovato" }, 404);
     } catch (e: any) { if (!e.stato) throw e; return json({ error: e.message }, e.stato); }
+  }
+  if (p === "/api/legami" || p.startsWith("/api/legami/")) { // le altre app Dama: le collega e le vede solo chi gestisce Stelvio
+    if (Number(req.headers.get("content-length") || 0) > 20000) return json({ error: "Troppi dati insieme" }, 413);
+    const s = sessione(req);
+    try { const r = await LEGAMI.api(p.slice(12), m, m === "POST" ? await req.json().catch(() => ({})) : null, s && { uid: s.uid, capo: !!s.admin }, clientIp(req, srv), url.searchParams.get("se") || ""); return r ? json(r) : json({ error: "Non trovato" }, 404); }
+    catch (e: any) { if (!e.stato) throw e; return json({ error: e.message }, e.stato); }
   }
   if (p === "/api/social" || p.startsWith("/api/social/")) {
     const s = sessione(req); if (!s) return json({ error: "Sessione scaduta: entri di nuovo" }, 401); const via = p.slice(12), peso = Number(req.headers.get("content-length") || 0);
@@ -2462,5 +2477,6 @@ for (const u of utenti()) conUtente(u.id, () => {
   setTimeout(() => conUtente(u.id, () => push({ title: `🦉 Stelvio aggiornato alla ${c.v}`, body: c.novita[0], url: "/#messaggi", tag: "aggiornamento" })), 5000);
 });
 setInterval(tick, 30_000);
+setInterval(() => LEGAMI.giro().catch((e) => console.error("App collegate", e)), Number(Bun.env.PROVA_GIRO) || 30_000); setTimeout(() => LEGAMI.giro().catch(() => {}), 3000);
 setTimeout(tick, 4000);
 console.log(`Stelvio Concierge ${APP_LABEL} (${VERSION}) su :${server.port} · dati in ${DATA} · utenti ${utenti().length}/${MAX_UTENTI} · elementi ${ITEMS.size}`);

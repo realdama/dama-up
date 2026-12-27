@@ -23,6 +23,7 @@ const CAMPI = { nome: 80, titolare: 120, piva: 40, indirizzo: 160, email: 120, t
  * c.app, c.nome   sigla e nome dell'app
  * c.db            archivio SQLite (Bun o Node: serve prepare ed exec)
  * c.chiave        chiave del gruppo; senza chiave /api/gruppo non esiste
+ * c.impronta      al posto della chiave basta la sua impronta sha256 (GRUPPO_HASH): si legge nel registro di avvio di Dama Group
  * c.dati          () => i numeri dell'app (lo stesso cartellino della Centrale: mai dati personali)
  * c.copia         async () => fa una copia di sicurezza
  * c.riavvia       () => riavvia l'app (facoltativo: di suo chiude il processo e l'hosting lo riaccende)
@@ -142,7 +143,7 @@ ${T.attenzione?.length ? `<h2>Da sapere</h2>${elenco(T.attenzione)}` : ""}
       if (via !== "/api/gruppo" && !via.startsWith("/api/gruppo/")) return null;
       const dati = async () => { const t = await q.corpo(); let b; try { b = JSON.parse(t || "{}"); } catch { no("Richiesta non valida"); } return b && typeof b === "object" ? b : {}; };
       if (via === "/api/gruppo") {
-        const k = String(q.testa("authorization") || "").replace(/^Bearer\s+/i, ""); if (!c.chiave || c.chiave.length < 24 || !timingSafeEqual(impronta(k), impronta(c.chiave))) no("Non trovato", 404);
+        const k = impronta(String(q.testa("authorization") || "").replace(/^Bearer\s+/i, "")), buona = c.chiave?.length >= 24 ? impronta(c.chiave) : /^[0-9a-f]{64}$/i.test(c.impronta || "") ? Buffer.from(c.impronta, "hex") : null; if (!buona || !timingSafeEqual(k, buona)) no("Non trovato", 404);
         if (metodo === "POST") return json(await comando(await dati())); if (!get) return null;
         if (q.cerca?.get("segnalazioni")) return json({ ok: true, segnalazioni: tutti("SELECT id, nome, tipo, testo, contatto, dove, cosa, quando, chiusa, risposta, risposto, letta, uid<>'' AS dentro FROM gr_segnalazioni ORDER BY chiusa>0, quando DESC LIMIT 100") });
         return json(await stato());

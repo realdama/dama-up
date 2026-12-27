@@ -3,7 +3,7 @@ import { timingSafeEqual, createHash } from "node:crypto";
 import { hostOk } from "./insieme.mjs";
 type App = { id: string; nome: string; url: string; icona: string; mia?: boolean; aggiunta?: boolean; solo?: boolean }; // solo: finché non ha /api/centrale si vede se è online, niente copia e riavvio da qui
 type Esito = { ok: boolean; ms: number; ts: number; errore?: string; info?: any };
-const DAMA: App[] = [
+export const DAMA: App[] = [
   { id: "stelvio", nome: "Stelvio", url: "https://stelvio-production.up.railway.app", icona: "🦉", mia: true },
   { id: "home", nome: "Dama Home", url: "https://dama-home.up.railway.app", icona: "🏠", mia: true },
   { id: "alfanauti", nome: "Alfanauti Club", url: "https://alfanauti-club.up.railway.app", icona: "🏁", mia: true },

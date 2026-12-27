@@ -148,7 +148,7 @@ body.kb #tabs{display:none}
 .cd.sel{background:linear-gradient(180deg,#FFE08F,#D29A2A);color:#1A1205;box-shadow:0 0 14px rgba(242,193,78,.4)}
 .cd .dt{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);display:flex;gap:2px}
 .cd .dt i{width:4px;height:4px;border-radius:50%;background:var(--cyan)}
-.cd .dt i.s{background:var(--red)}.cd .dt i.r{background:var(--gold)}
+.cd .dt i.s{background:var(--red)}.cd .dt i.r{background:var(--gold)}.cd .dt i.l{background:#a970ff}
 .cd.sel .dt i{background:#5a3a08}
 .dayh{font:700 13px/1 R,sans-serif;color:var(--mut);padding:12px 2px 2px;text-transform:uppercase;letter-spacing:.12em}
 /* chat */
@@ -336,11 +336,13 @@ html{touch-action:pan-x pan-y}.keypad,.dots{-webkit-user-select:none;user-select
 <link rel="stylesheet" href="/public/colori.css?v=__VERSION__">
 <link rel="stylesheet" href="/public/strade.css?v=__VERSION__">
 <script src="/public/colori.js?v=__VERSION__"></script>
+<script src="/public/installa.js?v=__VERSION__"></script>
 <script src="/public/insieme.js?v=__VERSION__"></script>
 <script src="/gruppo.js?v=__VERSION__"></script>
 <script src="/public/avvio.js?v=__VERSION__"></script>
 <script src="/public/rubrica.js?v=__VERSION__"></script>
 <script src="/public/anomalie.js?v=__VERSION__"></script>
+<script src="/public/legami.js?v=__VERSION__"></script>
 <script src="/public/strade.js?v=__VERSION__"></script>
 <script src="/public/social.js?v=__VERSION__"></script>
 <script src="/public/carte.js?v=__VERSION__"></script>
@@ -455,7 +457,7 @@ async function sync(full){
   const j=await api(`/api/sync?since=${full?0:S.seq}&epoch=${S.epoch}`);
   if(j.full)S.items=new Map();
   for(const it of j.items){if(it.del)S.items.delete(it.id);else S.items.set(it.id,it)}
-  S.seq=j.seq;S.epoch=j.epoch;S.stato=j.stato;if(pendingSuoni())inviaSuoni();if(j.stato?.build&&j.stato.build!==APP_VERSION)checkVersion();Societa.novita(j.stato);salvaPref();S.lastSync=Date.now();S.fail=0;LS.set("lastSync",S.lastSync);saveCache();if(S.route==="anomalie"&&!S.anomalie)caricaAnomalie();if(S.route==="centrale"&&!S.centrale)caricaCentrale();
+  S.seq=j.seq;S.epoch=j.epoch;S.stato=j.stato;if(pendingSuoni())inviaSuoni();if(j.stato?.build&&j.stato.build!==APP_VERSION)checkVersion();Societa.novita(j.stato);salvaPref();S.lastSync=Date.now();S.fail=0;LS.set("lastSync",S.lastSync);saveCache();if(S.route==="anomalie"&&!S.anomalie)caricaAnomalie();if(!S.lg)caricaLegami();if(S.route==="centrale"&&!S.centrale)caricaCentrale();
   // Preserve controls during speech and keep open forms and test results intact.
   if(!full&&S.lastRoute===S.route&&(
    (S.route==="stelvio"&&(S.rec||parlando()))||
@@ -472,7 +474,7 @@ const T=(l,t)=>imp().tono==="tu"?t:l;
 function toast(t,ms){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),ms||2600)}
 function shell(){return`<div id="banner"></div><main id="view"></main><nav id="tabs"></nav>`}
 const TABS=[["oggi","Oggi","oggi"],["agenda","Agenda","agenda"],["stelvio","Stelvio",""],["medicine","Medicine","med"],["altro","Altro","altro"]];
-const ALTRO=["altro","confronto","ricordare","note","scadenze","spesa","messaggi","impostazioni","permessi","siri","cestino","novita","utenti","centrale","anomalie","strade","social","wallet"];
+const ALTRO=["altro","confronto","ricordare","note","scadenze","spesa","messaggi","impostazioni","permessi","siri","cestino","novita","utenti","centrale","anomalie","collegate","strade","social","wallet"];
 const FISSE={strade:()=>Strade.monta(),social:()=>{const q=$("#social");if(q&&!q.firstChild)q.append(elSocial)},wallet:()=>{const q=$("#wallet");if(q&&!q.firstChild)q.append(elWallet)}},elSocial=document.createElement("dama-social"),elWallet=document.createElement("dama-wallet");/* pagine che si tengono da sole: la sincronia non le ridisegna */
 DamaSocial.avvia({chi:()=>TOKEN?S.stato?.utente?.archivio||S.utente||"":"",avviso:t=>toast(t,Math.max(2600,t.length*65)),marchi:[["Dama Reservèe","🦐","#2BE8FF"],["Dama Zampa","🐾","#FF6D00"],["Alfanauti Club","🏁","#FF4F8B"],["Dama Group","👑","#FFD21F"],["Dama Work","📦","#35D07F"]],
  chiedi:async(metodo,via,corpo)=>{const h={Authorization:"Bearer "+TOKEN};if(metodo==="POST")h["X-Stelvio"]="1";if(corpo!=null)h["Content-Type"]=corpo instanceof Blob?corpo.type:"application/json";const manda=()=>fetch("/api/social"+via,{method:metodo,headers:h,body:corpo==null?undefined:corpo instanceof Blob?corpo:JSON.stringify(corpo),signal:AbortSignal.timeout?.(/idee|parere|foto|collega/.test(via)?90000:20000)});let r=await manda();if(r.status===403&&/idee|parere/.test(via)&&(await r.clone().json().catch(()=>({}))).permesso&&await Societa.chiedi())r=await manda();if(r.status===401&&TOKEN)esci(true);return r}});
@@ -513,7 +515,8 @@ function onRoute(){const r=S.route;
  if(r==="cestino")caricaCestino();
  if(r==="utenti")caricaUtenti();
  if(r==="centrale")caricaCentrale();
- if(r==="anomalie")caricaAnomalie()}
+ if(r==="anomalie")caricaAnomalie();
+ if(["oggi","agenda","altro","collegate"].includes(r))caricaLegami()}
 const back=()=>`<button class="back" data-act="go" data-to="altro">${IC.back}Altro</button>`;
 const sec=(t,s)=>`<div class="sec"><b>${t}</b>${s?`<span>${s}</span>`:""}</div>`;
 const spinner='<div class="spin"></div>';
@@ -560,6 +563,7 @@ function vOggi(){
  ${sec("Oggi",items.length?items.length+(items.length===1?" cosa":" cose"):"")}
  <div class="card">${items.length?items.map(x=>x.h).join(""):`<div class="empty"><div class="e1">🌄</div>${T("Giornata libera. Mi dica pure se devo segnare qualcosa.","Giornata libera. Dimmi pure se devo segnare qualcosa.")}</div>`}</div>
  <div class="quick"><button class="qb" data-act="nuovo" data-k="evento"><span>📅</span>Appunt.</button><button class="qb" data-act="nuovo" data-k="promemoria"><span>🔔</span>Ricorda</button><button class="qb" data-act="nuovo" data-k="medicina"><span>💊</span>Medicina</button><button class="qb" data-act="nuovo" data-k="nota"><span>📝</span>Nota</button></div>
+ ${oggiLegami()}
   ${sec("WhatsApp","numeri e gruppi")}
   <div class="card"><div class="wa-b">${DamaRubrica.riquadro()}</div></div>
  ${ev2.length||pr2.length?sec("Domani",lungo(dom))+`<div class="card">${ev2.map(e=>rigaEvento(e,dom)).join("")}${pr2.map(r=>rigaProm(r,false)).join("")}</div>`:""}
@@ -569,12 +573,13 @@ function pushAttivo(){return LS.get("push",false)&&("Notification"in window)&&No
 function setupCard(){
  const st=S.stato;if(!st)return"";
  const passi=[];
- if(isIOS&&!standalone())passi.push(["📲","Installa l'app sull'iPhone","Condividi → «Aggiungi alla schermata Home»","permessi"]);
+ if(isIOS&&!standalone())passi.push(["📲","Installa l'app sull'iPhone","Ti dico io che cosa toccare","permessi"]);
  if(!pushAttivo())passi.push(["🔔","Attiva le notifiche","Medicine, promemoria e bollettino","permessi"]);
  if(VS&&VS.possibile&&!haVoce())passi.push(["🗣️","Scarica le voci nuove","Naturali, parlano anche senza rete","impostazioni"]);
  if(!LS.get("siriOk",false))passi.push(["🎙️","Collega Siri","«Ehi Siri, Stelvio Concierge»","siri"]);
  if(!LS.get("calOk",false))passi.push(["📆","Calendario dell'iPhone","Vedi l'agenda anche in Calendario","permessi"]);
  if(!st.cpu&&st.ai.stato==="nessuna_chiave"&&st.utente&&st.utente.admin)passi.push(["🧠","Claude facoltativo","Collega una chiave API per le domande libere","impostazioni"]);
+ if(S.lg&&S.lg.app.some(a=>a.pronta)&&!S.lg.app.some(a=>a.collegata))passi.push(["🔌","Collega le altre app","Dama Zampa, Work, Home e Alfanauti","collegate"]);
  if(!passi.length||LS.get("setupNascosto",0)>Date.now())return"";
  return`<div class="card pad steps"><div class="shh"><div class="t1">Prepariamo Stelvio</div><button class="x" data-act="nascondi-setup" aria-label="Nascondi">×</button></div>${passi.map(p=>`<div class="row tap" data-act="go" data-to="${p[3]}"><div class="ico">${p[0]}</div><div class="rt"><div class="t1">${p[1]}</div><div class="t2">${p[2]}</div></div>${IC.chev}</div>`).join("")}</div>`}
 
@@ -585,15 +590,16 @@ function vAgenda(){
  const ev=list("evento"),sc=list("scadenza").filter(s=>!s.data.fatto),pr=list("promemoria").filter(r=>!r.data.fatto&&r.data.data);
  let cells=["L","M","M","G","V","S","D"].map(x=>`<div class="wd">${x}</div>`).join("");
  for(let i=0;i<start;i++)cells+='<button class="cd out"></button>';
- for(let d=1;d<=nd;d++){const day=`${y}-${pad(m)}-${pad(d)}`;const de=ev.some(e=>occursOn(e.data,day)),ds=sc.some(s=>s.data.data===day),dr=pr.some(r=>r.data.data===day);
-  cells+=`<button class="cd${day===t?" oggi":""}${day===sel?" sel":""}" data-act="cal-day" data-day="${day}">${d}${de||ds||dr?`<span class="dt">${de?"<i></i>":""}${dr?'<i class="r"></i>':""}${ds?'<i class="s"></i>':""}</span>`:""}</button>`}
+ for(let d=1;d<=nd;d++){const day=`${y}-${pad(m)}-${pad(d)}`;const de=ev.some(e=>occursOn(e.data,day)),ds=sc.some(s=>s.data.data===day),dr=pr.some(r=>r.data.data===day),dl=puntoLegami(day);
+  cells+=`<button class="cd${day===t?" oggi":""}${day===sel?" sel":""}" data-act="cal-day" data-day="${day}">${d}${de||ds||dr||dl?`<span class="dt">${de?"<i></i>":""}${dr?'<i class="r"></i>':""}${ds?'<i class="s"></i>':""}${dl?'<i class="l"></i>':""}</span>`:""}</button>`}
  const evS=eventiGiorno(sel),prS=pr.filter(r=>r.data.data===sel),scS=sc.filter(s=>s.data.data===sel);
  let next="";
- for(let k=0;k<21;k++){const day=addDays(t,k);if(day===sel)continue;const e=eventiGiorno(day);if(e.length)next+=`<div class="dayh">${quando(day)===lungo(day)?lungo(day):quando(day)+" · "+lungo(day)}</div>`+e.map(x=>rigaEvento(x,day)).join("")}
+ for(let k=0;k<21;k++){const day=addDays(t,k);if(day===sel)continue;const e=eventiGiorno(day);if(e.length)next+=`<div class="dayh">${/\d/.test(quando(day))?lungo(day):quando(day)+" · "+lungo(day)}</div>`+e.map(x=>rigaEvento(x,day)).join("")}
  return`<div class="head"><h1 class="h1">Agenda</h1><button class="btn sm" data-act="nuovo" data-k="evento" data-day="${sel}">${IC.plus}Nuovo</button></div>
  <div class="card"><div class="calh"><button data-act="cal-prev" aria-label="Mese precedente">‹</button><b>${MESI[m-1]} ${y}</b><button data-act="cal-next" aria-label="Mese successivo">›</button></div><div class="calg">${cells}</div></div>
  ${sec(sel===t?"Oggi":quando(sel),lungo(sel))}
  <div class="card">${evS.length||prS.length||scS.length?evS.map(e=>rigaEvento(e,sel)).join("")+prS.map(r=>rigaProm(r,false)).join("")+scS.map(rigaScad).join(""):`<div class="empty">Nessun impegno.<div style="margin-top:12px"><button class="btn sm sec" data-act="nuovo" data-k="evento" data-day="${sel}">${IC.plus}Aggiungi</button></div></div>`}</div>
+ ${giornoLegami(sel)}
  ${next?sec("Prossimi giorni","3 settimane")+`<div class="card">${next}</div>`:""}
  <p class="note">Ripetizioni, compleanni e avvisi si impostano aprendo un appuntamento.</p>`}
 
@@ -671,7 +677,7 @@ function vAltro(){
  <div class="card"><div class="row tap" data-insieme="profilo" role="button" tabindex="0"><span class="ins-av"></span><div class="rt"><div class="t1">Il mio profilo</div><div class="t2">Foto, telefoni collegati, PIN</div></div>${IC.chev}</div><div class="row tap" data-insieme="colori" role="button" tabindex="0"><div class="ico">🎨</div><div class="rt"><div class="t1">Colori</div><div class="t2">Chiaro o scuro, e un colore per ogni sezione</div></div>${IC.chev}</div><div class="row tap" data-gruppo="proprieta" role="button" tabindex="0"><div class="ico"><img src="/gruppo.svg" alt="" width="24" height="28"></div><div class="rt"><div class="t1">Privacy e Dama Group</div><div class="t2">Dati, segnalazioni, account</div></div>${IC.chev}</div></div>
  <div class="card"><div class="row tap" data-cassetta role="button" tabindex="0"><div class="ico">🧰</div><div class="rt"><div class="t1">I miei attrezzi</div><div class="t2">Abitudini, spese, garanzie, valigia e altri</div></div>${IC.chev}</div><div class="row tap" data-ten role="button" tabindex="0"><div class="ico">🗓️</div><div class="rt"><div class="t1">Pianifica la giornata</div><div class="t2">Tempo libero, priorità e focus</div></div>${IC.chev}</div></div>
  <div class="card">${r("ricordare","🔔","i-rem","Da ricordare",ap?ap+" aperti":"Nessuno in sospeso")}${r("note","📝","i-nt","Note",nt?nt+" note":"")}${r("scadenze","⏳","i-sc","Scadenze e abbonamenti",sc?sc+" nei prossimi 30 giorni":"")}${r("spesa","🛒","i-sp","Lista della spesa",sp?sp+" da comprare":"")}</div>
- <div class="card">${r("wallet","💳","i-sc","Wallet","Carte, documenti e biglietti")}${r("social","📣","i-ev","Social","Calendario dei post, profili e risposte")}${r("strade","🚗","i-rem","Mappa strade","Autovelox, tutor, ZTL, lavori e pericoli")}${r("confronto","✦","","Confronta le IA","ChatGPT, Claude, Gemini e Copilot")}${r("messaggi","🦉","","Messaggi di Stelvio","Bollettini, novità e avvisi",nl?`<span class="bdgs red">${nl}</span>`:"")}${r("permessi","🔗","","Permessi e collegamenti","Notifiche, Siri, Calendario, microfono")}${r("impostazioni","⚙️","","Impostazioni","Account, suoni e voce, AI, PIN, backup")}${adm?r("utenti","👑","","Utenti e inviti","Fino a 20 persone, ognuna con i suoi dati")+r("anomalie","🚨","","Anomalie","Che cosa non va, in tutte le app",segnoAnomalie())+r("centrale","🛰️","","Centrale delle app","Tutte le tue app sotto controllo"):""}</div>
+ <div class="card">${r("wallet","💳","i-sc","Wallet","Carte, documenti e biglietti")}${r("social","📣","i-ev","Social","Calendario dei post, profili e risposte")}${r("strade","🚗","i-rem","Mappa strade","Autovelox, tutor, ZTL, lavori e pericoli")}${r("confronto","✦","","Confronta le IA","ChatGPT, Claude, Gemini e Copilot")}${r("messaggi","🦉","","Messaggi di Stelvio","Bollettini, novità e avvisi",nl?`<span class="bdgs red">${nl}</span>`:"")}${r("permessi","🔗","","Permessi e collegamenti","Notifiche, Siri, Calendario, microfono")}${r("impostazioni","⚙️","","Impostazioni","Account, suoni e voce, AI, PIN, backup")}${adm?r("collegate","🔌","","App collegate",fraseLegami())+r("utenti","👑","","Utenti e inviti","Fino a 20 persone, ognuna con i suoi dati")+r("anomalie","🚨","","Anomalie","Che cosa non va, in tutte le app",segnoAnomalie())+r("centrale","🛰️","","Centrale delle app","Tutte le tue app sotto controllo"):""}</div>
  <div class="card">${r("cestino","🗑️","","Cestino","Recupera ciò che hai eliminato")}${r("novita","✨","","Novità",`Versione ${APP_LABEL}`)}<div class="row tap" data-act="esci"><div class="ico">🚪</div><div class="rt"><div class="t1">Esci</div><div class="t2">Per rientrare: nome utente e PIN</div></div></div></div>
  <div class="gr-piede">${Gruppo.riga()}</div><p class="note">Stelvio ${APP_LABEL}${S.utente?" · @"+esc(S.utente):""} · dati nel cloud, sincronizzati su ogni dispositivo</p>`}
 function vRicordare(){
@@ -710,7 +716,7 @@ function vPermessi(){
  const I=S.imp;const perm=("Notification"in window)?Notification.permission:"non disponibile";
  const pushTxt=pushAttivo()?"Attive su questo telefono ✓":perm==="denied"?"Bloccate: Impostazioni iPhone → Notifiche → Stelvio Concierge":isIOS&&!standalone()?"Prima installa l'app (passo 1)":"Spente";
  return`${back()}<div class="head"><h1 class="h1">Permessi e collegamenti</h1></div>
- <div class="card pad"><div class="t1">1 · App sull'iPhone</div><div class="t2" style="margin:6px 0 4px">${standalone()?"Installata ✓ (aperta dalla schermata Home)":"In Safari tocca <b>Condividi</b> (il quadrato con la freccia) → <b>Aggiungi alla schermata Home</b> → <b>Aggiungi</b>. Poi apri Stelvio dall'icona: da lì puoi attivare le notifiche."}</div></div>
+ <div class="card pad"><div class="t1">1 · App sul telefono</div>${Gruppo.negozio||Installa.dentro?`<div class="t2" style="margin:6px 0 4px">Installata ✓ Si aggiorna da sola.</div>`:`<div class="t2" style="margin:6px 0 12px">Ti dico io che cosa toccare su questo dispositivo. Poi apri Stelvio dall'icona: da lì puoi attivare le notifiche.</div><div class="btns" style="margin-top:0"><button class="btn sm" data-act="installa">Installa</button></div>`}</div>
  <div class="card pad"><div class="t1">2 · Notifiche</div><div class="t2" style="margin:6px 0 12px">${esc(pushTxt)}</div><div class="btns" style="margin-top:0"><button class="btn sm" data-act="push-on">${pushAttivo()?"Riattiva":"Attiva le notifiche"}</button><button class="btn sm sec" data-act="push-prova">Prova</button></div></div>
  <div class="card pad tap" data-act="go" data-to="siri"><div class="bull"><div class="rt"><div class="t1">3 · Siri</div><div class="t2" style="margin-top:6px">«Ehi Siri, Stelvio Concierge» e poi parli: Stelvio risponde a voce. Si collega una volta con l'app Comandi.</div></div>${IC.chev}</div></div>
  <div class="card pad"><div class="t1">4 · Calendario dell'iPhone</div><div class="t2" style="margin:6px 0 12px">Appuntamenti, promemoria con data e scadenze compaiono anche nell'app Calendario (si aggiorna da solo).</div>${I?`<div class="btns" style="margin-top:0"><a class="btn sm" href="${esc(I.calUrl)}" data-act="cal-ok">Aggiungi al Calendario</a><button class="btn sm sec" data-act="copia" data-v="${esc(I.calHttps)}">Copia link</button></div><small class="t2" style="display:block;margin-top:10px">Se il tasto non apre Calendario: Impostazioni iPhone → Calendario → Account → Aggiungi account → Altro → Aggiungi calendario sottoscritto, e incolla il link.</small>`:spinner}</div>
@@ -839,7 +845,7 @@ function vConfronto(){
  <button class="btn block" data-act="copia-sintesi">Copia per la sintesi</button>
  <button class="btn block sec" style="margin-top:12px" data-act="pulisci-ia">Svuota il confronto</button></div>`}
 document.addEventListener("input",e=>{const k=e.target.dataset.ia;if(!k)return;tavolo[k]=e.target.value;$("#conta-ia").textContent=consulenti.filter(([a])=>tavolo[a]?.trim()).length+"/4"});
-const VIEWS={confronto:vConfronto,utenti:vUtenti,centrale:vCentrale,anomalie:()=>vAnomalie(),strade:()=>Strade.vista(),social:()=>`${back()}<div class="head"><h1 class="h1">Social</h1></div><div id="social"></div>`,wallet:()=>`${back()}<div class="head"><h1 class="h1">Wallet</h1><button class="btn sm" data-wallet>+ Aggiungi</button></div><div id="wallet"></div>`,oggi:vOggi,agenda:vAgenda,stelvio:vChat,medicine:vMedicine,altro:vAltro,ricordare:vRicordare,note:vNote,scadenze:vScadenze,spesa:vSpesa,messaggi:vMessaggi,impostazioni:vImpostazioni,permessi:vPermessi,siri:vSiri,cestino:vCestino,novita:vNovita};
+const VIEWS={confronto:vConfronto,utenti:vUtenti,centrale:vCentrale,anomalie:()=>vAnomalie(),collegate:()=>vCollegate(),strade:()=>Strade.vista(),social:()=>`${back()}<div class="head"><h1 class="h1">Social</h1></div><div id="social"></div>`,wallet:()=>`${back()}<div class="head"><h1 class="h1">Wallet</h1><button class="btn sm" data-wallet>+ Aggiungi</button></div><div id="wallet"></div>`,oggi:vOggi,agenda:vAgenda,stelvio:vChat,medicine:vMedicine,altro:vAltro,ricordare:vRicordare,note:vNote,scadenze:vScadenze,spesa:vSpesa,messaggi:vMessaggi,impostazioni:vImpostazioni,permessi:vPermessi,siri:vSiri,cestino:vCestino,novita:vNovita};
 
 /* ---------- fogli (moduli) ---------- */
 let sheetClose=null;
@@ -981,7 +987,7 @@ const ACT={
  bollettino:async el=>{el.disabled=true;try{let j;try{j=await api("/api/bollettino",{})}catch(e){if(!e.rete)throw e;j=Cervello.punto();S.chat.push({ruolo:"stelvio",testo:j.testo,ts:Date.now(),loc:1,info:{via:"telefono"}});S.chatOk=true;segnaChat();toast("Ecco il punto 🦉");go("stelvio");renderMsgs();parla(j.voce);return}toast("Ecco il punto 🦉");S.msg=null;S.ultimo={titolo:j.titolo,testo:j.testo};if(S.route==="messaggi")caricaMessaggi(true);else go("messaggi")}catch(e){toast(e.message)}finally{el.disabled=false}},
  "mostra-fatti":()=>{S.showDone=!S.showDone;render(true)},
  "nascondi-setup":()=>{LS.set("setupNascosto",Date.now()+3*864e5);render(true)},
- "push-on":()=>attivaNotifiche(),
+ "push-on":()=>attivaNotifiche(),installa:()=>Installa.apri(),
  "push-prova":async()=>{try{const j=await api("/api/push/prova",{});toast(j.inviate?"Notifica inviata: guarda in alto 🔔":"Nessun telefono iscritto: attiva prima le notifiche",3500)}catch(e){toast(e.message)}},
  copia:el=>copia(el.dataset.v),
  "cal-ok":()=>{LS.set("calOk",true)},
@@ -1021,7 +1027,7 @@ function copia(v){const ok=()=>toast("Copiato ✓");if(navigator.clipboard&&navi
 /* ---------- notifiche push ---------- */
 function b64u(s){const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))}
 async function attivaNotifiche(){
- if(isIOS&&!standalone())return toast("Prima installa Stelvio: Condividi → Aggiungi alla schermata Home, poi aprilo dall'icona.",5000);
+ if(isIOS&&!standalone())return Installa.apri();
  if(!("Notification"in window)||!("serviceWorker"in navigator)||!("PushManager"in window))return toast("Questo browser non supporta le notifiche.",4000);
  try{const perm=await Notification.requestPermission();
   if(perm!=="granted")return toast("Notifiche non consentite: si attivano da Impostazioni iPhone → Notifiche → Stelvio Concierge.",5000);
@@ -1084,7 +1090,7 @@ function accesso(j){TOKEN=j.token;LS.set("token",TOKEN);if(j.utente){S.utente=j.
 async function esci(scaduta){tavolo={};DamaCarte.esci(elWallet);Strade.esci();DamaSocial.esci();
  if(!scaduta){try{await window.StelvioAttrezzi?.sincronizza?.()}catch(e){}let endpoint;try{const reg="serviceWorker"in navigator&&await navigator.serviceWorker.getRegistration();const sub=reg&&reg.pushManager&&await reg.pushManager.getSubscription();if(sub)endpoint=sub.endpoint}catch(e){}try{await api("/api/esci",endpoint?{endpoint}:{})}catch(e){}}
  if(S.rec)fermaRec(true);musicaOff();fermaSigla();fermaVoce();ultimoTesto="";
- TOKEN="";LS.del("token");LS.del("cache");LS.del("push");S.items=new Map();S.seq=0;S.stato=null;S.chat=[];S.chatOk=false;S.imp=null;S.msg=null;S.utenti=null;S.ultimo=null;S.pub=undefined;S.modo="";DamaCarte.aggiorna();closeSheet(true);$("#app").innerHTML="";renderLogin();Insieme.entrato();Societa.entrato()}
+ TOKEN="";LS.del("token");LS.del("cache");LS.del("push");S.items=new Map();S.seq=0;S.stato=null;S.lg=null;S.chat=[];S.chatOk=false;S.imp=null;S.msg=null;S.utenti=null;S.ultimo=null;S.pub=undefined;S.modo="";DamaCarte.aggiorna();closeSheet(true);$("#app").innerHTML="";renderLogin();Insieme.entrato();Societa.entrato()}
 
 /* ---------- aggiornamenti dell'app ---------- */
 let checking=false;
