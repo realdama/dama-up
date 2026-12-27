@@ -26,7 +26,7 @@ Gruppo.prepara({
   eliminaTesto: () => capo() ? 'Il responsabile non può eliminarsi da qui, perché l’app resterebbe senza nessuno che la gestisce. Per cancellare tutto apri Altro, Copie e dati, Ricomincia da zero.' : 'Il tuo profilo, il PIN, la foto e i tuoi messaggi vengono cancellati subito. Il lavoro che hai segnato resta all’azienda, senza il tuo nome. Non si può tornare indietro.',
   elimina: pin => api('POST', '/api/elimina', { pin }, 60000),
   async eliminato() { try { const r = await navigator.serviceWorker?.getRegistration(), s = await r?.pushManager?.getSubscription(); await s?.unsubscribe(); } catch {} for (const k of Object.keys(localStorage)) if (/^ds\./.test(k)) localStorage.removeItem(k); esciQui('Il tuo profilo è stato eliminato.'); },
-  ai: null, font: 'Archivo', titolo: 'Fumetto', titoloPeso: '400', titoloSpazio: '.01em',
+  ai: { nome: 'Claude, ChatGPT o Gemini', testo: 'Per dirti qualità, difetti e provenienza la foto del pesce va a un servizio di intelligenza artificiale, scelto dal responsabile. Dama Sea Trade non la salva; il servizio può tenerla per un tempo limitato, secondo le sue regole.', manda: ['la foto che scegli tu', 'i nomi dei pesci trovati dal telefono', 'niente nomi, telefoni o dati di lavoro'] }, font: 'Archivo', titolo: 'Fumetto', titoloPeso: '400', titoloSpazio: '.01em',
   stile: { fondo: 'var(--fondo)', piano: 'var(--piano)', testo: 'var(--testo)', testo2: 'var(--testo2)', bordo: 'var(--ink)', filo: '3px', link: 'var(--link)', rosso: 'var(--rosso)' }
 });
 Object.assign(azioni, { mioProfilo: () => { Insieme.apri('profilo'); Insieme.aggiorna(); }, colori: () => Colori.apri(), dimenticati: () => { Insieme.apri('richieste'); Insieme.aggiorna(); } });

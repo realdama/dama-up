@@ -1,0 +1,1732 @@
+[
+{
+"k": "alici",
+"nome": "Alici",
+"altri": "Acciughe",
+"latino": "Engraulis encrasicolus",
+"gruppo": "pesce",
+"sez": "azzurro",
+"fao_nome": "Engraulis encrasicolus",
+"fao": "ANE"
+},
+{
+"k": "sarde",
+"nome": "Sarde",
+"altri": "Sardine",
+"latino": "Sardina pilchardus",
+"gruppo": "pesce",
+"sez": "azzurro",
+"fao_nome": "Sardina pilchardus",
+"fao": "PIL"
+},
+{
+"k": "alaccia",
+"nome": "Alaccia",
+"altri": "Sardella grossa",
+"latino": "Sardinella aurita",
+"gruppo": "pesce",
+"sez": "azzurro",
+"fao_nome": "Sardinella aurita",
+"fao": "SAA"
+},
+{
+"k": "papalina",
+"nome": "Papalina",
+"altri": "Spratto, saraghina",
+"latino": "Sprattus sprattus",
+"gruppo": "pesce",
+"sez": "azzurro",
+"fao_nome": "Sprattus sprattus",
+"fao": "SPR"
+},
+{
+"k": "aringa",
+"nome": "Aringa",
+"altri": "",
+"latino": "Clupea harengus",
+"gruppo": "pesce",
+"sez": "azzurro",
+"fao_nome": "Clupea harengus",
+"fao": "HER"
+},
+{
+"k": "sgombro",
+"nome": "Sgombro",
+"altri": "Maccarello, lacerto",
+"latino": "Scomber scombrus",
+"gruppo": "pesce",
+"sez": "azzurro",
+"fao_nome": "Scomber scombrus",
+"fao": "MAC"
+},
+{
+"k": "lanzardo",
+"nome": "Lanzardo",
+"altri": "Sgombro cavallo, sgombro occhione",
+"latino": "Scomber colias",
+"gruppo": "pesce",
+"sez": "azzurro",
+"fao_nome": "Scomber colias",
+"fao": "VMA"
+},
+{
+"k": "sugarello",
+"nome": "Sugarello",
+"altri": "Suro, sauro",
+"latino": "Trachurus trachurus",
+"gruppo": "pesce",
+"sez": "azzurro",
+"fao_nome": "Trachurus trachurus",
+"fao": "HOM"
+},
+{
+"k": "aguglia",
+"nome": "Aguglia",
+"altri": "",
+"latino": "Belone belone",
+"gruppo": "pesce",
+"sez": "azzurro",
+"fao_nome": "Belone belone",
+"fao": "GAR"
+},
+{
+"k": "costardella",
+"nome": "Costardella",
+"altri": "Luccio sauro",
+"latino": "Scomberesox saurus",
+"gruppo": "pesce",
+"sez": "azzurro",
+"fao_nome": "Scomberesox saurus",
+"fao": "SAU"
+},
+{
+"k": "pesce-sciabola",
+"nome": "Pesce sciabola",
+"altri": "Spatola, pesce bandiera",
+"latino": "Lepidopus caudatus",
+"gruppo": "pesce",
+"sez": "azzurro",
+"fao_nome": "Lepidopus caudatus",
+"fao": "SFS"
+},
+{
+"k": "tonno-rosso",
+"nome": "Tonno rosso",
+"altri": "",
+"latino": "Thunnus thynnus",
+"gruppo": "pesce",
+"sez": "tonni",
+"fao_nome": "Thunnus thynnus",
+"fao": "BFT"
+},
+{
+"k": "tonno-pinna-gialla",
+"nome": "Tonno pinna gialla",
+"altri": "",
+"latino": "Thunnus albacares",
+"gruppo": "pesce",
+"sez": "tonni",
+"fao_nome": "Thunnus albacares",
+"fao": "YFT"
+},
+{
+"k": "alalunga",
+"nome": "Alalunga",
+"altri": "Tonno bianco",
+"latino": "Thunnus alalunga",
+"gruppo": "pesce",
+"sez": "tonni",
+"fao_nome": "Thunnus alalunga",
+"fao": "ALB"
+},
+{
+"k": "tonno-obeso",
+"nome": "Tonno obeso",
+"altri": "Bigeye",
+"latino": "Thunnus obesus",
+"gruppo": "pesce",
+"sez": "tonni",
+"fao_nome": "Thunnus obesus",
+"fao": "BET"
+},
+{
+"k": "tonnetto",
+"nome": "Tonnetto striato",
+"altri": "Skipjack",
+"latino": "Katsuwonus pelamis",
+"gruppo": "pesce",
+"sez": "tonni",
+"fao_nome": "Katsuwonus pelamis",
+"fao": "SKJ"
+},
+{
+"k": "alletterato",
+"nome": "Alletterato",
+"altri": "Tonnella, tonnetto",
+"latino": "Euthynnus alletteratus",
+"gruppo": "pesce",
+"sez": "tonni",
+"fao_nome": "Euthynnus alletteratus",
+"fao": "LTA"
+},
+{
+"k": "tombarello",
+"nome": "Biso",
+"altri": "Tombarello",
+"latino": "Auxis rochei",
+"gruppo": "pesce",
+"sez": "tonni",
+"fao_nome": "Auxis rochei",
+"fao": "BLT"
+},
+{
+"k": "palamita",
+"nome": "Palamita",
+"altri": "",
+"latino": "Sarda sarda",
+"gruppo": "pesce",
+"sez": "tonni",
+"fao_nome": "Sarda sarda",
+"fao": "BON"
+},
+{
+"k": "pesce-spada",
+"nome": "Pesce spada",
+"altri": "",
+"latino": "Xiphias gladius",
+"gruppo": "pesce",
+"sez": "tonni",
+"fao_nome": "Xiphias gladius",
+"fao": "SWO"
+},
+{
+"k": "aguglia-imperiale",
+"nome": "Aguglia imperiale",
+"altri": "Marlin del Mediterraneo",
+"latino": "Tetrapturus belone",
+"gruppo": "pesce",
+"sez": "tonni",
+"fao_nome": "Tetrapturus belone",
+"fao": "MSP"
+},
+{
+"k": "ricciola",
+"nome": "Ricciola",
+"altri": "",
+"latino": "Seriola dumerili",
+"gruppo": "pesce",
+"sez": "tonni",
+"fao_nome": "Seriola dumerili",
+"fao": "AMB"
+},
+{
+"k": "hamachi",
+"nome": "Ricciola giapponese",
+"altri": "Hamachi, buri",
+"latino": "Seriola quinqueradiata",
+"gruppo": "pesce",
+"sez": "tonni",
+"fao_nome": "Seriola quinqueradiata",
+"fao": "AMJ"
+},
+{
+"k": "lampuga",
+"nome": "Lampuga",
+"altri": "Capone, mahi-mahi",
+"latino": "Coryphaena hippurus",
+"gruppo": "pesce",
+"sez": "tonni",
+"fao_nome": "Coryphaena hippurus",
+"fao": "DOL"
+},
+{
+"k": "leccia",
+"nome": "Leccia",
+"altri": "Leccia bastarda",
+"latino": "Lichia amia",
+"gruppo": "pesce",
+"sez": "tonni",
+"fao_nome": "Lichia amia",
+"fao": "LEE"
+},
+{
+"k": "leccia-stella",
+"nome": "Leccia stella",
+"altri": "",
+"latino": "Trachinotus ovatus",
+"gruppo": "pesce",
+"sez": "tonni",
+"fao_nome": "Trachinotus ovatus",
+"fao": "POP"
+},
+{
+"k": "spigola",
+"nome": "Spigola",
+"altri": "Branzino",
+"latino": "Dicentrarchus labrax",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Dicentrarchus labrax",
+"fao": "BSS"
+},
+{
+"k": "orata",
+"nome": "Orata",
+"altri": "",
+"latino": "Sparus aurata",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Sparus aurata",
+"fao": "SBG"
+},
+{
+"k": "dentice",
+"nome": "Dentice",
+"altri": "",
+"latino": "Dentex dentex",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Dentex dentex",
+"fao": "DEC"
+},
+{
+"k": "pagro",
+"nome": "Pagro",
+"altri": "",
+"latino": "Pagrus pagrus",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Pagrus pagrus",
+"fao": "RPG"
+},
+{
+"k": "pagello",
+"nome": "Pagello fragolino",
+"altri": "Fragolino, pagello",
+"latino": "Pagellus erythrinus",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Pagellus erythrinus",
+"fao": "PAC"
+},
+{
+"k": "occhialone",
+"nome": "Occhialone",
+"altri": "Pezzogna, rovello",
+"latino": "Pagellus bogaraveo",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Pagellus bogaraveo",
+"fao": "SBR"
+},
+{
+"k": "mormora",
+"nome": "Mormora",
+"altri": "",
+"latino": "Lithognathus mormyrus",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Lithognathus mormyrus",
+"fao": "SSB"
+},
+{
+"k": "sarago",
+"nome": "Sarago",
+"altri": "Sarago maggiore",
+"latino": "Diplodus sargus",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Diplodus sargus",
+"fao": "SWA"
+},
+{
+"k": "sarago-pizzuto",
+"nome": "Sarago pizzuto",
+"altri": "",
+"latino": "Diplodus puntazzo",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Diplodus puntazzo",
+"fao": "SHR"
+},
+{
+"k": "sarago-testa-nera",
+"nome": "Sarago testa nera",
+"altri": "Sarago fasciato",
+"latino": "Diplodus vulgaris",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Diplodus vulgaris",
+"fao": "CTB"
+},
+{
+"k": "sparaglione",
+"nome": "Sparaglione",
+"altri": "Sarago sparaglione",
+"latino": "Diplodus annularis",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Diplodus annularis",
+"fao": "ANN"
+},
+{
+"k": "tanuta",
+"nome": "Tanuta",
+"altri": "Cantaro",
+"latino": "Spondyliosoma cantharus",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Spondyliosoma cantharus",
+"fao": "BRB"
+},
+{
+"k": "occhiata",
+"nome": "Occhiata",
+"altri": "",
+"latino": "Oblada melanurus",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Oblada melanura",
+"fao": "SBS"
+},
+{
+"k": "salpa",
+"nome": "Salpa",
+"altri": "Sarpa",
+"latino": "Sarpa salpa",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Sarpa salpa",
+"fao": "SLM"
+},
+{
+"k": "boga",
+"nome": "Boga",
+"altri": "Vopa",
+"latino": "Boops boops",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Boops boops",
+"fao": "BOG"
+},
+{
+"k": "menola",
+"nome": "Menola",
+"altri": "Mennola",
+"latino": "Spicara maena",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Spicara maena",
+"fao": "BPI"
+},
+{
+"k": "zerro",
+"nome": "Zerro",
+"altri": "",
+"latino": "Spicara smaris",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Spicara smaris",
+"fao": "SPC"
+},
+{
+"k": "triglia-scoglio",
+"nome": "Triglia di scoglio",
+"altri": "",
+"latino": "Mullus surmuletus",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Mullus surmuletus",
+"fao": "MUR"
+},
+{
+"k": "triglia-fango",
+"nome": "Triglia di fango",
+"altri": "",
+"latino": "Mullus barbatus",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Mullus barbatus",
+"fao": "MUT"
+},
+{
+"k": "ombrina",
+"nome": "Ombrina",
+"altri": "",
+"latino": "Umbrina cirrosa",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Umbrina cirrosa",
+"fao": "COB"
+},
+{
+"k": "bocca-doro",
+"nome": "Ombrina boccadoro",
+"altri": "Bocca d’oro",
+"latino": "Argyrosomus regius",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Argyrosomus regius",
+"fao": "MGR"
+},
+{
+"k": "corvina",
+"nome": "Corvina",
+"altri": "Corvo",
+"latino": "Sciaena umbra",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Sciaena umbra",
+"fao": "CBM"
+},
+{
+"k": "cernia",
+"nome": "Cernia",
+"altri": "Cernia bruna",
+"latino": "Epinephelus marginatus",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Epinephelus marginatus",
+"fao": "GPD"
+},
+{
+"k": "cernia-bianca",
+"nome": "Cernia bianca",
+"altri": "",
+"latino": "Epinephelus aeneus",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Epinephelus aeneus",
+"fao": "GPW"
+},
+{
+"k": "cernia-fondale",
+"nome": "Cernia di fondale",
+"altri": "Dotto",
+"latino": "Polyprion americanus",
+"gruppo": "pesce",
+"sez": "pregiati",
+"fao_nome": "Polyprion americanus",
+"fao": "WRF"
+},
+{
+"k": "san-pietro",
+"nome": "San Pietro",
+"altri": "Pesce San Pietro",
+"latino": "Zeus faber",
+"gruppo": "pesce",
+"sez": "scoglio",
+"fao_nome": "Zeus faber",
+"fao": "JOD"
+},
+{
+"k": "rana-pescatrice",
+"nome": "Rana pescatrice",
+"altri": "Coda di rospo",
+"latino": "Lophius piscatorius",
+"gruppo": "pesce",
+"sez": "scoglio",
+"fao_nome": "Lophius piscatorius",
+"fao": "MON"
+},
+{
+"k": "rana-budego",
+"nome": "Rana pescatrice nera",
+"altri": "Budego",
+"latino": "Lophius budegassa",
+"gruppo": "pesce",
+"sez": "scoglio",
+"fao_nome": "Lophius budegassa",
+"fao": "ANK"
+},
+{
+"k": "gallinella",
+"nome": "Gallinella",
+"altri": "Mazzola",
+"latino": "Chelidonichthys lucerna",
+"gruppo": "pesce",
+"sez": "scoglio",
+"fao_nome": "Chelidonichthys lucerna",
+"fao": "GUU"
+},
+{
+"k": "coccio",
+"nome": "Capone coccio",
+"altri": "Coccio, cappone",
+"latino": "Chelidonichthys cuculus",
+"gruppo": "pesce",
+"sez": "scoglio",
+"fao_nome": "Chelidonichthys cuculus",
+"fao": "GUR"
+},
+{
+"k": "scorfano",
+"nome": "Scorfano",
+"altri": "Scorfano rosso",
+"latino": "Scorpaena scrofa",
+"gruppo": "pesce",
+"sez": "scoglio",
+"fao_nome": "Scorpaena scrofa",
+"fao": "RSE"
+},
+{
+"k": "scorfano-nero",
+"nome": "Scorfano nero",
+"altri": "",
+"latino": "Scorpaena porcus",
+"gruppo": "pesce",
+"sez": "scoglio",
+"fao_nome": "Scorpaena porcus",
+"fao": "BBS"
+},
+{
+"k": "scorfano-fondale",
+"nome": "Scorfano di fondale",
+"altri": "",
+"latino": "Helicolenus dactylopterus",
+"gruppo": "pesce",
+"sez": "scoglio",
+"fao_nome": "Helicolenus dactylopterus",
+"fao": "BRF"
+},
+{
+"k": "tracina",
+"nome": "Tracina",
+"altri": "Tracina drago",
+"latino": "Trachinus draco",
+"gruppo": "pesce",
+"sez": "scoglio",
+"fao_nome": "Trachinus draco",
+"fao": "WEG"
+},
+{
+"k": "pesce-prete",
+"nome": "Pesce prete",
+"altri": "Lucerna, bocca in cielo",
+"latino": "Uranoscopus scaber",
+"gruppo": "pesce",
+"sez": "scoglio",
+"fao_nome": "Uranoscopus scaber",
+"fao": "UUC"
+},
+{
+"k": "pesce-balestra",
+"nome": "Pesce balestra",
+"altri": "",
+"latino": "Balistes capriscus",
+"gruppo": "pesce",
+"sez": "scoglio",
+"fao_nome": "Balistes capriscus",
+"fao": "TRG"
+},
+{
+"k": "pesce-pappagallo",
+"nome": "Pesce pappagallo",
+"altri": "Scaro",
+"latino": "Sparisoma cretense",
+"gruppo": "pesce",
+"sez": "scoglio",
+"fao_nome": "Sparisoma cretense",
+"fao": "PRR"
+},
+{
+"k": "tordo",
+"nome": "Tordo",
+"altri": "Tordo marvizzo",
+"latino": "Labrus viridis",
+"gruppo": "pesce",
+"sez": "scoglio",
+"fao_nome": "Labrus viridis",
+"fao": "WRV"
+},
+{
+"k": "cefalo",
+"nome": "Cefalo",
+"altri": "Muggine",
+"latino": "Mugil cephalus",
+"gruppo": "pesce",
+"sez": "scoglio",
+"fao_nome": "Mugil cephalus",
+"fao": "MUF"
+},
+{
+"k": "cefalo-dorato",
+"nome": "Cefalo dorato",
+"altri": "Lotregano",
+"latino": "Chelon auratus",
+"gruppo": "pesce",
+"sez": "scoglio",
+"fao_nome": "Liza aurata",
+"fao": "MGA"
+},
+{
+"k": "murena",
+"nome": "Murena",
+"altri": "",
+"latino": "Muraena helena",
+"gruppo": "pesce",
+"sez": "scoglio",
+"fao_nome": "Muraena helena",
+"fao": "MMH"
+},
+{
+"k": "grongo",
+"nome": "Grongo",
+"altri": "Gronco",
+"latino": "Conger conger",
+"gruppo": "pesce",
+"sez": "scoglio",
+"fao_nome": "Conger conger",
+"fao": "COE"
+},
+{
+"k": "latterino",
+"nome": "Latterino",
+"altri": "Acquadella",
+"latino": "Atherina boyeri",
+"gruppo": "pesce",
+"sez": "scoglio",
+"fao_nome": "Atherina boyeri",
+"fao": "ATB"
+},
+{
+"k": "cicerello",
+"nome": "Cicerello",
+"altri": "",
+"latino": "Gymnammodytes cicerelus",
+"gruppo": "pesce",
+"sez": "scoglio",
+"fao_nome": "Gymnammodytes cicerelus",
+"fao": "ZGC"
+},
+{
+"k": "rossetto",
+"nome": "Rossetto",
+"altri": "",
+"latino": "Aphia minuta",
+"gruppo": "pesce",
+"sez": "scoglio",
+"fao_nome": "Aphia minuta",
+"fao": "FIM"
+},
+{
+"k": "pesce-castagna",
+"nome": "Pesce castagna",
+"altri": "",
+"latino": "Brama brama",
+"gruppo": "pesce",
+"sez": "scoglio",
+"fao_nome": "Brama brama",
+"fao": "POA"
+},
+{
+"k": "sogliola",
+"nome": "Sogliola",
+"altri": "",
+"latino": "Solea solea",
+"gruppo": "pesce",
+"sez": "piatti",
+"fao_nome": "Solea solea",
+"fao": "SOL"
+},
+{
+"k": "platessa",
+"nome": "Platessa",
+"altri": "",
+"latino": "Pleuronectes platessa",
+"gruppo": "pesce",
+"sez": "piatti",
+"fao_nome": "Pleuronectes platessa",
+"fao": "PLE"
+},
+{
+"k": "passera",
+"nome": "Passera di mare",
+"altri": "Pianuzza",
+"latino": "Platichthys flesus",
+"gruppo": "pesce",
+"sez": "piatti",
+"fao_nome": "Platichthys flesus",
+"fao": "FLE"
+},
+{
+"k": "rombo",
+"nome": "Rombo",
+"altri": "Rombo chiodato",
+"latino": "Scophthalmus maximus",
+"gruppo": "pesce",
+"sez": "piatti",
+"fao_nome": "Psetta maxima",
+"fao": "TUR"
+},
+{
+"k": "rombo-liscio",
+"nome": "Rombo liscio",
+"altri": "Soaso",
+"latino": "Scophthalmus rhombus",
+"gruppo": "pesce",
+"sez": "piatti",
+"fao_nome": "Scophthalmus rhombus",
+"fao": "BLL"
+},
+{
+"k": "suacia",
+"nome": "Suacia",
+"altri": "Zanchetta",
+"latino": "Arnoglossus laterna",
+"gruppo": "pesce",
+"sez": "piatti",
+"fao_nome": "Arnoglossus laterna",
+"fao": "MSF"
+},
+{
+"k": "halibut",
+"nome": "Halibut",
+"altri": "",
+"latino": "Hippoglossus hippoglossus",
+"gruppo": "pesce",
+"sez": "piatti",
+"fao_nome": "Hippoglossus hippoglossus",
+"fao": "HAL"
+},
+{
+"k": "nasello",
+"nome": "Nasello",
+"altri": "Merluzzo nostrano",
+"latino": "Merluccius merluccius",
+"gruppo": "pesce",
+"sez": "merluzzi",
+"fao_nome": "Merluccius merluccius",
+"fao": "HKE"
+},
+{
+"k": "merluzzo",
+"nome": "Merluzzo bianco",
+"altri": "Cod, baccalà",
+"latino": "Gadus morhua",
+"gruppo": "pesce",
+"sez": "merluzzi",
+"fao_nome": "Gadus morhua",
+"fao": "COD"
+},
+{
+"k": "eglefino",
+"nome": "Eglefino",
+"altri": "Haddock, asinello",
+"latino": "Melanogrammus aeglefinus",
+"gruppo": "pesce",
+"sez": "merluzzi",
+"fao_nome": "Melanogrammus aeglefinus",
+"fao": "HAD"
+},
+{
+"k": "carbonaro",
+"nome": "Merluzzo carbonaro",
+"altri": "",
+"latino": "Pollachius virens",
+"gruppo": "pesce",
+"sez": "merluzzi",
+"fao_nome": "Pollachius virens",
+"fao": "POK"
+},
+{
+"k": "molva",
+"nome": "Molva",
+"altri": "",
+"latino": "Molva molva",
+"gruppo": "pesce",
+"sez": "merluzzi",
+"fao_nome": "Molva molva",
+"fao": "LIN"
+},
+{
+"k": "merlano",
+"nome": "Merlano",
+"altri": "Molo",
+"latino": "Merlangius merlangus",
+"gruppo": "pesce",
+"sez": "merluzzi",
+"fao_nome": "Merlangius merlangus",
+"fao": "WHG"
+},
+{
+"k": "potassolo",
+"nome": "Potassolo",
+"altri": "Melù",
+"latino": "Micromesistius poutassou",
+"gruppo": "pesce",
+"sez": "merluzzi",
+"fao_nome": "Micromesistius poutassou",
+"fao": "WHB"
+},
+{
+"k": "cappellano",
+"nome": "Cappellano",
+"altri": "Merluzzetto, busbana",
+"latino": "Trisopterus capelanus",
+"gruppo": "pesce",
+"sez": "merluzzi",
+"fao_nome": "Trisopterus minutus",
+"fao": "POD"
+},
+{
+"k": "musdea",
+"nome": "Musdea",
+"altri": "Mostella",
+"latino": "Phycis phycis",
+"gruppo": "pesce",
+"sez": "merluzzi",
+"fao_nome": "Phycis phycis",
+"fao": "FOR"
+},
+{
+"k": "pollack",
+"nome": "Merluzzo d’Alaska",
+"altri": "Pollack d’Alaska",
+"latino": "Gadus chalcogrammus",
+"gruppo": "pesce",
+"sez": "merluzzi",
+"fao_nome": "Gadus chalcogrammus",
+"fao": "ALK"
+},
+{
+"k": "black-cod",
+"nome": "Carbonaro dell’Alaska",
+"altri": "Black cod",
+"latino": "Anoplopoma fimbria",
+"gruppo": "pesce",
+"sez": "merluzzi",
+"fao_nome": "Anoplopoma fimbria",
+"fao": "SAB"
+},
+{
+"k": "salmone",
+"nome": "Salmone",
+"altri": "",
+"latino": "Salmo salar",
+"gruppo": "pesce",
+"sez": "dolce",
+"fao_nome": "Salmo salar",
+"fao": "SAL"
+},
+{
+"k": "salmone-rosso",
+"nome": "Salmone rosso",
+"altri": "Sockeye",
+"latino": "Oncorhynchus nerka",
+"gruppo": "pesce",
+"sez": "dolce",
+"fao_nome": "Oncorhynchus nerka",
+"fao": "SOC"
+},
+{
+"k": "trota",
+"nome": "Trota iridea",
+"altri": "Trota salmonata",
+"latino": "Oncorhynchus mykiss",
+"gruppo": "pesce",
+"sez": "dolce",
+"fao_nome": "Oncorhynchus mykiss",
+"fao": "TRR"
+},
+{
+"k": "trota-fario",
+"nome": "Trota fario",
+"altri": "Trota di mare",
+"latino": "Salmo trutta",
+"gruppo": "pesce",
+"sez": "dolce",
+"fao_nome": "Salmo trutta",
+"fao": "TRS"
+},
+{
+"k": "salmerino",
+"nome": "Salmerino",
+"altri": "",
+"latino": "Salvelinus alpinus",
+"gruppo": "pesce",
+"sez": "dolce",
+"fao_nome": "Salvelinus alpinus",
+"fao": "ACH"
+},
+{
+"k": "lavarello",
+"nome": "Lavarello",
+"altri": "Coregone",
+"latino": "Coregonus lavaretus",
+"gruppo": "pesce",
+"sez": "dolce",
+"fao_nome": "Coregonus lavaretus",
+"fao": "PLN"
+},
+{
+"k": "agone",
+"nome": "Agone",
+"altri": "Missoltino, cheppia",
+"latino": "Alosa agone",
+"gruppo": "pesce",
+"sez": "dolce",
+"fao_nome": "Alosa agone",
+"fao": ""
+},
+{
+"k": "persico",
+"nome": "Persico reale",
+"altri": "",
+"latino": "Perca fluviatilis",
+"gruppo": "pesce",
+"sez": "dolce",
+"fao_nome": "Perca fluviatilis",
+"fao": "FPE"
+},
+{
+"k": "lucioperca",
+"nome": "Lucioperca",
+"altri": "Sandra",
+"latino": "Sander lucioperca",
+"gruppo": "pesce",
+"sez": "dolce",
+"fao_nome": "Sander lucioperca",
+"fao": "FPP"
+},
+{
+"k": "persico-trota",
+"nome": "Persico trota",
+"altri": "Black bass",
+"latino": "Micropterus salmoides",
+"gruppo": "pesce",
+"sez": "dolce",
+"fao_nome": "Micropterus salmoides",
+"fao": "MPS"
+},
+{
+"k": "luccio",
+"nome": "Luccio",
+"altri": "",
+"latino": "Esox lucius",
+"gruppo": "pesce",
+"sez": "dolce",
+"fao_nome": "Esox lucius",
+"fao": "FPI"
+},
+{
+"k": "carpa",
+"nome": "Carpa",
+"altri": "",
+"latino": "Cyprinus carpio",
+"gruppo": "pesce",
+"sez": "dolce",
+"fao_nome": "Cyprinus carpio",
+"fao": "FCP"
+},
+{
+"k": "tinca",
+"nome": "Tinca",
+"altri": "",
+"latino": "Tinca tinca",
+"gruppo": "pesce",
+"sez": "dolce",
+"fao_nome": "Tinca tinca",
+"fao": "FTE"
+},
+{
+"k": "pesce-gatto",
+"nome": "Pesce gatto",
+"altri": "",
+"latino": "Ameiurus melas",
+"gruppo": "pesce",
+"sez": "dolce",
+"fao_nome": "Ameiurus melas",
+"fao": "ITM"
+},
+{
+"k": "anguilla",
+"nome": "Anguilla",
+"altri": "Capitone, bisato",
+"latino": "Anguilla anguilla",
+"gruppo": "pesce",
+"sez": "dolce",
+"fao_nome": "Anguilla anguilla",
+"fao": "ELE"
+},
+{
+"k": "storione",
+"nome": "Storione",
+"altri": "Storione siberiano",
+"latino": "Acipenser baerii",
+"gruppo": "pesce",
+"sez": "dolce",
+"fao_nome": "Acipenser baerii",
+"fao": "APB"
+},
+{
+"k": "storione-cobice",
+"nome": "Storione cobice",
+"altri": "Storione dell’Adriatico",
+"latino": "Acipenser naccarii",
+"gruppo": "pesce",
+"sez": "dolce",
+"fao_nome": "Acipenser naccarii",
+"fao": "AAA"
+},
+{
+"k": "storione-beluga",
+"nome": "Storione beluga",
+"altri": "Storione ladano",
+"latino": "Huso huso",
+"gruppo": "pesce",
+"sez": "dolce",
+"fao_nome": "Huso huso",
+"fao": "HUH"
+},
+{
+"k": "persico-nilo",
+"nome": "Persico del Nilo",
+"altri": "Persico africano",
+"latino": "Lates niloticus",
+"gruppo": "pesce",
+"sez": "dolce",
+"fao_nome": "Lates niloticus",
+"fao": "NIP"
+},
+{
+"k": "pangasio",
+"nome": "Pangasio",
+"altri": "",
+"latino": "Pangasianodon hypophthalmus",
+"gruppo": "pesce",
+"sez": "dolce",
+"fao_nome": "Pangasius hypophthalmus",
+"fao": "PGS"
+},
+{
+"k": "tilapia",
+"nome": "Tilapia",
+"altri": "Tilapia del Nilo",
+"latino": "Oreochromis niloticus",
+"gruppo": "pesce",
+"sez": "dolce",
+"fao_nome": "Oreochromis niloticus",
+"fao": "TLN"
+},
+{
+"k": "palombo",
+"nome": "Palombo",
+"altri": "",
+"latino": "Mustelus mustelus",
+"gruppo": "pesce",
+"sez": "squali",
+"fao_nome": "Mustelus mustelus",
+"fao": "SMD"
+},
+{
+"k": "verdesca",
+"nome": "Verdesca",
+"altri": "",
+"latino": "Prionace glauca",
+"gruppo": "pesce",
+"sez": "squali",
+"fao_nome": "Prionace glauca",
+"fao": "BSH"
+},
+{
+"k": "gattuccio",
+"nome": "Gattuccio",
+"altri": "",
+"latino": "Scyliorhinus canicula",
+"gruppo": "pesce",
+"sez": "squali",
+"fao_nome": "Scyliorhinus canicula",
+"fao": "SYC"
+},
+{
+"k": "spinarolo",
+"nome": "Spinarolo",
+"altri": "",
+"latino": "Squalus acanthias",
+"gruppo": "pesce",
+"sez": "squali",
+"fao_nome": "Squalus acanthias",
+"fao": "DGS"
+},
+{
+"k": "razza",
+"nome": "Razza",
+"altri": "Arzilla, razza chiodata",
+"latino": "Raja clavata",
+"gruppo": "pesce",
+"sez": "squali",
+"fao_nome": "Raja clavata",
+"fao": "RJC"
+},
+{
+"k": "gambero-rosso",
+"nome": "Gambero rosso",
+"altri": "",
+"latino": "Aristaeomorpha foliacea",
+"gruppo": "crostacei",
+"sez": "gamberi",
+"fao_nome": "Aristaeomorpha foliacea",
+"fao": "ARS"
+},
+{
+"k": "gambero-viola",
+"nome": "Gambero viola",
+"altri": "",
+"latino": "Aristeus antennatus",
+"gruppo": "crostacei",
+"sez": "gamberi",
+"fao_nome": "Aristeus antennatus",
+"fao": "ARA"
+},
+{
+"k": "gambero-rosa",
+"nome": "Gambero rosa",
+"altri": "Gambero bianco",
+"latino": "Parapenaeus longirostris",
+"gruppo": "crostacei",
+"sez": "gamberi",
+"fao_nome": "Parapenaeus longirostris",
+"fao": "DPS"
+},
+{
+"k": "mazzancolla",
+"nome": "Mazzancolla",
+"altri": "",
+"latino": "Penaeus kerathurus",
+"gruppo": "crostacei",
+"sez": "gamberi",
+"fao_nome": "Penaeus kerathurus",
+"fao": "TGS"
+},
+{
+"k": "mazzancolla-tropicale",
+"nome": "Mazzancolla tropicale",
+"altri": "Gambero vannamei",
+"latino": "Penaeus vannamei",
+"gruppo": "crostacei",
+"sez": "gamberi",
+"fao_nome": "Penaeus vannamei",
+"fao": "PNV"
+},
+{
+"k": "black-tiger",
+"nome": "Gambero gigante",
+"altri": "Black tiger",
+"latino": "Penaeus monodon",
+"gruppo": "crostacei",
+"sez": "gamberi",
+"fao_nome": "Penaeus monodon",
+"fao": "GIT"
+},
+{
+"k": "gambero-argentino",
+"nome": "Gambero argentino",
+"altri": "",
+"latino": "Pleoticus muelleri",
+"gruppo": "crostacei",
+"sez": "gamberi",
+"fao_nome": "Pleoticus muelleri",
+"fao": "LAA"
+},
+{
+"k": "carabinero",
+"nome": "Carabinero",
+"altri": "Gambero rosso atlantico",
+"latino": "Aristaeopsis edwardsiana",
+"gruppo": "crostacei",
+"sez": "gamberi",
+"fao_nome": "Plesiopenaeus edwardsianus",
+"fao": "SSH"
+},
+{
+"k": "gambero-boreale",
+"nome": "Gambero boreale",
+"altri": "",
+"latino": "Pandalus borealis",
+"gruppo": "crostacei",
+"sez": "gamberi",
+"fao_nome": "Pandalus borealis",
+"fao": "PRA"
+},
+{
+"k": "gambero-grigio",
+"nome": "Gambero grigio",
+"altri": "Schia",
+"latino": "Crangon crangon",
+"gruppo": "crostacei",
+"sez": "gamberi",
+"fao_nome": "Crangon crangon",
+"fao": "CSH"
+},
+{
+"k": "gambero-fiume",
+"nome": "Gambero di fiume",
+"altri": "Gambero della Louisiana",
+"latino": "Procambarus clarkii",
+"gruppo": "crostacei",
+"sez": "gamberi",
+"fao_nome": "Procambarus clarkii",
+"fao": "RCW"
+},
+{
+"k": "scampo",
+"nome": "Scampo",
+"altri": "",
+"latino": "Nephrops norvegicus",
+"gruppo": "crostacei",
+"sez": "gamberi",
+"fao_nome": "Nephrops norvegicus",
+"fao": "NEP"
+},
+{
+"k": "canocchia",
+"nome": "Canocchia",
+"altri": "Pannocchia, cicala",
+"latino": "Squilla mantis",
+"gruppo": "crostacei",
+"sez": "gamberi",
+"fao_nome": "Squilla mantis",
+"fao": "MTS"
+},
+{
+"k": "aragosta",
+"nome": "Aragosta",
+"altri": "",
+"latino": "Palinurus elephas",
+"gruppo": "crostacei",
+"sez": "granchi",
+"fao_nome": "Palinurus elephas",
+"fao": "SLO"
+},
+{
+"k": "astice",
+"nome": "Astice",
+"altri": "Astice europeo, lupicante",
+"latino": "Homarus gammarus",
+"gruppo": "crostacei",
+"sez": "granchi",
+"fao_nome": "Homarus gammarus",
+"fao": "LBE"
+},
+{
+"k": "astice-americano",
+"nome": "Astice americano",
+"altri": "Astice canadese",
+"latino": "Homarus americanus",
+"gruppo": "crostacei",
+"sez": "granchi",
+"fao_nome": "Homarus americanus",
+"fao": "LBA"
+},
+{
+"k": "magnosa",
+"nome": "Magnosa",
+"altri": "Cicala grande di mare",
+"latino": "Scyllarides latus",
+"gruppo": "crostacei",
+"sez": "granchi",
+"fao_nome": "Scyllarides latus",
+"fao": "YLL"
+},
+{
+"k": "granseola",
+"nome": "Granseola",
+"altri": "Grancevola",
+"latino": "Maja squinado",
+"gruppo": "crostacei",
+"sez": "granchi",
+"fao_nome": "Maja squinado",
+"fao": "SCR"
+},
+{
+"k": "granciporro",
+"nome": "Granciporro",
+"altri": "Favollo atlantico",
+"latino": "Cancer pagurus",
+"gruppo": "crostacei",
+"sez": "granchi",
+"fao_nome": "Cancer pagurus",
+"fao": "CRE"
+},
+{
+"k": "granchio-blu",
+"nome": "Granchio blu",
+"altri": "",
+"latino": "Callinectes sapidus",
+"gruppo": "crostacei",
+"sez": "granchi",
+"fao_nome": "Callinectes sapidus",
+"fao": "CRB"
+},
+{
+"k": "granchio-reale",
+"nome": "Granchio reale",
+"altri": "King crab",
+"latino": "Paralithodes camtschaticus",
+"gruppo": "crostacei",
+"sez": "granchi",
+"fao_nome": "Paralithodes camtschaticus",
+"fao": "KCD"
+},
+{
+"k": "moeca",
+"nome": "Granchio verde",
+"altri": "Moeca, masaneta",
+"latino": "Carcinus aestuarii",
+"gruppo": "crostacei",
+"sez": "granchi",
+"fao_nome": "Carcinus aestuarii",
+"fao": "CMR"
+},
+{
+"k": "percebes",
+"nome": "Percebes",
+"altri": "Piede di cane",
+"latino": "Pollicipes pollicipes",
+"gruppo": "crostacei",
+"sez": "granchi",
+"fao_nome": "Pollicipes pollicipes",
+"fao": "PCB"
+},
+{
+"k": "calamaro",
+"nome": "Calamaro",
+"altri": "",
+"latino": "Loligo vulgaris",
+"gruppo": "molluschi",
+"sez": "cefalopodi",
+"fao_nome": "Loligo vulgaris",
+"fao": "SQR"
+},
+{
+"k": "calamaretto",
+"nome": "Calamaretto",
+"altri": "Calamaretto spillo",
+"latino": "Alloteuthis media",
+"gruppo": "molluschi",
+"sez": "cefalopodi",
+"fao_nome": "Alloteuthis media",
+"fao": "OUM"
+},
+{
+"k": "totano",
+"nome": "Totano",
+"altri": "",
+"latino": "Todarodes sagittatus",
+"gruppo": "molluschi",
+"sez": "cefalopodi",
+"fao_nome": "Todarodes sagittatus",
+"fao": "SQE"
+},
+{
+"k": "totano-volante",
+"nome": "Totano mediterraneo",
+"altri": "Totano volante",
+"latino": "Illex coindetii",
+"gruppo": "molluschi",
+"sez": "cefalopodi",
+"fao_nome": "Illex coindetii",
+"fao": "SQM"
+},
+{
+"k": "seppia",
+"nome": "Seppia",
+"altri": "",
+"latino": "Sepia officinalis",
+"gruppo": "molluschi",
+"sez": "cefalopodi",
+"fao_nome": "Sepia officinalis",
+"fao": "CTC"
+},
+{
+"k": "seppiolina",
+"nome": "Seppiolina",
+"altri": "",
+"latino": "Sepiola rondeletii",
+"gruppo": "molluschi",
+"sez": "cefalopodi",
+"fao_nome": "Sepiola rondeletii",
+"fao": "CTR"
+},
+{
+"k": "polpo",
+"nome": "Polpo",
+"altri": "Polpo verace",
+"latino": "Octopus vulgaris",
+"gruppo": "molluschi",
+"sez": "cefalopodi",
+"fao_nome": "Octopus vulgaris",
+"fao": "OCC"
+},
+{
+"k": "polpessa",
+"nome": "Polpessa",
+"altri": "",
+"latino": "Callistoctopus macropus",
+"gruppo": "molluschi",
+"sez": "cefalopodi",
+"fao_nome": "Octopus macropus",
+"fao": "OCN"
+},
+{
+"k": "moscardino",
+"nome": "Moscardino",
+"altri": "Moscardino bianco",
+"latino": "Eledone cirrhosa",
+"gruppo": "molluschi",
+"sez": "cefalopodi",
+"fao_nome": "Eledone cirrhosa",
+"fao": "EOI"
+},
+{
+"k": "moscardino-muschiato",
+"nome": "Moscardino muschiato",
+"altri": "",
+"latino": "Eledone moschata",
+"gruppo": "molluschi",
+"sez": "cefalopodi",
+"fao_nome": "Eledone moschata",
+"fao": "EDT"
+},
+{
+"k": "cozze",
+"nome": "Cozze",
+"altri": "Mitili",
+"latino": "Mytilus galloprovincialis",
+"gruppo": "molluschi",
+"sez": "conchiglie",
+"fao_nome": "Mytilus galloprovincialis",
+"fao": "MSM"
+},
+{
+"k": "cozza-atlantica",
+"nome": "Cozza atlantica",
+"altri": "Moules",
+"latino": "Mytilus edulis",
+"gruppo": "molluschi",
+"sez": "conchiglie",
+"fao_nome": "Mytilus edulis",
+"fao": "MUS"
+},
+{
+"k": "cozza-pelosa",
+"nome": "Cozza pelosa",
+"altri": "",
+"latino": "Modiolus barbatus",
+"gruppo": "molluschi",
+"sez": "conchiglie",
+"fao_nome": "Modiolus barbatus",
+"fao": "DJB"
+},
+{
+"k": "vongole",
+"nome": "Vongola verace",
+"altri": "Vongola",
+"latino": "Ruditapes decussatus",
+"gruppo": "molluschi",
+"sez": "conchiglie",
+"fao_nome": "Ruditapes decussatus",
+"fao": "CTG"
+},
+{
+"k": "vongola-filippina",
+"nome": "Vongola filippina",
+"altri": "Verace filippina",
+"latino": "Ruditapes philippinarum",
+"gruppo": "molluschi",
+"sez": "conchiglie",
+"fao_nome": "Ruditapes philippinarum",
+"fao": "CLJ"
+},
+{
+"k": "lupini",
+"nome": "Lupino",
+"altri": "Vongola comune",
+"latino": "Chamelea gallina",
+"gruppo": "molluschi",
+"sez": "conchiglie",
+"fao_nome": "Chamelea gallina",
+"fao": "SVE"
+},
+{
+"k": "tellina",
+"nome": "Tellina",
+"altri": "Arsella",
+"latino": "Donax trunculus",
+"gruppo": "molluschi",
+"sez": "conchiglie",
+"fao_nome": "Donax trunculus",
+"fao": "DXL"
+},
+{
+"k": "cannolicchio",
+"nome": "Cannolicchio",
+"altri": "Cappalunga",
+"latino": "Solen marginatus",
+"gruppo": "molluschi",
+"sez": "conchiglie",
+"fao_nome": "Solen marginatus",
+"fao": "RAE"
+},
+{
+"k": "fasolaro",
+"nome": "Fasolaro",
+"altri": "",
+"latino": "Callista chione",
+"gruppo": "molluschi",
+"sez": "conchiglie",
+"fao_nome": "Callista chione",
+"fao": "KLK"
+},
+{
+"k": "tartufo-mare",
+"nome": "Tartufo di mare",
+"altri": "Verrucosa",
+"latino": "Venus verrucosa",
+"gruppo": "molluschi",
+"sez": "conchiglie",
+"fao_nome": "Venus verrucosa",
+"fao": "VEV"
+},
+{
+"k": "cuore",
+"nome": "Cuore di mare",
+"altri": "Cocciola",
+"latino": "Acanthocardia tuberculata",
+"gruppo": "molluschi",
+"sez": "conchiglie",
+"fao_nome": "Acanthocardia tuberculata",
+"fao": "KTT"
+},
+{
+"k": "ostriche",
+"nome": "Ostrica",
+"altri": "Ostrica piatta, belon",
+"latino": "Ostrea edulis",
+"gruppo": "molluschi",
+"sez": "conchiglie",
+"fao_nome": "Ostrea edulis",
+"fao": "OYF"
+},
+{
+"k": "ostrica-concava",
+"nome": "Ostrica concava",
+"altri": "Ostrica giapponese",
+"latino": "Magallana gigas",
+"gruppo": "molluschi",
+"sez": "conchiglie",
+"fao_nome": "Crassostrea gigas",
+"fao": "OYG"
+},
+{
+"k": "cappasanta",
+"nome": "Cappasanta",
+"altri": "Capasanta",
+"latino": "Pecten jacobaeus",
+"gruppo": "molluschi",
+"sez": "conchiglie",
+"fao_nome": "Pecten jacobaeus",
+"fao": "SJA"
+},
+{
+"k": "cappasanta-atlantica",
+"nome": "Cappasanta atlantica",
+"altri": "Saint-Jacques",
+"latino": "Pecten maximus",
+"gruppo": "molluschi",
+"sez": "conchiglie",
+"fao_nome": "Pecten maximus",
+"fao": "SCE"
+},
+{
+"k": "canestrello",
+"nome": "Canestrello",
+"altri": "",
+"latino": "Aequipecten opercularis",
+"gruppo": "molluschi",
+"sez": "conchiglie",
+"fao_nome": "Chlamys opercularis",
+"fao": "QSC"
+},
+{
+"k": "murice",
+"nome": "Murice",
+"altri": "Garusolo, scuncillo",
+"latino": "Bolinus brandaris",
+"gruppo": "molluschi",
+"sez": "conchiglie",
+"fao_nome": "Bolinus brandaris",
+"fao": "BOY"
+},
+{
+"k": "buccino",
+"nome": "Buccino",
+"altri": "Lumaca di mare atlantica",
+"latino": "Buccinum undatum",
+"gruppo": "molluschi",
+"sez": "conchiglie",
+"fao_nome": "Buccinum undatum",
+"fao": "WHE"
+},
+{
+"k": "lumachina",
+"nome": "Lumachina di mare",
+"altri": "Bombetto",
+"latino": "Tritia mutabilis",
+"gruppo": "molluschi",
+"sez": "conchiglie",
+"fao_nome": "Nassarius mutabilis",
+"fao": "NSQ"
+},
+{
+"k": "patella",
+"nome": "Patella",
+"altri": "",
+"latino": "Patella caerulea",
+"gruppo": "molluschi",
+"sez": "conchiglie",
+"fao_nome": "Patella caerulea",
+"fao": "LQC"
+},
+{
+"k": "abalone",
+"nome": "Orecchia di mare",
+"altri": "Abalone",
+"latino": "Haliotis tuberculata",
+"gruppo": "molluschi",
+"sez": "conchiglie",
+"fao_nome": "Haliotis tuberculata",
+"fao": "HLT"
+},
+{
+"k": "riccio",
+"nome": "Riccio di mare",
+"altri": "",
+"latino": "Paracentrotus lividus",
+"gruppo": "altro",
+"sez": "altro",
+"fao_nome": "Paracentrotus lividus",
+"fao": "URM"
+},
+{
+"k": "limone-mare",
+"nome": "Limone di mare",
+"altri": "Uovo di mare",
+"latino": "Microcosmus sabatieri",
+"gruppo": "altro",
+"sez": "altro",
+"fao_nome": "Microcosmus sabatieri",
+"fao": "MWV"
+},
+{
+"k": "cetriolo-mare",
+"nome": "Cetriolo di mare",
+"altri": "Oloturia",
+"latino": "Holothuria tubulosa",
+"gruppo": "altro",
+"sez": "altro",
+"fao_nome": "Holothuria tubulosa",
+"fao": ""
+}
+]

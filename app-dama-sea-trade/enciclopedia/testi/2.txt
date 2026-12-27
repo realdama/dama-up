@@ -1,0 +1,723 @@
+@san-pietro
+r: Macchia nera tonda cerchiata di giallo su ogni fianco / Filamenti lunghi sulla pinna del dorso / Corpo piatto e alto, bocca che si allunga
+q: Buono: riflessi dorati, occhio pieno, macchia netta. Si vende anche in filetti: bianchi, sodi, divisi in tre parti.
+t: Da 0,4 a 2 kg
+s: 10-5
+z: Adriatico, Tirreno, Sicilia. Dall'estero: Francia, Inghilterra, Marocco
+c: Filetti in padella, al forno, all'acqua pazza
+u: La leggenda dice che la macchia è l'impronta delle dita di San Pietro. Più di metà del peso è testa e lische.
+n: Filetti per la cena della Vigilia.
+p: |19|28|CGB|2026-05
+f: alto,giallo+argento+marrone,macchia+spine
+@rana-pescatrice
+r: Testa enorme e piatta con una bocca larghissima / Una «canna da pesca» sulla testa / Pelle senza squame, interno della pancia bianco
+x: rana-budego=La budego ha l'interno della pancia nero e la canna più corta
+q: In coda: vasi sanguigni rosso vivo e carne bianca. Vasi marroni e carne gialla: vecchia.
+t: Code da 0,3-0,5, 0,5-1, 1-2 kg
+s: 0
+z: Adriatico, Tirreno, Sicilia. Dall'estero: Scozia, Irlanda, Danimarca, Francia
+c: Medaglioni, in guazzetto, nella zuppa, alla romana con le patate
+u: Muove la canna sulla testa come un'esca e inghiotte prede grandi quasi quanto lei.
+n: Primi e guazzetti della Vigilia.
+p: coda|10|21.25|BC|2026-01
+f: testone,marrone,denti+spine
+@rana-budego
+r: Come la rana pescatrice, più rossiccia / L'interno della pancia è nero e si vede da fuori / Canna sulla testa più corta
+x: rana-pescatrice=La pescatrice bianca ha l'interno della pancia chiaro
+q: In coda: vasi rosso vivo, carne bianca e soda.
+t: Code da 0,2 a 1 kg
+s: 0
+z: Adriatico, Sicilia, Sardegna, Spagna
+c: In guazzetto, a medaglioni, nel brodetto
+u: Molte code di rospo del Mediterraneo sono di questa specie.
+p: coda|13.59|15.17|C|2026-04
+f: testone,marrone+rosso,denti+spine
+@gallinella
+r: Testa corazzata / Pinne ai lati grandi come ali, con il bordo blu / Tre «dita» libere sotto la testa
+x: coccio=Il coccio è rosso vivo e ha le pinne ai lati senza blu
+q: Buona: ali colorate, occhio pieno, carne bianca e soda.
+t: Da 0,2 a 2 kg
+s: 10-5
+z: Adriatico, Tirreno, Sicilia. Dall'estero: Francia, Olanda
+c: All'acqua pazza, al forno, nella zuppa
+u: Con le tre dita cammina sul fondo e sente il sapore di quello che tocca.
+n: All'acqua pazza a Napoli.
+p: |6.48|9.31|C|2026-04
+f: testone,rosso+marrone+blu,ali+spine
+@coccio
+r: Rosso vivo su tutto il corpo / Linea del fianco con placche alte, come costole / Pinne ai lati corte e rosate
+x: gallinella=La gallinella ha le ali grandi con il bordo blu / scorfano=Lo scorfano ha spine e lembi di pelle sulla testa
+q: Buono: rosso acceso. Se vira al giallo è vecchio.
+t: Da 100 a 400 g
+s: 0
+z: Tirreno, Liguria, Sicilia, Francia
+c: Zuppa, acqua pazza, brodo per i risotti
+u: Fuori dall'acqua fa un brontolio con la vescica natatoria.
+e: 2
+f: testone,rosso,ali+spine
+@scorfano
+r: Testa grossa piena di spine e bozzi / Lembi di pelle sotto il mento / Rosso-arancio marmorizzato, macchia scura sulla pinna del dorso
+x: scorfano-nero=Lo scorfano nero è più piccolo e marrone, senza lembi sotto il mento / scorfano-fondale=Quello di fondale è rosa, con la bocca scura dentro e senza lembi
+q: Buono: rosso vivo e occhio pieno. Le spine pungono anche da morto: usa i guanti.
+t: Da 0,2 a 2 kg
+s: 0
+z: Tirreno, Sardegna, Sicilia, Puglia, Croazia
+c: Cacciucco, zuppa, all'acqua pazza, sugo per la pasta
+u: Le spine del dorso sono velenose: se punge, acqua molto calda sulla ferita e poi il medico.
+n: Nel cacciucco e nelle zuppe delle feste.
+p: |14.09|18.51|C|2026-04
+f: testone,rosso+rosa,spine+denti
+@scorfano-nero
+r: Marrone scuro marmorizzato / Più piccolo dello scorfano rosso / Lembi sopra gli occhi ma non sotto il mento
+x: scorfano=Lo scorfano rosso è più grande e ha i lembi sotto il mento
+q: Buono se è lucido e rigido. Attenzione alle spine velenose.
+t: Da 80 a 300 g
+s: 0
+z: Tutte le coste rocciose
+c: Zuppa, sugo, brodetto
+u: Sta immobile tra le alghe e cambia pelle più volte l'anno, come i serpenti.
+e: 2
+f: testone,marrone+nero,spine
+@scorfano-fondale
+r: Rosa-rosso con bande più scure / Bocca nera o blu scuro dentro / Niente lembi di pelle sulla testa
+x: scorfano=Lo scorfano rosso ha i lembi sotto il mento e colori marmorizzati
+q: Buono: rosa acceso, occhio grande e pieno.
+t: Da 100 a 500 g
+s: 0
+z: Sicilia, Sardegna, Liguria, Atlantico
+c: Al forno, in zuppa, sfilettato
+u: Vive tra 200 e 800 metri: per questo ha gli occhi grandi.
+e: 2
+f: testone,rosa+rosso,spine+occhio
+@tracina
+r: Corpo lungo e schiacciato / Righe oblique gialle e blu / Prima pinna del dorso piccola e nera, con spine velenose
+q: Falla pulire dal pescivendolo: taglia la pinna nera e la spina sull'opercolo.
+t: Da 100 a 400 g
+s: 0
+z: Adriatico, Tirreno, Puglia
+c: Fritta, in guazzetto, nel brodetto
+u: Si nasconde nella sabbia a riva: se la pesti, metti subito il piede in acqua molto calda.
+e: 2
+f: fuso,giallo+blu+marrone,onde+spine
+@pesce-prete
+r: Occhi sopra la testa che guardano in alto / Bocca verticale / Testa grande e dura, corpo marrone a cono
+q: Buono se è rigido e lucido. Ha una spina sopra le pinne: attenzione.
+t: Da 100 a 500 g
+s: 0
+z: Adriatico, Tirreno, Puglia
+c: Brodetto, cacciucco, zuppa
+u: Resta sepolto nella sabbia con fuori solo gli occhi: il nome scientifico vuol dire «che guarda il cielo».
+e: 1
+f: testone,marrone,spine
+@pesce-balestra
+r: Corpo alto e ovale, pelle dura come cuoio / Bocca piccola con denti forti / Spina sul dorso che si blocca in piedi
+q: Va spellato: la carne sotto è bianca e soda. Buono se non ha odore.
+t: Da 0,5 a 2 kg
+s: 5-10
+z: Sicilia, Puglia, Tunisia
+c: Filetti impanati, alla griglia, crudo dopo l'abbattimento
+u: La prima spina si blocca con la seconda, come il grilletto di una balestra.
+e: 2
+f: alto,grigio+marrone,spine+denti
+@pesce-pappagallo
+r: Denti uniti come un becco / La femmina è rossa con macchie gialle e grigie, il maschio grigio-bruno / Squame grandi
+q: Va pulito subito perché mangia alghe. Buono se i colori sono vivi.
+t: Da 0,3 a 1 kg
+s: 5-10
+z: Lampedusa, Pantelleria, Sicilia, Grecia
+c: Fritto, alla griglia, al forno
+u: Qui la femmina è molto più colorata del maschio: tra gli animali di solito è il contrario.
+e: 2
+f: alto,rosso+giallo+grigio,denti
+@tordo
+r: Labbra grosse / Verde brillante, a volte marrone o rosso, con puntini chiari / Una sola pinna lunga sul dorso
+q: Buono se è lucido. Tante lische: perfetto per il brodo.
+t: Da 100 a 600 g
+s: 0
+z: Sardegna, Liguria, Sicilia
+c: Zuppa, brodo, fritto se piccolo
+u: Dorme sdraiato su un fianco tra le alghe.
+e: 1
+f: alto,verde+marrone,pinna+punti
+@cefalo
+r: Testa larga e piatta / Velo trasparente sull'occhio / Righe grigie lungo il corpo, due pinne sul dorso lontane
+x: spigola=La spigola ha la testa a punta, la bocca grande e la prima pinna più lunga / cefalo-dorato=Il dorato ha la macchia d'oro sull'opercolo
+q: Annusalo: se sa di fango o di nafta viene da acque ferme. Di mare aperto è ottimo.
+t: Da 0,3 a 2 kg
+s: 9-2
+z: Lagune e coste italiane, Orbetello, Cabras, Puglia
+c: Alla griglia, al forno, affumicato
+u: Dalle sue uova salate e seccate nasce la bottarga di Cabras e di Orbetello.
+n: La bottarga di muggine sugli spaghetti delle feste.
+p: |5.50|6.75|C|2026-04
+f: fuso,argento+grigio,righe
+@cefalo-dorato
+r: Macchia d'oro sull'opercolo e una dietro l'occhio / Corpo più snello del cefalo / Righe grigie sottili
+x: cefalo=Il cefalo comune ha il velo sull'occhio e non ha la macchia d'oro
+q: Buono: macchia dorata viva e branchie rosse.
+t: Da 150 a 600 g
+s: 9-2
+z: Laguna di Venezia, valli del Delta del Po, Tirreno
+c: Alla griglia, al forno, sfilettato
+u: A Venezia si chiama lotregano ed è il cefalo più pregiato della laguna.
+e: 2
+f: fuso,argento+giallo+grigio,oro+righe
+@murena
+r: Serpente senza pinne ai lati / Marrone con macchie gialle / Denti appuntiti
+x: grongo=Il grongo è grigio, liscio, con le pinne ai lati / anguilla=L'anguilla ha le pinne ai lati e la mascella di sotto che sporge
+q: Buona se la pelle è lucida e viscida. Si toglie la pelle e la parte vicino alla coda, piena di lische.
+t: Da 0,5 a 4 kg
+s: 0
+z: Sardegna, Sicilia, Campania
+c: Fritta a pezzi, alla griglia, in agliata
+u: Ha una seconda bocca in gola, con altri denti, che scatta in avanti e trascina giù la preda.
+e: 2
+f: lungo,marrone+giallo,denti+punti
+@grongo
+r: Serpente grigio senza squame / Pinna del dorso che parte subito dietro la testa, con il bordo nero / Pinne ai lati presenti
+x: anguilla=Nell'anguilla la pinna del dorso parte molto più indietro / murena=La murena è maculata e non ha pinne ai lati
+q: Buono se è lucido e viscido. Usa la parte davanti: la coda è piena di lische.
+t: Da 0,5 a 8 kg
+s: 0
+z: Tirreno, Sardegna, Adriatico, Atlantico
+c: Cacciucco, zuppa, in umido
+u: Si riproduce una volta sola nella vita, in acque profondissime.
+e: 1
+f: lungo,grigio,pinna
+@latterino
+r: Piccolo, 6-10 cm, quasi trasparente / Riga d'argento lungo il fianco / Due pinne sul dorso separate
+x: rossetto=Il rossetto è rosato e lungo solo 3-5 cm / alici=L'alice ha una pinna sola sul dorso e la bocca grande
+q: Buono: trasparente e lucido. Bianco opaco e appiccicoso: vecchio.
+t: Da 5 a 10 cm
+s: 0
+z: Laghi (Trasimeno, Bolsena), Orbetello, lagune adriatiche
+c: Fritto intero
+u: Vive nel mare, nelle lagune e anche nei laghi.
+e: 2
+f: fuso,argento,righe
+@cicerello
+r: Sottile come una piccola anguilla / Muso a punta con la mascella di sotto lunga / Argento azzurro
+x: latterino=Il latterino ha due pinne sul dorso, il cicerello una sola lunghissima
+q: Solo freschissimo: rigido e brillante.
+t: Da 8 a 15 cm
+s: 3-9
+z: Noli in Liguria, Stretto di Messina, Sicilia
+c: Fritto, marinato
+u: Si infila nella sabbia in un attimo. I «cicciarelli di Noli» sono un presidio Slow Food.
+e: 3
+f: lungo,argento+blu,pinna
+@rossetto
+r: Minuscolo, 3-5 cm / Rosa trasparente / Due pinne sul dorso
+x: latterino=Il latterino è più lungo e ha la riga d'argento
+q: Buono se è trasparente e lucido. Se è bianco e sciolto, si scarta.
+t: Da 3 a 5 cm
+s: 11-5
+z: Liguria, Toscana, Puglia
+c: Frittelle, appena scottato, nella frittata
+u: È un pesce adulto, non un piccolo: non va confuso con il bianchetto, cioè il novellame di sarda, che è vietato.
+e: 4
+f: fuso,rosa,
+@pesce-castagna
+r: Corpo alto e ovale color bronzo scuro / Squame grandi e dure / Coda a mezzaluna
+q: Carne bianco rosata e soda. Buono se la pelle è lucida.
+t: Da 0,8 a 3 kg
+s: 0
+z: Spagna, Portogallo, Atlantico; raro in Tirreno
+c: Filetti al forno, alla griglia, in umido
+u: Sale verso la superficie di notte seguendo i calamari.
+e: 2
+f: alto,nero+marrone+argento,pinna+occhio
+@sogliola
+r: Ovale allungato, occhi sul lato destro / Bocca piccola e storta / Macchia nera sulla punta della pinna laterale
+x: platessa=La platessa ha i puntini arancioni / suacia=La suacia è piccola e quasi trasparente / passera=La passera ha la pelle ruvida ai bordi
+q: Buona: viscida, soda, lato bianco pulito. Se il lato bianco è rosato o giallo e la pelle è asciutta, è vecchia.
+t: 200-300 g da porzione, 300-500 g
+s: 10-3
+z: Adriatico (Chioggia, Ancona, Romagna). Dall'estero: Olanda, Francia, Egitto, Senegal
+c: Alla mugnaia, fritta, al vapore
+u: Nasce con un occhio per lato. Poi un occhio si sposta e il pesce si sdraia sul fondo.
+n: Filetti alla mugnaia nel menu della Vigilia.
+p: Adriatico|9.42|29|CV|2026-05 / Mare del Nord 200-300 g|25|36|M|2026-11
+f: piatto,marrone,macchia
+@platessa
+r: Puntini arancioni sulla pelle marrone / Forma a rombo, pelle liscia / Fila di gobbette d'osso dietro gli occhi
+x: passera=La passera è ruvida ai bordi e i puntini sono spenti / sogliola=La sogliola è allungata e senza puntini
+q: Buona: puntini arancione vivo. Se sono sbiaditi è vecchia.
+t: Da 200 a 600 g; quasi sempre in filetti
+s: 5-2
+z: Mare del Nord: Danimarca, Olanda
+c: Filetti impanati, al vapore, per i bambini
+u: Può cambiare il disegno della pelle per somigliare al fondo.
+p: filetti|22.80|25|M|2026-11
+f: piatto,marrone,punti
+@passera
+r: Pelle ruvida lungo i bordi e la linea del fianco / Marrone verdastro, a volte con puntini spenti / Occhi quasi sempre a destra
+x: platessa=La platessa ha i puntini arancioni accesi e la pelle liscia
+q: Buona se è viscida e soda.
+t: Da 100 a 400 g
+s: 10-3
+z: Lagune dell'Alto Adriatico
+c: Fritta, alla griglia
+u: Risale i fiumi per chilometri e vive bene anche in acqua dolce.
+e: 2
+f: piatto,marrone+verde,punti
+@rombo
+r: Quasi rotondo / Pelle senza squame con bottoni d'osso, i «chiodi» / Occhi sul lato sinistro
+x: rombo-liscio=Il liscio ha le squame e nessun chiodo, ed è più ovale
+q: Buono: viscido, lato bianco latte, carne soda. Macchie rosse sul lato bianco: colpi o vecchiaia.
+t: Da 0,5 a 4 kg. Allevato: 0,8-1, 1-2 kg
+s: 0
+z: Allevato: Spagna (Galizia), Portogallo. Di mare: Adriatico, Mare del Nord
+c: Al forno con le patate, al sale
+u: Quello selvatico ha i chiodi più grandi e il lato bianco pulito; quello allevato spesso ha macchie grigie sotto.
+n: Al forno con patate e carciofi.
+p: allevato, Spagna 1-2 kg|14|17.90|NM|2026-11 / di mare|27.50|31.23|C|2026-05
+f: piatto,marrone+grigio,punti+spine
+@rombo-liscio
+r: Ovale con pelle liscia e squame piccole / I primi raggi della pinna sembrano una frangia / Occhi sul lato sinistro
+x: rombo=Il chiodato è più tondo e ha i bottoni d'osso
+q: Buono: viscido, lato bianco pulito.
+t: Da 0,3 a 2 kg
+s: 10-4
+z: Adriatico, Mare del Nord
+c: Al forno, in filetti, al vapore
+u: In Adriatico si chiama soaso.
+p: |16|28.75|C|2026-05
+f: piatto,marrone,punti
+@suacia
+r: Piccola, sotto i 15 cm / Sottile, quasi trasparente, color sabbia / Occhi sul lato sinistro
+x: sogliola=La sogliola è più spessa e ha gli occhi a destra
+q: Buona solo freschissima. Si frigge intera.
+t: Da 8 a 15 cm
+s: 0
+z: Adriatico
+c: Fritta
+u: Nelle fritture miste dell'Adriatico c'è quasi sempre lei, la «zanchetta».
+e: 1
+f: piatto,marrone,
+@halibut
+r: Il pesce piatto più grande: supera i due metri / Occhi sul lato destro, coda appena incavata / In trancio: carne bianchissima e spessa
+x: platessa=I filetti di platessa sono sottili, quelli di halibut alti e compatti
+q: Buono: trancio lucido, bianco, senza bordi secchi. Il «nero», o halibut della Groenlandia, è un'altra specie, più grassa e molle.
+t: Tranci e filetti da pesci di 5-50 kg
+s: 0
+z: Norvegia, Islanda, Groenlandia, Canada
+c: In padella, al vapore, affumicato
+u: Un halibut può pesare più di 200 chili e vivere cinquant'anni.
+e: 4
+f: piatto,marrone+grigio,denti
+@nasello
+r: Corpo snello grigio argento / Bocca grande e nera dentro, con denti fini / Due pinne sul dorso, nessun barbiglio
+x: merluzzo=Il merluzzo bianco ha tre pinne sul dorso e un barbiglio sotto il mento / potassolo=Il potassolo ha tre pinne ben staccate
+q: Buono: occhio pieno, carne soda, branchie rosse. Molle e con la pancia aperta: vecchio.
+t: Merluzzetti 100-200 g, 200-400, 400-600, 600-1000 g
+s: 0
+z: Adriatico, Tirreno, Sicilia. Dall'estero: Spagna, Francia; congelate specie simili da Sudafrica e Argentina
+c: Al vapore, fritto a ciambella, in umido
+u: In Italia lo chiamiamo merluzzo, ma il merluzzo del baccalà nel Mediterraneo non c'è.
+n: Fritto o in bianco nella cena di magro.
+p: |5.50|17|CN|2026-10
+f: fuso,grigio+argento,denti
+@merluzzo
+r: Tre pinne sul dorso / Barbiglio sotto il mento / Linea chiara curva sul fianco e puntini sul dorso
+x: eglefino=L'eglefino ha la linea nera e una macchia scura sopra la pinna laterale / carbonaro=Il carbonaro ha il dorso quasi nero e la linea bianca diritta
+q: Filetto buono: bianco lucido, a scaglie grandi. Giallo, spento o con acqua nel vassoio: vecchio o decongelato male.
+t: Interi 2-6 kg, cuori e filetti
+s: 1-4
+z: Norvegia, Islanda, Danimarca, Fær Øer (FAO 27)
+c: Baccalà, stoccafisso, filetti al forno, fish and chips
+u: Salato diventa baccalà, seccato all'aria diventa stoccafisso: è sempre lo stesso pesce.
+n: Il baccalà fritto è il piatto della Vigilia in mezza Italia.
+p: senza testa|14|15|N|2026-10 / filetti|22|22|M|2026-11 / baccalà salato|11|13.50|N|2026-10
+f: fuso,verde+marrone+grigio,barbigli+punti
+@eglefino
+r: Macchia nera sopra la pinna laterale, come un'impronta / Linea del fianco nera / Tre pinne sul dorso, la prima a punta
+x: merluzzo=Il merluzzo ha la linea chiara e nessuna macchia
+q: Filetto bianco e delicato: buono se è lucido e compatto.
+t: Interi 1-3 kg, filetti
+s: 0
+z: Norvegia, Islanda, Scozia
+c: Filetti in padella, affumicato, fish and chips
+u: Anche questa macchia, dicono in Inghilterra, è l'impronta di San Pietro.
+e: 3
+f: fuso,grigio+argento,macchia
+@carbonaro
+r: Dorso verde scuro quasi nero / Linea del fianco bianca e diritta / Tre pinne sul dorso
+x: merluzzo=Il merluzzo è macchiettato e ha il barbiglio ben visibile
+q: La carne è grigia da cruda e diventa bianca da cotta: è normale.
+t: Interi 2-5 kg, filetti
+s: 0
+z: Norvegia, Islanda, Fær Øer
+c: Polpette, filetti, burger di pesce
+u: Colorato di arancione, in Germania lo vendono come imitazione del salmone affumicato.
+e: 2
+f: fuso,nero+verde+grigio,righe
+@molva
+r: Corpo lungo quasi come un'anguilla / Un barbiglio sotto il mento / Seconda pinna del dorso lunghissima
+x: merluzzo=Il merluzzo ha tre pinne corte sul dorso
+q: Buona: carne bianca e soda.
+t: Interi 3-10 kg, filetti
+s: 0
+z: Norvegia, Islanda, Fær Øer
+c: Salata, in umido, al forno
+u: Salata somiglia al baccalà ma è un altro pesce: sull'etichetta deve esserci il suo nome.
+e: 2
+f: lungo,marrone+grigio,barbigli+pinna
+@merlano
+r: Tre pinne sul dorso / Macchietta nera all'attacco della pinna laterale / Muso a punta, corpo argento chiaro
+x: nasello=Il nasello ha due pinne sul dorso e la bocca nera
+q: Molto delicato: solo freschissimo.
+t: Da 100 a 400 g
+s: 0
+z: Alto Adriatico, Mare del Nord, Francia
+c: Al vapore, fritto, al forno
+u: In Adriatico lo chiamano «molo» e vive solo nella parte più fredda, a nord.
+e: 2
+f: fuso,argento+grigio,macchia
+@potassolo
+r: Tre pinne sul dorso ben staccate tra loro / Grigio-azzurro, bocca nera / Occhio grande
+x: nasello=Il nasello ha due pinne sul dorso
+q: Si rovina in fretta: deve essere rigido e lucido.
+t: Da 80 a 250 g
+s: 0
+z: Tirreno, Adriatico, Sicilia, Spagna
+c: Fritto, in umido, polpette
+u: Poco caro e magro: è uno dei pesci poveri più buoni da friggere.
+e: 1
+f: fuso,grigio+blu+argento,occhio
+@cappellano
+r: Piccolo, marrone chiaro / Barbiglio sotto il mento e occhio grande / Tre pinne sul dorso che si toccano
+x: potassolo=Il potassolo è grigio-blu e ha le pinne staccate
+q: Buono se è rigido e lucido.
+t: Da 40 a 150 g
+s: 0
+z: Adriatico, Tirreno, Liguria
+c: Fritto, al vapore, brodo
+u: In Adriatico si chiama busbana ed è tra i pesci da frittura più comuni.
+e: 1
+f: fuso,marrone+giallo,barbigli+occhio
+@musdea
+r: Rosso-bruno, corpo molle / Pinne sotto ridotte a due filamenti lunghi / Barbiglio sotto il mento
+q: La carne è molto delicata: solo di giornata.
+t: Da 0,2 a 1,5 kg
+s: 0
+z: Liguria, Sardegna, Sicilia, Puglia
+c: Al vapore, al forno, in umido
+u: Esce di notte e di giorno sta nelle tane.
+p: |2.20|4.04|GV|2026-05
+f: fuso,marrone+rosso,barbigli+pinna
+@pollack
+r: Da noi arriva solo in filetti, bastoncini e surimi / Filetto bianco, sottile, a scaglie piccole / Intero: tre pinne sul dorso, dorso verde con macchie
+x: merluzzo=Il filetto di merluzzo è più spesso e a scaglie grandi
+q: Filetto buono: bianco, senza chiazze gialle o bordi secchi da congelatore.
+t: Filetti da 60 a 200 g
+s: 0
+z: Alaska, Russia, lavorato spesso in Cina (FAO 61 e 67)
+c: Bastoncini, filetti impanati
+u: Il surimi, cioè i «bastoncini di granchio», è fatto soprattutto con questo pesce: di granchio ha solo l'aroma.
+e: 1
+f: fuso,verde+marrone+argento,punti
+@black-cod
+r: Corpo scuro, quasi nero / Due pinne sul dorso ben separate / In filetto: bianco perla, molto grasso, pelle nera
+x: merluzzo=Non è un merluzzo: ha due pinne e non tre
+q: Filetto buono: bianco lucido, senza giallo. Il grasso ingiallito sa di rancido.
+t: Filetti da 0,8 a 2 kg, congelati
+s: 0
+z: Alaska, Canada
+c: Al miso, al forno, affumicato
+u: La carne si scioglie perché è molto grassa: il piatto più famoso è quello marinato nel miso.
+e: 4
+f: fuso,nero+grigio,
+@salmone
+r: Puntini neri a X solo sopra la linea del fianco / Pinnetta grassa vicino alla coda / Carne arancio con righe bianche di grasso
+x: salmone-rosso=Il sockeye ha la carne rosso scuro e pochissimo grasso / trota=La trota ha i puntini anche sulla coda e la banda rosa sul fianco
+q: Buono: carne soda che non si apre, righe bianche sottili, nessun liquido. Se le scaglie si staccano da sole è vecchio.
+t: Interi 3-4, 4-5, 5-6, 6-7 kg
+s: 0
+z: Allevato: Norvegia, Scozia, Fær Øer, Islanda, Cile
+c: Al forno, crudo dopo l'abbattimento, affumicato
+u: Il rosa della carne viene dall'astaxantina, che in allevamento è nel mangime.
+n: Affumicato, è l'antipasto più venduto delle feste.
+p: Norvegia 4-5 kg|10.80|13.50|BN|2026-10
+f: fuso,argento+blu,punti
+@salmone-rosso
+r: Carne rosso scuro, compatta, quasi senza righe bianche / Pochi o nessun puntino sul dorso / Sempre pescato, mai allevato
+x: salmone=Il salmone d'allevamento è arancio con righe di grasso ben visibili
+q: Quasi sempre decongelato: deve esserci scritto. Buono se è asciutto e compatto.
+t: Filetti da 0,4 a 1 kg
+s: 0
+z: Alaska, Canada, Russia (FAO 67 e 61)
+c: Affumicato, alla griglia poco cotto
+u: Quando risale il fiume diventa rosso acceso con la testa verde.
+n: Affumicato «selvaggio»: più magro e più caro.
+e: 4
+f: fuso,argento+blu,
+@trota
+r: Banda rosa lungo il fianco / Puntini neri dappertutto, anche sulla coda / Pinnetta grassa vicino alla coda
+x: salmone=Il salmone non ha puntini sulla coda / trota-fario=La fario ha i puntini rossi
+q: Buona: viscida, lucida, branchie rosse. In filetto: carne che non si sfalda.
+t: Porzione 250-350, 350-500 g; grande 1-3 kg
+s: 0
+z: Allevata in Italia: Veneto, Friuli, Trentino, Lombardia, Umbria, Marche
+c: Al cartoccio, al forno, affumicata
+u: La «salmonata» non è un'altra specie: è la stessa trota, che mangia mangime con astaxantina.
+p: intera|6.50|8.75|BMC|2026-11 / filetti|11.70|13.20|M|2026-11
+f: fuso,argento+rosa+verde,punti+righe
+@trota-fario
+r: Puntini rossi e neri cerchiati di chiaro / Fianchi dorati o bruni / Coda quasi senza puntini
+x: trota=L'iridea ha la banda rosa e i puntini sulla coda
+q: Buona: colori vivi e pelle viscida.
+t: Da 200 a 500 g
+s: 3-9
+z: Allevata in Trentino, Friuli, Umbria; selvatica nei torrenti
+c: Al burro, alla mugnaia, in carpione
+u: Se scende in mare cresce tantissimo e diventa argentata: è la trota di mare.
+e: 3
+f: fuso,marrone+giallo,punti
+@salmerino
+r: Bordo bianco sulle pinne di sotto / Puntini chiari su fondo scuro / Pancia arancio nel periodo degli amori
+x: trota-fario=La fario ha puntini scuri e rossi su fondo chiaro
+q: Buono: bordo bianco netto e pelle viscida.
+t: Da 200 a 600 g
+s: 0
+z: Trentino (IGP), Alto Adige, Friuli, Islanda
+c: Al burro, al vapore, affumicato
+u: È il pesce d'acqua dolce che vive più a nord di tutti.
+e: 3
+f: fuso,verde+marrone+arancio,punti
+@lavarello
+r: Argento, con la bocca piccola e senza denti / Pinnetta grassa vicino alla coda / Coda a forbice con il bordo scuro
+x: agone=L'agone ha la pancia tagliente e nessuna pinnetta grassa
+q: Buono: squame lucide e carne bianca soda.
+t: Da 200 a 500 g
+s: 2-10
+z: Laghi di Garda, Como, Maggiore, Bolsena
+c: Filetti al burro e salvia, alla griglia, affumicato
+u: Fu portato nei laghi del Nord nell'Ottocento e oggi è uno dei pesci di lago più pescati.
+p: |12|12|M|2026-09
+f: fuso,argento,
+@agone
+r: Argento, corpo piatto ai lati / Pancia tagliente come una seghetta / Qualche macchia scura dietro la testa
+x: lavarello=Il lavarello ha la pinnetta grassa vicino alla coda
+q: Buono se è lucido e rigido.
+t: Da 100 a 300 g
+s: 5-9
+z: Laghi di Como, Garda, Lugano, Iseo
+c: Alla griglia, in carpione, seccato (missoltino)
+u: Sul lago di Como si sala, si secca al sole e si pressa con l'alloro: è il missoltino.
+e: 2
+f: fuso,argento+blu,punti+macchia
+@persico
+r: Da 5 a 9 fasce scure verticali / Pinne di sotto rosso-arancio / Macchia nera in fondo alla prima pinna del dorso
+x: persico-nilo=Il persico del Nilo arriva in filetti grandi e spessi / lucioperca=Il lucioperca è lungo, con denti a canino
+q: Filetti buoni: piccoli, bianchi, sodi, con la pelle a fasce. I filetti grandi e spessi non sono persico reale.
+t: Da 60 a 300 g
+s: 6-3
+z: Laghi di Como, Maggiore, Garda, Trasimeno. Filetti anche da Nord ed Est Europa
+c: Filetti dorati sul risotto
+u: Il riso con il filetto di persico è il piatto simbolo del lago di Como.
+e: 4
+f: alto,verde+giallo+rosso,fasce+spine
+@lucioperca
+r: Corpo lungo con denti a canino / Fasce scure sfumate / Puntini neri in fila sulle pinne del dorso
+x: persico=Il persico reale è più alto e ha le pinne rosse / luccio=Il luccio ha il muso ad anatra
+q: Filetto buono: bianco, sodo, con pochissime lische.
+t: Da 0,8 a 3 kg
+s: 0
+z: Ticino, Po, laghi lombardi. Filetti da Polonia, Estonia, Kazakistan
+c: Filetti in padella, al forno
+u: Vede bene nell'acqua torbida: il suo occhio riflette la luce come quello dei gatti.
+e: 3
+f: fuso,verde+grigio+argento,denti+fasce
+@persico-trota
+r: Bocca enorme che va oltre l'occhio / Fascia scura lungo il fianco / Verde oliva sopra e chiaro sotto
+x: persico=Il persico reale ha le fasce verticali e le pinne rosse
+q: Buono se è lucido e senza odore di fango.
+t: Da 0,5 a 2 kg
+s: 6-11
+z: Laghi e canali del Centro-Nord
+c: Filetti in padella, impanato
+u: Viene dal Nord America. Il maschio fa la guardia al nido e agli avannotti.
+e: 2
+f: fuso,verde,righe+denti
+@luccio
+r: Muso piatto come il becco di un'anatra / Verde con macchie gialle / Pinna del dorso molto indietro, vicino alla coda
+x: lucioperca=Il lucioperca ha due pinne sul dorso
+q: Buono se è viscido e rigido. Ha tante lische a Y: si cuoce e si sfilaccia.
+t: Da 1 a 5 kg
+s: 6-1
+z: Laghi di Garda, Trasimeno, Mincio, Po
+c: In salsa alla mantovana, bollito, polpette
+u: Sta immobile tra le canne e scatta addosso alla preda come una molla.
+n: Il luccio in salsa è sulle tavole di Mantova anche nelle feste.
+e: 2
+f: lungo,verde+giallo,denti+punti
+@carpa
+r: Quattro barbigli vicino alla bocca / Squame grandi color bronzo / Pinna del dorso lunga
+x: tinca=La tinca ha squame piccolissime e due barbigli corti
+q: Meglio viva o appena uccisa. Se sa di fango va tenuta in acqua pulita qualche giorno.
+t: Da 1 a 5 kg
+s: 10-3
+z: Trasimeno, Po, allevamenti dell'Est Europa
+c: Fritta a tranci, al forno, in agrodolce
+u: Può vivere più di trent'anni.
+n: In Polonia, Repubblica Ceca e Austria la carpa fritta è il piatto della Vigilia.
+e: 1
+f: alto,marrone+giallo,barbigli+pinna
+@tinca
+r: Verde bronzo, squame piccolissime e molto muco / Pinne tutte tonde / Due barbigli corti e occhio rosso
+x: carpa=La carpa ha squame grandi e quattro barbigli
+q: Buona: molto viscida e viva di colore.
+t: Da 100 a 800 g
+s: 4-10
+z: Trasimeno, laghi lombardi, Poirino in Piemonte
+c: In carpione, al forno, ripiena
+u: La tinca gobba dorata del Pianalto di Poirino è DOP.
+e: 2
+f: alto,verde+giallo,barbigli
+@pesce-gatto
+r: Otto barbigli attorno alla bocca / Pelle senza squame, nera o marrone / Spine forti sulle pinne
+x: anguilla=L'anguilla ha il corpo a serpente e nessun barbiglio
+q: Si vende spellato: carne rosata e lucida.
+t: Da 100 a 500 g
+s: 0
+z: Po, allevamenti di Emilia e Lombardia
+c: Fritto, in umido
+u: I barbigli sentono il sapore: trova da mangiare anche nell'acqua torbida.
+e: 1
+f: testone,nero+marrone,barbigli+spine
+@anguilla
+r: Serpente lucido senza squame visibili / Pinna del dorso che parte lontano dalla testa / Mascella di sotto che sporge, pinne ai lati piccole
+x: grongo=Il grongo ha la pinna del dorso che parte subito dietro la testa e la mascella di sopra che sporge
+q: Si vende viva: deve essere viscida e muoversi. Morta si rovina in poche ore.
+t: Anguille 100-300 g; capitoni sopra i 300-400 g
+s: 10-1
+z: Comacchio, Lesina, Orbetello, Cabras. Dall'estero: Danimarca, Olanda, Grecia
+c: Alla brace, in umido, marinata, fritta
+u: Il capitone è la femmina grande. Nasce nel Mar dei Sargassi, dall'altra parte dell'Atlantico. È una specie in pericolo: compra solo quella con i documenti in regola.
+n: Il capitone fritto e marinato è il re della Vigilia a Napoli e a Roma.
+p: viva, Comacchio|20|20|K|2026-12 / capitone al banco, Napoli|30|30|D|2026-12
+f: lungo,verde+grigio+nero,pinna
+@storione
+r: Cinque file di scudi d'osso lungo il corpo / Muso a punta con quattro barbigli / Coda da squalo
+x: storione-beluga=Il beluga ha la bocca a mezzaluna larghissima e i barbigli piatti / storione-cobice=Il cobice ha il muso corto e tondo
+q: Carne buona: bianca, soda, quasi come vitello. Nel caviale: grani separati, lucidi, odore di mare leggero.
+t: Interi da 2 a 8 kg, tranci
+s: 0
+z: Allevato in Italia: Lombardia, Veneto, Piemonte
+c: Alla griglia, al forno, affumicato. Le uova sono il caviale
+u: Le sue uova sono il caviale. L'Italia è la prima in Europa e la seconda al mondo dopo la Cina: 67 tonnellate nel 2025.
+n: Il caviale di Capodanno. Una femmina di siberiano dà uova dopo almeno 7 anni.
+e: 3
+f: lungo,grigio+marrone,scudi+barbigli+becco
+@storione-cobice
+r: Muso corto, largo e tondo / Barbigli più vicini alla punta che alla bocca / Cinque file di scudi
+x: storione=Il siberiano ha il muso più a punta
+q: Come lo storione: carne bianca e soda.
+t: Interi da 2 a 10 kg
+s: 0
+z: Allevato in Lombardia e Veneto
+c: Alla griglia, al forno, in umido
+u: È lo storione dell'Adriatico, che una volta risaliva il Po e l'Adige. Oggi vive quasi solo negli allevamenti.
+e: 3
+f: lungo,grigio+marrone,scudi+barbigli
+@storione-beluga
+r: Bocca larghissima a mezzaluna / Barbigli piatti come nastri / Il più grande degli storioni
+x: storione=Il siberiano ha la bocca piccola e i barbigli tondi
+q: Caviale beluga: grani grandi, da grigio chiaro a grigio scuro, buccia sottile.
+t: Allevato da 20 kg in su
+s: 0
+z: Mar Caspio e Danubio; allevato in Italia, Bulgaria, Iran
+c: Caviale
+u: Può superare la tonnellata e mette le uova verso i 18-20 anni: per questo il beluga è il caviale più caro.
+n: Il caviale più pregiato della notte di Capodanno.
+e: 4
+f: lungo,grigio+blu,scudi+barbigli
+@persico-nilo
+r: Da noi solo in filetti spessi, bianco rosati / Striscia rosso scuro al centro, lato pelle con velo d'argento / Intero: corpo alto, occhio giallo
+x: cernia=Il filetto di cernia è più bianco e la pelle ha macchie / persico=Il persico reale ha filetti piccoli con la pelle a fasce
+q: Buono: rosato e lucido. Se è grigio, molle o in un bagno d'acqua, si scarta.
+t: Filetti 300-500, 500-1000 g
+s: 0
+z: Lago Vittoria: Tanzania, Uganda, Kenya
+c: Filetti impanati, al forno
+u: Messo nel lago Vittoria negli anni Cinquanta, ha fatto sparire centinaia di altre specie.
+p: filetti|9.80|9.80|M|2026-09
+f: alto,argento+grigio,
+@pangasio
+r: Solo in filetti sottili e bianchi, a volte rosati o gialli / Riga centrale appena rossa / Nessuna lisca, sapore neutro
+x: platessa=Il filetto di platessa è diviso in due file di fibre a spina / sogliola=Il filetto di sogliola è stretto e sodo
+q: Attenzione all'acqua aggiunta: se in padella ne perde tanta, era gonfiato. Guarda gli additivi in etichetta.
+t: Filetti 120-170, 170-220 g
+s: 0
+z: Vietnam, delta del Mekong, tutto allevato
+c: Filetti al forno, impanati
+u: Viene venduto con l'inganno come cernia, sogliola o persico: il nome scientifico toglie ogni dubbio.
+p: filetti|4.50|4.50|M|2026-09
+f: fuso,grigio+argento,barbigli
+@tilapia
+r: Filetti bianco rosati con una riga rosso scuro al centro / Intera: corpo alto, righe verticali sulla coda / Pinna del dorso lunga con spine
+x: pagro=Una tilapia rossa può sembrare un pagro: guarda le righe sulla coda
+q: Buona se la riga è rossa e non marrone.
+t: Filetti 100-200 g, intera 300-800 g
+s: 0
+z: Cina, Indonesia, Egitto, tutta allevata
+c: Filetti in padella, al forno
+u: Molte tilapie tengono le uova in bocca finché non si schiudono.
+e: 1
+f: alto,grigio+rosa,fasce+pinna
+@palombo
+r: Piccolo squalo grigio, pelle ruvida / Denti piatti come mattonelle / A tranci: una rotella di cartilagine al centro
+x: verdesca=La verdesca è blu sul dorso e ha i denti a triangolo / gattuccio=Il gattuccio è macchiettato
+q: Annusalo: se sa di ammoniaca non è fresco. Tranci buoni: rosati e lucidi.
+t: Interi spellati 1-4 kg, tranci
+s: 0
+z: Adriatico, Sicilia, Tunisia. Decongelato da Argentina e Sudafrica
+c: Alla pizzaiola, in umido con i piselli, a cotoletta
+u: Lo chiamavano «vitella di mare» perché non ha lische.
+p: |5.62|7.14|C|2026-04
+f: squalo,grigio,
+@verdesca
+r: Dorso blu intenso, pancia bianca / Muso lungo a punta, pinne ai lati lunghissime / A tranci: carne bianca, pelle ruvida
+x: pesce-spada=Il pesce spada a tranci ha la pelle liscia e un disegno nella carne / palombo=Il palombo è grigio
+q: Come tutti gli squali: niente odore di ammoniaca.
+t: Tranci da pesci di 15-60 kg
+s: 0
+z: Spagna, Portogallo, Oceano Atlantico, spesso decongelata
+c: Tranci alla griglia, in umido
+u: Viene spacciata per pesce spada: passa un dito sulla pelle, se gratta è uno squalo.
+e: 1
+f: squalo,blu,denti
+@gattuccio
+r: Squalo piccolo color sabbia / Tanti puntini marroni / Occhi allungati come quelli di un gatto
+x: palombo=Il palombo è grigio senza macchie
+q: Va spellato. Buono se è rosato e senza ammoniaca.
+t: Da 0,4 a 1,2 kg
+s: 0
+z: Sardegna, Adriatico, Sicilia
+c: In burrida alla cagliaritana, in umido, fritto
+u: La burrida di Cagliari si fa con lui, noci e aceto. Le sue uova sono piccole borsette attaccate alle alghe.
+e: 2
+f: squalo,marrone,punti
+@spinarolo
+r: Una spina davanti a ogni pinna del dorso / Grigio con puntini bianchi / Nessuna pinna sotto la coda
+x: palombo=Il palombo non ha spine e non ha puntini
+q: Senza odore di ammoniaca, carne rosata.
+t: Da 1 a 4 kg
+s: 0
+z: Adriatico, Atlantico
+c: In umido, a tranci
+u: Cresce lentissimo e la femmina porta i piccoli quasi due anni. È una specie a rischio: meglio scegliere altro.
+e: 2
+f: squalo,grigio,spine+punti
+@razza
+r: Corpo a rombo, piatto, con la coda lunga / Spine sulla pelle, i «chiodi» / Ventre bianco
+q: Buona: ventre bianco brillante con il bordo malva. Odore di ammoniaca o ventre giallo: da scartare.
+t: Ali da 0,3 a 2 kg
+s: 10-4
+z: Adriatico, Tirreno, Francia, Inghilterra
+c: In brodo con i broccoli, al burro nero, fritta
+u: A Roma si chiama arzilla.
+n: La minestra di broccoli e arzilla apre la Vigilia dei romani.
+p: |3.10|5|CB|2026-12
+f: razza,marrone+grigio,spine+punti

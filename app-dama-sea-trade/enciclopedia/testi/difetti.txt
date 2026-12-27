@@ -1,0 +1,30 @@
+# tipo|chiave|difetto|che cosa vuol dire|che cosa fare|gravità 1-3
+pesce|occhio-infossato|Occhio infossato e grigio|Sono passati troppi giorni.|Non comprarlo crudo né per il banco.|3
+pesce|occhio-bianco|Occhio bianco ma pesce sodo|Può essere solo il contatto con il ghiaccio, o il congelamento.|Guarda branchie e carne prima di scartarlo.|1
+pesce|branchie-marroni|Branchie marroni|Il sangue è ossidato: pesce vecchio.|Scarta, o chiedi un altro pesce.|3
+pesce|branchie-chiare|Branchie molto chiare|Dissanguato bene, oppure lavato, oppure decongelato.|Controlla l'occhio e l'odore.|1
+pesce|ventre-rotto|Pancia rotta o molle|Gli enzimi delle interiora hanno mangiato la carne.|Scarta. Nelle alici è il primo segno.|3
+pesce|squame-perse|Squame perse e segni rossi|Colpi nella rete o nella cassetta.|Buono da mangiare, ma vale meno.|1
+pesce|ferite|Tagli, morsi o ferite|Danni dell'attrezzo o di altri pesci.|Togli la parte e chiedi uno sconto.|2
+pesce|vermi|Piccole spirali bianche sulle interiora|È l'anisakis, un verme.|Eviscera subito. Cuoci bene, oppure abbatti a -20 °C per 24 ore.|2
+pesce|decongelato|Occhio velato, branchie grigio marroni, carne che non torna su|È stato decongelato.|Va scritto sul cartellino. Non ricongelarlo.|2
+azzurro|occhio-sangue|Bordo rosso attorno all'occhio|Normale nel pesce azzurro anche fresco, se la carne è rigida.|Guarda se resta dritto quando lo tieni per la testa.|1
+azzurro|gialle|Pelle o carne giallina|Il grasso è diventato rancido.|Scarta.|3
+crostacei|testa-nera|Testa nera|Si chiama melanosi: ossidazione, non sempre marciume.|Se è solo la testa e l'odore è buono, cuocilo. Crudo mai.|2
+crostacei|macchie-nere|Macchie nere su guscio e coda|Ossidazione avanzata.|Se senti ammoniaca, buttalo.|3
+crostacei|bianco-secco|Macchie bianche e secche|Bruciatura da congelatore.|Commestibile ma stopposo: chiedi il cambio.|2
+crostacei|testa-staccata|Teste che si staccano|Troppi giorni, o decongelato male.|Non usarlo crudo.|2
+crostacei|rosa-cotto|Rosa e opaco da crudo|È già cotto, oppure ha preso caldo.|Leggi il cartellino.|1
+molluschi|rosa-diffuso|Carne rosa o viola|I pigmenti della pelle sono passati nella carne: è vecchio.|Scarta se l'odore è forte.|3
+molluschi|gonfio|Bianchissimo, gonfio, scivoloso|Ha acqua e additivi.|Cerca le sigle E sull'etichetta. In padella si ritira molto.|2
+molluschi|pelle-stacca|Pelle che si stacca da sola|Non è più fresco, o è decongelato.|Va bene per l'umido, non per il crudo.|2
+conchiglie|aperte|Gusci aperti che non si chiudono|Il mollusco è morto.|Buttale prima di cuocere.|3
+conchiglie|rotte|Gusci rotti|Dentro possono entrare batteri e sabbia.|Buttale.|3
+conchiglie|incrostate|Gusci pieni di incrostazioni|Normale in mare, non è un difetto.|Vanno solo pulite.|1
+tranci|rosso-finto|Tonno rosso ciliegia, sempre uguale|Possibile trattamento per tenere il colore.|Chiedi la scheda. Il monossido di carbonio in Europa è vietato.|3
+tranci|marrone|Tonno marrone|Ossidato: ha qualche giorno.|Crudo no. Cotto solo se l'odore è buono.|2
+tranci|aperto|Salmone che si apre a scaglie|Vecchio, o sbattuto.|Buono solo cotto.|2
+tranci|bruciato|Bordi bianchi e secchi|Bruciatura da congelatore.|Taglia via i bordi.|2
+tranci|acqua|Tanta acqua nel vassoio|Decongelato in fretta, o gonfiato.|Pesalo sgocciolato.|2
+tranci|verde|Riflessi verdi o arcobaleno|Possono essere batteri, o solo luce sulle fibre.|Se c'è odore, buttalo.|2
+squali|ammoniaca|Odore di ammoniaca|L'urea della carne si è trasformata.|Scarta.|3

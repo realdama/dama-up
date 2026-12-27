@@ -196,18 +196,20 @@ const preparaInsieme = M => { apparecchio = M.apparecchio; I = M.insieme({ db, e
   avvisa: (t, x) => avvisaCapo(t, x, '#dimenticati'), avvisaLui: (uid, t, x) => { const [w, ...a] = DI(uid); for (const r of q('SELECT p.* FROM push p JOIN sessioni s ON s.tok=p.tok WHERE ' + w).all(...a)) manda(r, t, x, '#oggi'); } }); };
 
 /* ---------- pagine e file ---------- */
-const TIPO = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json; charset=utf-8', txt: 'text/plain; charset=utf-8', json: 'application/json; charset=utf-8', webp: 'image/webp' };
+const TIPO = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json; charset=utf-8', txt: 'text/plain; charset=utf-8', json: 'application/json; charset=utf-8', webp: 'image/webp', mjs: 'text/javascript; charset=utf-8', wasm: 'application/wasm', bin: 'application/octet-stream' };
 const FILES = new Map();
-(function leggi(d, base) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) leggi(p, base + f.name + '/'); else if (TIPO[f.name.split('.').pop()]) FILES.set(base + f.name, { b: fs.readFileSync(p), t: TIPO[f.name.split('.').pop()] }); } })(PUB, '/');
-const VERSIONE = sha([...FILES].sort(([a], [b]) => a < b ? -1 : 1).map(([k, f]) => k + sha(f.b)).join()).slice(0, 12);
-for (const k of ['/index.html', '/sw.js']) { const f = FILES.get(k); if (f) f.b = Buffer.from(f.b.toString().replaceAll('__VERSIONE__', VERSIONE).replaceAll('__FILE__', JSON.stringify([...FILES.keys()].filter(x => !/^\/(sw\.js|index\.html|lib\/|pesci\/|img\/(definitivo|orizzontale|icona-(512|masch))|.*\.txt)/.test(x)).concat('/gruppo.js', '/gruppo.svg')))); }
-for (const f of FILES.values()) { f.e = '"' + sha(f.b).slice(0, 20) + '"'; if (/text|javascript|json|svg/.test(f.t)) { f.br = zlib.brotliCompressSync(f.b, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }); f.gz = zlib.gzipSync(f.b); } }
+(function leggi(d, base) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) leggi(p, base + f.name + '/'); else if (/\.(wasm|bin)\.br$/.test(f.name)) { const b = fs.readFileSync(p); FILES.set(base + f.name.slice(0, -3), { p, n: b.length, h: sha(b), t: TIPO[f.name.split('.').at(-2)] }); } // i file grandi del riconoscitore stanno già compressi: si leggono dal disco quando servono, non restano in memoria
+  else if (TIPO[f.name.split('.').pop()]) FILES.set(base + f.name, { b: fs.readFileSync(p), t: TIPO[f.name.split('.').pop()] }); } })(PUB, '/');
+const VERSIONE = sha([...FILES].sort(([a], [b]) => a < b ? -1 : 1).map(([k, f]) => k + (f.h || sha(f.b))).join()).slice(0, 12);
+for (const k of ['/index.html', '/sw.js']) { const f = FILES.get(k); if (f) f.b = Buffer.from(f.b.toString().replaceAll('__VERSIONE__', VERSIONE).replaceAll('__FILE__', JSON.stringify([...FILES.keys()].filter(x => !/^\/(sw\.js|index\.html|lib\/|pesci\/|pesce\/|agenti\/|img\/(definitivo|orizzontale|icona-(512|masch))|.*\.txt)/.test(x)).concat('/gruppo.js', '/gruppo.svg')))); }
+for (const f of FILES.values()) { f.e = '"' + (f.h || sha(f.b)).slice(0, 20) + '"'; if (!f.p && /text|javascript|json|svg/.test(f.t)) { f.br = zlib.brotliCompressSync(f.b, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }); f.gz = zlib.gzipSync(f.b); } }
 const SICURO = { 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex, nofollow', 'Cross-Origin-Opener-Policy': 'same-origin', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Strict-Transport-Security': 'max-age=31536000', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=(self)',
-  'Content-Security-Policy': "default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" };
+  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" };
 function invia(req, res, f, stato = 200) {
   const h = { ...SICURO, 'Content-Type': f.t, ETag: f.e, 'Cache-Control': 'no-cache', Vary: 'Accept-Encoding' };
   if (req.headers['if-none-match'] === f.e) { res.writeHead(304, h); return res.end(); }
-  const ae = req.headers['accept-encoding'] || ''; let b = f.b; if (f.br && /\bbr\b/.test(ae)) { b = f.br; h['Content-Encoding'] = 'br'; } else if (f.gz && /\bgzip\b/.test(ae)) { b = f.gz; h['Content-Encoding'] = 'gzip'; }
+  const ae = req.headers['accept-encoding'] || ''; if (f.p) { const br = /\bbr\b/.test(ae); if (br) Object.assign(h, { 'Content-Encoding': 'br', 'Content-Length': f.n }); res.writeHead(stato, h); if (req.method === 'HEAD') return res.end(); const l = fs.createReadStream(f.p); l.on('error', () => res.destroy()); res.on('close', () => l.destroy()); return void (br ? l.pipe(res) : l.pipe(zlib.createBrotliDecompress()).pipe(res)); }
+  let b = f.b; if (f.br && /\bbr\b/.test(ae)) { b = f.br; h['Content-Encoding'] = 'br'; } else if (f.gz && /\bgzip\b/.test(ae)) { b = f.gz; h['Content-Encoding'] = 'gzip'; }
   h['Content-Length'] = b.length; res.writeHead(stato, h); res.end(req.method === 'HEAD' ? undefined : b);
 }
 const json = (res, o, stato = 200) => { const b = Buffer.from(JSON.stringify(o)); res.writeHead(stato, { ...SICURO, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': b.length }); res.end(b); };
@@ -309,6 +311,18 @@ const API = {
     insieme(() => { for (const t of tipi) for (const r of q('SELECT id FROM voci WHERE tipo=? AND val IS NOT NULL').all(t)) { q('UPDATE voci SET val=NULL,quando=?,seq=? WHERE tipo=? AND id=?').run(Date.now(), nuovaSeq(), t, r.id); n++; } if (b.cosa === 'tutto') { q('DELETE FROM richieste').run(); q("DELETE FROM pin WHERE scheda<>''").run(); q("DELETE FROM sessioni WHERE ruolo='scheda'").run(); } q('DELETE FROM storia').run(); });
     log('svuotato', b.cosa, n); avvisa(); json(res, { ok: 1, n, copia: c });
   } },
+  /* la foto di un pesce, con la risposta di Claude, ChatGPT o Gemini (occhio.mjs). La foto non si salva; prima serve il permesso della persona, come per ogni uso dell'AI */
+  'GET /api/pesce': { async f(req, res, s) { json(res, vediOcchio(s)); } },
+  'POST /api/pesce/chiave': { capo: true, async f(req, res, s) { const b = await corpo(req, 2000); if (b.primo !== undefined) OC.primo(b.primo); else await OC.scrivi(b.chi, b.chiave === undefined ? '' : b.chiave); json(res, vediOcchio(s)); } },
+  'POST /api/pesce/foto': { async f(req, res, s) {
+    const b = await corpo(req, 2e6), io = uidDi(s), foto = (Array.isArray(b.foto) ? b.foto : []).slice(0, 3); if (!GR.consenso(io, 'ai')) return json(res, { errore: 'Prima serve il tuo permesso per mandare la foto.', permesso: 1 }, 403);
+    if (!foto.length || !foto.every(x => typeof x === 'string' && x.length < 9e5 && /^[A-Za-z0-9+/]+={0,2}$/.test(x) && Buffer.from(x.slice(0, 8), 'base64').subarray(0, 3).equals(Buffer.from([255, 216, 255])))) return json(res, { errore: 'Questa foto non si legge: scattane un’altra.' }, 400);
+    if (!OC.pronto()) return json(res, { errore: 'La risposta completa non è ancora accesa: il responsabile deve scrivere una chiave.' }, 409); if (quantiOcchi(io) >= OCCHI.uno || quantiOcchi('*') >= OCCHI.tutti) return json(res, { errore: 'Per oggi le foto con risposta completa sono finite: il riconoscimento sul telefono continua a funzionare.' }, 429); if (inOcchio >= 4) return json(res, { errore: 'Ci sono già altre foto in esame: riprova tra qualche secondo.' }, 429);
+    for (const k of [io, '*']) q('INSERT INTO tentativi VALUES(?,?)').run('occhio:' + k, Date.now()); inOcchio++;
+    // la risposta può volere mezzo minuto: uno spazio ogni tanto tiene aperto il collegamento del telefono, e in JSON gli spazi non contano
+    res.writeHead(200, { ...SICURO, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' }); res.write(' '); const vivo = setInterval(() => res.write(' '), 7000);
+    let o; try { o = { ok: 1, risposta: await OC.guarda({ foto, ipotesi: Array.isArray(b.ipotesi) ? b.ipotesi.filter(x => typeof x === 'string') : [], nota: testo(b.nota, 200).trim() }), resta: Math.max(0, OCCHI.uno - quantiOcchi(io)) }; } catch (e) { if (!e.stato) { errori.push(Date.now()); console.error('occhio', e.message); } o = { errore: e.stato ? e.message : 'Non ha funzionato: riprova.' }; } finally { clearInterval(vivo); inOcchio--; } res.end(JSON.stringify(o));
+  } },
   'GET /api/push': { async f(req, res) { json(res, { chiave: VAPID?.publicKey || null }); } },
   'POST /api/push': { async f(req, res, s) {
     const b = await corpo(req, 8000), ep = b.sub?.endpoint; if (typeof ep !== 'string' || !/^https:\/\//.test(ep) || ep.length > 1000) return json(res, { errore: 'Telefono non riconosciuto.' }, 400);
@@ -317,6 +331,9 @@ const API = {
     if (b.prova) manda({ ep, sub: JSON.stringify(b.sub) }, 'Dama Sea Trade', 'Avvisi attivi su questo telefono.', '#oggi'); json(res, { ok: 1 });
   } }
 };
+const OCCHI = { uno: 40, tutti: 150 }; let OC, inOcchio = 0; // quante foto al giorno con la risposta completa: per persona e in tutto, così nessuno consuma il credito degli altri
+const quantiOcchi = k => quanti('occhio:' + k, G), vediOcchio = s => ({ pronto: OC.pronto(), chi: OC.chi(), resta: Math.max(0, OCCHI.uno - quantiOcchi(uidDi(s))), ...(s.ruolo === 'capo' && OC.stato()) });
+const chiaveUffici = () => { try { const c = k => JSON.parse(q('SELECT dati FROM ag_conf WHERE id=?').get(k)?.dati || '{}'); return c('g:ai').si ? c('g:chiave').k || process.env.GEMINI_API_KEY || '' : ''; } catch { return ''; } }; // la chiave Gemini degli uffici vale anche per le foto, se il responsabile l'ha accesa
 const errori = []; // istanti degli errori: ai cruscotti va solo il numero
 const ultimaCopia = () => copie().filter(x => /^\d/.test(x)).at(-1)?.slice(0, 10) || null, conta = c => q("SELECT count(*) n FROM voci WHERE tipo='mare' AND scheda=? AND val IS NOT NULL").get(c).n;
 /* quante cose sono successe nell'app: solo numeri, mai nomi o importi */
@@ -326,8 +343,17 @@ const stato = () => { const { fa, scudo, ...x } = cartellino(); return { ...x, p
 
 let SC, GR; // scudo contro le raffiche di richieste e parte di Dama Group: scudo.mjs e gruppo.mjs sono uguali in tutte le app
 function preparaGruppo(S, GG, T) {
-  SC = S.scudo({ nome: 'Dama Sea Trade', gettone: leggi => /^Bearer ([A-Za-z0-9_-]{40,60})$/.exec(leggi('authorization') || '')?.[1] || '', persona: t => { const s = q('SELECT ruolo,scheda FROM sessioni WHERE tok=? AND scade>?').get(sha(t), Date.now()); return s ? uidDi(s) : null; }, flussi: /^\/api\/eventi$/, pesanti: /^\/api\/(entra|profilo|pin|svuota|insieme\/)/, corpi: [[/^\/api\/importa$/, 2e7], [/./, 2e6]], avvisa: () => avvisaCapo('Troppe richieste', 'Lo scudo sta fermando un attacco: l’app resta aperta.', '#oggi') });
+  SC = S.scudo({ nome: 'Dama Sea Trade', gettone: leggi => /^Bearer ([A-Za-z0-9_-]{40,60})$/.exec(leggi('authorization') || '')?.[1] || '', persona: t => { const s = q('SELECT ruolo,scheda FROM sessioni WHERE tok=? AND scade>?').get(sha(t), Date.now()); return s ? uidDi(s) : null; }, flussi: /^\/api\/eventi$/, pesanti: /^\/api\/(entra|profilo|pin|svuota|insieme\/|pesce\/)/, corpi: [[/^\/api\/importa$/, 2e7], [/./, 2e6]], avvisa: () => avvisaCapo('Troppe richieste', 'Lo scudo sta fermando un attacco: l’app resta aperta.', '#oggi') });
   GR = GG.gruppo({ app: 'seatrade', nome: 'Dama Sea Trade', db, chiave: process.env.GRUPPO_KEY || '', dati: cartellino, copia: async () => copia('prima-gruppo-' + Date.now()), scudo: SC, archivi: [FILE], cartella: DIR, avvisa: (t, x) => avvisaCapo(t, x, '#oggi'), avvisaLui: (uid, t, x) => { const [w, ...a] = DI(uid); for (const r of q('SELECT p.* FROM push p JOIN sessioni s ON s.tok=p.tok WHERE ' + w).all(...a)) manda(r, t, x, '#oggi'); }, novita: () => { nuovaSeq(); avvisa(); }, testi: T });
+}
+
+/* ---------- agenti: quattro persone nei loro uffici. agenti.mjs è lo stesso in tutte le app Dama, agenti-squadra.mjs è di questa ---------- */
+let AG;
+const preparaAgenti = (motore, mia) => { AG = motore.agenti({ db, app: 'seatrade', nome: 'Dama Sea Trade', colore: ['#0b4dff', '#ffffff'], gruppo: process.env.GRUPPO_KEY || '', chiave: () => process.env.GEMINI_API_KEY || '', cambia: avvisa, avvisa: (t, x, dove) => avvisaCapo(t, x, dove),
+  squadra: mia.squadra({ M, A, oggi: () => C.oggi(), T: () => archivio(...Object.keys(M.DI)), scrivi(id, v, chi) { const p = v && pulisci.mare(v); if (v && !p) throw Object.assign(new Error('Questa voce non è valida.'), { stato: 400 }); insieme(() => scrivi('mare', id, p, Date.now(), 'agente:' + chi, true)); avvisa(); } }) }); };
+async function uffici(req, res, u) {
+  if (req.method === 'POST' && u.pathname !== '/api/agenti/gruppo' && req.headers['sec-fetch-site'] && !['same-origin', 'none'].includes(req.headers['sec-fetch-site'])) return json(res, { errore: 'Origine non ammessa.' }, 403);
+  const s = sessione(req), r = await AG.rispondi({ metodo: req.method, via: u.pathname, ip: ipDi(req), cerca: u.searchParams, corpo: () => corpo(req, 2e4), chi: s && { uid: uidDi(s), nome: nomeDi(uidDi(s)), capo: s.ruolo === 'capo' }, testa: n => req.headers[n.toLowerCase()] || '' }); json(res, r.corpo, r.stato);
 }
 
 async function gestisci(req, res) {
@@ -338,6 +364,7 @@ async function gestisci(req, res) {
   if (p === '/api/stato') return process.env.STATUS_KEY && uguale(sha(u.searchParams.get('k') || ''), sha(process.env.STATUS_KEY)) ? json(res, stato()) : json(res, { errore: 'Chiave non valida.' }, 403);
   if (p === '/api/centrale') { const k = process.env.CENTRALE_KEY || '', b = String(req.headers.authorization || '').replace(/^Bearer /, ''); return k.length >= 24 && uguale(sha(b), sha(k)) ? json(res, cartellino()) : json(res, { errore: 'Non trovato.' }, 404); }
   if (GR.mia(p)) { const s = sessione(req); if (await GR.node(req, res, { chi: s && { uid: uidDi(s), nome: nomeDi(uidDi(s)) }, ip: ipDi(req) })) return; }
+  if (p === '/api/agenti' || p.startsWith('/api/agenti/')) return uffici(req, res, u);
   const a = API[req.method + ' ' + p], comune = p === '/api/insieme' || p.startsWith('/api/insieme/');
   if ((a || comune) && req.headers['sec-fetch-site'] && !['same-origin', 'none'].includes(req.headers['sec-fetch-site'])) return json(res, { errore: 'Origine non ammessa.' }, 403);
   if (comune) { const s = sessione(req), r = await I.rispondi(p, req.method, req.method === 'POST' ? await corpo(req, 4000) : null, s && { uid: uidDi(s), h: s.tok, capo: s.ruolo === 'capo' }, ipDi(req), req.headers.host); return r ? json(res, r) : json(res, { errore: 'Non trovato.' }, 404); }
@@ -361,7 +388,7 @@ async function gestisci(req, res) {
   const recupero = process.env.DAMA_RECUPERO_HASH;
   delete process.env.DAMA_RECUPERO_HASH;
   if (recupero && I.emergenza('capo', recupero)) log('Avviato recupero monouso del responsabile');
-  preparaGruppo(await import('./scudo.mjs'), await import('./gruppo.mjs'), (await import('./gruppo-testi.mjs')).default); primaVolta(); try { copia(); } catch (e) { console.error('copia', e.message); }
+  preparaGruppo(await import('./scudo.mjs'), await import('./gruppo.mjs'), (await import('./gruppo-testi.mjs')).default); preparaAgenti(await import('./agenti.mjs'), await import('./agenti-squadra.mjs')); OC = (await import('./occhio.mjs')).occhio({ meta, riserva: chiaveUffici, sapere: { ...await import('./public/js/schede.js'), PESCI: (await import('./public/js/catalogo.js')).PESCI } }); primaVolta(); try { copia(); } catch (e) { console.error('copia', e.message); }
   const srv = http.createServer((req, res) => gestisci(req, res).catch(e => { if (!e.stato) { errori.push(Date.now()); if (errori.length > 500) errori.splice(0, 100); console.error(req.method, req.url.split('?')[0], e); } if (!res.headersSent) json(res, { errore: e.stato ? e.message : 'Errore del server.' }, e.stato || 500); else res.end(); }));
   srv.keepAliveTimeout = 65e3; srv.listen(PORTA, () => log('Dama Sea Trade', RELEASE, 'sulla porta', PORTA, 'versione', VERSIONE));
   setInterval(() => { try { copia(); buongiorno(); promemoriaAste(); promemoriaNote(); q('DELETE FROM avvisati WHERE ts<?').run(Date.now() - 9 * G); q('DELETE FROM storia WHERE ts<?').run(Date.now() - 400 * G); q('DELETE FROM richieste WHERE quando<?').run(Date.now() - 30 * G); } catch (e) { console.error('giro', e.message); } }, 6e4).unref();

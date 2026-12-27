@@ -2,7 +2,7 @@
 import { D, carica, quando, sinc, entra, richiesta, chiediProfilo, controllaProfilo } from './dati.js'; import * as C from './calcoli.js';
 import { $, $$, h, ic, avviso, vibra, chiedi, aperti, inCima } from './ui.js';
 import { V, azioni, viste, vede, nonLetti } from './comune.js';
-import './oggi.js'; import './aste-pagine.js'; import './ordini.js'; import './conti.js'; import './mappa.js'; import './pesci.js'; import './altro.js'; import './profilo.js';
+import './oggi.js'; import './aste-pagine.js'; import './ordini.js'; import './conti.js'; import './mappa.js'; import './enciclopedia.js'; import './vista.js'; import './pesci.js'; import './altro.js'; import './profilo.js'; import './uffici.js';
 
 const R = $('#app');
 
@@ -18,6 +18,7 @@ export function disegna(forza) {
   if (!R.classList.contains('dentro')) { R.className = 'dentro'; R.innerHTML = `<header class="cima"><a class="marchio" href="#oggi" aria-label="Dama Sea Trade"><img src="/img/icona.svg" alt=""><span>Dama <b>Sea Trade</b></span></a><span class="spazio"></span><button type="button" class="nuvola" data-fai="sincOra"><i></i><span></span></button><button type="button" class="ins-au" data-insieme="audio"></button><button type="button" class="ins-av" data-insieme="profilo"></button></header><nav class="barra" aria-label="Menu"></nav><main id="vista"></main>`; }
   const nav = $('.barra'), vv = voci(), sa = vv.map(x => x ? x[0] : '+').join(); if (nav.dataset.i !== sa) { nav.dataset.i = sa; nav.style.setProperty('--n', vv.length); nav.innerHTML = vv.map(v => v ? `<a href="#${v[0]}" data-v="${v[0]}">${ic(v[2])}<span>${v[1]}</span></a>` : `<button type="button" class="piu" data-fai="nuovo"><span>${ic('piu', 30)}</span>Nuovo</button>`).join(''); }
   if (!forza && chiave === ultima && scrivendo()) { sporca = true; return nuvola(); } sporca = false;
+  if (n === 'agenti' && $('#vista dama-agenti')) { ultima = chiave; return nuvola(); } // la pagina degli uffici si aggiorna da sola
   const v = $('#vista'), y = scrollY, stessa = chiave === ultima, fuoco = stessa && document.activeElement?.id; v.innerHTML = viste[n](a); v.className = DUE.includes(n) ? 'due' : ''; ultima = chiave; v.dataset.v = casa(n); v.dataset.n = n; window.Insieme.disegna();
   viste[n].dopo?.(a, v, stessa); $$('.barra [data-v]').forEach(x => { x.dataset.v === casa(n) ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'); });
   const al = $('.barra [data-v=altro]'), q = nonLetti() + (D.richieste.length || 0); $('.pallino', al)?.remove(); if (q) al.insertAdjacentHTML('beforeend', `<span class="pallino" aria-label="${q} novità">${q > 99 ? '99+' : q}</span>`);
