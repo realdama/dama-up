@@ -4,7 +4,7 @@ const http = require('node:http'), fs = require('node:fs'), path = require('node
 const { DatabaseSync } = require('node:sqlite');
 let webpush = null; try { webpush = require('web-push'); } catch { console.error('web-push non installato: niente promemoria'); }
 
-const RELEASE = '1.0 definitiva', PORTA = +process.env.PORT || 8090, DIR = process.env.DATA_DIR || path.join(__dirname, 'dati'), PUB = path.join(__dirname, 'public');
+const RELEASE = '1.1 definitiva', PORTA = +process.env.PORT || 8090, DIR = process.env.DATA_DIR || path.join(__dirname, 'dati'), PUB = path.join(__dirname, 'public');
 fs.mkdirSync(path.join(DIR, 'copie'), { recursive: true });
 const FILE = path.join(DIR, 'damawork.sqlite'), db = new DatabaseSync(FILE);
 db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=4000;
@@ -240,6 +240,9 @@ let LEG;
 const preparaLegame = M => { LEG = M.collegata({ db, C, A, schede, nome: nomeDi, verifica: async (uid, pin) => pinOk(pin) && trova(pin)?.ruolo === 'capo', attesa: inAttesa, dimenticati: () => I.richieste(),
   voci: tipo => q('SELECT id,val FROM voci WHERE tipo=? AND val IS NOT NULL').all(tipo).map(r => ({ id: r.id, ...JSON.parse(r.val) })),
   segna: t => { const v = pulisci.turno(t); if (!v) return false; insieme(() => scrivi('turno', caso(9), v, Date.now(), 'capo')); avvisa(); return true; } }); };
+/* ---------- DamaLog, l'app dei trasporti: i turni di guida arrivano da soli nelle schede (regole in damalog.mjs) ---------- */
+let LOG; const daLog = r => Promise.resolve(r).catch(e => errore('damalog', e.message));
+const preparaDamaLog = M => { LOG = M.damalog({ db, C, meta, schede, insieme, avvisa, avvisaCapo, base: process.env.DAMALOG_URL, pulisci: pulisci.turno, scrivi: (id, val) => scrivi('turno', id, val, Date.now(), 'damalog', true) }); };
 /* via PIN, telefoni, foto, colori, permessi, messaggi e vocali di una persona. La scheda con le ore resta: serve ai conti del lavoro, e può eliminarla il responsabile */
 function eliminaPersona(id) {
   const voci = []; insieme(() => {
@@ -248,12 +251,12 @@ function eliminaPersona(id) {
   }); scollega(id); for (const v of voci) VOC.togli(v);
 }
 /* ---------- pagine e file ---------- */
-const TIPO = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', webmanifest: 'application/manifest+json; charset=utf-8', txt: 'text/plain; charset=utf-8' };
+const TIPO = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', woff2: 'font/woff2', webmanifest: 'application/manifest+json; charset=utf-8', txt: 'text/plain; charset=utf-8' };
 const FILES = new Map();
 (function leggi(d, base) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) leggi(p, base + f.name + '/'); else if (TIPO[f.name.split('.').pop()]) FILES.set(base + f.name, { b: fs.readFileSync(p), t: TIPO[f.name.split('.').pop()] }); } })(PUB, '/');
 for (const f of ['gruppo.js', 'gruppo.svg']) FILES.set('/' + f, { b: fs.readFileSync(path.join(__dirname, f)), t: TIPO[f.split('.').pop()] }); // la parte di Dama Group, uguale in tutte le app
 const VERSIONE = sha([...FILES].sort(([a], [b]) => a < b ? -1 : 1).map(([k, f]) => k + sha(f.b)).join()).slice(0, 12);
-for (const k of ['/index.html', '/sw.js']) { const f = FILES.get(k); if (f) f.b = Buffer.from(f.b.toString().replaceAll('__VERSIONE__', VERSIONE).replaceAll('__RELEASE__', RELEASE).replaceAll('__FILE__', JSON.stringify([...FILES.keys()].filter(x => !/^\/(sw\.js|index\.html|lib\/|img\/(logo|schermo|icona-(512|masch))|.*\.txt)/.test(x))))); }
+for (const k of ['/index.html', '/sw.js']) { const f = FILES.get(k); if (f) f.b = Buffer.from(f.b.toString().replaceAll('__VERSIONE__', VERSIONE).replaceAll('__RELEASE__', RELEASE).replaceAll('__FILE__', JSON.stringify([...FILES.keys()].filter(x => !/^\/(sw\.js|index\.html|lib\/|img\/(condividi|schermo|icona-(512|masch))|.*\.txt)/.test(x))))); }
 for (const f of FILES.values()) { f.e = '"' + sha(f.b).slice(0, 20) + '"'; if (/text|javascript|json|svg/.test(f.t)) { f.br = zlib.brotliCompressSync(f.b, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }); f.gz = zlib.gzipSync(f.b); } }
 const SICURO = { 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex, nofollow', 'Cross-Origin-Opener-Policy': 'same-origin', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Strict-Transport-Security': 'max-age=31536000', 'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=()',
   'Content-Security-Policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net blob:; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net https://tessdata.projectnaptha.com data: blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" };
@@ -353,7 +356,7 @@ const API = {
     if (!pinOk(b.pin) || trova(b.pin)?.ruolo !== 'capo') { sbagliato(ip); return json(res, { errore: 'PIN sbagliato.' }, 401); }
     const tipi = { ore: ['turno', 'timbro', 'kg'], chat: ['chat'], ittico: ['ittico'], tutto: TIPI }[b.cosa]; if (!tipi) return json(res, { errore: 'Scelta non valida.' }, 400);
     const c = copia('prima-svuota-' + Date.now()); let n = 0;
-    insieme(() => { for (const t of tipi) for (const r of q('SELECT id FROM voci WHERE tipo=? AND val IS NOT NULL').all(t)) { q('UPDATE voci SET val=NULL,quando=?,seq=? WHERE tipo=? AND id=?').run(Date.now(), nuovaSeq(), t, r.id); n++; } if (b.cosa === 'tutto') { q('DELETE FROM richieste').run(); q("DELETE FROM pin WHERE scheda<>''").run(); for (const r of q("SELECT tok FROM sessioni WHERE ruolo='scheda'").all()) chiudi(r.tok); LEG.dimentica('capo'); } q('DELETE FROM storia').run(); });
+    insieme(() => { for (const t of tipi) for (const r of q('SELECT id FROM voci WHERE tipo=? AND val IS NOT NULL').all(t)) { q('UPDATE voci SET val=NULL,quando=?,seq=? WHERE tipo=? AND id=?').run(Date.now(), nuovaSeq(), t, r.id); n++; } if (b.cosa === 'tutto') { q('DELETE FROM richieste').run(); q("DELETE FROM pin WHERE scheda<>''").run(); for (const r of q("SELECT tok FROM sessioni WHERE ruolo='scheda'").all()) chiudi(r.tok); LEG.dimentica('capo'); LOG.dimentica(); } q('DELETE FROM storia').run(); });
     log('svuotato', b.cosa, n); avvisa(); json(res, { ok: 1, n, copia: c });
   } },
   // ognuno può cancellare il suo account: la finestra dice prima che cosa sparisce e che cosa resta
@@ -363,6 +366,9 @@ const API = {
     if (s.ruolo === 'capo') return json(res, { errore: 'Il responsabile fa funzionare l’app per tutti: per cancellare ogni cosa apri Altro, «Copie e dati», «Ricomincia da zero».' }, 409);
     const nome = nomeDi(s.scheda) || 'Una persona'; eliminaPersona(s.scheda); log('account eliminato'); avvisa(); avvisaCapo('Account eliminato', nome + ' ha eliminato il suo account. Le ore restano nella scheda: se non servono più, eliminala.', '#schede'); json(res, { ok: 1 });
   } },
+  // le ore da DamaLog: chiave, chi è chi, aggiorna adesso, scollega. Solo il responsabile
+  'GET /api/damalog': { capo: true, async f(req, res) { json(res, await LOG.rispondi('GET')); } },
+  'POST /api/damalog': { capo: true, async f(req, res) { json(res, await LOG.rispondi('POST', await corpo(req, 4e4))); } },
   'GET /api/push': { async f(req, res) { json(res, { chiave: VAPID?.publicKey || null }); } },
   'POST /api/push': { async f(req, res, s) {
     const b = await corpo(req, 8000), ep = b.sub?.endpoint; if (typeof ep !== 'string' || !/^https:\/\//.test(ep) || ep.length > 1000) return json(res, { errore: 'Telefono non riconosciuto.' }, 400);
@@ -381,7 +387,7 @@ const salute = () => { const l = copie().filter(x => /^\d/.test(x)); let archivi
 function numeri() {
   const s = stato(), c = SCUDO.conto(), g = C.oggi(), n = (t, ...a) => q(t).get(...a).n;
   return { ...salute(), profili: 1 + n("SELECT count(*) n FROM pin WHERE scheda<>''"), attivi24h: n("SELECT count(DISTINCT ruolo||coalesce(scheda,'')) n FROM sessioni WHERE vista>?", Date.now() - G), ultimaAttivita: q('SELECT max(quando) t FROM voci').get().t || 0,
-    fa: [['Schede', s.schede], ['Turni segnati', s.turni], ['Turni di questo mese', s.turniMese], ['Voci di Ittico', s.ittico], ['Messaggi in chat', s.messaggi], ['Telefoni collegati', s.dispositivi], ['Richieste sospette fermate, 24 ore', c.fermate]],
+    fa: [['Schede', s.schede], ['Turni segnati', s.turni], ['Turni di questo mese', s.turniMese], ['Voci di Ittico', s.ittico], ['Messaggi in chat', s.messaggi], ...(LOG.collegato() ? [['Turni arrivati da DamaLog', LOG.portati()]] : []), ['Telefoni collegati', s.dispositivi], ['Richieste sospette fermate, 24 ore', c.fermate]],
     oggi: [['Turni di oggi', n("SELECT count(*) n FROM voci WHERE tipo='turno' AND val IS NOT NULL AND json_extract(val,'$.giorno')=?", g)], ['Al lavoro adesso', s.timbratureAperte], ['Messaggi di oggi', q("SELECT json_extract(val,'$.ts') t FROM voci WHERE tipo='chat' AND val IS NOT NULL AND quando>?").all(Date.now() - 2 * G).filter(r => C.oggi(r.t) === g).length]],
     fare: [['Profili da confermare', s.profiliDaConfermare, '/#accessi'], ['PIN dimenticati', I.richieste().length, '/#dimenticati']].filter(x => x[1] > 0), accessiNo24h: c.accessiNo24h, bloccati24h: c.bloccati24h, scudo: c };
 }
@@ -415,13 +421,13 @@ async function gestisci(req, res) {
 
 (async () => {
   C = await import('./public/js/calcoli.js'); A = await import('./public/js/aste.js'); preparaInsieme(await import('./insieme.mjs')); Voc = await import('./vocali.mjs'); VOC = Voc.vocali({ cartella: path.join(DIR, 'vocali') });
-  preparaGruppo(await import('./scudo.mjs'), await import('./gruppo.mjs'), (await import('./gruppo-testi.mjs')).TESTI); preparaLegame(await import('./collegata.mjs')); primaVolta(); try { copia(); } catch (e) { errore('copia', e.message); }
+  preparaGruppo(await import('./scudo.mjs'), await import('./gruppo.mjs'), (await import('./gruppo-testi.mjs')).TESTI); preparaLegame(await import('./collegata.mjs')); preparaDamaLog(await import('./damalog.mjs')); primaVolta(); try { copia(); } catch (e) { errore('copia', e.message); }
   const srv = http.createServer((req, res) => { if (!SCUDO.node(req, res)) gestisci(req, res).catch(e => { if (!e.stato) errore(req.method, req.url.split('?')[0], e); if (!res.headersSent) json(res, { errore: e.stato ? e.message : 'Errore del server.' }, e.stato || 500); else res.end(); }); });
   srv.keepAliveTimeout = 65e3; srv.listen(PORTA, () => log('Dama Work sulla porta', PORTA, 'versione', VERSIONE));
   // un messaggio eliminato si può ancora annullare: il suo vocale se ne va dopo un giorno
   const pulisciVocali = () => { try { VOC.pulisci(new Set(q("SELECT val FROM voci WHERE tipo='chat' AND val LIKE '%\"vocale\"%'").all().map(r => JSON.parse(r.val).vocale?.id).filter(Boolean))); } catch (e) { errore('vocali', e.message); } };
   setTimeout(pulisciVocali, 6e4).unref(); setInterval(pulisciVocali, 6 * 36e5).unref();
-  setInterval(() => { try { copia(); promemoria(); promemoriaAste(); q('DELETE FROM storia WHERE ts<?').run(Date.now() - 400 * G); q('DELETE FROM richieste WHERE quando<?').run(Date.now() - 30 * G); q('DELETE FROM tentativi WHERE ts<?').run(Date.now() - G); } catch (e) { errore('giro', e.message); } }, 6e4).unref();
+  setInterval(() => { try { copia(); promemoria(); promemoriaAste(); daLog(LOG.ogniMinuto()); q('DELETE FROM storia WHERE ts<?').run(Date.now() - 400 * G); q('DELETE FROM richieste WHERE quando<?').run(Date.now() - 30 * G); q('DELETE FROM tentativi WHERE ts<?').run(Date.now() - G); } catch (e) { errore('giro', e.message); } }, 6e4).unref();
   ferma = (codice = 0) => { for (const r of [...ascolto.keys()]) { ascolto.delete(r); r.end(); } srv.close(() => { try { db.exec('PRAGMA wal_checkpoint(TRUNCATE)'); db.close(); } catch {} process.exit(codice); }); srv.closeIdleConnections(); setTimeout(() => process.exit(codice), 3000).unref(); }; // con un codice diverso da 0 Railway riaccende l'app
   for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => ferma(0));
 })();

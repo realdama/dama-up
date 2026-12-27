@@ -65,3 +65,12 @@ Messaggi vocali in chat: `vocali.mjs` (server) e `vocali.js` (telefono), uguali 
 - `collegata.mjs`: Stelvio può vedere turni e ore, aste e lotti, richieste dei clienti e cose da confermare, e può segnare un turno. Mai prezzi, telefoni o email.
 - Lo collega solo il responsabile: Profilo, «App collegate», codice di Stelvio e PIN. Si toglie da qui o da Stelvio; anche «Ricomincia da zero» lo toglie.
 - `legame.mjs` e `public/js/legame.js` sono uguali in tutte le app Dama: non si cambiano solo qui. Qui resta solo l'impronta della chiave (`lg_legami`). In locale: `PROVA_STELVIO`.
+
+## Versione 1.1 (27/12/2026): logo nuovo, musica rock, ore da DamaLog
+- **Logo**: Mr Dama con l'orologio, tutto intero. `public/img/logo-largo.webp` (ingresso), `logo-riga.webp` (testata), `mr-dama.webp` (attesa della conferma), icone, `condividi.jpg` per i link, `segnetto-96.png` (il cilindro) per gli avvisi. I file di stampa non stanno qui. Il logo di prima resta nella storia di git.
+- **Musica**: `public/js/musica.js` è uguale in tutte le app Dama, `suono.js` è solo il collegamento. Tace da sola mentre si registra un vocale o si detta (`DamaMusica.pausa`); due note di chitarra all'entrata e all'uscita dal turno. Genere e volume in Altro, «Questo telefono». Chi aveva spento il vecchio tic tac la trova spenta.
+- **Ore da DamaLog** (Altro, solo il responsabile): regole in `damalog.mjs`, schermata in `public/js/damalog.js`, prove in `prove/damalog.mjs`. La chiave «dl_…» si crea in DamaLog (Altro, «Dama Work») e si incolla qui; resta sul server, fuori da `/api/copia`, e non torna mai sui telefoni.
+  - Ogni 20 minuti legge gli ultimi 35 giorni dei turni chiusi, e le assenze anche dei 30 giorni dopo; il responsabile sceglie quale persona di DamaLog va in quale scheda. Il collegamento parte solo dopo quella conferma.
+  - Correzioni e cancellazioni fatte in DamaLog arrivano qui. Se invece un turno viene cambiato o tolto a mano qui, vale questa versione. Se ci sono già ore scritte a mano che si accavallano, quello di DamaLog resta fuori e l'app lo dice.
+  - Turni aperti da un giorno o più: segnalati, non portati. La pausa di notte è esatta dalla 1.4.3 di DamaLog (`soste`); prima è divisa in proporzione.
+  - Variabile facoltativa `DAMALOG_URL` (di solito non serve: usa l'indirizzo ufficiale).

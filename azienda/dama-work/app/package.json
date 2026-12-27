@@ -1,11 +1,11 @@
 {
   "name": "dama-work-app",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Dama Work: schede, ore di lavoro, resoconti",
   "main": "server.js",
   "type": "commonjs",
-  "scripts": { "start": "node server.js", "prova": "node prove/calcoli.mjs && node prove/voce.mjs && node prove/gruppo.mjs && node prove/server.mjs && node prove/ittico.mjs && node prove/insieme.mjs && node prove/profilo.mjs && node prove/societa.mjs" },
+  "scripts": { "start": "node server.js", "prova": "node prove/calcoli.mjs && node prove/voce.mjs && node prove/gruppo.mjs && node prove/server.mjs && node prove/ittico.mjs && node prove/insieme.mjs && node prove/profilo.mjs && node prove/societa.mjs && node prove/damalog.mjs" },
   "engines": { "node": ">=24" },
   "dependencies": { "web-push": "3.6.7" }
 }

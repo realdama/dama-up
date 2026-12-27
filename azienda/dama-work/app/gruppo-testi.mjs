@@ -4,7 +4,7 @@ export const TESTI = {
   data: '27 dicembre 2026',
   raccoglie: [
     ['Il tuo profilo', 'nome, PIN (solo la sua impronta), foto e colori se li scegli, email solo se la scrivi per recuperare il PIN'],
-    ['Il lavoro', 'turni, timbrature, pause, riposi, ferie, permessi e giorni di malattia (solo il giorno, mai il motivo), note, pesate e, se il responsabile la imposta, la paga'],
+    ['Il lavoro', 'turni, timbrature, pause, riposi, ferie, permessi e giorni di malattia (solo il giorno, mai il motivo), note, pesate e, se il responsabile la imposta, la paga. Se il responsabile collega DamaLog, l’app dei trasporti di Dama Group, arrivano da lì anche i turni di guida, con pause, chilometri e mezzo, e i giorni di riposo, ferie e malattia'],
     ['Ittico', 'aste, lotti, richieste, prezzi e contatti di clienti e fornitori scritti dalla squadra'],
     ['La chat', 'messaggi scritti e vocali della squadra'],
     ['Dati tecnici', 'tipo di telefono, ora degli accessi e indirizzo per le notifiche. L’indirizzo internet serve solo a fermare chi prova a entrare e si cancella dopo un giorno']
