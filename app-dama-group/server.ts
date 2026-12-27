@@ -8,11 +8,13 @@ import { centro, giorno, APP, type App } from "./centro.ts";
 import { notifiche } from "./notifiche.ts";
 import { apparecchio, emailOk, insieme, pinDebole } from "./insieme.mjs";
 import { gruppo } from "./gruppo.mjs";
+import { agenti } from "./agenti.mjs";
+import { squadra } from "./agenti-squadra.mjs";
 import { indirizzo, scudo } from "./scudo.mjs";
 import { social } from "./social.ts";
 import { STORE } from "./store.ts";
 
-const RELEASE = "1.2", ROOT = import.meta.dir, PUB = join(ROOT, "public"), env = Bun.env, PORT = Number(env.PORT || 3000);
+const RELEASE = "1.3", ROOT = import.meta.dir, PUB = join(ROOT, "public"), env = Bun.env, PORT = Number(env.PORT || 3000);
 const ON_RAILWAY = !!(env.RAILWAY_ENVIRONMENT_NAME || env.RAILWAY_PROJECT_ID);
 if (ON_RAILWAY && !env.DATA_DIR && !existsSync("/data")) { console.error("ERRORE: manca il volume /data. Senza volume i dati sparirebbero a ogni aggiornamento: mi fermo."); process.exit(1); }
 const DATA = env.DATA_DIR || (existsSync("/data") ? "/data" : join(ROOT, ".data")), COPIE = join(DATA, "copie"), FILE = join(DATA, "gruppo.sqlite"); for (const d of [DATA, COPIE]) mkdirSync(d, { recursive: true });
@@ -95,6 +97,20 @@ const vuoleSocial = (p: any) => { let x; try { x = JSON.parse(p.pref)?.avvisi?.s
 const SOCIAL = social({ db, cartella: DATA, cambia, avvisa: (_, t, x, url) => { const l = tutti("SELECT id,ruolo,pref FROM persone").filter(vuoleSocial).map((p) => p.id); if (l.length) PUSH.a(l, { titolo: t, testo: x, url, tag: url }).catch((e) => console.error("avvisi", e)); } });
 const chiSocial = (u: Io) => ({ spazio: SOCIAL.COMUNE, nome: u.nome, scrive: u.ruolo !== "ospite", capo: u.ruolo === "capo" }), foto = (b: Uint8Array) => new Response(b, { headers: { ...SEC, "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=31536000, immutable" } });
 
+/* ---------------- agenti: i quattro di Dama Group e, con la chiave comune, gli uffici delle altre app ---------------- */
+/** i dati delle altre app passano e basta: qui restano solo i lavori degli agenti di Dama Group, senza testi né nomi di chi scrive */
+const UFFICI: { id: string; nome: string; url: string }[] = env.UFFICI_PROVA ? JSON.parse(env.UFFICI_PROVA) : [{ id: "zampa", nome: "Dama Zampa", url: "https://app-production-4073aa21.up.railway.app" }, { id: "seatrade", nome: "Dama Sea Trade", url: "https://dama-sea-trade.up.railway.app" }, { id: "damalog", nome: "DamaLog Logistics", url: "https://damalog.up.railway.app" }];
+const socialAg = (via: string, metodo: string, b: any, nome = "Agenti") => SOCIAL.api(via, metodo, new URLSearchParams(), b, { spazio: SOCIAL.COMUNE, nome, scrive: true, capo: true }) as Promise<any>;
+const AGENTI: any = agenti({
+  db, app: "gruppo", nome: "Dama Group", dove: "#agenti", cambia: () => cambia(), gruppo: env.GRUPPO_KEY || "", chiave: () => env.GEMINI_API_KEY || "", altre: () => UFFICI, avvisa: (t: string, x: string, dove: string) => avvisa(2, t, x, "/" + dove, (p) => p.ruolo === "capo"),
+  squadra: squadra({
+    vista: () => CENTRO.vista(), azione: (app: string, cosa: string, nome: string, minuti: number) => CENTRO.azione(app, cosa, nome, minuti), rispondi: (b: any, nome: string) => DENTRO.segnalazione(b, { u: { ruolo: "capo", nome } } as any),
+    segnalazioni: async () => [...((await CENTRO.segnalazioni()) as any).segnalazioni, ...tutti("SELECT id,tipo,quando,chiusa,risposto FROM gr_segnalazioni ORDER BY quando DESC LIMIT 100").map((x) => ({ ...x, app: "gruppo" }))],
+    piani: async () => (await AGENTI.rispondi({ metodo: "GET", via: "/api/agenti/piani", cerca: new URLSearchParams(), corpo: async () => ({}), chi: { uid: "agenti", nome: "Agenti", capo: true } })).corpo.piani.filter((p: any) => !p.qui && !p.spento),
+    social: { righe: async () => (await socialAg("", "GET", null)).righe.filter((r: any) => !r.del), salva: (tipo: string, id: string, d: any, nome: string) => socialAg("salva", "POST", { tipo, id, dati: d }, nome), elimina: (id: string, nome: string) => socialAg("elimina", "POST", { id }, nome), riassunto: () => SOCIAL.riassunto(SOCIAL.COMUNE), andamento: () => SOCIAL.andamento(SOCIAL.COMUNE) },
+  }),
+});
+
 /* ---------------- scudo e pagine pubbliche ---------------- */
 const SCUDO = scudo({
   nome: "Dama Group", flussi: /^\/api\/flusso$/, pesanti: /^\/api\/(entra|attiva|invito|pin|elimina|insieme\/nuovo)$/, corpi: [[/^\/api\/foto$/, 500_000], [/^\/api\/social\/(scambio\/)?foto$/, 1_600_000], [/^\/api\/social\/scambio$/, 900_000], [/./, 60_000]], uno: { scorta: 700, alSecondo: 15 }, tutti: { scorta: 5000, alSecondo: 120 },
@@ -115,9 +131,9 @@ function salute() { const c = cartellino(); return { archivio: c.archivio, error
 const G = gruppo({
   app: "gruppo", nome: "Dama Group", db, chiave: env.GRUPPO_KEY || "", cartella: DATA, archivi: [FILE], scudo: SCUDO, dati: cartellino, copia: async () => copia(true), avvisa: (t: string, x: string) => avvisa(2, t, x, "/#segnalazioni"), novita: cambia,
   testi: {
-    raccoglie: [["Profilo", "il nome, il ruolo, il PIN (salvato solo come impronta) e la foto, se la metti"], ["Accessi", "da quali telefoni sei entrato e quando, per la tua sicurezza"], ["Notifiche", "l’indirizzo tecnico che serve a mandare gli avvisi al tuo telefono, solo se le accendi"], ["Social", "i post, le foto, i profili e le risposte che prepari, con il nome di chi li ha scritti"], ["Numeri delle app", "quante persone le usano, quante cose contengono, se sono accese: mai i dati di chi le usa"], ["Segnalazioni", "quello che una persona scrive a Dama Group da una delle app; resta nell’archivio di quella app"]],
+    raccoglie: [["Profilo", "il nome, il ruolo, il PIN (salvato solo come impronta) e la foto, se la metti"], ["Accessi", "da quali telefoni sei entrato e quando, per la tua sicurezza"], ["Notifiche", "l’indirizzo tecnico che serve a mandare gli avvisi al tuo telefono, solo se le accendi"], ["Social", "i post, le foto, i profili e le risposte che prepari, con il nome di chi li ha scritti"], ["Uffici", "le cose che preparano gli agenti di Dama Group, le risposte del responsabile e la conversazione con loro, che si può cancellare. Quello che si legge negli uffici delle altre app resta in quelle app"], ["Numeri delle app", "quante persone le usano, quante cose contengono, se sono accese: mai i dati di chi le usa"], ["Segnalazioni", "quello che una persona scrive a Dama Group da una delle app; resta nell’archivio di quella app"]],
     vede: "Li vedono solo le persone che hai invitato in Dama Group. Il responsabile vede anche chi è entrato e può togliere un profilo.",
-    terzi: [["Notifiche", "gli avvisi passano da Apple, Google, Mozilla o Microsoft, secondo il tuo telefono; il testo viaggia cifrato"]],
+    terzi: [["Notifiche", "gli avvisi passano da Apple, Google, Mozilla o Microsoft, secondo il tuo telefono; il testo viaggia cifrato"], ["Google Gemini", "solo se il responsabile accende l’intelligenza artificiale in «Uffici»: quello che scrive agli agenti e i dati che servono per rispondere. I nomi salvati nell’app, i telefoni e le email diventano sigle prima di partire"]],
     durata: "Il profilo resta finché non lo elimini. Gli accessi si cancellano dopo un anno senza uso, la storia delle app dopo quattro mesi, i numeri giornalieri dopo due anni. Le copie di sicurezza durano 14 giorni.", elimina: "Gruppo, poi il tuo profilo, e tocca «Elimina il mio account»",
     profilo: "Si entra solo su invito. Tieni il PIN per te: quello che si fa con il tuo profilo risulta fatto da te.", attenzione: ["Da qui si possono riavviare le app e mandare avvisi a chi le usa: usa questi comandi solo quando servono."],
   },
@@ -128,7 +144,7 @@ const societa = () => leggi("societa", { versione: "", dati: {} });
 function dati(u: Io) {
   const capo = u.ruolo === "capo", foto = I.foto();
   return {
-    v: V, release: RELEASE, versione: VERSIONE, io: { id: u.id, nome: u.nome, ruolo: u.ruolo, colore: u.colore, pref: u.pref, foto: foto[u.id] || "" }, ...CENTRO.vista(), store: { app: STORE, fatti: leggi("store", {}) }, societa: societa().dati, social: { ...SOCIAL.riassunto(SOCIAL.COMUNE), collegata: SOCIAL.collegata() },
+    v: V, release: RELEASE, versione: VERSIONE, io: { id: u.id, nome: u.nome, ruolo: u.ruolo, colore: u.colore, pref: u.pref, foto: foto[u.id] || "" }, ...CENTRO.vista(), store: { app: STORE, fatti: leggi("store", {}) }, societa: societa().dati, social: { ...SOCIAL.riassunto(SOCIAL.COMUNE), collegata: SOCIAL.collegata() }, uffici: capo ? ((r) => r.attesa + r.altre)(AGENTI.riassunto()) : 0,
     persone: tutti("SELECT id,nome,ruolo,colore,creato,visto FROM persone ORDER BY creato").map((p) => ({ ...p, foto: foto[p.id] || "", push: PUSH.ha(p.id) })), inviti: capo ? tutti("SELECT h,nome,ruolo,scade FROM inviti WHERE scade>? ORDER BY creato", Date.now()).map((x) => ({ ...x, h: x.h.slice(0, 16) })) : [],
     gruppo: { scudo: SCUDO.conto(), copie: copie().length, ultimaCopia: copie().at(-1) || "", avviato: AVVIATO, telefoni: PUSH.conta() }, notifiche: PUSH.ha(u.id),
   };
@@ -207,6 +223,9 @@ function cancella(id: string) { for (const q of ["DELETE FROM persone WHERE id=?
 function stessaPagina(req: Request, url: URL) { const or = req.headers.get("origin"), sf = req.headers.get("sec-fetch-site"); if ((or && new URL(or).host !== (req.headers.get("x-forwarded-host") || req.headers.get("host") || url.host)) || (sf && sf !== "same-origin")) no("Richiesta non valida", 403); }
 async function api(req: Request, url: URL, ip: string, srv: any): Promise<Response> {
   const p = url.pathname.slice(5), u = chi(req);
+  if (p === "agenti" || (p.startsWith("agenti/") && p !== "agenti/gruppo")) { // gli uffici: li apre solo il responsabile, perché dentro ci sono anche i clienti delle altre app
+    if (req.method === "POST") stessaPagina(req, url); if (u) freno("ag:" + u.id, 400, 10 * MIN); const r = await AGENTI.rispondi({ metodo: req.method, via: url.pathname, cerca: url.searchParams, corpo: () => req.json().catch(() => ({})), chi: u && { uid: u.id, nome: u.nome, capo: u.ruolo === "capo" } }); return json(r.corpo, r.stato);
+  }
   if (p === "social" || p.startsWith("social/")) { // le vie dello scambio arrivano da Stelvio con la sua chiave, le altre da chi è entrato
     const via = p.slice(7), corpo = () => (/foto$/.test(via) ? req.arrayBuffer() : req.json().catch(() => ({}))); if (via === "accoppia") freno("soc:" + ip, 12, 15 * MIN);
     const f = await SOCIAL.daFuori(via, req.method, req.headers.get("authorization") || "", corpo); if (f) return f instanceof Uint8Array ? foto(f) : json(f);
@@ -250,7 +269,7 @@ const SEC: Record<string, string> = {
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "strict-origin-when-cross-origin", "Cross-Origin-Opener-Policy": "same-origin", "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()", "X-Robots-Tag": "noindex, nofollow",
 };
 const FILES = new Map(grezzi.map(([n, b]) => {
-  const est = extname(n), testuale = /\.(js|css|html|json|svg|txt)$/.test(n); let dato: any = b; if (/\.(js|css|html|json)$/.test(n)) dato = Buffer.from(b.toString("utf8").replaceAll("__VERSIONE__", VERSIONE).replaceAll("__FILE__", JSON.stringify(grezzi.map(([x]) => x).filter((x) => !/^\/(index\.html|sw\.js|img\/condividi)/.test(x)).map((x) => (/\.(js|css|json)$/.test(x) ? `${x}?v=${VERSIONE}` : x)))));
+  const est = extname(n), testuale = /\.(js|css|html|json|svg|txt)$/.test(n); let dato: any = b; if (/\.(js|css|html|json)$/.test(n)) dato = Buffer.from(b.toString("utf8").replaceAll("__VERSIONE__", VERSIONE).replaceAll("__FILE__", JSON.stringify(grezzi.map(([x]) => x).filter((x) => !/^\/(index\.html|sw\.js|img\/(condividi|marchio\/(?!riga|verticale\.webp))|agenti\/)/.test(x)).map((x) => (/\.(js|css|json)$/.test(x) ? `${x}?v=${VERSIONE}` : x)))));
   return [n, { dato, gz: testuale ? Bun.gzipSync(dato, { level: 9 }) : null, tipo: TIPI[est] || "application/octet-stream", et: `"${sha(dato.toString("latin1")).slice(0, 16)}"` }];
 }));
 function servi(req: Request, via: string) {
@@ -261,10 +280,10 @@ function servi(req: Request, via: string) {
 const server = Bun.serve({
   port: PORT, idleTimeout: 120, maxRequestBodySize: 2_000_000,
   fetch: SCUDO.bun(async (req: Request, srv: any) => {
-    const url = new URL(req.url), p = url.pathname, ip = indirizzo((n: string) => req.headers.get(n), srv.requestIP(req)?.address);
+    const url = new URL(req.url), p = url.pathname, ip = indirizzo((n: string) => req.headers.get(n), srv.requestIP(req)?.address); I.passa(req.headers.get("host"));
     try {
       if (p === "/health") return json({ ok: true, app: "Dama Group", release: RELEASE, versione: VERSIONE, avviato: new Date(AVVIATO).toISOString(), ...salute() });
-      if (p === "/version.json") return json({ versione: VERSIONE });
+      if (p === "/version.json") return json({ versione: VERSIONE }); if (p === "/api/insieme/indirizzi" && req.method === "GET") return json(I.indirizzi());
       if (G.mia(p)) { const u = p.startsWith("/api/") ? chi(req) : null, r = await G.bun(req, { chi: u && { uid: u.id, nome: u.nome }, ip, sec: SEC }); if (r) return r; }
       if (p.startsWith("/api/")) return await api(req, url, ip, srv);
       if (p.startsWith("/foto/")) { const f = chi(req) && I.leggiFoto(p); return f ? new Response(f, { headers: { ...SEC, "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=31536000, immutable" } }) : new Response("Foto non trovata", { status: 404, headers: SEC }); }
@@ -290,5 +309,5 @@ function mattina() {
 }
 setInterval(mattina, MIN);
 CENTRO.avvia(); SOCIAL.avvia();
-console.info(`Dama Group ${RELEASE} (${VERSIONE}) su :${server.port} · dati in ${DATA} · ${quante()} persone · chiave del gruppo: ${env.GRUPPO_KEY ? "sì" : "no"}`);
+console.info(`Dama Group ${RELEASE} (${VERSIONE}) su :${server.port} · dati in ${DATA} · ${quante()} persone · chiave del gruppo: ${env.GRUPPO_KEY ? "sì, impronta " + sha(env.GRUPPO_KEY) : "no"}`); // l'impronta serve a collegare un'app nuova (GRUPPO_HASH) senza copiare la chiave
 for (const s of ["SIGTERM", "SIGINT"] as const) process.on(s, () => { try { db.exec("PRAGMA wal_checkpoint(TRUNCATE)"); db.close(); } catch {} process.exit(0); });

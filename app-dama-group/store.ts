@@ -27,10 +27,13 @@ export const STORE: { regole: string; comuni: Voce[]; app: Record<string, { via:
   regole: "Che cosa c’è già nelle app e che cosa resta da fare fuori. L’ultima parola è sempre di chi controlla in Apple.",
   comuni,
   app: {
+    seatrade: { via: "È l’app di chi compra e vende pesce con te: conviene il link privato, così non compare nelle ricerche.", pronte: tutte, da: [["foto", "Dire dove va la foto del pesce", "Se una persona dà il permesso, la foto va a un servizio di intelligenza artificiale: va dichiarato nel questionario sui dati."], link] },
+    damalog: { via: "È l’app di chi guida e consegna: conviene il link privato, così la trova solo la squadra.", pronte: tutte, da: [["posizione", "Spiegare la posizione", "L’app salva dove sei solo in alcuni momenti e solo se la accendi: scrivilo nella richiesta che compare sul telefono e nelle note per la revisione."], link] },
     zampa: { via: "È un’app di lavoro per poche persone: conviene il link privato, così non compare nelle ricerche.", pronte: tutte, da: [link] },
     alfanauti: { via: "È aperta agli appassionati, quindi può stare nella ricerca come tutte le altre.", pronte: tutte, da: [["marchi", "Foto e nomi di Alfa Romeo", "Nella pagina dell’App Store usa solo il logo del club: marchi e foto della casa si possono usare solo con il suo permesso."]] },
     work: { via: "È l’app della squadra: conviene il link privato, così la trova solo chi lavora con te.", pronte: tutte, da: [link] },
     home: { via: "Comanda dispositivi di altre marche: è la cosa che Apple guarda di più.", pronte: tutte, da: [["servizi", "Permesso delle marche collegate", "Apple può chiedere la prova che Tuya, Imou, SmartThings, CloudEdge e Alexa permettono di usare i loro servizi. Tieni solo quelli per cui ce l’hai."], link] },
+    shield: { via: "È aperta a tutti e aiuta a non cadere nelle truffe: può stare nella ricerca.", pronte: tutte, da: [["parole", "Non chiamarla antivirus del telefono", "Apple considera ingannevoli le app che promettono di cercare i virus dentro l’iPhone. Scrivi che controlla link, messaggi e file che le dai tu."]] },
     stelvio: { via: "Parla di salute e usa l’intelligenza artificiale: Apple la controlla con più attenzione.", pronte: tutte, da: [["nome", "Controllare il nome", "Stelvio è anche il nome di un’auto Alfa Romeo: prima di pubblicarla verifica che il nome si possa usare."], link] },
     gruppo: { via: "Serve solo a chi gestisce le app: conviene il link privato, oppure tenerla così com’è, sulla schermata Home.", pronte: tutte, da: [link] },
   },

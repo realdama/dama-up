@@ -14,9 +14,13 @@
     tel: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>', chiave: '<circle cx="8" cy="15" r="4.5"/><path d="M11.3 11.7 20 3m-3.5 3.5 3 3M14 9l2 2"/>', scudo: '<path d="M12 3 5 5.5V11c0 5 3 8.3 7 10 4-1.7 7-5 7-10V5.5z"/><path d="m9 11.7 2.2 2.3L15.3 9.5"/>', posta: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6.5L20.5 7"/>', persona: '<circle cx="12" cy="8" r="4"/><path d="M4.5 21c.6-4.5 3.5-7 7.5-7s6.9 2.5 7.5 7"/>',
     suona: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>', tace: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="m16 9.5 5 5m0-5-5 5"/>', esci: '<path d="M14 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h8M10 12h11m-4-4 4 4-4 4"/>', altro: '<path d="M4 7h16M4 12h16M4 17h10"/>',
   };
+  /* gli indirizzi veri li dice il server: se se ne aggiunge uno si riconosce da solo, e quello di prima continua a valere */
+  const noti = () => { try { const v = JSON.parse(leggi("indirizzi")); return Array.isArray(v?.tutti) && v.tutti.length ? v : null; } catch { return null; } };
+  const segnaIndirizzi = (v) => { if (Array.isArray(v?.tutti) && v.tutti.length) scrivi("indirizzi", JSON.stringify({ vero: String(v.vero || ""), tutti: v.tutti.map(String).slice(0, 8) })); };
+  const indirizzo = () => noti()?.vero || C.indirizzo;
   const ic = (n, s = 24) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DIS[n] || DIS.altro}</svg>`;
   const iniziali = (n) => String(n || "").trim().split(/\s+/).slice(0, 2).map((x) => [...x][0] || "").join("").toUpperCase() || "?";
-  const cerchio = (u) => (u?.foto ? `<img src="${e(u.foto)}" alt="" decoding="async">` : `<b>${e(u?.iniziali || iniziali(u?.nome))}</b>`);
+  const cerchio = (u) => (u?.foto ? `<img src="${e(u.foto)}" alt="" decoding="sync">` : `<b>${e(u?.iniziali || iniziali(u?.nome))}</b>`);
 
   /* ================= suoni al tocco: brevi, piano, fatti al momento (nessun file da scaricare) ================= */
   let ctx = null, uscita = null, ultimo = 0, giraMusica = null, brano = null, spento = 0, zitta = false;
@@ -24,6 +28,7 @@
   const NOTE = { tocco: [[540, 780, 0, 0.05, 0.2]], vai: [[620, 660, 0, 0.045, 0.16], [930, 990, 0.045, 0.07, 0.15]], si: [[660, 680, 0, 0.05, 0.16], [990, 1010, 0.06, 0.09, 0.16]], no: [[560, 400, 0, 0.08, 0.17]], via: [[320, 150, 0, 0.13, 0.2, "triangle"]], fatto: [[523, 523, 0, 0.08, 0.14], [659, 659, 0.07, 0.08, 0.14], [784, 784, 0.14, 0.18, 0.15]] };
   const vuole = (k) => leggi(k) !== "no"; // accesi da soli, finché non li spegni tu
   const muto = () => zitta || !!C.muto?.();
+  const toccoSi = () => (C.tocchi?.acceso ? !!C.tocchi.acceso() : vuole("tocco"));
   const musicaSi = () => (C.musica?.acceso ? !!C.musica.acceso() : vuole("musica"));
   function apriAudio(voluto) {
     try {
@@ -35,7 +40,7 @@
     } catch { return null; }
   }
   function suona(nome) {
-    if (!vuole("tocco") || muto() || document.hidden) return; const c = apriAudio(); if (!c || !NOTE[nome]) return;
+    if (!toccoSi() || muto() || document.hidden) return; if (C.tocchi?.suona) return void C.tocchi.suona(nome); const c = apriAudio(); if (!c || !NOTE[nome]) return;
     const via = () => { const t0 = c.currentTime + 0.004; for (const [a, b, da, dura, forza, onda] of NOTE[nome]) { const o = c.createOscillator(), g = c.createGain(), t = t0 + da; o.type = onda || "sine"; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + dura); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(forza, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dura + 0.05); o.connect(g); g.connect(uscita); o.start(t); o.stop(t + dura + 0.07); } };
     if (c.state === "running") via(); else c.resume().then(via).catch(() => {});
   }
@@ -60,7 +65,7 @@
   function microfono(si) { zitta = !!si; if (si) fermaMusica(); try { if (navigator.audioSession) navigator.audioSession.type = si || !ctx ? "auto" : "ambient"; } catch {} if (!si && ctx) partiMusica(); }
   function mettiMusica(si) { scrivi("musica", si ? "si" : "no"); if (C.musica?.metti) C.musica.metti(si); else if (si) partiMusica(true); else fermaMusica(); }
   function mettiTocco(si) { scrivi("tocco", si ? "si" : "no"); C.tocchi?.metti?.(si); }
-  const audioSi = () => (!!C.musica && musicaSi()) || vuole("tocco");
+  const audioSi = () => (!!C.musica && musicaSi()) || toccoSi();
   /** il pulsante unico: un tocco e l'app sta zitta, un altro e torna tutto */
   function audio(si) { if (C.musica) mettiMusica(si); mettiTocco(si); segnaAudio(); if (si) suona("si"); }
   function segnaAudio() { const si = audioSi(); for (const b of document.querySelectorAll('[data-insieme="audio"]')) { b.setAttribute("aria-pressed", String(si)); b.setAttribute("aria-label", si ? "Spegni musica e suoni" : "Accendi musica e suoni"); b.title = si ? "Musica e suoni accesi" : "Musica e suoni spenti"; const i = b.querySelector(".ins-ic") || b; i.innerHTML = ic(si ? "suona" : "tace", 24); } }
@@ -90,12 +95,13 @@ ol,ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}li{display:flex;g
   const campo = (n, l, a, s = "") => `<label class="k">${l}<input name="${n}" required ${a}>${s ? `<small>${s}</small>` : ""}</label>`;
   const campoS = (n, l, comp) => campo(n, l, `type="password" autocomplete="${comp}" ${C.segreto === "password" ? 'minlength="8" maxlength="200"' : 'inputmode="numeric" pattern="[0-9]{6}" maxlength="6"'}`);
   const dimenticati = () => (C.segreto === "password" ? "Password dimenticate" : "PIN dimenticati"), richieste = () => S?.richieste || [], nTel = () => S?.telefoni?.length || 0;
+  const altri = () => (noti()?.tutti || []).filter((h) => h !== indirizzo()).slice(0, 3);
   const VISTE = {
     profilo() {
       const u = C.io() || {}, righe = C.righe?.() || [], n = richieste().length;
       const riga = (r, i) => voce(r.ic || "altro", e(r.t), r.s ? e(r.s) : "", `data-r="${i}"`);
       return ["Profilo", `<div class="io"><button type="button" class="av" data-v="foto" aria-label="${u.foto ? "Cambia la foto" : "Metti la tua foto"}"${u.colore ? ` style="--x-av:${e(u.colore)};--x-sav:${Colori.conti.su(u.colore)}"` : ""}>${cerchio(u)}<i>${ic("camera", 22)}</i></button><div><strong>${e(u.nome)}</strong><span>${e(u.ruolo || "")}</span><button type="button" class="b g" data-v="foto">${u.foto ? "Cambia foto" : "Metti la tua foto"}</button></div></div>
-${righe.length ? `<div class="l">${righe.map(riga).join("")}</div>` : ""}<h3>Suoni e colori</h3><div class="l">${C.musica ? interruttore("note", "Musica", "Parte da sola al primo tocco", "musica", musicaSi()) : ""}${interruttore("dito", "Suoni al tocco", "", "tocco", vuole("tocco"))}${C.colori === false ? "" : voce("colori", "Colori", "Scegli quelli che ti piacciono", "data-colori")}</div>
+${righe.length ? `<div class="l">${righe.map(riga).join("")}</div>` : ""}<h3>Suoni e colori</h3><div class="l">${C.musica ? interruttore("note", "Musica", "Parte da sola al primo tocco", "musica", musicaSi()) : ""}${interruttore("dito", "Suoni al tocco", "", "tocco", toccoSi())}${C.colori === false ? "" : voce("colori", "Colori", "Scegli quelli che ti piacciono", "data-colori")}</div>
 <h3>Sicurezza</h3><div class="l">${richieste().length || S?.richieste ? voce("posta", dimenticati(), n ? (n === 1 ? "Una persona aspetta" : n + " persone aspettano") : "Nessuna richiesta", 'data-v="richieste"', n) : ""}${voce("tel", "Telefoni collegati", nTel() > 1 ? `${nTel()} con il tuo profilo` : "Solo questo", 'data-v="telefoni"')}${C.cambia ? voce("chiave", `Cambia ${ilS()}`, "", 'data-v="cambia"') : ""}${voce("scudo", "Riconosci l’app vera", "Per non farti imbrogliare", 'data-v="vera"')}</div>
 ${C.esci ? `<div class="fila"><button type="button" class="b w" data-esci>${ic("esci")}Esci da questo telefono</button></div>` : ""}`, ""];
     },
@@ -109,11 +115,11 @@ ${C.esci ? `<div class="fila"><button type="button" class="b w" data-esci>${ic("
       return ["Telefoni collegati", `<p>Qui il tuo profilo è aperto adesso. Se non ne riconosci uno, scollegalo e cambia ${ilS()}.</p>${T.map((t) => `<div class="q"><strong>${e(t.nome)}</strong><p class="t2">${t.questo ? "Lo stai usando adesso" : "Ultima volta: " + quando(t.vista)}</p>${t.questo ? "" : `<div class="fila"><button type="button" class="b w" data-stacca="${e(t.id)}">Scollega</button></div>`}</div>`).join("")}${T.length > 2 ? '<button type="button" class="b r w" data-stacca="altri">Scollega tutti gli altri</button>' : ""}<p class="er" role="alert"></p>`, "profilo"];
     },
     cambia: () => [`Cambia ${ilS()}`, `<form data-f="cambia" autocomplete="off">${campoS("v", C.segreto === "password" ? "Password di adesso" : "PIN di adesso", "current-password")}${campoS("n", `${C.segreto === "password" ? "Password nuova" : "PIN nuovo"}`, "new-password")}${campoS("r", "Scrivi di nuovo quello nuovo".replace("quello nuovo", C.segreto === "password" ? "la password nuova" : "il PIN nuovo"), "new-password")}<button class="b p">Salva</button><p class="er" role="alert"></p></form><p class="t2" style="margin-top:12px">Gli altri telefoni dovranno entrare di nuovo.</p>`, "profilo"],
-    vera: (d) => ["L’app vera", `<ul>${[["scudo", `L’indirizzo giusto è uno solo: <b>${e(C.indirizzo)}</b>. Guardalo prima di scrivere ${ilS()}.`], ["chiave", `Nessuno ti chiede mai ${ilS()} o un codice, né al telefono né su WhatsApp né per email. Nemmeno chi gestisce l’app.`], ...(S?.email || dati.email || C.email ? [["posta", `Le istruzioni per rientrare arrivano solo da <b>${e(S?.email || d.email || C.email)}</b>.`]] : []), ["tel", "Apri l’app dalla sua icona. Se un messaggio ti manda un link strano, non toccarlo."]].map(([i, t]) => `<li>${ic(i)}<span>${t}</span></li>`).join("")}</ul>`, C.io() ? "profilo" : d.da || ""],
+    vera: (d) => ["L’app vera", `<ul>${[["scudo", `L’indirizzo giusto è <b>${e(indirizzo())}</b>${altri().length ? `. Vale anche ${altri().map((h) => `<b>${e(h)}</b>`).join(" e ")}` : ""}. Guardalo prima di scrivere ${ilS()}.`], ["chiave", `Nessuno ti chiede mai ${ilS()} o un codice, né al telefono né su WhatsApp né per email. Nemmeno chi gestisce l’app.`], ...(S?.email || dati.email || C.email ? [["posta", `Le istruzioni per rientrare arrivano solo da <b>${e(S?.email || d.email || C.email)}</b>.`]] : []), ["tel", "Apri l’app dalla sua icona. Se un messaggio ti manda un link strano, non toccarlo."]].map(([i, t]) => `<li>${ic(i)}<span>${t}</span></li>`).join("")}</ul>`, C.io() ? "profilo" : d.da || ""],
     dimenticato: (d) => [C.segreto === "password" ? "Password dimenticata" : "PIN dimenticato", `<p>Scrivi chi sei e la tua email: chi gestisce l’app ti manda le istruzioni per rientrare.</p><form data-f="chiedi">${C.persone?.()?.length ? `<label class="k">Chi sei<select name="chi" required><option value="">Scegli il tuo nome</option>${C.persone().map((p) => `<option${d.chi === p ? " selected" : ""}>${e(p)}</option>`).join("")}</select></label>` : campo("chi", C.chi || "Il tuo nome", `type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="60" value="${e(d.chi || "")}"`)}${campo("email", "La tua email", `type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" value="${e(d.email || "")}"`)}<button class="b p">Chiedi le istruzioni</button><p class="er" role="alert"></p></form><div class="fila"><button type="button" class="b w" data-v="codice">Ho già il codice</button></div>`, ""],
     inviata: (d) => ["Richiesta inviata", `<ul><li>${ic("posta")}<span>Le istruzioni arrivano a <b>${e(d.a)}</b>${d.email ? `. Le manda solo <b>${e(d.email)}</b>` : ""}.</span></li><li>${ic("scudo")}<span>Dentro c’è un codice. Non darlo a nessuno.</span></li></ul><div class="fila col">${d.email ? `<a class="b p" data-sicuro href="${e(posta(d.email, `${C.nome}: ${pin()} dimenticat${C.segreto === "password" ? "a" : "o"}`, `Ciao,\nsono ${d.chi} e non riesco a entrare in ${C.nome}.\nMandami le istruzioni a ${d.a}\n\nGrazie`))}">${ic("posta")}Avvisa anche per email</a>` : ""}<button type="button" class="b w" data-v="codice">Ho il codice</button></div>`, "dimenticato"],
     codice: () => ["Rientra", `<form data-f="nuovo" autocomplete="off">${campo("codice", "Codice ricevuto per email", 'class="cod" type="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="11" placeholder="ABCD-EFGH"')}${campoS("n", C.segreto === "password" ? "Scegli la password nuova" : "Scegli il PIN nuovo", "new-password")}${campoS("r", C.segreto === "password" ? "Scrivila di nuovo" : "Scrivilo di nuovo", "new-password")}<button class="b p">Salva ed entra</button><p class="er" role="alert"></p></form>`, C.io() ? "" : "dimenticato"],
-    fatto: (d) => ["Fatto", `<ul><li>${ic("scudo")}<span>${C.segreto === "password" ? "La password nuova è salvata" : "Il PIN nuovo è salvato"}${d.nome ? `, ${e(d.nome)}` : ""}. Adesso entra.</span></li></ul><div class="fila"><button type="button" class="b p" data-x>Entra</button></div>`, ""],
+    fatto: (d) => ["Fatto", `<ul><li>${ic("scudo")}<span>${C.segreto === "password" ? "La password nuova è salvata" : "Il PIN nuovo è salvato"}${d.nome ? `, ${e(d.nome)}` : ""}. Adesso entra.</span></li>${d.utente ? `<li>${ic("persona")}<span>Il tuo nome utente è <b>${e(d.utente)}</b>.</span></li>` : ""}</ul><div class="fila"><button type="button" class="b p" data-x>Entra</button></div>`, ""],
     richieste() {
       const R = richieste();
       return [dimenticati(), R.length ? R.map((r) => `<div class="q" data-req="${e(r.id)}"><strong>${e(r.nome || r.chi)}</strong><p>${e(r.email)}</p><p class="t2">${quando(r.creato)}${r.nome && r.nome.toLowerCase() !== r.chi.toLowerCase() ? ` · ha scritto «${e(r.chi)}»` : ""}</p>${r.nome ? "" : `<label class="k" style="margin:12px 0 0">Di chi è?<select data-di><option value="">Scegli il profilo</option>${(C.profili?.() || []).map((p) => `<option value="${e(p.id)}">${e(p.nome)}</option>`).join("")}</select></label>`}
@@ -126,7 +132,7 @@ ${C.esci ? `<div class="fila"><button type="button" class="b w" data-esci>${ic("
   const posta = (a, t, x) => `mailto:${encodeURIComponent(a).replace("%40", "@")}?subject=${encodeURIComponent(t)}&body=${encodeURIComponent(x)}`;
   const telefonino = /iPhone|iPad|Android/.test(navigator.userAgent);
   function istruzioni(r, d) {
-    const t = `${C.nome}: come rientrare`, x = `Ciao ${d.nome},\n\necco come scegliere ${C.segreto === "password" ? "la password nuova" : "il PIN nuovo"} di ${C.nome}:\n\n1. Apri l'app dalla sua icona, oppure vai su ${C.indirizzo}\n2. Tocca «${C.segreto === "password" ? "Password dimenticata?" : "PIN dimenticato?"}» e poi «Ho già il codice»\n3. Scrivi il codice ${d.codice}\n4. Scegli ${C.segreto === "password" ? "la password nuova" : "il PIN nuovo"}\n\nIl codice vale fino a ${quandoScade(d.scade)} e si usa una volta sola. Non darlo a nessuno: nessuno te lo chiederà mai.\nSe non l'hai chiesto tu, non fare niente e avvisami.\n\n${C.io()?.nome || ""}`.trim(); testoMail = x;
+    const t = `${C.nome}: come rientrare`, x = `Ciao ${d.nome},\n\necco come scegliere ${C.segreto === "password" ? "la password nuova" : "il PIN nuovo"} di ${C.nome}:\n\n1. Apri l'app dalla sua icona, oppure vai su ${indirizzo()}\n2. Tocca «${C.segreto === "password" ? "Password dimenticata?" : "PIN dimenticato?"}» e poi «Ho già il codice»\n3. Scrivi il codice ${d.codice}\n4. Scegli ${C.segreto === "password" ? "la password nuova" : "il PIN nuovo"}${d.utente ? `\n\nIl tuo nome utente è: ${d.utente}` : ""}\n\nIl codice vale fino a ${quandoScade(d.scade)} e si usa una volta sola. Non darlo a nessuno: nessuno te lo chiederà mai.\nSe non l'hai chiesto tu, non fare niente e avvisami.\n\n${C.io()?.nome || ""}`.trim(); testoMail = x;
     const gm = telefonino ? `googlegmail:///co?to=${encodeURIComponent(r.email)}&subject=${encodeURIComponent(t)}&body=${encodeURIComponent(x)}` : `https://mail.google.com/mail/?${S.email ? `authuser=${encodeURIComponent(S.email)}&` : ""}view=cm&fs=1&to=${encodeURIComponent(r.email)}&su=${encodeURIComponent(t)}&body=${encodeURIComponent(x)}`;
     return `<div class="cd">${e(d.codice)}</div><p class="t2" style="margin-top:9px">L’email è già scritta: controlla che parta da ${S.email ? `<b>${e(S.email)}</b>` : "la tua posta"} e tocca Invia.</p><div class="fila"><a class="b g" data-sicuro href="${e(gm)}"${telefonino ? "" : ' target="_blank" rel="noopener noreferrer"'}>${ic("posta")}Apri in Gmail</a><a class="b" data-sicuro href="${e(posta(r.email, t, x))}">Apri in Mail</a><button type="button" class="b" data-copia>Copia il testo</button></div>`;
   }
@@ -193,9 +199,10 @@ ${C.esci ? `<div class="fila"><button type="button" class="b w" data-esci>${ic("
 .ins-piede{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin:14px auto 0;max-width:420px}.ins-piede button{border:0;background:none;color:inherit;font:inherit;font-weight:700;min-height:44px;padding:6px 8px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;cursor:pointer;touch-action:manipulation}
 .ins-falsa{position:fixed;inset:0;z-index:2147483000;overflow:auto;background:#b3142f;color:#fff;font:600 20px/1.45 system-ui,sans-serif;padding:calc(40px + env(safe-area-inset-top,0px)) 24px 40px;text-align:center}.ins-falsa h1{font-size:32px;line-height:1.15;margin:0 0 16px;color:#fff}.ins-falsa a{display:inline-block;margin:18px 0;padding:14px 22px;border-radius:14px;background:#fff;color:#0b1020;font-weight:800;text-decoration:none}.ins-falsa button{display:block;margin:26px auto 0;border:0;background:none;color:#fff;font:inherit;font-size:16px;text-decoration:underline;min-height:44px}`;
   function stile() { try { const s = new CSSStyleSheet(); s.replaceSync(FOGLIO); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; } catch { const s = document.createElement("style"); s.textContent = FOGLIO; document.head.append(s); } }
-  /** se la pagina sta su un indirizzo che non è quello vero, prima di tutto si avvisa */
-  function vera() {
-    const h = location.hostname; if (h === C.indirizzo || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(h) || (C.ospiti || []).includes(h) || leggi("ospite") === h) return;
+  /** se la pagina sta su un indirizzo che il server non riconosce, prima di tutto si avvisa. Senza rete si riprova quando torna */
+  async function vera() {
+    const h = location.hostname, casa = h === C.indirizzo || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(h) || (C.ospiti || []).includes(h) || leggi("ospite") === h; let r, j = null;
+    try { r = await fetch("/api/insieme/indirizzi", { cache: "no-store" }); } catch { addEventListener("online", vera, { once: true }); return; } try { if (r.ok) j = await r.json(); } catch {} segnaIndirizzi(j); if (casa || j?.tutti?.includes?.(h) || document.querySelector(".ins-falsa")) return;
     const d = document.createElement("div"); d.className = "ins-falsa"; d.setAttribute("role", "alertdialog"); d.innerHTML = `<h1>Attenzione: questa non è ${e(C.nome)}</h1><p>L’indirizzo vero è <b>${e(C.indirizzo)}</b>, questo invece è <b>${e(h)}</b>.</p><p>Non scrivere qui ${ilS()}.</p><a href="https://${e(C.indirizzo)}" rel="noreferrer">Apri l’app vera</a><button type="button">So cosa faccio, continua</button>`; d.querySelector("button").onclick = () => { scrivi("ospite", h); d.remove(); }; document.body.append(d);
   }
   const FIDATI = /(^|\.)(wa\.me|whatsapp\.com|google\.com|google\.it|goo\.gl|apple\.com|paypal\.me|paypal\.com|claude\.ai|chatgpt\.com|t\.me|railway\.com|railway\.app|openstreetmap\.org)$/;
@@ -204,7 +211,7 @@ ${C.esci ? `<div class="fila"><button type="button" class="b w" data-esci>${ic("
     if (!/^https?:$/.test(u.protocol) || u.host === location.host || a.hasAttribute("download") || (u.protocol === "https:" && FIDATI.test(u.hostname) && !(/\.railway\.app$/.test(u.hostname) && !(C.sorelle || []).includes(u.hostname))) || (C.fidati || []).includes(u.hostname)) return;
     x.preventDefault(); x.stopPropagation(); mostra("fuori", { host: u.hostname, url: u.href });
   }
-  async function aggiorna() { if (!C.io()) { S = null; disegna(); return; } try { S = await C.api("GET", "/api/insieme"); } catch { return; } disegna(); if (W?.D.open) { if (["profilo", "telefoni"].includes(vista) || (vista === "richieste" && !dati.codice && !W.R.activeElement?.matches("select"))) mostra(vista, dati, true); } else if (S.accessi?.length && !document.querySelector("dialog[open]") && !muto()) mostra("accesso", S.accessi[0]); }
+  async function aggiorna() { if (!C.io()) { S = null; disegna(); return; } try { S = await C.api("GET", "/api/insieme"); } catch { return; } segnaIndirizzi(S.indirizzi); disegna(); if (W?.D.open) { if (["profilo", "telefoni"].includes(vista) || (vista === "richieste" && !dati.codice && !W.R.activeElement?.matches("select"))) mostra(vista, dati, true); } else if (S.accessi?.length && !document.querySelector("dialog[open]") && !muto() && !C.occupato?.()) mostra("accesso", S.accessi[0]); }
 
   window.Insieme = {
     /** subito, nella pagina: chi è l'app e che cosa sa fare */
@@ -220,7 +227,9 @@ ${C.esci ? `<div class="fila"><button type="button" class="b w" data-esci>${ic("
       const via = () => { vera(); disegna(); }; if (document.body) via(); else addEventListener("DOMContentLoaded", via); return this;
     },
     /** quando si sa chi è entrato (e a ogni accesso o uscita) */
-    entrato() { clearInterval(giro); disegna(); if (C.io()) { aggiorna(); giro = setInterval(() => document.hidden || aggiorna(), 9e4); } else S = null; return this; },
+    entrato() { clearInterval(giro); disegna(); if (C.io()) { aggiorna(); giro = setInterval(() => document.hidden || aggiorna(), 9e4); } else { S = null; if (W?.D.open && ["profilo", "foto", "ritaglio", "telefoni", "cambia", "richieste", "accesso"].includes(vista)) W.chiudi(); } return this; }, // chi è stato scollegato da lontano non resta con le sue finestre aperte
+    /** l'indirizzo da scrivere quando si condivide l'app: il dominio tuo, se c'è */
+    get indirizzo() { return indirizzo(); },
     /** da mandare con l'accesso: serve a riconoscere un telefono già usato */
     get telefono() { return leggi("tel") || ""; },
     /** sotto il PIN, nella pagina d'ingresso */
