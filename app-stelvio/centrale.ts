@@ -1,14 +1,14 @@
 // Stelvio · Centrale delle app: controlla da qui tutte le app Dama. La vede e la usa solo chi gestisce Stelvio.
 import { timingSafeEqual, createHash } from "node:crypto";
 import { hostOk } from "./insieme.mjs";
-type App = { id: string; nome: string; url: string; icona: string; mia?: boolean; aggiunta?: boolean; solo?: boolean }; // solo: finché non ha /api/centrale si vede se è online, niente copia e riavvio da qui
+type App = { id: string; nome: string; url: string; icona: string; mia?: boolean; aggiunta?: boolean; solo?: boolean; saluteDiretta?: boolean }; // solo: finché non ha /api/centrale si vede se è online, niente copia e riavvio da qui
 type Esito = { ok: boolean; ms: number; ts: number; errore?: string; info?: any };
 export const DAMA: App[] = [
   { id: "stelvio", nome: "Stelvio", url: "https://stelvio-production.up.railway.app", icona: "🦉", mia: true },
   { id: "home", nome: "Dama Home", url: "https://dama-home.up.railway.app", icona: "🏠", mia: true },
   { id: "alfanauti", nome: "Alfanauti Club", url: "https://alfanauti-club.up.railway.app", icona: "🏁", mia: true },
   { id: "zampa", nome: "Dama Zampa", url: "https://app-production-4073aa21.up.railway.app", icona: "🐾", mia: true },
-  { id: "ore", nome: "Dama Work", url: "https://dama-work-production.up.railway.app", icona: "🦺", mia: true, solo: true },
+  { id: "ore", nome: "Dama Work", url: "https://dama-work-production.up.railway.app", icona: "🦺", mia: true, solo: true, saluteDiretta: true },
   { id: "gruppo", nome: "Dama Group", url: "https://dama-group.up.railway.app", icona: "🏢", mia: true, solo: true },
   { id: "seatrade", nome: "Dama Sea Trade", url: "https://dama-sea-trade.up.railway.app", icona: "🐟", mia: true, solo: true },
   { id: "shield", nome: "Dama Shield", url: "https://dama-shield.up.railway.app", icona: "🛡️", mia: true, solo: true },
@@ -43,9 +43,16 @@ export function centrale(o: { db: any; leggi: (k: string, d: any) => any; scrivi
     const leggi = async (via: string, h: any = {}) => { const r = await fetch(a.url + via, { headers: h, redirect: "manual", signal: AbortSignal.timeout(12000) }); return { s: r.status, t: (await r.text()).slice(0, 60000) }; };
     try {
       if (a.aggiunta) { const r = await leggi("/"); return fine({ ok: r.s < 400, errore: r.s < 400 ? undefined : `Risponde con l'errore ${r.s}`, info: null }); }
-      const c = await leggi("/api/centrale", auth); let j: any = null; try { j = JSON.parse(c.t); } catch {}
-      if (c.s === 200 && j) return fine({ ok: j.ok !== false, errore: j.errore, info: j });
+      // Work espone solo /health. Non inviare la chiave né generare un 404 a ogni controllo.
+      if (!a.saluteDiretta) {
+        const c = await leggi("/api/centrale", auth); let j: any = null; try { j = JSON.parse(c.t); } catch {}
+        if (c.s === 200 && j) return fine({ ok: j.ok !== false, errore: j.errore, info: j });
+      }
       const h = await leggi("/health"); let g: any = null; try { g = JSON.parse(h.t); } catch {}
+      if (a.saluteDiretta && (h.s !== 200 || g?.ok !== true || g?.archivio !== true || g?.cloud === false)) {
+        const errore = g?.archivio === false || g?.cloud === false ? "Archivio non raggiungibile" : h.s === 200 ? "Stato dell'archivio non verificabile" : `Risponde con l'errore ${h.s}`;
+        return fine({ errore });
+      }
       return fine({ ok: h.s === 200 && g?.ok !== false, errore: h.s === 200 ? undefined : `Risponde con l'errore ${h.s}`, info: g ? { versione: g.release || g.versione || g.v, avviato: g.avviato, ...Object.fromEntries(["indirizzo", "archivio", "errori24h", "ultimaCopia", "copie", "salute", "strade"].filter((k) => g[k] != null).map((k) => [k, g[k]])) } : null });
     } catch (e: any) { return fine({ errore: /timeout|timed/i.test(String(e)) ? "Non risponde entro 12 secondi" : "Non si riesce a raggiungerla" }); }
   }
