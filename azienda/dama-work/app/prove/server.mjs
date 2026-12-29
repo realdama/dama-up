@@ -5,6 +5,9 @@ const accendi = async () => { const p = spawn('node', ['server.js'], { cwd: qui,
 let ip = 1; const f = async (m, p, b, tok, h = {}) => { const r = await fetch(U + p, { method: m, headers: { ...(tok && { Authorization: 'Bearer ' + tok }), 'x-real-ip': '10.0.0.' + ip, ...h }, ...(b && { body: JSON.stringify(b) }) }); return { s: r.status, ...(await r.json().catch(() => ({}))) }; };
 let p = await accendi();
 try {
+  const salute = await f('GET', '/health');
+  assert.equal(salute.s, 200); assert.equal(salute.ok, true); assert.equal(salute.archivio, true); assert.equal(salute.cloud, true);
+  assert.ok(!('turni' in salute || 'schede' in salute || 'epoca' in salute || 'seq' in salute));
   assert.equal((await f('POST', '/api/sinc', {})).s, 401); assert.equal((await f('POST', '/api/entra', { pin: '000000' })).s, 401); assert.equal((await f('GET', '/api/stato?k=no')).s, 403);
   const A = (await f('POST', '/api/entra', { pin: '123456' })).token, B = (await f('POST', '/api/entra', { pin: '123456' })).token; assert.ok(A && B && A !== B);
   let r = await f('POST', '/api/sinc', { dopo: 0 }, A); assert.equal(r.righe.length, 2); assert.equal(r.ruolo, 'capo'); let sa = r.seq, ep = r.epoca;

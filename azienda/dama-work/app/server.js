@@ -381,7 +381,19 @@ const stato = () => { const n = t => q('SELECT count(*) n FROM voci WHERE tipo=?
 
 /* numeri senza segreti, per chi controlla da fuori che tutto vada: li legge la Centrale di Stelvio */
 const AVVIO = Date.now(), errori = [], errore = (...x) => { errori.push(Date.now()); if (errori.length > 500) errori.shift(); console.error(...x); };
-const salute = () => { const l = copie().filter(x => /^\d/.test(x)); let archivio = false; try { archivio = q('SELECT 1 n').get().n === 1; } catch {} return { ok: archivio, release: RELEASE, v: VERSIONE, indirizzo: I ? I.indirizzi().vero : '', avviato: new Date(AVVIO).toISOString(), archivio, errori24h: errori.filter(t => Date.now() - t < G).length, copie: l.length, ultimaCopia: (l.at(-1) || '').slice(0, 10) }; };
+// Verifica la lettura dell'archivio di sincronizzazione, senza esporre turni o profili.
+// Non attesta che ogni dispositivo sia connesso o abbia già inviato le modifiche.
+const salute = () => {
+  let archivio = false, l = [], indirizzo = '';
+  try {
+    const seq = meta('seq');
+    const ultima = q('SELECT max(seq) n FROM voci').get().n;
+    archivio = fs.existsSync(FILE) && !!meta('epoca') && seq !== null && /^\d+$/.test(seq) &&
+      Number.isSafeInteger(Number(seq)) && (ultima === null || ultima <= Number(seq));
+    indirizzo = I ? I.indirizzi().vero : '';
+  } catch { archivio = false; }
+  try { l = copie().filter(x => /^\d/.test(x)); } catch {}
+  return { ok: archivio, cloud: archivio, release: RELEASE, v: VERSIONE, indirizzo, avviato: new Date(AVVIO).toISOString(), archivio, errori24h: errori.filter(t => Date.now() - t < G).length, copie: l.length, ultimaCopia: (l.at(-1) || '').slice(0, 10) }; };
 
 /* il cartellino per l'app Dama Group: solo numeri, mai nomi, ore di una persona, paghe o messaggi */
 function numeri() {
@@ -394,7 +406,7 @@ function numeri() {
 
 async function gestisci(req, res) {
   const u = new URL(req.url, 'http://x'), p = u.pathname;
-  if (p === '/health') return json(res, salute());
+  if (p === '/health') { const s = salute(); return json(res, s, s.ok ? 200 : 503); }
   if (p === '/api/versione') return json(res, { v: VERSIONE });
   if (p === '/api/stato') return process.env.STATUS_KEY && uguale(sha(u.searchParams.get('k') || ''), sha(process.env.STATUS_KEY)) ? json(res, stato()) : json(res, { errore: 'Chiave non valida.' }, 403);
   if (GRU.mia(p) && !FILES.has(p)) { const s = sessione(req), uid = s && uidDi(s); if (await GRU.node(req, res, { chi: s && { uid, nome: nomeDi(uid) }, ip: ipDi(req), sec: SICURO })) return; }

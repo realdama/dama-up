@@ -10,13 +10,28 @@ a{display:block;width:100%;text-align:center;background:#ff6b0f;color:#0f1830;fo
 // i telefoni con la vecchia app installata prendono questo file, svuotano la memoria e si ricaricano
 const SW = `self.addEventListener("install",()=>self.skipWaiting());self.addEventListener("activate",e=>e.waitUntil((async()=>{for(const k of await caches.keys())await caches.delete(k);await self.registration.unregister();for(const c of await self.clients.matchAll({type:"window"}))c.navigate(c.url).catch(()=>{})})()));`;
 const testa = (tipo: string) => ({ "Content-Type": tipo, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer" });
+// Dal vecchio indirizzo controlla solo lo stato pubblico del nuovo archivio.
+// Non inoltrare cookie, credenziali o parametri della richiesta del telefono.
+async function saluteWork() {
+  let pronto = false;
+  try {
+    const r = await fetch(NUOVA + "health", { redirect: "error", cache: "no-store", signal: AbortSignal.timeout(6000) });
+    if (r.status === 200 && r.headers.get("content-type")?.includes("application/json")) {
+      const s = await r.json();
+      pronto = s?.ok === true && s?.archivio === true && s?.cloud === true;
+    }
+  } catch {}
+  return Response.json({ app: "Dama Work", ok: pronto, archivio: pronto, cloud: pronto }, {
+    status: pronto ? 200 : 503, headers: testa("application/json; charset=utf-8"),
+  });
+}
 Bun.serve({
   port: Number(Bun.env.PORT || 3000), hostname: "0.0.0.0",
   fetch(req) {
     const p = new URL(req.url).pathname;
     if (p === "/sw.js") return new Response(SW, { headers: testa("text/javascript; charset=utf-8") });
     if (p === "/icona.svg") return new Response(ICONA, { headers: testa("image/svg+xml") });
-    if (p === "/health") return new Response("ok", { headers: testa("text/plain") });
+    if (p === "/health") return saluteWork();
     if (p.startsWith("/api/") || (req.method !== "GET" && req.method !== "HEAD")) return Response.json({ error: "Dama Ore è diventata Dama Work: " + NUOVA }, { status: 410 });
     return new Response(PAGINA, { headers: testa("text/html; charset=utf-8") });
   },

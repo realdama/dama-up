@@ -44,14 +44,24 @@ export async function api(metodo, via, corpo, tempo = 20000) {
   } catch (e) { if (e.stato) throw e; throw Object.assign(new Error(navigator.onLine ? 'Il server non risponde. Riprova tra poco.' : 'Sei senza connessione.'), { rete: true }); } finally { clearTimeout(t); }
 }
 
+export const PASSO_CLOUD = 10_000;
 let inCorso = false, ancora = false, attesa = 0, prossimo = 0;
 export async function sinc() {
   if (!D.token) return; if (inCorso) { ancora = true; return; }
-  inCorso = true; ancora = false; const invio = D.coda.slice(0, 400), tok = D.token; for (const c of invio) c.via = 1; if (invio.length) { D.stato = 'invio'; avvisa('stato'); }
+  const inizio = Date.now(); inCorso = true; ancora = false; const invio = D.coda.slice(0, 400), tok = D.token; for (const c of invio) c.via = 1; if (invio.length) { D.stato = 'invio'; avvisa('stato'); }
   try {
     const r = await api('POST', '/api/sinc', { dopo: D.seq, epoca: D.epoca, cambi: invio.map(({ via, ...c }) => c) }); if (tok !== D.token) return;
+    // Una risposta incompleta non deve spostare il cursore né svuotare la coda.
+    const attesi = new Set(invio.map(c => c.op));
+    if (!Array.isArray(r.fatti) || !Array.isArray(r.rifiutati) || !Array.isArray(r.righe) ||
+        !Number.isSafeInteger(r.seq) || r.seq < 0 || !Number.isFinite(r.adesso) ||
+        typeof r.epoca !== 'string' || !r.epoca || !Number.isSafeInteger(r.da) || r.da < 0 ||
+        r.righe.some(x => !Array.isArray(x) || x.length < 3 || typeof x[0] !== 'string' || typeof x[1] !== 'string') ||
+        [...r.fatti, ...r.rifiutati.map(x => x?.op)].some(op => !attesi.delete(op)) || attesi.size) {
+      throw new Error('Conferma incompleta dal cloud. Nuovo tentativo automatico.');
+    }
     scarto = Math.abs(r.adesso - Date.now()) > 3000 ? r.adesso - Date.now() : 0;
-    const fatte = new Set([...r.fatti, ...r.rifiutati.map(x => x.op)]); D.coda = D.coda.filter(c => !fatte.has(c.op)); let mosso = false;
+    const fatte = new Set(invio); D.coda = D.coda.filter(c => !fatte.has(c)); let mosso = false;
     if (r.da === 0) { Object.assign(D, vuoto()); mosso = true; }
     const attese = new Set(D.coda.map(c => c.tipo + '|' + c.id));
     for (const [tipo, id, val] of r.righe) { if (attese.has(tipo + '|' + id) || !D[tipo]) continue; if (JSON.stringify(D[tipo][id] ?? null) === JSON.stringify(val)) continue; mosso = true; if (val === null) delete D[tipo][id]; else D[tipo][id] = val; }
@@ -61,12 +71,16 @@ export async function sinc() {
     Object.assign(D, { seq: r.seq, epoca: r.epoca, ruolo: r.ruolo, io: r.scheda, conPin: r.conPin, nomi: r.nomi, richieste: r.richieste || [], stato: 'ok', ultimo: Date.now() }); attesa = 0; salva();
     if (D.gr !== (r.gr || 0)) { D.gr = r.gr || 0; avvisa({ gruppo: 1 }); }
     if (r.rifiutati.length) { D.epoca = ''; ancora = true; avvisa({ rifiutati: r.rifiutati }); } // rilegge tutto dal server
-    if (r.altro) ancora = true; avvisa(mosso ? 'dati' : 'stato'); avvisa({ versione: r.v });
+    if (r.altro || D.coda.length) ancora = true; avvisa(mosso ? 'dati' : 'stato'); avvisa({ versione: r.v });
     if (!flusso) ascolta();
   } catch (e) {
     for (const c of D.coda) delete c.via; if (tok !== D.token) return;
     if (e.esci) return esciQui('Accesso scaduto: rimetti il PIN.'); D.stato = e.rete ? 'offline' : 'errore'; attesa = Math.min(60000, (attesa || 2000) * 2); avvisa('stato');
-  } finally { inCorso = false; clearTimeout(prossimo); if (D.token) prossimo = setTimeout(sinc, ancora ? 50 : D.stato === 'ok' ? (document.hidden ? 60000 : 25000) : attesa || 5000); }
+  } finally {
+    inCorso = false; clearTimeout(prossimo);
+    const pausa = Math.max(100, PASSO_CLOUD - Math.max(0, Date.now() - inizio));
+    if (D.token) prossimo = setTimeout(sinc, ancora ? 50 : D.stato === 'ok' ? (document.hidden ? 60000 : pausa) : attesa || 5000);
+  }
 }
 
 /* avvisi in tempo reale: appena un altro telefono salva, qui si aggiorna */
