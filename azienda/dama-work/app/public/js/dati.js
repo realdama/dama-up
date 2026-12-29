@@ -44,7 +44,9 @@ export async function api(metodo, via, corpo, tempo = 20000) {
   } catch (e) { if (e.stato) throw e; throw Object.assign(new Error(navigator.onLine ? 'Il server non risponde. Riprova tra poco.' : 'Sei senza connessione.'), { rete: true }); } finally { clearTimeout(t); }
 }
 
-export const PASSO_CLOUD = 10_000;
+import { PASSO_CLOUD } from './intervallo.js';
+export { PASSO_CLOUD };
+const tipiRicevuti = new Set(Object.keys(vuoto()));
 let inCorso = false, ancora = false, attesa = 0, prossimo = 0;
 export async function sinc() {
   if (!D.token) return; if (inCorso) { ancora = true; return; }
@@ -56,7 +58,13 @@ export async function sinc() {
     if (!Array.isArray(r.fatti) || !Array.isArray(r.rifiutati) || !Array.isArray(r.righe) ||
         !Number.isSafeInteger(r.seq) || r.seq < 0 || !Number.isFinite(r.adesso) ||
         typeof r.epoca !== 'string' || !r.epoca || !Number.isSafeInteger(r.da) || r.da < 0 ||
-        r.righe.some(x => !Array.isArray(x) || x.length < 3 || typeof x[0] !== 'string' || typeof x[1] !== 'string') ||
+        r.da !== (D.epoca === r.epoca ? D.seq : 0) || r.seq < r.da ||
+        typeof r.altro !== 'boolean' || (r.altro && (!r.righe.length || r.seq === r.da)) ||
+        !['capo', 'scheda'].includes(r.ruolo) || !Array.isArray(r.conPin) ||
+        !r.nomi || typeof r.nomi !== 'object' || Array.isArray(r.nomi) ||
+        r.righe.some(x => !Array.isArray(x) || !tipiRicevuti.has(x[0]) ||
+          typeof x[1] !== 'string' || !x[1] || x[1] === '__proto__' ||
+          (x[2] !== null && (!x[2] || typeof x[2] !== 'object' || Array.isArray(x[2])))) ||
         [...r.fatti, ...r.rifiutati.map(x => x?.op)].some(op => !attesi.delete(op)) || attesi.size) {
       throw new Error('Conferma incompleta dal cloud. Nuovo tentativo automatico.');
     }
@@ -74,7 +82,7 @@ export async function sinc() {
     if (r.altro || D.coda.length) ancora = true; avvisa(mosso ? 'dati' : 'stato'); avvisa({ versione: r.v });
     if (!flusso) ascolta();
   } catch (e) {
-    for (const c of D.coda) delete c.via; if (tok !== D.token) return;
+    if (tok !== D.token) return; for (const c of invio) delete c.via;
     if (e.esci) return esciQui('Accesso scaduto: rimetti il PIN.'); D.stato = e.rete ? 'offline' : 'errore'; attesa = Math.min(60000, (attesa || 2000) * 2); avvisa('stato');
   } finally {
     inCorso = false; clearTimeout(prossimo);

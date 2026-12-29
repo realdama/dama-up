@@ -2,6 +2,7 @@
 /* Dama Work: server (accessi, archivio, sincronizzazione, copie, promemoria). Node 24, SQLite. */
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto'), zlib = require('node:zlib');
 const { DatabaseSync } = require('node:sqlite');
+const { PASSO_CLOUD } = require('./public/js/intervallo.js');
 let webpush = null; try { webpush = require('web-push'); } catch { console.error('web-push non installato: niente promemoria'); }
 
 const RELEASE = '1.1 definitiva', PORTA = +process.env.PORT || 8090, DIR = process.env.DATA_DIR || path.join(__dirname, 'dati'), PUB = path.join(__dirname, 'public');
@@ -393,7 +394,7 @@ const salute = () => {
     indirizzo = I ? I.indirizzi().vero : '';
   } catch { archivio = false; }
   try { l = copie().filter(x => /^\d/.test(x)); } catch {}
-  return { ok: archivio, cloud: archivio, release: RELEASE, v: VERSIONE, indirizzo, avviato: new Date(AVVIO).toISOString(), archivio, errori24h: errori.filter(t => Date.now() - t < G).length, copie: l.length, ultimaCopia: (l.at(-1) || '').slice(0, 10) }; };
+  return { app: 'Dama Work', ok: archivio, cloud: archivio, syncSeconds: PASSO_CLOUD / 1000, release: RELEASE, v: VERSIONE, indirizzo, avviato: new Date(AVVIO).toISOString(), archivio, errori24h: errori.filter(t => Date.now() - t < G).length, copie: l.length, ultimaCopia: (l.at(-1) || '').slice(0, 10) }; };
 
 /* il cartellino per l'app Dama Group: solo numeri, mai nomi, ore di una persona, paghe o messaggi */
 function numeri() {

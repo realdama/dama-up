@@ -23,6 +23,8 @@ try {
     catch { await new Promise(r=>setTimeout(r,100)); }
   }
   assert.ok(pronto);
+  const salute = await (await fetch(url+'/health')).json();
+  assert.equal(salute.syncSeconds, 10); assert.equal(salute.app, 'Dama Work');
   let funzione, controllo = () => fetch(url+'/health');
   const codice = readFileSync(new URL('../../vecchio-indirizzo.tsx', import.meta.url),'utf8');
   const richieste = [];
