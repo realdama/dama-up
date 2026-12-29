@@ -1,5 +1,6 @@
 /* Dama Sea Trade: enciclopedia dei pesci. Elenco, scheda di ogni specie, controllo qualità, come si vende davvero, feste per cucina, curiosità, tre domande, guida.
    I testi stanno in schede.js (scritto da enciclopedia/genera.py) e si caricano la prima volta che servono; funzionano anche senza rete. */
+import { indicePesci, notaCalibro } from './ricerca-pesci.js';
 import * as A from './aste.js'; import * as C from './calcoli.js'; import { PESCI, SEZ } from './catalogo.js';
 import { $, h, ic, avviso } from './ui.js';
 import { azioni, viste, vede, T, eur, quandoG, riga, sotto, indietro, bott, vuoto, ridisegna, messaggio, Gr, plur, linguette, alCentro } from './comune.js';
@@ -33,21 +34,25 @@ const dirittoA = (tit, txt, i, href, cl) => `<a class="tessera ${cl}" href="${hr
 const adesso = () => S ? PESCI.filter(p => S.SCHEDE[p.k]?.s.length < 12 && S.SCHEDE[p.k].s.includes(mese())).sort((a, b) => !!b.foto - !!a.foto) : [];
 
 /* ---------- elenco con ricerca ---------- */
+let indice;
 function trova(q) {
   if (!q) return { pesci: PESCI.filter(p => !K.sez || p.sez === K.sez), prodotti: [], dentro: [] };
-  const nome = PESCI.filter(p => A.chiave([p.nome, p.altri, p.latino, p.fao].join(' ')).includes(q)).sort((a, b) => A.chiave(b.nome).startsWith(q) - A.chiave(a.nome).startsWith(q)), gia = new Set(nome.map(p => p.k));
-  return { pesci: nome, prodotti: S ? S.PRODOTTI.filter(x => A.chiave(x.nome).includes(q)) : [], dentro: S && q.length > 3 ? PESCI.filter(p => !gia.has(p.k) && A.chiave(['r', 'c', 'u', 'n', 'z'].map(c => [].concat(S.SCHEDE[p.k]?.[c] || '').join(' ')).join(' ')).includes(q)).slice(0, 12) : [] };
+  indice ||= indicePesci(PESCI, S);
+  return indice(q);
 }
 const elenco = () => {
   const q = A.chiave(K.cerca), r = trova(q);
-  if (!r.pesci.length && !r.prodotti.length && !r.dentro.length) return `<p class="nota">Nessun pesce con questo nome. Prova con <a href="#pesci/domande">tre domande</a> o con <a href="#pesci/foto">una foto</a>.</p>`;
-  return (r.prodotti.length ? `<div class="lista stacca">${r.prodotti.map(x => riga({ i: 'bilancia', t: x.nome, s: 'Taglie, provenienze, a che cosa stare attenti', href: '#pesci/mercato/' + x.k })).join('')}</div>` : '') + (r.pesci.length ? `<div class="pesci">${r.pesci.map(carta).join('')}</div>` : '') + (r.dentro.length ? `<h3 class="stacco">Se ne parla qui</h3><div class="pesci">${r.dentro.map(carta).join('')}</div>` : '');
+  if (!r.pesci.length && !r.prodotti.length && !r.dentro.length) return `<p class="nota">Nessuna corrispondenza. Prova con meno parole, con <a href="#pesci/domande">tre domande</a> o con <a href="#pesci/foto">una foto</a>.</p>`;
+  return (r.prodotti.length ? `<div class="lista stacca">${r.prodotti.map(x => riga({ i: 'bilancia', t: x.nome, s: 'Taglie, provenienze, a che cosa stare attenti', href: '#pesci/mercato/' + x.k })).join('')}</div>` : '') + (r.pesci.length ? `<div class="pesci">${r.pesci.map(carta).join('')}</div>` : '') + (r.dentro.length ? `<h3 class="stacco">Nelle schede</h3><div class="pesci">${r.dentro.map(carta).join('')}</div>` : '');
 };
 const casa = () => {
   const st = adesso();
   return sotto('Pesci', PESCI.length + ' specie: riconoscile, controllale, scopri quanto costano e da dove arrivano.', `
-  <a class="che tutta" href="#pesci/foto"><span class="che-f">${ic('foto', 44)}</span><span><b>Che pesce è?</b><span>Fai una foto: nome, qualità, difetti e provenienza.</span></span></a>
-  <label class="campo tutta"><span class="sr">Cerca</span><input id="ps-cerca" type="search" placeholder="Cerca un pesce o un piatto" autocomplete="off" value="${h(K.cerca)}"></label>
+  <a class="che tutta" href="#pesci/foto"><span class="che-f">${ic('foto', 44)}</span><span><b>Che pesce è?</b><span>Confronta la foto con le specie e verifica l’origine sull’etichetta.</span></span></a>
+  <label class="campo tutta"><span class="sr">Cerca per specie, zona, taglia o piatto</span><input id="ps-cerca" type="search" placeholder="Specie, zona, taglia o piatto" autocomplete="off" value="${h(K.cerca)}"></label>
+  <div id="ps-rapide" class="scelte tutta" role="group" aria-label="Ricerche rapide">
+    ${['Palombi','Gambero rosso Mazara','Carabineros Maxi','Orata allevata'].map(q => `<button type="button" class="ch" data-cerca="${h(q)}" aria-pressed="${K.cerca === q}">${h(q)}</button>`).join('')}
+  </div>
   <div id="ps-prima" class="tutta sez"${K.cerca ? ' hidden' : ''}>
     <nav class="tessere" aria-label="Enciclopedia">${dirittoA('È buono o no?', 'Il controllo, passo per passo', 'scudo', '#pesci/qualita', 'verde')}${dirittoA('Come si vende davvero', 'Prima, seconda, terza, origini', 'bilancia', '#pesci/mercato', 'arancio')}${dirittoA('Feste e cucine', 'Che cosa va sotto Natale', 'cal', '#pesci/feste', 'rosso')}${dirittoA('Curiosità', 'Lo sapevi?', 'lampo', '#pesci/curiosita', 'cielo')}${dirittoA('Tre domande', 'Lo trovi senza foto', 'lente', '#pesci/domande', 'rosa')}${dirittoA('Guida al banco', 'Etichetta, ghiaccio, crudo', 'nota', '#pesci/guida', 'sole')}</nav>
     ${st.length ? `<section class="sez"><h2>Di stagione a ${MESI[mese() - 1]}</h2><div class="striscia">${st.slice(0, 24).map(p => `<a href="#pesce/${p.k}">${mini(p)}<b>${h(p.nome)}</b></a>`).join('')}</div></section>` : ''}
@@ -81,6 +86,7 @@ viste.pesce = conTesti(k => {
   ${blocco('È buono?', buono(s.q) + `<div class="gr2"><a class="b" href="#pesci/qualita/${tipoQ(p)}">${ic('scudo')}Controllo</a><a class="b pieno" href="#pesci/foto">${ic('foto')}Foto</a></div>`)}
   ${blocco('Quanto costa', prezzi(p, s))}
   ${blocco('Taglie', `<div class="cifre"><div class="uno"><span class="k">In commercio</span><span class="v lungo">${h(s.t)}</span></div><div><span class="k">Minima di legge</span><span class="v breve">${t ? h(t.taglia) : 'Non prevista'}</span><small>${t?.nota ? h(t.nota) + '. ' : ''}Pesca nel Mediterraneo</small></div><div><span class="k">Codice FAO</span><span class="v breve">${p.fao || 'Non c’è'}</span><small>Allergene: ${h(p.gruppo === 'altro' ? 'nessuno dei 14 di legge' : p.gruppo)}</small></div></div>`)}
+  ${p.k === 'carabinero' ? `<p class="nota tutta">${h(notaCalibro)}</p>` : ''}
   ${pr.length ? blocco('Come si vende davvero', `<div class="lista">${pr.map(x => riga({ i: 'bilancia', t: x.nome, s: x.tg ? x.tg.slice(0, 2).map(y => y.join(' ')).join(', ') : 'Provenienze e trucchi', href: '#pesci/mercato/' + x.k })).join('')}</div>`) : ''}
   ${blocco('Quando', `<div class="mesi12" role="img" aria-label="${s.s.length === 12 ? 'Tutto l’anno' : 'Mesi buoni: ' + s.s.map(m => MESI[m - 1]).join(', ')}">${MESI.map((m, i) => `<span class="${s.s.includes(i + 1) ? 'si' : ''}${i + 1 === mese() ? ' ora' : ''}">${m[0].toUpperCase() + m.slice(1, 3)}</span>`).join('')}</div><p class="nota">${s.s.length === 12 ? 'Si trova tutto l’anno.' : s.s.includes(mese()) ? 'Questo mese è quello giusto.' : 'Questo mese non è il suo momento migliore.'}</p>`)}
   ${blocco('Da dove arriva', `<div class="quadro"><p>${h(s.z)}</p></div>`)}
@@ -172,5 +178,18 @@ const guida = () => sotto('Guida al banco', 'Le regole che servono ogni giorno, 
 const PAGINE = { qualita, mercato, feste, curiosita, domande, guida };
 export const altre = PAGINE; // la pagina della foto si aggiunge da vista.js
 viste.pesci = conTesti(a => { const [n, ...r] = a.split('/'); return n && PAGINE[n] ? PAGINE[n](r.join('/')) : casa(); });
-viste.pesci.dopo = (a, v, stessa) => { const [n] = a.split('/'); if (PAGINE[n]?.dopo) return PAGINE[n].dopo(a, v, stessa); if (n === 'feste') alCentro(v); const c = $('#ps-cerca', v); if (c) c.oninput = () => { K.cerca = c.value; $('#ps-prima', v).hidden = !!c.value; $('#ps-l', v).innerHTML = elenco(); }; };
+viste.pesci.dopo = (a, v, stessa) => { const [n] = a.split('/'); if (PAGINE[n]?.dopo) return PAGINE[n].dopo(a, v, stessa); if (n === 'feste') alCentro(v); const c = $('#ps-cerca', v);
+  if (!c) return;
+  const rapide = v.querySelectorAll('#ps-rapide [data-cerca]');
+  c.oninput = () => {
+    K.cerca = c.value;
+    $('#ps-prima', v).hidden = !!c.value.trim();
+    $('#ps-l', v).innerHTML = elenco();
+    for (const b of rapide) b.setAttribute('aria-pressed',String(K.cerca === b.dataset.cerca));
+  };
+  for (const b of rapide) b.onclick = () => {
+    c.value = c.value === b.dataset.cerca ? '' : b.dataset.cerca;
+    c.oninput();
+  };
+};
 void plur;

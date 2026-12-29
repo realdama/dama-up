@@ -50,8 +50,17 @@ export async function sinc() {
   const inizio = Date.now(); inCorso = true; ancora = false; const invio = D.coda.slice(0, 400), tok = D.token; for (const c of invio) c.via = 1; if (invio.length) { D.stato = 'invio'; avvisa('stato'); }
   try {
     const r = await api('POST', '/api/sinc', { dopo: D.seq, epoca: D.epoca, cambi: invio.map(({ via, ...c }) => c) }); if (tok !== D.token) return;
+    // Una risposta incompleta non deve spostare il cursore né svuotare la coda.
+    const attesi = new Set(invio.map(c => c.op));
+    if (!Array.isArray(r.fatti) || !Array.isArray(r.rifiutati) || !Array.isArray(r.righe) ||
+        !Number.isSafeInteger(r.seq) || r.seq < 0 || !Number.isFinite(r.adesso) ||
+        typeof r.epoca !== 'string' || !r.epoca || !Number.isSafeInteger(r.da) || r.da < 0 ||
+        r.righe.some(x => !Array.isArray(x) || x.length < 3 || typeof x[0] !== 'string' || typeof x[1] !== 'string') ||
+        [...r.fatti, ...r.rifiutati.map(x => x?.op)].some(op => !attesi.delete(op)) || attesi.size) {
+      throw new Error('Conferma incompleta dal cloud. Nuovo tentativo automatico.');
+    }
     scarto = Math.abs(r.adesso - Date.now()) > 3000 ? r.adesso - Date.now() : 0;
-    const fatte = new Set([...r.fatti, ...r.rifiutati.map(x => x.op)]); D.coda = D.coda.filter(c => !fatte.has(c.op)); let mosso = false;
+    const fatte = new Set(invio); D.coda = D.coda.filter(c => !fatte.has(c)); let mosso = false;
     if (r.da === 0) { Object.assign(D, vuoto()); mosso = true; }
     const attese = new Set(D.coda.map(c => c.tipo + '|' + c.id));
     for (const [tipo, id, val] of r.righe) { if (attese.has(tipo + '|' + id) || !D[tipo]) continue; if (JSON.stringify(D[tipo][id] ?? null) === JSON.stringify(val)) continue; mosso = true; if (val === null) delete D[tipo][id]; else D[tipo][id] = val; }
@@ -59,7 +68,7 @@ export async function sinc() {
     if (D.ruolo !== r.ruolo || D.io !== r.scheda || JSON.stringify([D.aree, D.guarda, D.conPin, D.nomi, D.richieste]) !== JSON.stringify([r.aree || [], !!r.guarda, r.conPin, r.nomi, r.richieste || []])) mosso = true;
     Object.assign(D, { seq: r.seq, epoca: r.epoca, ruolo: r.ruolo, io: r.scheda, aree: r.aree || [], guarda: !!r.guarda, conPin: r.conPin, nomi: r.nomi, richieste: r.richieste || [], stato: 'ok', ultimo: Date.now() }); attesa = 0; salva();
     if (r.rifiutati.length) { D.epoca = ''; ancora = true; avvisa({ rifiutati: r.rifiutati }); } // rilegge tutto dal server
-    if (r.altro) ancora = true; avvisa(mosso ? 'dati' : 'stato'); avvisa({ versione: r.v });
+    if (r.altro || D.coda.length) ancora = true; avvisa(mosso ? 'dati' : 'stato'); avvisa({ versione: r.v });
     if (!flusso) ascolta();
   } catch (e) {
     for (const c of D.coda) delete c.via; if (tok !== D.token) return;
