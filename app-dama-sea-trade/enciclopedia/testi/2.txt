@@ -668,11 +668,11 @@ e: 1
 f: alto,grigio+rosa,fasce+pinna
 @palombo
 r: Piccolo squalo grigio, pelle ruvida / Denti piatti come mattonelle / A tranci: una rotella di cartilagine al centro
-x: verdesca=La verdesca è blu sul dorso e ha i denti a triangolo / gattuccio=Il gattuccio è macchiettato
+x: palombo-stellato=Cerca piccoli punti chiari sul dorso / palombo-punteggiato=Può avere punti scuri sui fianchi / verdesca=La verdesca è blu sul dorso e ha i denti a triangolo / gattuccio=Il gattuccio è macchiettato
 q: Annusalo: se sa di ammoniaca non è fresco. Tranci buoni: rosati e lucidi.
 t: Interi spellati 1-4 kg, tranci
 s: 0
-z: Adriatico, Sicilia, Tunisia. Decongelato da Argentina e Sudafrica
+z: Mediterraneo e Atlantico orientale. Per il palombo importato confronta la specie indicata sulla confezione con quella in offerta.
 c: Alla pizzaiola, in umido con i piselli, a cotoletta
 u: Lo chiamavano «vitella di mare» perché non ha lische.
 p: |5.62|7.14|C|2026-04
@@ -721,3 +721,25 @@ u: A Roma si chiama arzilla.
 n: La minestra di broccoli e arzilla apre la Vigilia dei romani.
 p: |3.10|5|CB|2026-12
 f: razza,marrone+grigio,spine+punti
+@palombo-stellato
+r: Cerca piccole macchie chiare sul dorso grigio / Su un trancio spellato i segni della pelle sono persi. Cerca Mustelus asterias sui documenti.
+x: palombo=Il nome di vendita può essere lo stesso. Verifica il nome scientifico / palombo-punteggiato=I punti sono scuri, quando visibili
+q: Confronta aspetto e odore dei tranci. Se noti un odore anomalo sospendi la valutazione e avvisa il controllo qualità.
+t: Confronta il peso per esemplare oppure lo spessore dei tranci. Chiedi se il prezzo include la pelle.
+s: -
+z: Atlantico nordorientale e Mediterraneo. Verifica la zona del singolo lotto.
+c: In umido con pomodoro e olive. Scegli tranci di spessore simile.
+u: Il termine stellato richiama le piccole macchie chiare sul dorso.
+e: -
+f: squalo,grigio,punti
+@palombo-punteggiato
+r: Dorso grigio e fianchi con piccoli punti scuri / Le pinne dorsali possono avere il margine scuro / Per i tranci verifica Mustelus punctulatus sul documento del lotto
+x: palombo-stellato=Di solito presenta punti chiari / palombo=Può avere la stessa denominazione commerciale
+q: Controlla che le superfici di taglio siano integre. Segnala al controllo qualità eventuali odori anomali.
+t: Per confrontare i fornitori chiedi il peso netto del trancio e come è stato preparato.
+s: -
+z: Presente nel Mediterraneo. La località di sbarco da sola non identifica la zona di cattura.
+c: Tranci in padella con capperi, pomodorini e prezzemolo.
+u: Nelle offerte puoi leggere semplicemente palombo anche per questa specie. Il codice MPT la distingue da SDS e SMD.
+e: -
+f: squalo,grigio,punti

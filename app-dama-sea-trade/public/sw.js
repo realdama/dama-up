@@ -21,7 +21,16 @@ self.addEventListener('fetch', e => {
     return;
   }
   // carta e foto dei pesci: pesano di più e cambiano poco, si tengono da parte quando servono la prima volta
-  const lib = /^\/(lib|pesci|pesce|agenti)\//.test(u.pathname); e.respondWith(caches.open(lib ? LIB : V).then(async c => (await c.match(e.request)) || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; })));
+  const lib = /^\/(lib|pesci|pesce|agenti)\//.test(u.pathname);
+  e.respondWith((async () => {
+    const c = await caches.open(lib ? LIB : V).catch(() => null);
+    const valido = r => r?.ok && !r.redirected && (!u.pathname.startsWith('/pesci/') || r.headers.get('content-type')?.includes('image/webp'));
+    const salvato = await c?.match(e.request).catch(() => null);
+    if (valido(salvato)) return salvato;
+    const r = await fetch(e.request);
+    if (c && valido(r)) await c.put(e.request, r.clone()).catch(() => {});
+    return r;
+  })());
 });
 self.addEventListener('push', e => { let d = {}; try { d = e.data.json(); } catch {} e.waitUntil(self.registration.showNotification(d.titolo || 'Dama Sea Trade', { body: d.corpo || '', icon: '/img/icona-192.png', badge: '/img/icona-192.png', data: d.dove || '#oggi', tag: d.dove || 'ds' })); });
 self.addEventListener('notificationclick', e => { e.notification.close(); const u = '/' + (e.notification.data || ''); e.waitUntil(self.clients.matchAll({ type: 'window' }).then(l => { for (const c of l) if ('focus' in c) { c.postMessage({ vai: e.notification.data }); return c.focus(); } return self.clients.openWindow(u); })); });

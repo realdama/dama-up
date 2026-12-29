@@ -1,16 +1,16 @@
 # formato: @chiave|nome|specie collegate ; c: come arriva ; tg: taglie sigla=valore ; pr: provenienze luogo|zona FAO|come si riconosce ; oc: occhio a ; pz: prezzo ; ft: feste
-@gambero-rosso|Gambero rosso di Mazara|gambero-rosso
-c: Pescato lontano, a 400-700 metri. Quasi sempre viene abbattuto a bordo a -40 °C, in vaschette da un chilo, appena tirato su. Al banco lo trovi decongelato: è normale, e spesso è migliore di un fresco di quattro giorni.
-tg: Prima=18-24 pezzi al chilo / Seconda=25-34 / Terza=35-42 / Quarta=43-60
-pr: Mazara e Canale di Sicilia|37.2.2|Rosso corallo intenso, tutto uguale, testa grande. Vaschette con il nome del peschereccio e la data di pesca. / Ionio e Mediterraneo orientale|37.3|Stesso gambero, stessa flotta: cambia solo la zona sull'etichetta. / Algeria e Tunisia|37|Stessa specie, spesso intero e fresco su ghiaccio.
-oc: L'argentino venduto come «gambero rosso»: è arancione, più tozzo, con il guscio molle. Sull'etichetta quello vero è Aristaeomorpha foliacea. Testa nera vuol dire ossidato: puoi cuocerlo solo se la carne è soda e profuma di mare, crudo mai.
-ft: Prezzo doppio nella settimana di Natale. Chi compra a novembre e lo tiene a -20 °C spende la metà.
+@gambero-rosso|Gambero rosso · Mazara e Mozambico|gambero-rosso,gambero-indopacifico
+c: Verifica la specie sul cartone, poi confronta fresco, congelato e decongelato separatamente.
+tg: Prima=18-24 pezzi al kg / Seconda=25-34 pezzi al kg / Terza=35-42 pezzi al kg / Quarta=43-60 pezzi al kg
+pr: Mazara del Vallo e Canale di Sicilia|37|Mazara può indicare il porto o la flotta. Verifica la divisione di cattura indicata sul lotto, ad esempio 37.2.2 nel Mediterraneo centrale. / Canale di Mozambico, Oceano Indiano occidentale|51.6|La zona più ampia è FAO 51. Sui documenti cerca Aristaeomorpha foliacea (ARS) oppure Haliporoides triarthrus (KNS). Il colore rosso non basta per distinguerli. / Ionio|37.2.2|Per confrontare le offerte usa la zona di cattura e il nome scientifico. / Mediterraneo orientale|37.3|Leggi sull’etichetta la divisione specifica.
+oc: Le quattro taglie sono un esempio di listino. Chiedi i pezzi per kg e il peso netto per confezione. La dicitura Mozambico da sola non identifica la specie.
+ft: Prima delle feste confronta la stessa taglia con offerte della stessa settimana.
 @gambero-viola|Gambero viola|gambero-viola
-c: Fresco su ghiaccio la sera stessa nei porti dove si pesca, oppure abbattuto a bordo.
-tg: Prima, seconda, terza=le decide chi vende: a Sanremo le misure sono cinque / 40-50=pezzi al chilo, il viola piccolo d'importazione
-pr: Sanremo e Santa Margherita|37.1.3|Rosato con la testa viola, venduto intero la sera all'arrivo delle barche. / Gallipoli|37.2.2|Stessa specie, più rosso scuro. / Spagna: Palamós, Dénia|37.1.1|Spesso con il sigillo della cofradía, la cooperativa dei pescatori.
-oc: Sanremo, Santa e Gallipoli sono nomi di porti, non di specie diverse. La specie è sempre Aristeus antennatus.
-ft: A Gallipoli e in Liguria è il crudo della Vigilia.
+c: Cerca Aristeus antennatus sul documento del lotto. Puoi trovarlo fresco o congelato a bordo.
+tg: Prima, seconda, terza=Richiedi l’intervallo in pezzi al kg per ogni classe.
+pr: Anzio e Tirreno|37.1.3|Se l’offerta riporta Anzio, verifica separatamente il porto e la zona di cattura. La divisione 37.1.3 comprende il Tirreno. / Sanremo e Santa Margherita|37.1.3|Verifica il porto dichiarato e confronta il codice del lotto. / Gallipoli|37.2.2|Controlla la zona ionica sull’etichetta. / Spagna, Palamós e Dénia|37.1.1|Anche per il prodotto spagnolo controlla il documento di tracciabilità.
+oc: Il colore della testa non basta a identificare il porto. Abbina il lotto della confezione al documento di trasporto.
+ft: Per la Vigilia verifica disponibilità e taglia prima di confermare l’ordine.
 @gambero-argentino|Gambero argentino|gambero-argentino
 c: Congelato, quasi sempre a bordo, a volte a terra. In Italia non arriva mai fresco: al banco è per forza decongelato e il cartellino deve dirlo.
 tg: Intero L1=10-20 pezzi al chilo / Intero L2=20-30 / Intero L3=30-40 / Code C1=30-55 / Code C2=56-100
@@ -143,3 +143,12 @@ tg: Sogliola=stretto e sodo, due filetti per lato / Platessa=sottile, forma a fo
 pr: Lago Vittoria|allevato o pescato|Persico del Nilo: spesso venduto come cernia. / Vietnam|allevato|Pangasio: spesso venduto come sogliola o persico. / Alaska, Russia|61 e 67|Pollack: bastoncini e filetti economici. / Danimarca, Olanda|27|Platessa vera.
 oc: Cernia in filetti a meno di 15 € al chilo: è probabile che sia persico del Nilo. «Filetto di persico» senza «reale» non è quello del lago.
 ft: Per i bambini e per la frittura: platessa e merluzzo.
+@carabinero|Carabineros Maxi e altre taglie|carabinero
+c: Cerca il nome scientifico Aristaeopsis edwardsiana. In alcuni cataloghi compare il sinonimo Plesiopenaeus edwardsianus.
+tg: Maxi=Chiedi se corrisponde a 5-10 pezzi al kg o a un altro intervallo. / Prima, seconda, terza=Chiedi al fornitore le fasce in pezzi per kg netto.
+oc: Le classificazioni cambiano fra fornitori. A peso uguale, meno pezzi indicano esemplari mediamente più grandi.
+pz: Per confrontare due casse usa il prezzo al kg netto e il costo medio per pezzo.
+@palombi|Palombi a confronto|palombo,palombo-stellato,palombo-punteggiato
+c: Per distinguere le tre specie verifica il nome scientifico. Su tranci e prodotto spellato le macchie non sono visibili.
+tg: Intero=Peso per esemplare / Trancio=Peso netto e spessore
+oc: SMD indica il palombo comune, SDS lo stellato e MPT il punteggiato. Sono codici di specie.

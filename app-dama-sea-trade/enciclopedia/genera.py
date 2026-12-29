@@ -14,13 +14,13 @@ for s in L.SPECIE:
     if not fo: senza.append(s['k'])
     righe.append('  ' + J([s['k'], s['nome'], s['altri'], s['latino'], s['fao'], s['gruppo'], s['sez'], fo]))
 open(APP + '/public/js/catalogo.js', 'w', encoding='utf8').write("""/* Dama Sea Trade: elenco dei pesci. Scritto da enciclopedia/genera.py: si cambiano i testi, non questo file.
-   Nomi scientifici e codici FAO alfa-3 controllati sull'elenco ASFIS della FAO. Foto vere, specie confermata su iNaturalist, licenza CC0, CC BY o CC BY-SA con autore e osservazione.
-   [chiave, nome, altri nomi, nome scientifico, codice FAO, gruppo, sezione, foto [[file, autore, licenza, osservazione, larghezza, altezza]…]]
-   NON_SA: specie che il riconoscitore del telefono non conosce ancora, per mancanza di foto libere */
+   Nomi scientifici e codici FAO alfa-3 controllati sull'elenco ASFIS della FAO. Foto da iNaturalist e Wikimedia Commons. Autore, licenza e fonte sono indicati nella scheda.
+   [chiave, nome, altri nomi, nome scientifico, codice FAO, gruppo, sezione, foto [[file, autore, licenza, osservazione, larghezza, altezza, fonte opzionale]…]]
+   NON_SA: specie che il riconoscitore del telefono non conosce ancora, senza dipendere dalle immagini illustrative */
 export const SEZ = """ + J(SEZ) + """;
 export const PESCI = [
 """ + ',\n'.join(righe) + """
-].map(([k, nome, altri, latino, fao, gruppo, sez, foto]) => ({ k, nome, altri, latino, fao, gruppo, sez, foto: foto[0] ? '/pesci/carte/' + k + '.webp' : '', foti: foto.map(([f, chi, lic, oss, w, a]) => ({ f: '/pesci/' + f + '.webp', chi, lic, oss, w, a })) }));
+].map(([k, nome, altri, latino, fao, gruppo, sez, foto]) => ({ k, nome, altri, latino, fao, gruppo, sez, foto: foto[0] ? '/pesci/carte/' + k + '.webp' : '', foti: foto.map(([f, chi, lic, oss, w, a, info]) => ({ f: '/pesci/' + f + '.webp', chi, lic, oss, w, a, info })) }));
 export const NON_SA = """ + J([s['k'] for s in L.SPECIE if s['k'] not in sa]) + """;
 """)
 mesi = 'gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre'.split()

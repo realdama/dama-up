@@ -3,6 +3,7 @@
    Una "scheda" è il profilo di una persona. Le voci di lavoro stanno tutte nel tipo "mare": il campo "cosa" dice cos'è e quindi chi la vede. */
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto'), zlib = require('node:zlib');
 const { DatabaseSync } = require('node:sqlite');
+const { PASSO_CLOUD } = require('./public/js/intervallo.js');
 let webpush = null; try { webpush = require('web-push'); } catch { console.error('web-push non installato: niente avvisi'); }
 
 const PORTA = +process.env.PORT || 8092, DIR = process.env.DATA_DIR || path.join(__dirname, 'dati'), PUB = path.join(__dirname, 'public');
@@ -335,10 +336,29 @@ const OCCHI = { uno: 40, tutti: 150 }; let OC, inOcchio = 0; // quante foto al g
 const quantiOcchi = k => quanti('occhio:' + k, G), vediOcchio = s => ({ pronto: OC.pronto(), chi: OC.chi(), resta: Math.max(0, OCCHI.uno - quantiOcchi(uidDi(s))), ...(s.ruolo === 'capo' && OC.stato()) });
 const chiaveUffici = () => { try { const c = k => JSON.parse(q('SELECT dati FROM ag_conf WHERE id=?').get(k)?.dati || '{}'); return c('g:ai').si ? c('g:chiave').k || process.env.GEMINI_API_KEY || '' : ''; } catch { return ''; } }; // la chiave Gemini degli uffici vale anche per le foto, se il responsabile l'ha accesa
 const errori = []; // istanti degli errori: ai cruscotti va solo il numero
-const ultimaCopia = () => copie().filter(x => /^\d/.test(x)).at(-1)?.slice(0, 10) || null, conta = c => q("SELECT count(*) n FROM voci WHERE tipo='mare' AND scheda=? AND val IS NOT NULL").get(c).n;
+const conta = c => q("SELECT count(*) n FROM voci WHERE tipo='mare' AND scheda=? AND val IS NOT NULL").get(c).n;
 /* quante cose sono successe nell'app: solo numeri, mai nomi o importi */
 const numeri = () => { const g = C.oggi(); return [['Lotti', conta('lotto')], ['Lotti di oggi', q("SELECT count(*) n FROM voci WHERE tipo='mare' AND scheda='lotto' AND val IS NOT NULL AND json_extract(val,'$.giorno')=?").get(g).n], ['Righe d’ordine', conta('richiesta')], ['Ordini aperti', q("SELECT count(*) n FROM voci WHERE tipo='mare' AND scheda='richiesta' AND val IS NOT NULL AND json_extract(val,'$.chiusa')=0").get().n], ['Contatti', conta('contatto')], ['Prezzi', conta('prezzo')], ['Movimenti', conta('movimento')], ['Mercati', conta('mercato')]]; };
-const cartellino = () => ({ ok: true, app: 'Dama Sea Trade', versione: VERSIONE, release: RELEASE, avviato: new Date(Date.now() - process.uptime() * 1000).toISOString(), indirizzo: I.indirizzi().vero, archivio: q('SELECT 1 x').get().x === 1, sincronia: 'in tempo reale e ogni 10 secondi ad app aperta', profili: schede().filter(x => !x.archiviata).length, maxProfili: 0, attivi24h: q('SELECT count(*) n FROM sessioni WHERE vista>?').get(Date.now() - G).n, ultimaAttivita: q('SELECT max(ts) t FROM storia').get().t || 0, fa: numeri(), errori24h: errori.filter(t => t > Date.now() - G).length, ultimaCopia: ultimaCopia(), copie: copie().length, scudo: SC.conto() });
+// Il controllo pubblico legge l'indice dell'archivio e la versione della sincronizzazione.
+// Non apre gli ordini. La presenza di un telefono connesso non è necessaria.
+const avviato = new Date(Date.now() - process.uptime() * 1000).toISOString();
+function salute() {
+  let archivio = false, copieDisponibili = null, ultima = null;
+  try {
+    const seq = meta('seq'), max = q('SELECT max(seq) n FROM voci').get().n;
+    archivio = fs.existsSync(FILE) && !!meta('epoca') && seq !== null && /^\d+$/.test(seq) &&
+      Number.isSafeInteger(Number(seq)) && (max === null || max <= Number(seq));
+  } catch { archivio = false; }
+  try {
+    const lista = copie();
+    copieDisponibili = lista.length;
+    ultima = lista.filter(x => /^\d/.test(x)).at(-1)?.slice(0, 10) || null;
+  } catch { /* Il controllo delle copie è distinto dalla disponibilità dell'archivio. */ }
+  return { ok: archivio, app: 'Dama Sea Trade', release: RELEASE, versione: VERSIONE, avviato,
+    archivio, cloud: archivio, syncSeconds: PASSO_CLOUD / 1000,
+    errori24h: errori.filter(t => t > Date.now() - G).length, copie: copieDisponibili, ultimaCopia: ultima };
+}
+const cartellino = () => ({ ...salute(), indirizzo: I.indirizzi().vero, sincronia: 'in tempo reale e ogni ' + PASSO_CLOUD / 1000 + ' secondi ad app aperta', profili: schede().filter(x => !x.archiviata).length, maxProfili: 0, attivi24h: q('SELECT count(*) n FROM sessioni WHERE vista>?').get(Date.now() - G).n, ultimaAttivita: q('SELECT max(ts) t FROM storia').get().t || 0, fa: numeri(), scudo: SC.conto() });
 const stato = () => { const { fa, scudo, ...x } = cartellino(); return { ...x, pin: !!q("SELECT 1 FROM pin WHERE scheda=''").get() || /^[0-9a-f]{64}$/i.test(process.env.DAMA_PIN_HASH || ''), adesso: new Date().toISOString(), accesoDa: Math.round(process.uptime()), profiliDaConfermare: inAttesa().length, ...Object.fromEntries(fa), messaggi: q("SELECT count(*) n FROM voci WHERE tipo='chat' AND val IS NOT NULL").get().n, dispositivi: q('SELECT count(*) n FROM sessioni WHERE scade>?').get(Date.now()).n, avvisi: q('SELECT count(*) n FROM push').get().n, archivioKB: Math.round(fs.statSync(FILE).size / 1024), pinErrati24h: q("SELECT count(*) n FROM tentativi WHERE chiave='*'").get().n }; };
 
 let SC, GR; // scudo contro le raffiche di richieste e parte di Dama Group: scudo.mjs e gruppo.mjs sono uguali in tutte le app
@@ -358,7 +378,7 @@ async function uffici(req, res, u) {
 
 async function gestisci(req, res) {
   const u = new URL(req.url, 'http://x'), p = u.pathname;
-  if (p === '/health') { const ok = q('SELECT 1 x').get().x === 1; return json(res, { ok, app: 'Dama Sea Trade', release: RELEASE, versione: VERSIONE, avviato: new Date(Date.now() - process.uptime() * 1000).toISOString(), archivio: ok, errori24h: errori.filter(t => t > Date.now() - G).length, copie: copie().length, ultimaCopia: ultimaCopia() }); } // solo numeri: serve alla Centrale di Stelvio
+  if (p === '/health') { const esito = salute(); return json(res, esito, esito.ok ? 200 : 503); }
   if (SC.node(req, res)) return; // troppe richieste: ha già risposto lo scudo
   if (p === '/api/versione') return json(res, { v: VERSIONE });
   if (p === '/api/stato') return process.env.STATUS_KEY && uguale(sha(u.searchParams.get('k') || ''), sha(process.env.STATUS_KEY)) ? json(res, stato()) : json(res, { errore: 'Chiave non valida.' }, 403);

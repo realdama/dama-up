@@ -1728,5 +1728,55 @@
 "sez": "altro",
 "fao_nome": "Holothuria tubulosa",
 "fao": ""
+},
+{
+"k": "palombo-stellato",
+"nome": "Palombo stellato",
+"altri": "Palombo, palombo a macchie bianche",
+"latino": "Mustelus asterias",
+"gruppo": "pesce",
+"sez": "squali",
+"fao_nome": "Mustelus asterias",
+"fao": "SDS"
+},
+{
+"k": "palombo-punteggiato",
+"nome": "Palombo punteggiato",
+"altri": "Palombo, palombo puntato",
+"latino": "Mustelus punctulatus",
+"gruppo": "pesce",
+"sez": "squali",
+"fao_nome": "Mustelus punctulatus",
+"fao": "MPT"
+},
+{
+"k": "gambero-indopacifico",
+"nome": "Gambero indopacifico",
+"altri": "Gambón de Mozambique, gambero del Mozambico",
+"latino": "Haliporoides triarthrus",
+"gruppo": "crostacei",
+"sez": "gamberi",
+"fao_nome": "Haliporoides triarthrus",
+"fao": "KNS"
+},
+{
+"k": "mazzancolla-indopacifica",
+"nome": "Mazzancolla indopacifica",
+"altri": "Fenneropenaeus indicus, gambero bianco indiano",
+"latino": "Penaeus indicus",
+"gruppo": "crostacei",
+"sez": "gamberi",
+"fao_nome": "Penaeus indicus",
+"fao": "PNI"
+},
+{
+"k": "gamberone-rosato",
+"nome": "Gamberone rosato",
+"altri": "Gambero rosato, speckled shrimp",
+"latino": "Metapenaeus monoceros",
+"gruppo": "crostacei",
+"sez": "gamberi",
+"fao_nome": "Metapenaeus monoceros",
+"fao": "MPN"
 }
 ]

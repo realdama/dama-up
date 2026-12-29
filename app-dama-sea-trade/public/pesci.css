@@ -55,3 +55,39 @@
 @media (min-width:900px){.galleria,.tela,.mira{max-width:620px}.scatta{max-width:620px}.che{max-width:620px}}
 @media (max-width:359px){.mini{width:66px;height:52px}.tessera{min-height:126px;padding:11px}.tessera b{font-size:18px}.che{gap:11px;padding:13px}.che b{font-size:25px}.che-f{width:64px;height:64px}.gradi b{min-width:88px;font-size:14px}}
 .cifre .v.lungo{font:680 17px/1.35 Archivo,system-ui,sans-serif;letter-spacing:0}
+
+/* Dal costo al banco, utilizzabile anche in modalità scura e con testo ingrandito. */
+#vista #ps-rapide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:10px 8px}
+#vista #ps-rapide .ch{white-space:normal;line-height:1.2;font-size:14px;min-height:44px;padding:7px 4px;justify-content:center;text-align:center}
+#vista .simulazione-banco{display:grid;gap:14px;min-width:0;background:var(--piano);color:var(--testo)}
+#vista .simulazione-banco .nota{margin:0;color:var(--testo2)}
+#vista .simulazione-banco .campo{color:var(--testo)}
+.banco-tassi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.simulazione-banco .campo input{font-variant-numeric:tabular-nums;padding-inline:10px;font-size:17px}
+.simulazione-banco .campo select{font-size:16px;text-overflow:ellipsis}
+.banco-uscita{display:grid;gap:8px;font-variant-numeric:tabular-nums}
+.banco-uscita>span{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+.banco-uscita small{font-size:14px;font-weight:650}
+.banco-uscita b{font-size:18px;overflow-wrap:anywhere}
+.banco-uscita>span:last-child{display:grid;border-radius:13px;border:2px solid #07143f;padding:12px 14px;background:#ffe14a;color:#07143f}
+.banco-uscita>span:last-child b{font-size:clamp(22px,6.6vw,32px);line-height:1.15;letter-spacing:-.03em}
+.pezzi-banco{display:block;padding:0 15px}
+.pezzi-banco summary{font-weight:750;cursor:pointer;min-height:48px;padding-block:13px}
+.pezzi-banco .nota{padding-block:12px}
+#vista .metodo-lotto{border:2.5px solid #07143f;border-radius:16px;background:#ffe580;color:#07143f;display:grid;grid-template-columns:24px minmax(0,1fr);align-items:start;gap:10px;line-height:1.4;padding:13px}
+.metodo-lotto strong{display:block;margin-bottom:3px}
+#vista .galleria figcaption{overflow-wrap:anywhere}
+#vista .galleria figcaption a{text-underline-offset:3px}
+#vista .galleria figcaption .fonte-img{display:block;margin-top:3px}
+#vista .prezzi>div{flex-wrap:wrap}
+#vista .prezzi .t{flex:1 1 124px}
+#vista .prezzi .d{white-space:normal}
+#vista .prezzi .d small{white-space:nowrap}
+#vista .nomep .latino{font-style:italic}
+#vista .ancore-scheda{display:flex;gap:8px;flex-wrap:wrap}
+#vista .ancore-scheda button{display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;border:2px solid var(--k);border-radius:13px;font-size:15px;font-weight:720;color:var(--testo);background:var(--piano);text-decoration:none}
+#vista .ancore-scheda button:active{transform:translateY(2px)}
+#vista .ancore-scheda button:first-child{background:#ffde39;color:#07143f}
+#vista .ancore-scheda button:focus-visible,.pezzi-banco summary:focus-visible{outline:3px solid var(--arancio-t);outline-offset:3px}
+#vista [data-salto]{scroll-margin-top:calc(var(--sopra) + 77px)}
+@media(max-width:370px){.simulazione-banco{padding:12px}.banco-tassi{gap:6px}.banco-tassi .campo{font-size:13px}.banco-tassi .campo input{padding-inline:7px}.banco-uscita>span:last-child{padding:11px}}

@@ -1,7 +1,8 @@
 /* Dama Sea Trade: enciclopedia dei pesci. Elenco, scheda di ogni specie, controllo qualità, come si vende davvero, feste per cucina, curiosità, tre domande, guida.
    I testi stanno in schede.js (scritto da enciclopedia/genera.py) e si caricano la prima volta che servono; funzionano anche senza rete. */
-import { indicePesci, notaCalibro } from './ricerca-pesci.js';
-import * as A from './aste.js'; import * as C from './calcoli.js'; import { PESCI, SEZ } from './catalogo.js';
+import { confronto, attivaConfronto } from './confronto.js';
+import { indicePesci, notaCalibro, allevabile, zonaGuida } from './ricerca-pesci.js';
+import * as A from './aste.js'; import * as C from './calcoli.js'; import { PESCI, SEZ, NON_SA } from './catalogo.js';
 import { $, h, ic, avviso } from './ui.js';
 import { azioni, viste, vede, T, eur, quandoG, riga, sotto, indietro, bott, vuoto, ridisegna, messaggio, Gr, plur, linguette, alCentro } from './comune.js';
 
@@ -17,7 +18,7 @@ const primo = '#pesci', aPesci = () => indietro('Pesci', primo);
 /* ---------- nomi: "Vongole", "vongola" e "Ostriche", "ostrica" sono la stessa cosa ---------- */
 const rad = s => A.chiave(s).split(' ').map(w => w.replace(/h?[aeiou]+$/, '')).join(' '), suoi = p => [p.nome, ...p.altri.split(',')].map(rad).filter(Boolean);
 export const trovaPesce = nome => { const r = rad(nome); return r ? PESCI.find(p => suoi(p).includes(r)) || null : null; };
-export const miei = p => vede('aste') || vede('vendite') ? A.pesci(T()).filter(x => suoi(p).includes(rad(x.nome))) : [];
+export const miei = p => vede('aste') || vede('vendite') ? A.pesci(T()).filter(x => trovaPesce(x.nome)?.k === p.k) : [];
 /* taglia minima del Mediterraneo: si guarda il nome scientifico, così due pesci con lo stesso nome non si confondono */
 const GENERI = { 'Epinephelus': 'Epinephelus spp.', 'Polyprion': 'Epinephelus spp.', 'Mullus': 'Mullus spp.', 'Scomber': 'Scomber spp.', 'Trachurus': 'Trachurus spp.', 'Ruditapes': 'Venerupis spp.', 'Venerupis': 'Venerupis spp.', 'Chamelea': 'Venus spp.', 'Venus': 'Venus spp.', 'Palinurus': 'Palinuridae' }, UGUALI = { 'Solea solea': 'Solea vulgaris', 'Pecten jacobaeus': 'Pecten jacobeus' };
 export const minima = p => { const l = UGUALI[p.latino] || p.latino, g = GENERI[p.latino.split(' ')[0]]; return A.TAGLIE.find(t => t.latino === l) || (g && A.TAGLIE.find(t => t.latino === g)) || null; };
@@ -25,11 +26,11 @@ export const minima = p => { const l = UGUALI[p.latino] || p.latino, g = GENERI[
 /* ---------- pezzi ---------- */
 const credito = f => (f.chi ? 'Foto ' + f.chi + ', ' : 'Foto libera, ') + f.lic;
 export const mini = (p, cl = '') => p?.foto ? `<img class="mini ${cl}" src="${p.foto}" alt="" loading="lazy" width="360" height="270">` : `<span class="mini senza ${cl}">${ic('pesce', 30)}</span>`;
-const prezzoBreve = p => { const m = miei(p)[0]; if (m?.asta || m?.forn) return eur(m.asta || m.forn.prezzo) + ' al kg'; const s = S?.SCHEDE[p.k]; if (!s) return ''; if (s.p) { const [, a, b] = s.p[0]; return 'circa ' + euro(a, b); } return '€'.repeat(s.e || 0); };
+const prezzoBreve = p => { const m = miei(p)[0]; if (m?.asta || m?.forn) return eur(m.asta || m.forn.prezzo) + ' al kg'; const s = S?.SCHEDE[p.k]; if (!s) return ''; if (s.preventivo) return 'Chiedi il listino'; if (s.p) { const [, a, b] = s.p[0]; return euro(a, b)+' · '+quandoM(s.p[0][4]); } return '€'.repeat(s.e || 0); };
 const euro = (a, b) => a === b ? eur(Math.round(a * 100)) : eur(Math.round(a * 100)).replace(/\s?€/, '') + '–' + eur(Math.round(b * 100));
 const carta = p => `<a href="#pesce/${p.k}">${p.foto ? `<img src="${p.foto}" alt="" loading="lazy" width="360" height="270">` : `<span class="senza">${ic('pesce', 54)}</span>`}<span><b>${h(p.nome)}</b><i>${h(p.latino)}</i>${prezzoBreve(p) ? `<em>${h(prezzoBreve(p))}</em>` : ''}</span></a>`;
 const punti = (l, cl = '') => `<ul class="segni ${cl}">${l.map(x => `<li>${h(x)}</li>`).join('')}</ul>`;
-const blocco = (tit, dentro, cl = '') => dentro ? `<section class="sez tutta ${cl}"><h2>${h(tit)}</h2>${dentro}</section>` : '';
+const blocco = (tit, dentro, cl = '', salto = '') => dentro ? `<section class="sez tutta ${cl}"${salto ? ' data-salto="' + salto + '" tabindex="-1"' : ''}><h2>${h(tit)}</h2>${dentro}</section>` : '';
 const dirittoA = (tit, txt, i, href, cl) => `<a class="tessera ${cl}" href="${href}">${ic(i, 30)}<b>${h(tit)}</b><span>${h(txt)}</span></a>`;
 const adesso = () => S ? PESCI.filter(p => S.SCHEDE[p.k]?.s.length < 12 && S.SCHEDE[p.k].s.includes(mese())).sort((a, b) => !!b.foto - !!a.foto) : [];
 
@@ -47,19 +48,19 @@ const elenco = () => {
 };
 const casa = () => {
   const st = adesso();
-  return sotto('Pesci', PESCI.length + ' specie: riconoscile, controllale, scopri quanto costano e da dove arrivano.', `
+  return sotto('Pesci', PESCI.length + ' specie con foto, taglie, prezzi e provenienze.', `
   <a class="che tutta" href="#pesci/foto"><span class="che-f">${ic('foto', 44)}</span><span><b>Che pesce è?</b><span>Confronta la foto con le specie e verifica l’origine sull’etichetta.</span></span></a>
   <label class="campo tutta"><span class="sr">Cerca per specie, zona, taglia o piatto</span><input id="ps-cerca" type="search" placeholder="Specie, zona, taglia o piatto" autocomplete="off" value="${h(K.cerca)}"></label>
-  <div id="ps-rapide" class="scelte tutta" role="group" aria-label="Ricerche rapide">
-    ${['Palombi','Gambero rosso Mazara','Carabineros Maxi','Orata allevata'].map(q => `<button type="button" class="ch" data-cerca="${h(q)}" aria-pressed="${K.cerca === q}">${h(q)}</button>`).join('')}
+  <div id="ps-rapide" class="scelte a-capo tutta" role="group" aria-label="Ricerche rapide">
+    ${['Palombi','Rosso Mazara','Rosso Mozambico','Viola Anzio','Carabineros Maxi','Orata allevata'].map(q => `<button type="button" class="ch" data-cerca="${h(q)}" aria-pressed="${K.cerca === q}">${h(q)}</button>`).join('')}
   </div>
   <div id="ps-prima" class="tutta sez"${K.cerca ? ' hidden' : ''}>
-    <nav class="tessere" aria-label="Enciclopedia">${dirittoA('È buono o no?', 'Il controllo, passo per passo', 'scudo', '#pesci/qualita', 'verde')}${dirittoA('Come si vende davvero', 'Prima, seconda, terza, origini', 'bilancia', '#pesci/mercato', 'arancio')}${dirittoA('Feste e cucine', 'Che cosa va sotto Natale', 'cal', '#pesci/feste', 'rosso')}${dirittoA('Curiosità', 'Lo sapevi?', 'lampo', '#pesci/curiosita', 'cielo')}${dirittoA('Tre domande', 'Lo trovi senza foto', 'lente', '#pesci/domande', 'rosa')}${dirittoA('Guida al banco', 'Etichetta, ghiaccio, crudo', 'nota', '#pesci/guida', 'sole')}</nav>
+    <nav class="tessere" aria-label="Enciclopedia">${dirittoA('È buono o no?', 'Controllo visivo guidato', 'scudo', '#pesci/qualita', 'verde')}${dirittoA('Come si vende davvero', 'Prima, seconda, terza, origini', 'bilancia', '#pesci/mercato', 'arancio')}${dirittoA('Feste e cucine', 'Che cosa va sotto Natale', 'cal', '#pesci/feste', 'rosso')}${dirittoA('Curiosità', 'Lo sapevi?', 'lampo', '#pesci/curiosita', 'cielo')}${dirittoA('Tre domande', 'Lo trovi senza foto', 'lente', '#pesci/domande', 'rosa')}${dirittoA('Guida al banco', 'Etichetta, ghiaccio, crudo', 'nota', '#pesci/guida', 'sole')}</nav>
     ${st.length ? `<section class="sez"><h2>Di stagione a ${MESI[mese() - 1]}</h2><div class="striscia">${st.slice(0, 24).map(p => `<a href="#pesce/${p.k}">${mini(p)}<b>${h(p.nome)}</b></a>`).join('')}</div></section>` : ''}
     <div class="scelte" role="group" aria-label="Quali">${[['', 'Tutti'], ...SEZ].map(([k, n]) => `<button type="button" class="ch" aria-pressed="${K.sez === k}" data-fai="pesciS:${k}">${h(n)}</button>`).join('')}</div>
   </div>
   <div id="ps-l" class="tutta">${elenco()}</div>
-  <p class="nota tutta">Foto vere: specie confermata dagli esperti di iNaturalist, autore e licenza in ogni scheda. Codici dall’elenco ASFIS della FAO.</p>`);
+  <p class="nota tutta">Foto da iNaturalist e Wikimedia Commons. Trovi autore e licenza in ogni scheda.</p>`);
 };
 azioni.pesciS = k => { K.sez = k; const y = scrollY; ridisegna(); scrollTo(0, y); };
 azioni.pesce = k => { location.hash = '#pesce/' + k; };
@@ -69,7 +70,8 @@ const LIVELLI = ['', 'Costa poco', 'Prezzo medio', 'Caro', 'Molto caro'];
 const quandoM = m => MESI[+m.slice(5) - 1] + ' ' + m.slice(0, 4), fonti = f => [...f].map(x => S.FONTI[x]?.replace(', ', ' ')).filter(Boolean).join(' e ');
 function prezzi(p, s) {
   const m = miei(p)[0], mio = m?.asta || m?.forn ? `<div class="lista stacca">${riga({ i: 'soldi', t: m.asta ? 'La tua ultima asta: ' + eur(m.asta) : 'Il tuo fornitore: ' + eur(m.forn.prezzo), s: Gr(quandoG(m.asta ? m.astaG : m.forn.giorno)) + ', al kg', fai: 'itPesce:' + m.k })}</div>` : '';
-  if (s.p) return mio + `<div class="lista prezzi">${s.p.map(([c, a, b, f, q]) => `<div><span class="t"><b>${h(c ? Gr(c) : 'All’ingrosso')}</b><span>${h(fonti(f))}, ${quandoM(q)}</span></span><span class="d num">${euro(a, b)}<small>al kg</small></span></div>`).join('')}</div><p class="nota">Prezzi indicativi all’ingrosso, letti nella fonte e nel mese scritti qui. Cambiano ogni giorno: valgono per orientarsi.</p>`;
+  if (s.preventivo) return mio + '<p class="nota">Manca una quotazione documentata. Inserisci il costo del fornitore per stimare il prezzo al banco.</p>';
+  if (s.p) return mio + `<div class="lista prezzi">${s.p.map(([c, a, b, f, q]) => `<div><span class="t"><b>${h(c ? Gr(c) : 'All’ingrosso')}</b><span>${h(fonti(f))}, ${quandoM(q)}</span></span><span class="d num">${euro(a, b)}<small>al kg</small></span></div>`).join('')}</div><p class="nota">Valori indicativi del mese riportato. Verifica la pezzatura e il listino di oggi prima di confermare l’ordine.</p>`;
   return mio + `<div class="quadro livello"><b aria-hidden="true">${'€'.repeat(s.e)}<i>${'€'.repeat(4 - s.e)}</i></b><span>${LIVELLI[s.e]}. Un prezzo pubblico recente non l’ho trovato: chiedi il listino di oggi.</span></div>`;
 }
 const tipoQ = p => p.sez === 'azzurro' || p.sez === 'tonni' ? 'azzurro' : p.sez === 'squali' ? 'squali' : p.gruppo === 'crostacei' ? 'crostacei' : p.sez === 'cefalopodi' ? 'molluschi' : p.gruppo === 'molluschi' || p.sez === 'altro' ? 'conchiglie' : 'pesce';
@@ -81,21 +83,35 @@ viste.pesce = conTesti(k => {
   return `<div class="tutta">${aPesci()}</div>
   <figure class="galleria tutta">${foto.length ? `<div class="scorri">${foto.map((f, i) => `<img src="${f.f}" alt="${h(p.nome)}${i ? ', altra foto' : ''}" width="${f.w}" height="${f.a}"${i ? ' loading="lazy"' : ''}>`).join('')}</div>${foto.length > 1 ? `<span class="pallini" aria-hidden="true">${foto.map((_, i) => `<i${i ? '' : ' class="si"'}></i>`).join('')}</span>` : ''}<figcaption id="gal-c">${didascalia(foto[0])}</figcaption>` : `<div class="scorri"><span class="senza">${ic('pesce', 90)}</span></div><figcaption>Una foto sicura di questa specie non l’ho trovata: guarda i segni qui sotto.</figcaption>`}</figure>
   <div class="testata tutta nomep"><div><h1>${h(p.nome)}</h1><p class="latino">${h(p.latino)}</p>${p.altri ? `<p>Si chiama anche ${h(p.altri[0].toLowerCase() + p.altri.slice(1))}.</p>` : ''}</div></div>
+  ${allevabile(s) ? `<div class="metodo-lotto tutta">${ic('nota',24)}<div><strong>Questo prodotto può essere allevato</strong>Verifica il metodo di produzione in etichetta. Confronta pescato e allevato separatamente, a parità di taglia.</div></div>` : ''}
+  <nav class="ancore-scheda tutta" aria-label="Vai alla sezione">
+    ${[['banco','Prezzo al banco'],['taglia','Taglie'],['zona','Provenienza'],['cucina','Cucina']].map(([k,t])=>`<button type="button" data-fai="vaiScheda:${k}">${t}</button>`).join('')}
+  </nav>
+  ${NON_SA.includes(k) ? '<p class="nota tutta">Il riconoscimento automatico senza rete non copre ancora questa specie. Confronta foto, segni e nome scientifico.</p>':''}
   ${blocco('Come si riconosce', punti(s.r))}
   ${s.x?.length ? blocco('Non confonderlo con', `<div class="lista simili">${s.x.map(([q, d]) => `<a href="#pesce/${q}">${mini(P[q])}<span class="t"><b>${h(P[q].nome)}</b><span>${h(d)}</span></span>${ic('dx')}</a>`).join('')}</div>`) : ''}
   ${blocco('È buono?', buono(s.q) + `<div class="gr2"><a class="b" href="#pesci/qualita/${tipoQ(p)}">${ic('scudo')}Controllo</a><a class="b pieno" href="#pesci/foto">${ic('foto')}Foto</a></div>`)}
-  ${blocco('Quanto costa', prezzi(p, s))}
-  ${blocco('Taglie', `<div class="cifre"><div class="uno"><span class="k">In commercio</span><span class="v lungo">${h(s.t)}</span></div><div><span class="k">Minima di legge</span><span class="v breve">${t ? h(t.taglia) : 'Non prevista'}</span><small>${t?.nota ? h(t.nota) + '. ' : ''}Pesca nel Mediterraneo</small></div><div><span class="k">Codice FAO</span><span class="v breve">${p.fao || 'Non c’è'}</span><small>Allergene: ${h(p.gruppo === 'altro' ? 'nessuno dei 14 di legge' : p.gruppo)}</small></div></div>`)}
+  ${blocco('Prezzi di riferimento', prezzi(p, s))}
+  ${blocco('Dal fornitore al banco', confronto(p,s,miei(p)),'','banco')}
+  ${blocco('Taglie', `<div class="cifre"><div class="uno"><span class="k">In commercio</span><span class="v lungo">${h(s.t)}</span></div><div><span class="k">Minima di legge</span><span class="v breve">${t ? h(t.taglia) : 'Da verificare'}</span><small>${t?.nota ? h(t.nota) + '. ' : ''}Pesca nel Mediterraneo</small></div><div><span class="k">Codice FAO</span><span class="v breve">${p.fao || 'Non c’è'}</span><small>Allergene: ${h(p.gruppo === 'altro' ? 'nessuno dei 14 di legge' : p.gruppo)}</small></div></div>`,'','taglia')}
   ${p.k === 'carabinero' ? `<p class="nota tutta">${h(notaCalibro)}</p>` : ''}
   ${pr.length ? blocco('Come si vende davvero', `<div class="lista">${pr.map(x => riga({ i: 'bilancia', t: x.nome, s: x.tg ? x.tg.slice(0, 2).map(y => y.join(' ')).join(', ') : 'Provenienze e trucchi', href: '#pesci/mercato/' + x.k })).join('')}</div>`) : ''}
-  ${blocco('Quando', `<div class="mesi12" role="img" aria-label="${s.s.length === 12 ? 'Tutto l’anno' : 'Mesi buoni: ' + s.s.map(m => MESI[m - 1]).join(', ')}">${MESI.map((m, i) => `<span class="${s.s.includes(i + 1) ? 'si' : ''}${i + 1 === mese() ? ' ora' : ''}">${m[0].toUpperCase() + m.slice(1, 3)}</span>`).join('')}</div><p class="nota">${s.s.length === 12 ? 'Si trova tutto l’anno.' : s.s.includes(mese()) ? 'Questo mese è quello giusto.' : 'Questo mese non è il suo momento migliore.'}</p>`)}
-  ${blocco('Da dove arriva', `<div class="quadro"><p>${h(s.z)}</p></div>`)}
-  ${blocco('In cucina', `<div class="quadro"><p>${h(s.c)}</p>${s.n ? `<p><b>Per le feste.</b> ${h(s.n)}</p>` : ''}</div>${pi.length ? `<div class="lista">${pi.slice(0, 6).map(([f, x]) => riga({ i: 'cal', t: x[0], s: 'Cucina ' + f.nome.toLowerCase(), href: '#pesci/feste/' + f.k })).join('')}</div>` : ''}`)}
+  ${!s.s.length ? '' : blocco('Quando', `<div class="mesi12" role="img" aria-label="${s.s.length === 12 ? 'Tutto l’anno' : 'Mesi buoni: ' + s.s.map(m => MESI[m - 1]).join(', ')}">${MESI.map((m, i) => `<span class="${s.s.includes(i + 1) ? 'si' : ''}${i + 1 === mese() ? ' ora' : ''}">${m[0].toUpperCase() + m.slice(1, 3)}</span>`).join('')}</div><p class="nota">${s.s.length === 12 ? 'Si trova tutto l’anno.' : s.s.includes(mese()) ? 'Questo mese è quello giusto.' : 'Questo mese non è il suo momento migliore.'}</p>`)}
+  ${blocco('Da dove arriva', `<div class="quadro"><p>${h(s.z)}</p><p class="nota">Verifica il lotto sulla confezione e sul DDT. Distingui sempre la zona di cattura o il paese di allevamento dal porto di sbarco.</p></div>`,'','zona')}
+  ${blocco('In cucina', `<div class="quadro"><p>${h(s.c)}</p>${s.n ? `<p><b>Per le feste.</b> ${h(s.n)}</p>` : ''}</div>${pi.length ? `<div class="lista">${pi.slice(0, 6).map(([f, x]) => riga({ i: 'cal', t: x[0], s: 'Cucina ' + f.nome.toLowerCase(), href: '#pesci/feste/' + f.k })).join('')}</div>` : ''}`,'','cucina')}
   ${blocco('Lo sapevi?', `<div class="fumetto-c">${h(s.u)}</div>`)}
   <div class="gr2 tutta">${bott('etichettaDi:' + k, 'Etichetta', '', 'targa')}${bott('pesceManda:' + k, 'Condividi', '', 'manda')}${vede('aste') ? bott('pesceLotto:' + k, 'Lotto', 'pieno') : ''}${vede('vendite') ? bott('pesceOrdine:' + k, 'Ordine', 'pieno') : ''}</div>`;
 });
-const didascalia = f => `${f.oss ? `<a href="https://www.inaturalist.org/observations/${f.oss}" target="_blank" rel="noopener">${h(credito(f))}</a>` : h(credito(f))}, rimpicciolita`;
-viste.pesce.dopo = (k, v) => { const s = $('.scorri', v), f = P[k]?.foti || []; if (!s || f.length < 2) return; let t; s.onscroll = () => { clearTimeout(t); t = setTimeout(() => { const i = Math.min(f.length - 1, Math.round(s.scrollLeft / s.clientWidth)); $('#gal-c', v).innerHTML = didascalia(f[i]); [...$('.pallini', v).children].forEach((x, j) => x.classList.toggle('si', j === i)); }, 80); }; };
+azioni.vaiScheda = dove => {
+  const sezione = [...document.querySelectorAll('#vista [data-salto]')].find(x => x.dataset.salto === dove);
+  sezione?.focus({preventScroll:true});
+  sezione?.scrollIntoView({block:'start'});
+};
+const didascalia = f => f.info ?
+  `<a href="${h(f.info.fonte)}" target="_blank" rel="noopener noreferrer">${h(f.info.titolo)}</a> · ${h(f.chi)} · <a href="${h(f.info.licenza)}" target="_blank" rel="noopener noreferrer">${h(f.lic)}</a><span class="fonte-img">Wikimedia Commons · Foto ridimensionata in WebP${f.info.nota ? ' · '+h(f.info.nota) : ''}</span>` : `${f.oss ? `<a href="https://www.inaturalist.org/observations/${f.oss}" target="_blank" rel="noopener">${h(credito(f))}</a>` : h(credito(f))}, rimpicciolita`;
+viste.pesce.dopo = (k, v, stessa) => {
+  if (P[k] && S) attivaConfronto(v,S.SCHEDE[k],miei(P[k]),stessa);
+  const s = $('.scorri', v), f = P[k]?.foti || []; if (!s || f.length < 2) return; let t; s.onscroll = () => { clearTimeout(t); t = setTimeout(() => { const i = Math.min(f.length - 1, Math.round(s.scrollLeft / s.clientWidth)); $('#gal-c', v).innerHTML = didascalia(f[i]); [...$('.pallini', v).children].forEach((x, j) => x.classList.toggle('si', j === i)); }, 80); }; };
 azioni.pesceManda = async k => { await testi(); const p = P[k], s = S.SCHEDE[k]; messaggio(p.nome, [`*${p.nome}* (${p.latino})`, '', 'Come si riconosce:', ...s.r.map(x => '- ' + x), '', s.q, '', 'Taglie: ' + s.t, 'Arriva da: ' + s.z, 'In cucina: ' + s.c].join('\n')); };
 
 /* ---------- controllo qualità: le domande del Regolamento (CE) 2406/96 ---------- */
@@ -122,8 +138,8 @@ const mercato = a => {
   const x = S.PRODOTTI.find(y => y.k === a); if (!x) return sotto('Come si vende davvero', 'Congelato a bordo, taglie prima e seconda, Senegal o Mediterraneo: quello che al banco non sempre ti dicono.', `<div class="lista simili tutta">${S.PRODOTTI.map(y => `<a href="#pesci/mercato/${y.k}">${mini(P[y.sp.find(z => P[z]?.foto)])}<span class="t"><b>${h(y.nome)}</b><span>${h(y.pr?.map(z => z[0].split(':')[0]).slice(0, 3).join(', ') || y.c)}</span></span>${ic('dx')}</a>`).join('')}</div>`, aPesci());
   return sotto(x.nome, '', `<div class="galleria tutta"><div class="scorri">${x.sp.filter(k => P[k]?.foto).slice(0, 4).map(k => `<img src="${P[k].foto}" alt="${h(P[k].nome)}" width="360" height="270">`).join('') || `<span class="senza">${ic('pesce', 90)}</span>`}</div></div>
   ${blocco('Come arriva', `<div class="quadro"><p>${h(x.c)}</p></div>`)}
-  ${x.tg ? blocco('Le taglie', `<div class="lista taglie">${x.tg.map(([n, v]) => `<div><b>${h(n)}</b><span>${h(v)}</span></div>`).join('')}</div>`) : ''}
-  ${x.pr ? blocco('Da dove viene e come si vede', `<div class="origini">${x.pr.map(([l, z, come]) => `<div class="quadro"><p><b>${h(l)}</b><span class="fao">FAO ${h(z)}</span></p><p>${h(come)}</p></div>`).join('')}</div><p class="nota">Una foto o il colore danno un indizio. La prova è l’etichetta: nome scientifico, zona FAO, pescato o allevato.</p>`) : ''}
+  ${x.tg ? blocco(x.k==='gambero-rosso'?'Taglie di esempio':'Le taglie', `<div class="lista taglie">${x.tg.map(([n, v]) => `<div><b>${h(n)}</b><span>${h(v)}</span></div>`).join('')}</div>`) : ''}
+  ${x.pr ? blocco('Provenienze da verificare', `<div class="origini">${x.pr.map(([l, z, come]) => `<div class="quadro"><p><b>${h(l)}</b><span class="fao">${h(zonaGuida(z))}</span></p><p>${h(come)}</p></div>`).join('')}</div><p class="nota">Controlla nome scientifico, zona e metodo di produzione in etichetta. Verifica lo stesso lotto sul documento di trasporto.</p>`) : ''}
   ${x.oc ? blocco('Stai attento', `<div class="esito no">${ic('x', 26)}<p>${h(x.oc)}</p></div>`) : ''}
   ${x.pz ? blocco('Il prezzo', `<div class="quadro"><p>${h(x.pz)}</p></div>`) : ''}
   ${x.ft ? blocco('Sotto le feste', `<div class="fumetto-c">${h(x.ft)}</div>`) : ''}

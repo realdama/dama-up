@@ -43,7 +43,7 @@ const branchie = (t, s, v) => (t >= 335 || t <= 14) && s > .42 && v > .25 ? { g:
 const pupilla = (s, v) => v < .3 ? { g: 3, t: 'Pupilla scura: buon segno', d: 'Deve essere anche sporgente e lucida.' } : v < .55 && s < .35 ? { g: 1, t: 'Pupilla grigia', d: 'Non è di giornata: controlla le branchie.' } : { g: 1, t: 'Occhio velato', d: 'Vecchio, decongelato, oppure solo toccato dal ghiaccio: premi la carne con un dito.' };
 
 /* ---------- la risposta completa ---------- */
-const domanda = () => `Sei un esperto del mercato ittico italiano. Guarda la foto e rispondi in italiano semplice, senza inventare niente: 1) che specie è, con nome scientifico e quanto sei sicuro; 2) qualità secondo il Regolamento CE 2406/96 (Extra, A, B o da scartare) e da quali segni lo vedi; 3) difetti visibili e che cosa fare; 4) fresco, decongelato o abbattuto a bordo; pescato o allevato; 5) da quali indizi si capisce la provenienza; 6) che cosa controllare dal vivo.${F.esito ? ' Il riconoscitore del mio telefono propone: ' + F.esito.slice(0, 3).map(([k]) => P[k].nome).join(', ') + '.' : ''}`;
+const domanda = () => `Sei un esperto del mercato ittico italiano. Guarda la foto e rispondi in italiano semplice, senza inventare niente: 1) che specie è, con nome scientifico e quanto sei sicuro; 2) qualità secondo il Regolamento CE 2406/96 (Extra, A, B o da scartare) e da quali segni lo vedi; 3) difetti visibili e che cosa fare; 4) distingui i dati leggibili sull’etichetta dalle ipotesi e non attribuire origine, trattamento o metodo di produzione dall’aspetto; 5) quali dati del lotto verificare; 6) che cosa controllare dal vivo.${F.esito ? ' Il riconoscitore del mio telefono propone: ' + F.esito.slice(0, 3).map(([k]) => P[k].nome).join(', ') + '.' : ''}`;
 azioni.vChiedi = async chi => {
   const t = domanda(), copia = navigator.clipboard?.writeText(t).catch(() => {}), f = new File([await (F.foto ||= quadro(1280))], 'pesce.jpg', { type: 'image/jpeg' });
   if (navigator.canShare?.({ files: [f] })) try { await navigator.share({ files: [f], text: t }); return; } catch (e) { if (e.name === 'AbortError') return; }
@@ -77,7 +77,7 @@ altre.foto = () => sotto('Che pesce è?', F.img ? 'Trascina la foto e usa la len
   <section class="sez tutta"><h2>I colori</h2><p class="nota">Tocca un pulsante, poi tocca quel punto nella foto. La luce cambia i colori: vale come indizio.</p><div class="gr2">${[['branchie', 'Branchie'], ['occhio', 'Occhio']].map(([k, n]) => `<button type="button" class="b ${F.prova === k ? 'pieno' : ''}" data-fai="vColore:${k}">${ic('mirino')}${n}</button>`).join('')}</div>${Object.keys(F.colore).length ? `<div class="lista difetti aperti">${Object.entries(F.colore).map(([k, c]) => `<div><i class="tinta" style="--c:${c.c}" aria-hidden="true"></i><span class="t"><b>${c.t}</b><span>${c.d}</span></span></div>`).join('')}</div>` : ''}</section>
   ${scatta(false)}<div class="lista tutta">${riga({ i: 'scudo', t: 'Controllo senza foto', s: 'Poche domande e il voto', href: '#pesci/qualita' })}${riga({ i: 'lente', t: 'Non è nessuno di questi', s: 'Trovalo con tre domande', href: '#pesci/domande' })}</div>` : `
   <div class="tutta mira">${ic('pesce', 120)}</div>${scatta(true)}
-  <div class="quadro tutta"><ul class="segni"><li>Il nome lo trova il telefono da solo, anche senza rete: conosce ${Object.keys(P).length - NON_SA.length} specie su ${Object.keys(P).length}.</li><li>Qualità, difetti e provenienza li spiega la risposta completa.</li><li>Un filetto o un trancio quasi mai si riconosce con certezza: guarda l’etichetta.</li><li>La foto non viene salvata.</li></ul></div>
+  <div class="quadro tutta"><ul class="segni"><li>Anche senza rete il telefono può proporre un nome. Riconosce ${Object.keys(P).length - NON_SA.length} specie su ${Object.keys(P).length}.</li><li>La foto dà indizi visivi. Controlla origine, metodo di produzione e lotto sui documenti.</li><li>Un filetto o un trancio quasi mai si riconosce con certezza: guarda l’etichetta.</li><li>La foto non viene salvata.</li></ul></div>
   <div class="lista tutta">${riga({ i: 'giuso', t: 'Usala anche senza rete', s: tutto(), fai: 'vTutto' })}${capo() ? riga({ i: 'chiave', t: 'Risposta dentro l’app', s: occhio?.pronto ? 'Accesa, risponde ' + occhio.chi : 'Gemini, ChatGPT o Claude', href: '#pesci/chiavi' }) : ''}</div>`, indietro('Pesci', '#pesci'));
 altre.foto.dopo = (_, v, stessa) => {
   if (!stessa) stato().then(() => { mostraR(); }); v.querySelectorAll('.scatta input').forEach(i => i.onchange = () => { const f = i.files[0]; i.value = ''; if (f) { F.foto = null; apri(f); } });
@@ -90,12 +90,50 @@ altre.foto.dopo = (_, v, stessa) => {
 azioni.vColore = k => { F.prova = F.prova === k ? '' : k; ridisegna(); $('.tela')?.scrollIntoView({ block: 'center' }); };
 
 /* ---------- tutto sul telefono: foto dei pesci e riconoscitore ---------- */
-let gira = null; const tutto = () => { try { return localStorage.getItem('ds.pesci') ? 'Già scaricata su questo telefono' : 'Foto e riconoscitore, circa 45 MB: meglio con il Wi-Fi'; } catch { return 'Foto e riconoscitore'; } };
+const versioneFoto = 'foto-' + Object.keys(P).length + '-1';
+let gira = false;
+const tutto = () => {
+  try { if (localStorage.getItem('ds.pesci') === versioneFoto) return 'Scaricata su questo telefono · Tocca per verificare'; } catch {}
+  return 'Foto e riconoscitore · Circa 61 MB sul telefono. Usa il Wi-Fi.';
+};
+const fotoValida = r => r?.ok && !r.redirected && r.headers.get('content-type')?.includes('image/webp');
 azioni.vTutto = async (_, b) => {
-  if (gira) return; const s = b.querySelector('.t span'), l = [...new Set(Object.values(P).flatMap(p => [p.foto, ...p.foti.map(f => f.f)]).filter(Boolean))], tot = l.length; let n = 0, male = 0; gira = 1;
-  const uno = async () => { while (l.length) { const u = l.shift(); try { const r = await fetch(u); if (!r.ok) throw 0; await r.arrayBuffer(); } catch { male++; } s.textContent = `Foto: ${++n} di ${tot}`; } };
-  await Promise.all([uno(), uno(), uno(), uno()]); if (!male) try { await (await import('/pesce/riconosci.js')).preparaOcchio(x => { s.textContent = `Riconoscitore: ${Math.round(x * 100)}%`; }); } catch { male++; }
-  gira = null; if (!male) try { localStorage.setItem('ds.pesci', '1'); } catch {} s.textContent = male ? 'Qualcosa non si è scaricato: riprova con la rete' : tutto(); avviso(male ? 'Non tutto è arrivato: riprova.' : 'Fatto: funziona anche senza rete.', { male: !!male });
+  if (gira) return;
+  if (!navigator.serviceWorker?.controller || !window.caches) return avviso('Riapri l’app con la rete attiva e riprova.', {male:true});
+  gira = true;
+  const s = b.querySelector('.t span');
+  const mostra = testo => { if (s) s.textContent = testo; };
+  const l = [...new Set(Object.values(P).flatMap(p => [p.foto, ...p.foti.map(f => f.f)]).filter(Boolean))], tot = l.length;
+  let n = 0, male = 0;
+  try {
+    try { localStorage.removeItem('ds.pesci'); } catch {}
+    const libreria = await caches.open('ds-lib-2');
+    const uno = async () => {
+      while (l.length) {
+        const u = l.shift();
+        try {
+          if (!fotoValida(await libreria.match(u))) {
+            const r = await fetch(u, {redirect:'error'});
+            if (!fotoValida(r)) throw Error('foto');
+            await r.arrayBuffer();
+            if (!fotoValida(await libreria.match(u))) throw Error('memoria');
+          }
+        } catch { male++; }
+        mostra(`Foto · ${++n} di ${tot}`);
+      }
+    };
+    await Promise.all([uno(),uno(),uno(),uno()]);
+    if (!male) {
+      await (await import('/pesce/riconosci.js')).preparaOcchio(x => mostra(`Riconoscitore · ${Math.round(x*100)}%`));
+      const motore = await caches.open('pesce-occhio-1');
+      for (const f of ['dino.bin','ort-wasm-simd-threaded.wasm']) if (!(await motore.match('/pesce/'+f))?.ok) male++;
+      for (const f of ['riconosci.js','lavoro.js','ort.wasm.min.mjs','ort-wasm-simd-threaded.mjs','testa.json']) if (!(await libreria.match('/pesce/'+f))?.ok) male++;
+    }
+    if (!male) localStorage.setItem('ds.pesci', versioneFoto);
+  } catch { male++; }
+  finally { gira = false; }
+  mostra(male ? 'Download incompleto. Verifica rete e spazio libero, poi riprova.' : tutto());
+  avviso(male ? 'Download incompleto. Tocca per riprovare.' : 'Foto e riconoscitore disponibili senza rete.', {male:!!male});
 };
 
 /* ---------- le chiavi: le scrive solo chi gestisce, una volta; restano sul server ---------- */

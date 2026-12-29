@@ -1,13 +1,13 @@
 {
   "name": "dama-sea-trade",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Dama Sea Trade: aste, ordini e commercio del pesce",
   "main": "server.js",
   "type": "commonjs",
   "scripts": {
     "start": "node server.js",
-    "prova": "node prove/commercio.mjs && node prove/server.mjs && node prove/agenti.mjs && node prove/agenti-squadra.mjs"
+    "prova": "node prove/commercio.mjs && node prove/server.mjs && node prove/agenti.mjs && node prove/agenti-squadra.mjs && node prove/occhio.mjs && node prove/ricerca-pesci.mjs && node prove/banco.mjs && node prove/salute.mjs && node prove/avvio-offline.mjs && node prove/sinc-telefono.mjs && node prove/recupero.mjs"
   },
   "engines": {
     "node": ">=24"

@@ -1,12 +1,12 @@
 @gambero-rosso
 r: Rosso corallo intenso e uniforme, già da crudo / Testa grande e guscio sottile / Punta sulla testa (rostro) corta nel maschio e lunga nella femmina
-x: gambero-viola=Il viola è rosato con la testa viola / gambero-argentino=L'argentino è arancione, più tozzo e quasi sempre decongelato / carabinero=Il carabinero è più grande e rosso scarlatto
+x: gambero-indopacifico=Confronta il nome scientifico se trovi la dicitura Mozambico / gambero-viola=Il viola è rosato con la testa viola / gambero-argentino=L'argentino è arancione, più tozzo e quasi sempre decongelato / carabinero=Il carabinero è più grande e rosso scarlatto
 q: Buono: rosso acceso, testa attaccata, profumo di mare. Testa nera: si sta ossidando. Guscio secco o con macchie bianche: bruciato dal freddo.
-t: Prima 18-24, seconda 25-34, terza 35-42, quarta 43-60 pezzi al chilo
+t: Esempio di listino in pezzi per kg. Prima 18-24, seconda 25-34, terza 35-42, quarta 43-60. Chiedi conferma per ogni offerta.
 s: 0
-z: Mazara del Vallo e Canale di Sicilia, Sardegna, Ionio, Tunisia
+z: Confronta le offerte di Mazara del Vallo e del Mozambico. Aristaeomorpha foliacea si pesca anche nell’Oceano Indiano. Controlla nome scientifico, zona e lotto.
 c: Crudo dopo l'abbattimento, in tartare, primi piatti
-u: Quello di Mazara viene abbattuto a bordo a -40 °C appena pescato: congelato qui vuol dire più fresco.
+u: Il nome di Mazara può indicare la flotta o la località di sbarco. Per conoscere la zona di pesca leggi il lotto.
 n: Il crudo della Vigilia e di Capodanno.
 p: |21|29.50|CV|2026-05 / sotto Natale, asta di Fiumicino|65|70|F|2026-12
 f: gambero,rosso,becco
@@ -14,9 +14,9 @@ f: gambero,rosso,becco
 r: Corpo rosato con la testa viola / Guscio trasparente e morbido / Rostro molto lungo nella femmina
 x: gambero-rosso=Il rosso è uniforme, senza viola sulla testa
 q: Buono: viola vivo e carne trasparente. Se la testa diventa nera è passato.
-t: Prima, seconda e terza come il gambero rosso: conta il numero di pezzi al chilo
+t: Prima, seconda e terza variano per fornitore. Confronta i pezzi per kg a parità di prodotto intero o sgusciato.
 s: 0
-z: Sanremo, Santa Margherita Ligure, Gallipoli, Sardegna. Dall'estero: Spagna (Palamós, Dénia), Algeria
+z: Sanremo, Santa Margherita Ligure, Gallipoli e Sardegna. Per un’offerta di Anzio controlla il documento di sbarco e la zona di pesca sul lotto. In Spagna trovi Palamós e Dénia.
 c: Crudo dopo l'abbattimento, al sale, appena scottato
 u: È lo stesso gambero famoso con tre nomi: di Sanremo, di Santa e di Gallipoli.
 n: Crudo a Gallipoli e in Liguria per la Vigilia.
@@ -86,7 +86,7 @@ f: gambero,arancio+rosso,
 r: Rosso scarlatto acceso / Molto grande, fino a 30 cm / Testa enorme piena di succo
 x: gambero-rosso=Il gambero rosso è più piccolo e ha la testa più corta
 q: Quasi sempre congelato a bordo. Buono: colore vivo e testa intera, è la parte più saporita.
-t: 5-10, 10-20 pezzi al chilo
+t: Esempi di offerte da 5-10 o 10-20 pezzi al kg. Per Maxi, prima, seconda e terza verifica la corrispondenza nel listino del fornitore.
 s: 0
 z: Marocco, Mauritania, Senegal, Spagna, Portogallo
 c: Alla piastra, crudo, nel riso
@@ -661,3 +661,36 @@ c: Nella cucina cinese, seccato
 u: Se ha paura butta fuori l'intestino e poi se lo fa ricrescere.
 e: 4
 f: altro,marrone,
+@gambero-indopacifico
+r: Rosso abbastanza uniforme, talvolta più chiaro da congelato / Il rostro è alto e sporge molto oltre gli occhi / Nelle offerte in spagnolo cerca anche Gambón de Mozambique
+x: gambero-rosso=Entrambe le specie possono provenire dal Mozambico. Il codice KNS distingue questo gambero da ARS
+q: Confronta integrità del guscio e condizioni della confezione. Per il congelato controlla anche la presenza di ghiaccio in eccesso.
+t: Chiedi il numero di esemplari per kg netto e se sono interi oppure senza testa.
+s: -
+z: Oceano Indiano occidentale, anche al largo del Mozambico. Controlla sul lotto la zona FAO 51 e gli eventuali dettagli.
+c: Alla piastra, oppure in un risotto con brodo preparato dai carapaci.
+u: Knife shrimp è il nome inglese che puoi incontrare nei cataloghi internazionali.
+e: -
+f: gambero,rosso,becco
+@mazzancolla-indopacifica
+r: Carapace liscio e corpo semitrasparente dai toni chiari o grigio-verdi / Il rostro ha una leggera curva in punta / Sui documenti puoi leggere anche Fenneropenaeus indicus
+x: mazzancolla-tropicale=Controlla se il nome scientifico riporta vannamei / gamberone-rosato=Il gamberone rosato ha il margine inferiore del rostro senza denti
+q: Confronta l’uniformità del lotto, l’integrità delle code e lo stato dell’imballaggio.
+t: Verifica se il numero di pezzi è riferito a un chilo o a una libbra e se il prodotto è intero.
+s: -
+z: Indo-Pacifico, anche Mozambico. Può essere allevata. Verifica il metodo di produzione del lotto e il paese indicato.
+c: Saltata con aglio, lime e prezzemolo oppure con verdure e riso.
+u: Penaeus indicus e Fenneropenaeus indicus sono due nomi scientifici usati per la stessa specie.
+e: -
+f: gambero,bianco+grigio,becco
+@gamberone-rosato
+r: Toni dal rosa al grigio-verde con piccoli punti bruni / Antenne rossastre / Se il rostro è integro cerca i denti sul bordo superiore e il bordo inferiore liscio
+x: mazzancolla-indopacifica=Verifica il nome scientifico. Sulle code sgusciate mancano i caratteri del rostro
+q: Controlla che la confezione sia integra. Su un campione confronta consistenza, uniformità e odore.
+t: Confronta i pezzi per kg, distinguendo gli interi dalle code sgusciate.
+s: -
+z: Tra le provenienze possibili trovi il Mozambico, nell’Oceano Indiano occidentale. Verifica la zona del lotto.
+c: In padella con pomodorini e aglio oppure su un riso alle verdure.
+u: Il nome inglese speckled shrimp deriva dalla puntinatura visibile sul corpo.
+e: -
+f: gambero,rosa+grigio,punti

@@ -37,6 +37,7 @@ def schede():
                 mm = []
                 for x in v.split(','):
                     x = x.strip()
+                    if x == '-': break  # stagione non documentata
                     if x == '0': mm = list(range(1, 13)); break
                     a, _, b = x.partition('-'); a = int(a); b = int(b or a)
                     i = a
@@ -55,7 +56,9 @@ def schede():
                     if not re.match(r'^20\d\d-\d\d$', q): ERR.append((f, n, 'mese', k, q))
                     mn, mx = float(mn), float(mx); assert mn <= mx, (k, x); l.append([ap(a), mn, mx, fo, q])
                 s['p'] = l
-            elif c == 'e': s['e'] = int(v)
+            elif c == 'e':
+                if v == '-': s['preventivo'] = True
+                else: s['e'] = int(v)
             elif c == 'f':
                 a, b, d = (v.split(',') + ['', ''])[:3]
                 a = a.strip(); b = [y for y in b.strip().split('+') if y]; d = [y for y in d.strip().split('+') if y]
@@ -68,7 +71,7 @@ def schede():
         if k not in out: ERR.append(('manca', k)); continue
         for c in 'rqtszcuf':
             if c not in out[k]: ERR.append(('manca campo', k, c))
-        if 'p' not in out[k] and 'e' not in out[k]: ERR.append(('senza prezzo', k))
+        if 'p' not in out[k] and 'e' not in out[k] and not out[k].get('preventivo'): ERR.append(('senza prezzo', k))
     return out
 def prodotti():
     out = []; p = None

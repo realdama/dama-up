@@ -8,20 +8,20 @@ import * as schede from '../public/js/schede.js';
 
 const sapere = { PESCI, ...schede };
 test('Catalogo e schede si importano insieme', () => {
-  assert.equal(PESCI.length, 173);
+  assert.equal(PESCI.length, 178);
   assert.deepEqual(new Set(PESCI.map(p => p.k)), new Set(Object.keys(schede.SCHEDE)));
-  assert.equal(schede.PRODOTTI.length, 24);
+  assert.equal(schede.PRODOTTI.length, 26);
   assert.equal(schede.FESTE.length, 16);
   assert.equal(schede.QUALITA.length, 7);
   assert.equal(schede.DIFETTI.length, 29);
 });
 test('Ogni collegamento tra le pagine porta da qualche parte e ogni foto esiste con il suo autore', () => {
   const k = new Set(PESCI.map(p => p.k)), pr = new Set(schede.PRODOTTI.map(p => p.k)), giu = new URL('../public', import.meta.url).pathname;
-  for (const [n, s] of Object.entries(schede.SCHEDE)) { for (const [x] of s.x || []) assert(k.has(x), n + ' > ' + x); assert(s.p ? s.p.every(p => p[1] > 0 && p[1] <= p[2]) : s.e >= 1 && s.e <= 4, n + ' senza prezzo'); assert(s.s.every(m => m >= 1 && m <= 12)); }
+  for (const [n, s] of Object.entries(schede.SCHEDE)) { for (const [x] of s.x || []) assert(k.has(x), n + ' > ' + x); assert(s.p ? s.p.every(p => p[1] > 0 && p[1] <= p[2]) : s.preventivo === true || s.e >= 1 && s.e <= 4, n + ' senza prezzo'); assert(s.s.every(m => m >= 1 && m <= 12)); }
   for (const p of schede.PRODOTTI) for (const x of p.sp) assert(k.has(x), p.k + ' > ' + x);
   for (const f of schede.FESTE) for (const [n, sp, q] of f.piatti) { assert(sp.length && sp.every(x => k.has(x)), n); assert(!q || pr.has(q), n + ' > ' + q); }
-  for (const p of PESCI) { assert(SEZ.some(([s]) => s === p.sez), p.k); if (p.foto) assert(existsSync(giu + p.foto), p.foto); for (const f of p.foti) { assert(existsSync(giu + f.f), f.f); assert(f.lic && f.chi && (f.oss || p.k === 'tonno-rosso'), f.f + ' senza autore'); } }
-  assert.equal(PESCI.filter(p => p.foto).length, 170);
+  for (const p of PESCI) { assert(SEZ.some(([s]) => s === p.sez), p.k); if (p.foto) assert(existsSync(giu + p.foto), p.foto); for (const f of p.foti) { assert(existsSync(giu + f.f), f.f); assert(f.lic && f.chi && (f.oss || p.k === 'tonno-rosso' || (f.info?.fonte.startsWith('https://commons.wikimedia.org/wiki/File:') && f.info.licenza.startsWith('https://creativecommons.org/licenses/') && f.info.titolo)), f.f + ' senza autore'); } }
+  assert.equal(PESCI.filter(p => p.foto).length, PESCI.length);
 });
 test('Il riconoscitore del telefono conosce solo specie del catalogo', () => {
   const t = JSON.parse(readFileSync(new URL('../public/pesce/testa.json', import.meta.url), 'utf8')), k = new Set(PESCI.map(p => p.k));
