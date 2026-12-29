@@ -661,7 +661,7 @@ if (/^\$2[aby]\$12\$[./a-zA-Z0-9]{53}$/.test(improntaDama) && !metaGet("owner-da
 }
 
 function servi(req: Request, p: string) {
-  const f = FILE.get(p); if (!f) return null;
+  const f = FILE.get(p === "/favicon.ico" ? "/img/favicon.png" : p); if (!f) return null;
   const lungo = /^\/(fonts|img)\//.test(p) || new URL(req.url).searchParams.has("v");
   const h: Record<string, string> = { ...SEC, "Content-Type": f.t, "Cache-Control": lungo ? "public, max-age=31536000, immutable" : "no-cache", Vary: "Accept-Encoding" };
   if (f.z && /\bgzip\b/.test(req.headers.get("accept-encoding") || "")) return new Response(f.z, { headers: { ...h, "Content-Encoding": "gzip" } });
