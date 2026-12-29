@@ -56,7 +56,21 @@ function ascolta() { flusso?.close(); if (!window.EventSource) return; flusso = 
 function aggiornaApp() { if (!nuova || foglio.open || document.querySelector("dialog[open],[data-aperto]") || document.activeElement?.matches("input,textarea,select") || memo.get("ricaricata") === nuova) return; memo.set("ricaricata", nuova); navigator.serviceWorker?.getRegistration().then((r) => r?.update()).catch(() => {}).finally(() => setTimeout(() => location.reload(), 700)); }
 async function fuori() {
   collegato = false; DamaSocial.esci(); flusso?.close(); flusso = null; D.dati = D.storie = D.segn = D.passate = null; storieTs = segnTs = passTs = 0; memo.set("dati", null); testaH = menuH = ""; $("#alto").replaceChildren(); $("#barra").hidden = true;
-  const h = location.hash, a = /^#attiva=([\w-]{8,80})/.exec(h)?.[1], i = /^#invito=([\w-]{16,60})/.exec(h)?.[1]; if (a) porta = { attiva: a }; else if (i) { porta = { invito: i }; try { const r = await api("POST", "/api/invito", { codice: i, guarda: true }); porta.nome = r.nome; } catch (x) { porta = {}; history.replaceState(null, "", "/"); avviso(x.message, true); } } else { porta = {}; try { const r = await api("GET", "/api/io"); if (r.io) return leggi(); porta = r.nuova ? { nuova: true } : {}; } catch {} } disegna();
+  const h = location.hash, a = /^#attiva=([\w-]{8,80})/.exec(h)?.[1], i = /^#invito=([\w-]{16,60})/.exec(h)?.[1];
+  if (a) porta = { attiva: a };
+  else if (i) {
+    porta = { invito: i };
+    try { const r = await api("POST", "/api/invito", { codice: i, guarda: true }); porta.nome = r.nome; }
+    catch (x) { porta = {}; history.replaceState(null, "", "/"); avviso(x.message, true); }
+  } else {
+    porta = {};
+    try {
+      const r = await api("GET", "/api/io");
+      if (r.io) return leggi();
+      if (r.nuova) porta = { nuova: true, manuale: r.attiva === true };
+    } catch {}
+  }
+  disegna();
 }
 
 /* ---- comandi ---- */
@@ -122,7 +136,15 @@ document.addEventListener("change", async (x) => { const k = x.target.dataset?.a
 document.addEventListener("submit", async (x) => {
   const f = x.target, t = f.dataset.form; if (!t) return; x.preventDefault(); const v = Object.fromEntries(new FormData(f)), b = $("button:not([type])", f), er = $(".er", f), scritta = b.innerHTML; if (b.disabled) return; er.textContent = ""; document.activeElement?.blur?.(); b.disabled = true; b.textContent = "Un attimo…";
   try {
-    if (["attiva", "invito"].includes(t)) { if (v.pin !== v.pin2) throw Error("I due PIN sono diversi"); await api("POST", "/api/" + t, { codice: porta[t], nome: v.nome, pin: v.pin, tel: telefono() }); history.replaceState(null, "", "/"); porta = null; await leggi(); }
+    if (["attiva", "invito"].includes(t)) {
+      if (v.pin !== v.pin2) throw Error("I due PIN sono diversi");
+      const manuale = t === "attiva" && porta.nuova && porta.manuale;
+      const codice = manuale ? (v.codice || "").trim() : porta[t];
+      if (manuale && codice.replace(/[^a-z0-9]/gi, "").length < 12) throw Error("Inserisci il codice di attivazione completo.");
+      await api("POST", "/api/" + t, { codice, nome: v.nome, pin: v.pin, tel: telefono() });
+      f.reset();
+      history.replaceState(null, "", "/"); porta = null; await leggi();
+    }
     else if (t === "entra") { const r = await api("POST", "/api/entra", { nome: v.nome, pin: v.pin, tel: telefono() }); memo.set("nome", r.nome); porta = null; await leggi(); }
     else if (t === "societa") { await api("POST", "/api/societa", v); avviso("Salvato: arriva in tutte le app entro un minuto"); await leggi(); }
     else if (t === "annuncio") { const app = [...f.querySelectorAll("[name=app]:checked")].map((y) => y.value); await api("POST", "/api/annuncio", { ...v, app }); avviso("Avviso mandato"); f.reset(); await leggi(); }
