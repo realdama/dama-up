@@ -1,35 +1,12 @@
 /* Prove dei tre negozi: ogni prova accende un server vero su una porta libera, con un archivio nuovo.
    Si lancia con `bun run prova`. Nessun dato vero: nomi, codici e IBAN sono inventati per la prova. */
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { createHash, createHmac } from "node:crypto";
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { createHmac } from "node:crypto";
 import { MARCHE } from "../marche.ts";
 import { centesimi, leggiElenco } from "../negozio.ts";
+import { accendi, CLIENTE, CODICE, DITTA, FIRMA, LEGGE, spegniTutti, type Vaso } from "./aiuto.ts";
 
-const CODICE = "PROVAPROVA234567", FIRMA = "whsec_prova_finta", RADICE = join(import.meta.dir, "..");
-type Vaso = Record<string, string>;
-let porta = 5200 + Math.floor(Math.random() * 400), giro = 1; const accesi: any[] = [];
-
-async function accendi(marca: string, extra: Record<string, string> = {}) {
-  const P = porta++, dati = mkdtempSync(join(tmpdir(), "negozio-")), H = `http://localhost:${P}`;
-  const s = Bun.spawn(["bun", "server.ts"], { cwd: RADICE, env: { ...process.env, NODE_ENV: "test", MARCA: marca, DATA_DIR: dati, PORT: String(P), ATTIVAZIONE_HASH: createHash("sha256").update(CODICE).digest("hex"), ...extra }, stdout: "ignore", stderr: "pipe" }); accesi.push(s);
-  for (let i = 0; i < 80; i++) { try { if ((await fetch(H + "/health")).ok) break; } catch {} await Bun.sleep(80); }
-  const ip = `10.1.${giro++}.7`;
-  /** una richiesta come la fa la pagina: con i biscotti del suo vaso */
-  const chiama = async (metodo: string, via: string, corpo?: any, vaso: Vaso = {}, testate: Record<string, string> = {}) => {
-    const r = await fetch(H + via, { method: metodo, redirect: "manual", headers: { "x-dama": "1", "x-real-ip": ip, ...(corpo && !(corpo instanceof Uint8Array) ? { "Content-Type": "application/json" } : {}), cookie: Object.entries(vaso).map(([k, v]) => `${k}=${v}`).join("; "), ...testate }, body: corpo === undefined ? undefined : corpo instanceof Uint8Array ? corpo : JSON.stringify(corpo) });
-    for (const c of r.headers.getSetCookie()) { const [k, v] = c.split(";")[0].split(/=(.*)/s); if (/Max-Age=0/.test(c)) delete vaso[k]; else vaso[k] = v; }
-    const t = await r.text(); let j: any = null; try { j = JSON.parse(t); } catch {} return { s: r.status, j, t, h: r.headers };
-  };
-  return { H, chiama, spegni: () => s.kill() };
-}
-afterAll(() => { for (const s of accesi) s.kill(); });
-
-const DITTA = { annuncio: "", societa: { nome: "Prova Srl", piva: "01234567890", rea: "PR-1", indirizzo: "Via Prova 1, 20100 Milano", email: "clienti@prova.example", telefono: "0200000000", responsabile: "Prova Srl, Via Prova 1, Milano" }, spedizione: { attiva: true, costo: 590, gratisDa: 4900, tempi: "2-4 giorni", ritiro: true, ritiroDove: "Via Prova 1" }, pagamenti: { bonifico: true, intestatario: "Prova Srl", iban: "IT60X0542811101000000123456", contrassegno: true, contrassegnoCosto: 300 }, pedine: { attive: true, soglia: 10, valore: 500 }, social: {}, creaPrezzo: 890, cofanettoSconto: 10 };
-const CLIENTE = { nome: "Anna Prova", email: "anna@prova.example", telefono: "3331234567", indirizzo: "Via Roma 12", cap: "20121", citta: "Milano", prov: "mi", note: "" };
-const LEGGE = { inci: "SODIUM BICARBONATE, CITRIC ACID, PARFUM", pao: "12 mesi", paese: "Italia", cpnp: true, peso: "180 g", materiale: "Cotone", misure: "28 × 19 cm", avvertenze: "Tenere lontano dai bambini.", formaOk: true };
+afterAll(spegniTutti);
 
 for (const k of ["damessence", "ilovebags", "shop"]) describe(MARCHE[k].nome, () => {
   let N: Awaited<ReturnType<typeof accendi>>; const capo: Vaso = {}, cliente: Vaso = {}, M = MARCHE[k]; let id = "", tOrdine = "", tutto: any;
@@ -70,6 +47,8 @@ for (const k of ["damessence", "ilovebags", "shop"]) describe(MARCHE[k].nome, ()
   test("le impostazioni rifiutano un IBAN sbagliato e poi si salvano", async () => {
     expect((await N.chiama("POST", "/api/g/negozio", { negozio: { ...DITTA, pagamenti: { ...DITTA.pagamenti, iban: "IT60X0542811101000000123457" } } }, capo)).s).toBe(400); expect((await N.chiama("POST", "/api/g/negozio", { negozio: { ...DITTA, pagamenti: { ...DITTA.pagamenti, paypal: true, paypalLink: "https://truffa.example/me" } } }, capo)).s).toBe(400);
     const r = await N.chiama("POST", "/api/g/negozio", { negozio: DITTA, creaVendita: true }, capo); expect(r.s).toBe(200); expect(r.j.manca.map((x: any) => x[1])).toEqual(["prodotti"]);
+    const mezza = await N.chiama("POST", "/api/g/negozio", { negozio: { annuncio: "Prova", spedizione: { tempi: "3 giorni" } } }, capo), { annuncio, ...resto } = mezza.j.negozio, { annuncio: _, ...prima } = r.j.negozio; expect(annuncio).toBe("Prova"); expect(resto).toEqual({ ...prima, spedizione: { ...prima.spedizione, tempi: "3 giorni" } }); // se arriva solo un pezzo, il resto non si azzera
+    await N.chiama("POST", "/api/g/negozio", { negozio: DITTA }, capo);
   });
   test("un prodotto si vende solo con i dati di legge", async () => {
     const p = tutto.prodotti[0]; let r = await N.chiama("POST", "/api/g/prodotto", { prodotto: { ...p, stato: "vendita" } }, capo); expect(r.s).toBe(200); expect(r.j.prodotto.vendibile).toBe(false); expect(r.j.avviso).toContain("Prima di venderlo serve");

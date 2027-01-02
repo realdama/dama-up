@@ -2,6 +2,7 @@
    I prezzi li calcola sempre il server: dal telefono arrivano solo codici e quantità. */
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { id, riga, testo, no } from "./base.ts";
+import { clienti } from "./clienti.ts";
 import type { Marca, Prodotto } from "./marche.ts";
 
 const MIN = 60_000, ORA = 60 * MIN, GIORNO = 24 * ORA;
@@ -47,8 +48,6 @@ export function apri(B: any, M: Marca, o: { stripe?: string; stripeSegreto?: str
   for (const q of [
     "prodotti(k TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE, nome TEXT NOT NULL, cat TEXT NOT NULL, prezzo INTEGER NOT NULL, prima INTEGER NOT NULL DEFAULT 0, scorte INTEGER, stato TEXT NOT NULL DEFAULT 'presto', ordine INTEGER NOT NULL DEFAULT 0, tipo TEXT NOT NULL, dati TEXT NOT NULL DEFAULT '{}', foto TEXT NOT NULL DEFAULT '[]', venduti INTEGER NOT NULL DEFAULT 0, creato INTEGER NOT NULL, agg INTEGER NOT NULL)",
     "foto(id TEXT PRIMARY KEY, tipo TEXT NOT NULL, dati BLOB NOT NULL, quando INTEGER NOT NULL)",
-    "clienti(id TEXT PRIMARY KEY, h TEXT NOT NULL UNIQUE, tessera TEXT NOT NULL UNIQUE, nome TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '', punti INTEGER NOT NULL DEFAULT 0, dati TEXT NOT NULL DEFAULT '{}', creato INTEGER NOT NULL, visto INTEGER NOT NULL)",
-    "punti(id INTEGER PRIMARY KEY AUTOINCREMENT, cid TEXT NOT NULL, quando INTEGER NOT NULL, n INTEGER NOT NULL, perche TEXT NOT NULL)",
     "ordini(id TEXT PRIMARY KEY, numero TEXT NOT NULL UNIQUE, t TEXT NOT NULL UNIQUE, cid TEXT NOT NULL DEFAULT '', quando INTEGER NOT NULL, stato TEXT NOT NULL, pagamento TEXT NOT NULL, pagato INTEGER NOT NULL DEFAULT 0, consegna TEXT NOT NULL, cliente TEXT NOT NULL, conto TEXT NOT NULL, totale INTEGER NOT NULL, storia TEXT NOT NULL DEFAULT '[]', spedito TEXT NOT NULL DEFAULT '{}', rischio INTEGER NOT NULL DEFAULT 0, motivi TEXT NOT NULL DEFAULT '', ip TEXT NOT NULL DEFAULT '', nota TEXT NOT NULL DEFAULT '', agg INTEGER NOT NULL)",
     "sconti(codice TEXT PRIMARY KEY, tipo TEXT NOT NULL, valore INTEGER NOT NULL, minimo INTEGER NOT NULL DEFAULT 0, fino INTEGER NOT NULL DEFAULT 0, massimo INTEGER NOT NULL DEFAULT 0, usi INTEGER NOT NULL DEFAULT 0, attivo INTEGER NOT NULL DEFAULT 1, nota TEXT NOT NULL DEFAULT '', creato INTEGER NOT NULL)",
     "avvisami(email TEXT NOT NULL, k TEXT NOT NULL DEFAULT '', quando INTEGER NOT NULL, PRIMARY KEY(email, k))",
@@ -57,7 +56,7 @@ export function apri(B: any, M: Marca, o: { stripe?: string; stripeSegreto?: str
     "recessi(id TEXT PRIMARY KEY, ordine TEXT NOT NULL, quando INTEGER NOT NULL, nome TEXT NOT NULL, email TEXT NOT NULL, righe TEXT NOT NULL, stato TEXT NOT NULL DEFAULT 'nuovo')",
     "sedi(id TEXT PRIMARY KEY, nome TEXT NOT NULL, indirizzo TEXT NOT NULL, citta TEXT NOT NULL, orari TEXT NOT NULL DEFAULT '', telefono TEXT NOT NULL DEFAULT '', ordine INTEGER NOT NULL DEFAULT 0)",
   ]) db.exec("CREATE TABLE IF NOT EXISTS " + q);
-  db.exec("CREATE INDEX IF NOT EXISTS ordini_q ON ordini(quando)"); db.exec("CREATE INDEX IF NOT EXISTS punti_c ON punti(cid)");
+  db.exec("CREATE INDEX IF NOT EXISTS ordini_q ON ordini(quando)");
 
   /* catalogo di partenza: ogni prodotto entra una volta sola, poi comanda il pannello */
   const seme: string[] = JSON.parse(conf("seme") || "[]");
@@ -142,22 +141,15 @@ export function apri(B: any, M: Marca, o: { stripe?: string; stripeSegreto?: str
     return { righe: out, subtotale, sconto, scontoNome, pedine, buono: usato, spedizione, contrassegno, totale: prima - usato, errori, mancaGratis: !ritiro && !spedGratis && !soloBuoni && i.spedizione.gratisDa > 0 && out.length ? Math.max(0, i.spedizione.gratisDa - netto) : 0 };
   }
 
-  /* ---------------- clienti: una tessera senza password, legata al telefono ---------------- */
-  const cookieDi = (req: Request) => (req.headers.get("cookie") || "").match(/(?:^|;\s*)cli=([a-f0-9]{48})/)?.[1] || "";
-  const cliente = (req: Request) => { const t = cookieDi(req); if (!t) return null; const c = uno("SELECT * FROM clienti WHERE h=?", sha(t)); if (c && c.visto < Date.now() - ORA) fai("UPDATE clienti SET visto=? WHERE id=?", Date.now(), c.id); return c; };
-  const biscotto = (t: string) => `cli=${t}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${400 * 86400}`;
-  function nuovoCliente() { const t = randomBytes(24).toString("hex"), c = id(8); fai("INSERT INTO clienti(id,h,tessera,creato,visto) VALUES(?,?,?,?,?)", c, sha(t), codice(8), Date.now(), Date.now()); return { c: uno("SELECT * FROM clienti WHERE id=?", c), t }; }
-  const conCliente = (req: Request) => { const c = cliente(req); return c ? { c, h: {} as Record<string, string> } : (() => { const n = nuovoCliente(); return { c: n.c, h: { "Set-Cookie": biscotto(n.t) } as Record<string, string> }; })(); };
-  const datiCl = (c: any) => JSON.parse(c.dati || "{}");
-  const punti = (cid: string, n: number, perche: string) => { if (!cid || !n) return; fai("UPDATE clienti SET punti=MAX(0,punti+?) WHERE id=?", n, cid); fai("INSERT INTO punti(cid,quando,n,perche) VALUES(?,?,?,?)", cid, Date.now(), n, riga(perche, 80)); };
-  const vistaCl = (c: any) => { const d = datiCl(c), i = imp(); return { tessera: c.tessera, nome: c.nome, punti: c.punti, soglia: i.pedine.soglia, valore: i.pedine.valore, attive: i.pedine.attive, preferiti: d.preferiti || [], indirizzo: d.indirizzo || null, avvisi: !!uno("SELECT 1 AS x FROM push WHERE uid=?", "c:" + c.id), ordini: tutti("SELECT numero, t, quando, stato, totale FROM ordini WHERE cid=? ORDER BY quando DESC LIMIT 30", c.id).map((r: any) => ({ ...r, stato: STATI[r.stato] })), mosse: tutti("SELECT quando, n, perche FROM punti WHERE cid=? ORDER BY id DESC LIMIT 20", c.id) }; };
-
   /* ---------------- email (solo se c'è un servizio collegato) e avvisi ---------------- */
   async function manda(a: string, oggetto: string, corpoT: string) {
     if (!o.resend || !o.mailDa || !emailOk(a)) return false;
     try { const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${o.resend}`, "Content-Type": "application/json" }, body: JSON.stringify({ from: o.mailDa, to: [a], subject: oggetto, text: corpoT }), signal: AbortSignal.timeout(8000) }); return r.ok; } catch { return false; }
   }
   const link = (or: any) => `${o.indirizzo()}/ordine/${or.t}`;
+
+  /* ---------------- chi compra: tessera senza password o profilo con email e password (clienti.ts) ---------------- */
+  const K = clienti(B, M, { imp, stati: STATI, prodotto, manda, posta: !!(o.resend && o.mailDa), emailOk, usaEGetta: USA_E_GETTA, codice, anomalia: o.anomalia }), { cliente, conCliente, datiCl, punti, vistaCl } = K;
   function diAlCliente(or: any, titolo: string, corpoT: string) { if (or.cid) B.avvisa("c:" + or.cid, titolo, corpoT, `/ordine/${or.t}`); const c = JSON.parse(or.cliente); manda(c.email, `${titolo} (${or.numero})`, `Ciao ${c.nome},\n\n${corpoT}\n\nIl tuo ordine: ${link(or)}\n\n${M.nome}`); }
 
   /* ---------------- ordini ---------------- */
@@ -189,7 +181,7 @@ export function apri(B: any, M: Marca, o: { stripe?: string; stripeSegreto?: str
       fai("INSERT INTO ordini(id,numero,t,cid,quando,stato,pagamento,pagato,consegna,cliente,conto,totale,storia,rischio,motivi,ip,agg) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", oid, numero, t, cli.id, Date.now(), gratis ? "pagato" : "nuovo", pag, gratis ? 1 : 0, consegna, JSON.stringify(cl), JSON.stringify(ct), ct.totale, JSON.stringify([["nuovo", Date.now(), ""]]), motivi.length, motivi.join(", "), ipH, Date.now());
       muoviScorte(ct.righe, -1); if (ct.pedine) punti(cli.id, -i.pedine.soglia, `Usate per ${numero}`);
       if (ct.scontoNome) { fai("UPDATE sconti SET usi=usi+1 WHERE codice=?", ct.scontoNome); if (ct.buono) fai("UPDATE sconti SET valore=valore-?, attivo=CASE WHEN valore-?>0 THEN 1 ELSE 0 END WHERE codice=?", ct.buono, ct.buono, ct.scontoNome); }
-      const d = datiCl(cli); if (b.ricorda !== false) d.indirizzo = { ...cl, note: "" }; fai("UPDATE clienti SET nome=?, email=?, dati=? WHERE id=?", cl.nome.split(" ")[0], cl.email, JSON.stringify(d), cli.id);
+      const d = datiCl(cli); if (b.ricorda !== false) d.indirizzo = { ...cl, note: "" }; if (cli.accesso) fai("UPDATE clienti SET dati=? WHERE id=?", JSON.stringify(d), cli.id); else fai("UPDATE clienti SET nome=?, email=?, dati=? WHERE id=?", cl.nome.split(" ")[0], cl.email, JSON.stringify(d), cli.id); // chi ha un profilo tiene il suo nome e la sua email
     })();
     const or = uno("SELECT * FROM ordini WHERE id=?", oid); if (gratis) buoniDi(or);
     B.avvisaCapi(`Nuovo ordine ${numero}`, `${cl.nome}, ${euro(ct.totale)}, ${PAGAMENTI[pag].toLowerCase()}${motivi.length ? ". Da controllare: " + motivi.join(", ") : ""}`, "/gestione#ordini"); if (motivi.length >= 2) o.anomalia("ordine-sospetto", `Ordine da controllare: ${motivi.join(", ")}`);
@@ -241,19 +233,7 @@ export function apri(B: any, M: Marca, o: { stripe?: string; stripeSegreto?: str
     }
     if (via === "/api/avvisami" && scrive) { mio(); const b = await corpo(req, 2000), em = emailOk(b.email); if (b.sito) return json({ ok: true }); if (troppo("avv:" + ip, 12, ORA)) no(429, "Riprova più tardi"); if (!em) no(400, "Controlla l’email"); const k = b.k && prodotto(String(b.k)) ? String(b.k) : ""; fai("INSERT OR IGNORE INTO avvisami(email,k,quando) VALUES(?,?,?)", em, k, Date.now()); return json({ ok: true }); }
     if (via === "/api/messaggi" && scrive) { mio(); const b = await corpo(req, 6000); if (b.sito) return json({ ok: true }); if (troppo("msg:" + ip, 6, ORA)) no(429, "Hai scritto tante volte: riprova più tardi"); const t = testo(b.testo, 1500), c = riga(b.contatto, 120); if (t.length < 5) no(400, "Scrivi il messaggio"); if (c.length < 5) no(400, "Lascia un’email o un telefono, così ti rispondiamo"); fai("INSERT INTO messaggi(id,quando,nome,contatto,testo) VALUES(?,?,?,?,?)", id(8), Date.now(), riga(b.nome, 60), c, t); B.avvisaCapi("Nuovo messaggio", t.slice(0, 120), "/gestione#messaggi"); return json({ ok: true }); }
-    if (via === "/api/cliente" && m === "GET") { const c = cliente(req); return json({ cliente: c ? vistaCl(c) : null, push: JSON.parse(conf("vapid")).publicKey }); }
-    if (via === "/api/cliente" && scrive) {
-      mio(); const b = await corpo(req, 6000);
-      if (b.azione === "recupera") { if (troppo("rec:" + ip, 6, ORA)) { o.anomalia("tessere-provate", "Troppi tentativi di recuperare una tessera"); no(429, "Troppi tentativi: riprova tra un’ora"); } const ts = riga(b.tessera, 12).toUpperCase().replace(/[^A-Z0-9]/g, ""), em = emailOk(b.email), c = ts.length === 8 && em ? uno("SELECT * FROM clienti WHERE tessera=? AND email=?", ts, em) : null; if (!c) no(404, "Tessera o email non corrispondono"); const t = randomBytes(24).toString("hex"); fai("UPDATE clienti SET h=?, visto=? WHERE id=?", sha(t), Date.now(), c.id); return json({ cliente: vistaCl(uno("SELECT * FROM clienti WHERE id=?", c.id)) }, 200, { "Set-Cookie": biscotto(t) }); }
-      if (b.azione === "elimina") { const c = cliente(req); if (c) { fai("DELETE FROM clienti WHERE id=?", c.id); fai("DELETE FROM punti WHERE cid=?", c.id); fai("DELETE FROM push WHERE uid=?", "c:" + c.id); fai("DELETE FROM avvisi WHERE uid=?", "c:" + c.id); fai("DELETE FROM avvisami WHERE email=? AND email<>''", c.email); fai("UPDATE ordini SET cid='' WHERE cid=?", c.id); } return json({ ok: true, cliente: null }, 200, { "Set-Cookie": "cli=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0" }); }
-      if (troppo("cli:" + ip, 60, ORA)) no(429, "Riprova più tardi"); const { c, h } = conCliente(req), d = datiCl(c);
-      if (b.azione === "preferito") { const k = String(b.k || ""); if (!prodotto(k)) no(400, "Prodotto sconosciuto"); const l = new Set<string>(d.preferiti || []); b.si ? l.add(k) : l.delete(k); d.preferiti = [...l].slice(-60); }
-      else if (b.azione === "nome") fai("UPDATE clienti SET nome=? WHERE id=?", riga(b.nome, 24), c.id);
-      else if (b.azione === "avvisi") { const s = b.iscrizione; if (!s?.endpoint || !/^https:\/\//.test(s.endpoint) || JSON.stringify(s).length > 2000) no(400, "Avvisi non attivati"); fai("INSERT INTO push(endpoint,uid,dati,creato) VALUES(?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET uid=excluded.uid, dati=excluded.dati", s.endpoint, "c:" + c.id, JSON.stringify(s), Date.now()); }
-      else if (b.azione === "avvisi-via") fai("DELETE FROM push WHERE uid=?", "c:" + c.id); else if (b.azione !== "tessera") no(400, "Azione sconosciuta");
-      fai("UPDATE clienti SET dati=? WHERE id=?", JSON.stringify(d), c.id); return json({ cliente: vistaCl(uno("SELECT * FROM clienti WHERE id=?", c.id)) }, 200, h);
-    }
-    return null;
+    return K.vie(req, via, ip, mio);
   }
   const quandoT = (t: number) => new Date(t).toLocaleString("it-IT", { timeZone: "Europe/Rome", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const ricevuta = (r: any, or: any) => { const s = imp().societa; return `RICEVUTA DEL RECESSO\n\n${M.nome}${s.nome ? `, ${s.nome}` : ""}${s.indirizzo ? `, ${s.indirizzo}` : ""}\n\nCon questa comunicazione ${r.nome} recede dal contratto dell'ordine ${or.numero} del ${quandoT(or.quando)}.\nProdotti: ${r.righe.join(", ")}\nEmail per la ricevuta: ${r.email}\nRicevuto il ${quandoT(r.quando)} (ora italiana).\n\nOra hai 14 giorni per rimandare i prodotti. Il rimborso arriva entro 14 giorni dal recesso, con lo stesso modo di pagamento, appena i prodotti tornano o ci mandi la prova della spedizione.`; };
@@ -261,7 +241,7 @@ export function apri(B: any, M: Marca, o: { stripe?: string; stripeSegreto?: str
   /* ---------------- pannello di gestione (dopo l'accesso con nome e PIN) ---------------- */
   function numeri() {
     const g = Date.now() - 30 * GIORNO, buoni = "stato NOT IN ('annullato','reso')", v = uno(`SELECT COUNT(*) AS n, COALESCE(SUM(totale),0) AS t FROM ordini WHERE quando>? AND ${buoni}`, g);
-    return { ordini30: v.n, vendite30: v.t, daFare: uno("SELECT COUNT(*) AS n FROM ordini WHERE stato IN ('nuovo','pagato','preparo')").n, daPagare: uno("SELECT COUNT(*) AS n FROM ordini WHERE stato='nuovo' AND pagato=0").n, messaggi: uno("SELECT COUNT(*) AS n FROM messaggi WHERE letto=0").n, recessi: uno("SELECT COUNT(*) AS n FROM recessi WHERE stato='nuovo'").n, recensioni: uno("SELECT COUNT(*) AS n FROM recensioni WHERE stato='nuova'").n, attesa: uno("SELECT COUNT(DISTINCT email) AS n FROM avvisami").n, clienti: uno("SELECT COUNT(*) AS n FROM clienti").n, prodotti: prodotti().length, vendita: prodotti().filter(vendibile).length, poche: prodotti().filter((x) => x.stato === "vendita" && x.scorte !== null && x.scorte <= 5).length,
+    return { ordini30: v.n, vendite30: v.t, daFare: uno("SELECT COUNT(*) AS n FROM ordini WHERE stato IN ('nuovo','pagato','preparo')").n, daPagare: uno("SELECT COUNT(*) AS n FROM ordini WHERE stato='nuovo' AND pagato=0").n, messaggi: uno("SELECT COUNT(*) AS n FROM messaggi WHERE letto=0").n, recessi: uno("SELECT COUNT(*) AS n FROM recessi WHERE stato='nuovo'").n, recensioni: uno("SELECT COUNT(*) AS n FROM recensioni WHERE stato='nuova'").n, attesa: uno("SELECT COUNT(DISTINCT email) AS n FROM avvisami").n, ...K.conti(), prodotti: prodotti().length, vendita: prodotti().filter(vendibile).length, poche: prodotti().filter((x) => x.stato === "vendita" && x.scorte !== null && x.scorte <= 5).length,
       giorni: tutti(`SELECT date(quando/1000,'unixepoch','localtime') AS g, COUNT(*) AS n, SUM(totale) AS t FROM ordini WHERE quando>? AND ${buoni} GROUP BY g ORDER BY g`, g) };
   }
   const esempio = (x: P) => DISEGNI.has(x.k) && !x.vera && !x.codice && !x.foto.length;
@@ -271,6 +251,7 @@ export function apri(B: any, M: Marca, o: { stripe?: string; stripeSegreto?: str
     if (m === "GET" && q === "tutto") return json({ marca: { k: M.k, nome: M.nome, voce: M.voce, categorie: M.categorie, crea: !!M.crea, creaVendita: conf("crea.vendita") === "1", cofanetto: !!M.cofanetto, pedine: M.pedine.nome }, negozio: imp(), manca: mancaPerAprire(), carta: !!o.stripe, posta: !!(o.resend && o.mailDa), stati: STATI, pagamenti: PAGAMENTI, numeri: numeri(), prodotti: prodotti().map(vistaG),
       ordini: tutti("SELECT * FROM ordini ORDER BY quando DESC LIMIT 200").map(vistaOrdine), sconti: tutti("SELECT * FROM sconti ORDER BY creato DESC LIMIT 200"), messaggi: tutti("SELECT * FROM messaggi ORDER BY quando DESC LIMIT 100"), recensioni: tutti("SELECT * FROM recensioni ORDER BY quando DESC LIMIT 200"), sedi: tutti("SELECT * FROM sedi ORDER BY ordine, nome"), attesa: c.ruolo === "capo" ? tutti("SELECT email, k, quando FROM avvisami ORDER BY quando DESC LIMIT 1000") : [] });
     if (m === "GET" && q === "ordini.csv") { capo(); const r = tutti("SELECT * FROM ordini ORDER BY quando").map((x: any) => { const k = JSON.parse(x.cliente), t = JSON.parse(x.conto); return [x.numero, new Date(x.quando).toISOString().slice(0, 16).replace("T", " "), STATI[x.stato], PAGAMENTI[x.pagamento], x.pagato ? "sì" : "no", k.nome, k.email, k.telefono, `${k.indirizzo} ${k.cap} ${k.citta} ${k.prov}`.trim(), t.righe.map((y: any) => `${y.n} ${y.nome}${y.codice ? ` (${y.codice})` : ""}`).join(" + "), (t.spedizione / 100).toFixed(2), (x.totale / 100).toFixed(2)].map((y) => { const s = String(y).replace(/"/g, '""'); return `"${/^[=+\-@]/.test(s) ? "'" + s : s}"`; }).join(";"); }); return new Response("\ufeff" + ["numero;data;stato;pagamento;pagato;nome;email;telefono;indirizzo;prodotti;spedizione;totale", ...r].join("\r\n"), { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="ordini-${M.k}.csv"`, "Cache-Control": "no-store" } }); }
+    if (m === "GET" && q === "clienti") return (await K.gestione(q, { cerca: new URL(req.url).searchParams.get("cerca") }, c))!;
     if (m !== "POST") return json({ errore: "Non trovato" }, 404);
     if (q === "foto") { const k = new URL(req.url).searchParams.get("k") || "", p = prodotto(k) || no(404, "Prodotto sconosciuto"); if (p.foto.length >= 6) no(400, "Sei foto bastano: togline una"); const d = new Uint8Array(await req.arrayBuffer()); if (d.length > 3_000_000) no(413, "La foto è troppo grande"); const tipo = d[0] === 0xff && d[1] === 0xd8 ? "image/jpeg" : d[0] === 0x52 && d[8] === 0x57 ? "image/webp" : d[0] === 0x89 && d[1] === 0x50 ? "image/png" : no(400, "Serve una foto JPEG, PNG o WebP"); const f = id(8); fai("INSERT INTO foto(id,tipo,dati,quando) VALUES(?,?,?,?)", f, tipo, d, Date.now()); fai("UPDATE prodotti SET foto=?, agg=? WHERE k=?", JSON.stringify([...p.foto, f]), Date.now(), k); scorda(); return json({ prodotto: vistaG(prodotto(k)!) }); }
     const b = await corpo(req, 60_000), int = (x: any, max = 10_000_000) => Math.max(0, Math.min(max, Math.round(Number(x) || 0)));
@@ -282,6 +263,7 @@ export function apri(B: any, M: Marca, o: { stripe?: string; stripeSegreto?: str
       fai("INSERT INTO prodotti(k,slug,nome,cat,prezzo,prima,scorte,stato,ordine,tipo,dati,foto,creato,agg) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(k) DO UPDATE SET slug=excluded.slug,nome=excluded.nome,cat=excluded.cat,prezzo=excluded.prezzo,prima=excluded.prima,scorte=excluded.scorte,stato=excluded.stato,ordine=excluded.ordine,tipo=excluded.tipo,dati=excluded.dati,foto=excluded.foto,agg=excluded.agg", k, slug, nome, v.cat, int(v.prezzo), int(v.prima), scorte, stato, v.ordine === undefined ? (gia?.ordine ?? 9999) : int(v.ordine, 99999), tipo, JSON.stringify(d), JSON.stringify(foto), Date.now(), Date.now()); scorda(); B.registra(c.id, gia ? "prodotto cambiato" : "prodotto nuovo", nome);
       const x = prodotto(k)!; return json({ prodotto: vistaG(x), ...(stato === "vendita" && mancano(x).obblighi.length ? { avviso: `Salvato. Prima di venderlo serve: ${mancano(x).obblighi.join(", ")}` } : {}) });
     }
+    if (q === "cliente" || q === "novita") { capo(); return (await K.gestione(q, b, c))!; }
     if (q === "codici") { // tanti prodotti insieme: prima si guarda che cosa succede (prova), poi si carica
       const cat = M.categorie.find((x) => x.k === b.cat) || M.categorie[0], visti = new Set<string>(), tipo = M.k === "ilovebags" ? "borsa" : M.k === "damessence" ? "cosmetico" : "oggetto", toni = [...new Set(M.prodotti.map((x) => x.tono))];
       const l = leggiElenco(b.elenco).map((r) => { const gia = conCodice(r.codice), male = !/[A-Z0-9]/.test(r.codice) ? "Manca il codice" : visti.has(r.codice) ? "Codice ripetuto nell’elenco" : ""; visti.add(r.codice); return { ...r, nome: r.nome || gia?.nome || `${M.k === "ilovebags" ? "Borsa" : "Prodotto"} ${r.codice}`, gia: gia?.k || "", fa: male ? "salta" : gia ? "cambia" : "nuovo", male, incompleto: !gia && (!r.nome || !r.prezzo) }; }); if (!l.length) no(400, "Incolla almeno una riga: codice, nome, prezzo, quantità");
@@ -302,7 +284,7 @@ export function apri(B: any, M: Marca, o: { stripe?: string; stripeSegreto?: str
       return json({ ordine: vistaOrdine(uno("SELECT * FROM ordini WHERE id=?", or.id)) });
     }
     if (q === "negozio") {
-      capo(); const v = b.negozio || {}, i = imp(), s = v.societa || {}, sp = v.spedizione || {}, pa = v.pagamenti || {}, pe = v.pedine || {}, so = v.social || {};
+      capo(); const i: any = imp(), v0 = b.negozio || {}, v = { ...i, ...v0 }; for (const g of ["societa", "spedizione", "pagamenti", "pedine", "social"]) v[g] = { ...i[g], ...(v0[g] || {}) }; const { societa: s, spedizione: sp, pagamenti: pa, pedine: pe, social: so } = v; // quello che non arriva resta com'era
       const n: Impostazioni = { aperto: i.aperto, annuncio: riga(v.annuncio, 120), societa: { nome: riga(s.nome, 100), piva: riga(s.piva, 20), rea: riga(s.rea, 60), indirizzo: riga(s.indirizzo, 160), email: emailOk(s.email), telefono: riga(s.telefono, 30), responsabile: riga(s.responsabile, 160) },
         spedizione: { attiva: sp.attiva !== false, costo: int(sp.costo, 100000), gratisDa: int(sp.gratisDa, 1_000_000), tempi: riga(sp.tempi, 80), ritiro: sp.ritiro === true, ritiroDove: riga(sp.ritiroDove, 160) }, pagamenti: { bonifico: pa.bonifico === true, intestatario: riga(pa.intestatario, 80), iban: riga(pa.iban, 42).toUpperCase(), contrassegno: pa.contrassegno === true, contrassegnoCosto: int(pa.contrassegnoCosto, 5000), paypal: pa.paypal === true, paypalLink: riga(pa.paypalLink, 160) },
         pedine: { attive: pe.attive !== false, soglia: Math.max(1, int(pe.soglia, 100000)), valore: int(pe.valore, 100000) }, creaPrezzo: int(v.creaPrezzo, 100000), cofanettoSconto: int(v.cofanettoSconto, 90), social: { instagram: riga(so.instagram, 60).replace(/^@/, ""), tiktok: riga(so.tiktok, 60).replace(/^@/, "") } };
@@ -320,7 +302,7 @@ export function apri(B: any, M: Marca, o: { stripe?: string; stripeSegreto?: str
     return json({ errore: "Non trovato" }, 404);
   }
 
-  /* pulizia: gli indirizzi di rete degli ordini si cancellano dopo 30 giorni, le tessere vuote e abbandonate dopo un anno */
-  const pulisci = () => { fai("UPDATE ordini SET ip='' WHERE ip<>'' AND quando<?", Date.now() - 30 * GIORNO); fai("DELETE FROM clienti WHERE visto<? AND punti=0 AND id NOT IN (SELECT cid FROM ordini)", Date.now() - 365 * GIORNO); }; pulisci(); setInterval(pulisci, 12 * ORA).unref?.();
-  return { perTutti, gestione, imp, prodotti, inVetrina, pubblico, prodotto, daSlug: (s: string) => inVetrina().find((x) => x.slug === s), ordine, vistaOrdine, cliente, vistaCl, numeri, mancano, mancaPerAprire, pagamentiAttivi, ricevuta, sedi: () => tutti("SELECT * FROM sedi ORDER BY ordine, nome"), recensioni: (k: string) => tutti("SELECT voto, testo, nome, quando, risposta FROM recensioni WHERE k=? AND stato='online' ORDER BY quando DESC LIMIT 40", k) };
+  /* pulizia: gli indirizzi di rete degli ordini si cancellano dopo 30 giorni, le tessere vuote e abbandonate dopo un anno, i profili mai più aperti dopo tre */
+  const pulisci = () => { fai("UPDATE ordini SET ip='' WHERE ip<>'' AND quando<?", Date.now() - 30 * GIORNO); K.pulisci(); }; pulisci(); setInterval(pulisci, 12 * ORA).unref?.();
+  return { perTutti, gestione, imp, prodotti, inVetrina, pubblico, prodotto, daSlug: (s: string) => inVetrina().find((x) => x.slug === s), ordine, vistaOrdine, cliente, vistaCl, lista: K.lista, figure: K.figure, numeri, mancano, mancaPerAprire, pagamentiAttivi, ricevuta, sedi: () => tutti("SELECT * FROM sedi ORDER BY ordine, nome"), recensioni: (k: string) => tutti("SELECT voto, testo, nome, quando, risposta FROM recensioni WHERE k=? AND stato='online' ORDER BY quando DESC LIMIT 40", k) };
 }

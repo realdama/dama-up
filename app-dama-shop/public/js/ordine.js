@@ -1,10 +1,12 @@
 /* La pagina dell'ordine: pagamento, recesso in due passi, recensione. */
-import { $, api, brindisi, conAttesa, esc, ic } from "./comune.js";
+import { $, api, borse, brindisi, conAttesa, esc, ic, tessera } from "./comune.js";
 const aggiorna = () => document.dispatchEvent(new CustomEvent("dama:vai", { detail: location.pathname }));
 export function avvia() {
   const el = $("#ordine"); if (!el) return; const t = el.dataset.t, q = new URLSearchParams(location.search); if (q.has("grazie")) brindisi("Ordine ricevuto. Grazie!"); else if (q.has("pagato")) brindisi("Grazie! Appena arriva la conferma del pagamento la vedi qui."); else if (q.has("riprova")) brindisi("Il pagamento non è partito: puoi riprovare da qui.");
   if (q.has("grazie") || q.has("pagato") || q.has("riprova")) history.replaceState(history.state, "", location.pathname);
   if (location.hash === "#recesso") $("#recesso", el)?.scrollIntoView();
+  /* chi ha appena comprato senza profilo può farselo adesso: l'ordine ci entra da solo */
+  tessera.leggi(true).then((c) => { if (!c || c.profilo || !el.isConnected || !c.ordini.some((o) => o.t === t)) return; const d = document.createElement("div"); d.className = "riquadro"; d.innerHTML = `<h2>Ritrovalo su ogni telefono</h2><p>Crea il tuo profilo: ci trovi quest’ordine${c.attive ? ` e ${borse ? "i tuoi cuori" : "le tue pedine"}` : ""}.</p><p style="margin-top:14px"><a class="b primo" href="/io">Crea il profilo</a></p>`; ($(".due > :last-child", el) || el).append(d); });
   el.onclick = (e) => {
     const b = e.target.closest("button"); if (!b) return;
     if ("paga" in b.dataset) conAttesa(b, "Apro Stripe", async () => { location.href = (await api("POST", `/api/ordini/${t}/paga`, {})).vai; }, $(".esito", b.parentElement));

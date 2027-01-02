@@ -1,0 +1,147 @@
+/* Il profilo di chi compra. Da fuori: si crea o si entra. Da dentro: faccia, punti, ordini, preferiti, scelte fatte per te, impostazioni.
+   Chi non lo vuole tiene la tessera senza password di questo telefono: comprare funziona lo stesso. */
+import { $, $$, api, borse, brindisi, cesto, conAttesa, esc, euro, faccia, ic, letti, marca, memo, nomePunti, riempi, tessera } from "./comune.js";
+const W = {
+  ilovebags: { scegli: "Scegli la tua borsa", nuove: "Avvisami quando arrivano borse nuove", stile: "Che borsa sei?", scelte: "Borse per te", amate: "Le borse che ami" },
+  damessence: { scegli: "Scegli la tua faccia", nuove: "Avvisami quando arriva un profumo nuovo", stile: "Che profumo sei?", scelte: "Scelti per te", amate: "I tuoi preferiti" },
+  shop: { scegli: "Scegli la tua faccia", nuove: "Avvisami quando arriva qualcosa di nuovo", stile: "Cosa ti piace?", scelte: "Scelti per te", amate: "I tuoi preferiti" },
+}[marca];
+const pushChiave = (k) => { const s = atob(k.replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(s, (c) => c.charCodeAt(0)); };
+const giorno = (t) => new Date(t).toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric" }), quanti = (n) => `${n} ${n === 1 ? (borse ? "cuore" : "pedina") : nomePunti}`;
+const tondi = (v) => euro(v).replace(",00", "");
+const inApp = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches, iOS = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const puoAvvisi = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && Notification.permission !== "denied";
+
+/** la foto diventa un quadrato di 320 punti qui sul telefono: l'originale non parte mai */
+async function rimpicciolisci(file) {
+  const u = URL.createObjectURL(file);
+  try {
+    const i = new Image(); i.src = u; await i.decode(); const l = Math.min(i.naturalWidth, i.naturalHeight), c = document.createElement("canvas"); c.width = c.height = 320;
+    c.getContext("2d").drawImage(i, (i.naturalWidth - l) / 2, (i.naturalHeight - l) / 2, l, l, 0, 0, 320, 320); return await new Promise((si, no) => c.toBlob((b) => (b ? si(b) : no(Error())), "image/jpeg", 0.86));
+  } catch { throw Error("Non riesco a leggere questa foto: provane un’altra."); } finally { URL.revokeObjectURL(u); }
+}
+async function iscrizione(si) { const r = await navigator.serviceWorker?.getRegistration(), s = await r?.pushManager?.getSubscription(); if (!si) { await s?.unsubscribe(); return s?.endpoint || ""; } const p = await navigator.serviceWorker.ready; return s || p.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushChiave(tessera.push) }); }
+
+export async function avvia() {
+  const el = $("#io"); if (!el) return; const h1 = $("h1", el.parentElement), P = letti("vetrina") || [], FIG = letti("figure") || [], STILI = letti("stili") || [], PT = letti("punti") || {}, chiesta = FIG.find((x) => x.k === new URLSearchParams(location.search).get("faccia"))?.k;
+  const S = { modo: location.hash === "#entra" || (memo.get("con-profilo") && !chiesta) ? "entra" : "crea", figura: chiesta || FIG[0]?.k, foto: null, url: "", passo: "", codice: "", info: null, bozza: memo.get("campi") || {}, aperti: new Set() };
+
+  /* ---------------- pezzi ---------------- */
+  function segreta(f, n, t, auto, nota = "") { return `<div class="campo"><label for="${f}-${n}">${t}</label><div class="segreta"><input id="${f}-${n}" name="${n}" type="password" autocomplete="${auto}" maxlength="200" autocapitalize="none" spellcheck="false" required${nota ? ` aria-describedby="${f}-${n}-n"` : ""}><button type="button" data-fai="mostra" aria-pressed="false">Mostra</button></div>${nota ? `<small id="${f}-${n}-n">${nota}</small>` : ""}</div>`; }
+  function campo(n, t, x = "", v = "", cls = "") { return `<label class="campo ${cls}">${t}<input name="${n}" value="${esc(v)}" ${x}></label>`; }
+  function volti(ora, foto = null) { return `<div class="facce-r" style="--n:${FIG.length > 6 ? 5 : 3}">${FIG.map((x) => `<label><input type="radio" name="figura" value="${x.k}" ${!foto && x.k === ora ? "checked" : ""}>${faccia(x)}<span class="nascosto">${esc(x.nome)}</span></label>`).join("")}</div><label class="b mia ${foto ? "si" : ""}"><input type="file" accept="image/*" data-foto-tua>${ic("foto", 22)}<span>${foto ? "Cambia foto" : "Usa una tua foto"}</span></label>`; }
+  const mini = (l) => `<div class="mini">${l.map((x) => `<a href="${x.via}"><img src="${x.img}" alt="" width="240" height="240" loading="lazy">${esc(x.nome)}</a>`).join("")}</div>`;
+  const piega = (k, t, d) => `<details data-d="${k}" ${S.aperti.has(k) ? "open" : ""}><summary>${t}</summary><div class="corpo">${d}</div></details>`;
+  const invia = (t, x = "") => `<button class="b ${x}" type="submit">${t}</button><p class="esito" role="alert"></p>`;
+  const gusti = (miei) => STILI.map((d) => `<fieldset><legend>${esc(d.t)}</legend><div class="gettoni">${d.r.map(([t, k]) => `<label><input type="checkbox" name="stile" value="${esc(k)}" ${miei.includes(k) ? "checked" : ""}><span>${esc(t)}</span></label>`).join("")}</div></fieldset>`).join("");
+
+  /* ---------------- da fuori ---------------- */
+  function modulo(c) {
+    if (S.modo === "entra") return `<form data-f="entra" novalidate>${campo("email", "Email", 'type="email" inputmode="email" autocomplete="username" maxlength="120" required', S.bozza.email)}${segreta("e", "password", "Password", "current-password")}${invia("Entra", "primo grande intero")}<button type="button" class="testo" data-fai="persa">Ho perso la password</button></form>`;
+    if (S.modo === "persa") return `<form data-f="nuova" novalidate><p>${tessera.posta ? "Usa il codice di scorta che hai salvato, oppure fattene mandare uno per email." : "Usa il codice di scorta che hai salvato quando è nato il profilo."}</p>${campo("email", "Email", 'type="email" inputmode="email" autocomplete="username" maxlength="120" required', S.bozza.email)}${tessera.posta ? '<button type="button" class="b" data-fai="posta" style="margin-top:12px">Mandami il codice</button>' : ""}${campo("codice", "Codice", 'autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="20" required')}${segreta("n", "password", "Password nuova", "new-password", "Almeno 8 caratteri.")}${invia("Cambia la password", "primo grande intero")}<p class="nota-r">Non trovi il codice? <a href="/aiuto">Scrivici</a>: dal negozio ti diamo una password provvisoria.</p></form>`;
+    return `<form data-f="crea" novalidate><fieldset><legend>${W.scegli}</legend>${volti(S.figura, S.url)}</fieldset>${campo("nome", "Come ti chiami", 'autocomplete="given-name" maxlength="24" required', (S.bozza.nome || c?.nome || "").split(" ")[0])}${campo("email", "Email", 'type="email" inputmode="email" autocomplete="email" maxlength="120" required', S.bozza.email)}${segreta("c", "password", "Password", "new-password", "Almeno 8 caratteri.")}<label class="spunta"><input type="checkbox" name="novita" ${S.bozza.novita ? "checked" : ""}><span>${W.nuove}</span></label><input class="miele" name="sito" tabindex="-1" autocomplete="off" aria-hidden="true">${invia("Crea il profilo", "primo grande intero")}<p class="nota-r">Creandolo accetti le <a href="/condizioni">condizioni</a> e dici di aver letto la <a href="/privacy">privacy</a>. Servono almeno 14 anni.</p></form>`;
+  }
+  const saluto = () => { const n = (S.bozza.nome || tessera.ora?.nome || "").trim().split(" ")[0]; return n ? `Ciao ${n}` : "Ciao!"; };
+  function vFuori(c) {
+    const f = S.foto ? { img: S.url, tono: "bianco", foto: true } : FIG.find((x) => x.k === S.figura), tiene = c?.punti ? `Hai già ${quanti(c.punti)} su questo telefono: il profilo ${borse ? (c.punti === 1 ? "lo" : "li") : c.punti === 1 ? "la" : "le"} tiene.` : PT.attive ? `Un euro speso, ${borse ? "un cuore" : "una pedina"}. Con ${PT.soglia} hai ${tondi(PT.valore)} di sconto.` : "Preferiti e ordini ti seguono su ogni telefono.";
+    return `<div class="due nasce"><div class="tessera prova-t">${faccia(f, "grande")}<div><h2 data-ciao>${esc(saluto())}</h2><p>${tiene}</p></div></div><div><div class="riquadro"><div class="gettoni" role="radiogroup" aria-label="Crea il profilo o entra">${[["crea", "Crea il profilo"], ["entra", "Entra"]].map(([k, t]) => `<label><input type="radio" name="modo" value="${k}" ${k === "crea" ? (S.modo === k ? "checked" : "") : S.modo === k || S.modo === "persa" ? "checked" : ""}><span>${t}</span></label>`).join("")}</div>${modulo(c)}</div>${c ? "" : `<p class="centro"><button type="button" class="testo" data-fai="senza">Vai avanti senza profilo</button></p>${piega("vecchia", "Ho già una tessera", `<form data-f="recupera" novalidate><p>Serve il codice della tessera e l’email di un tuo ordine.</p>${campo("tessera", "Codice della tessera", 'autocomplete="off" autocapitalize="characters" maxlength="12" required')}${campo("email", "Email", 'type="email" autocomplete="email" maxlength="120" required')}${invia("Ritrova la tessera")}</form>`)}`}</div></div>`;
+  }
+  const vCodice = () => `<div class="riquadro passo"><h2 tabindex="-1">Salva il codice di scorta</h2><p>Se perdi la password rientri con questo. Lo vedi solo adesso.</p><p class="scorta">${esc(S.codice)}</p><div class="azioni"><button type="button" class="b" data-fai="salva-codice">Salva</button><button type="button" class="b" data-copia="${esc(S.codice)}">Copia</button><button type="button" class="b primo" data-fai="avanti">L’ho salvato</button></div></div>`;
+  const vStile = (c) => `<div class="riquadro passo"><h2 tabindex="-1">${W.stile}</h2><p>Tocca quello che ti somiglia: in vetrina trovi prima le cose giuste per te.</p><form data-f="stile" novalidate>${gusti(c.profilo.stile)}<div class="azioni"><button class="b primo" type="submit">Fatto</button><button type="button" class="b" data-fai="avanti">Più tardi</button></div><p class="esito" role="alert"></p></form></div>`;
+  const vProvvisoria = (c) => `<div class="riquadro passo"><h2 tabindex="-1">Scegli la tua password</h2><p>Quella che hai usato era provvisoria.</p><form data-f="password" novalidate>${segreta("p", "nuova", "Password nuova", "new-password", "Almeno 8 caratteri.")}${invia("Salva la password", "primo grande")}</form></div>`;
+
+  /* ---------------- da dentro ---------------- */
+  async function scheda(c) {
+    const p = c.profilo, pieni = c.punti >= c.soglia, manca = c.soglia - c.punti, ama = c.preferiti.map((k) => P.find((x) => x.k === k)).filter(Boolean);
+    const { qrcode } = await import("./qr.js"), q = qrcode(0, "M"); q.addData("DAMA:" + marca + ":" + c.tessera); q.make();
+    const punti = c.attive ? `<p class="n">${c.punti} <small>${quanti(c.punti).split(" ")[1]}</small></p><p>${pieni ? `${borse ? "Ci sei" : "Hai fatto dama"}: ${tondi(c.valore)} da usare nel carrello.` : `Ne ${manca === 1 ? "manca" : "mancano"} ${manca} per ${tondi(c.valore)} di sconto.`}</p>` : `<h2>${esc(c.nome || "La tua tessera")}</h2>`;
+    const per = p?.stile.length ? P.filter((x) => !c.preferiti.includes(x.k)).map((x) => [x.tag.filter((t) => p.stile.includes(t)).length, x]).filter((x) => x[0]).sort((a, b) => b[0] - a[0]).slice(0, 5).map((x) => x[1]) : [], N = S.info?.notizie || [];
+    return `<div class="tessera"><div class="chi">${p ? `<button type="button" class="cambia" data-fai="faccia" aria-label="Cambia faccia">${faccia(p.volto, "grande")}<span>Cambia</span></button>` : ""}<div>${punti}</div></div><div class="qr-c"><div class="qr">${q.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}</div><button type="button" class="copia" data-copia="${c.tessera}">${c.tessera.slice(0, 4)} ${c.tessera.slice(4)}</button></div></div>
+${p?.altra ? `<div class="riquadro"><h2>C’è un’altra tessera qui</h2><p>Su questo telefono ${p.altra.punti ? `c’${p.altra.punti === 1 ? "è" : "erano"} ${quanti(p.altra.punti)}` : "c’erano degli ordini"}${p.altra.punti && p.altra.ordini ? ` e ${p.altra.ordini === 1 ? "un ordine" : `${p.altra.ordini} ordini`}` : ""}. Se è roba tua, la unisco al profilo.</p><div class="azioni"><button type="button" class="b primo" data-fai="unisci" data-si="1">È mia, uniscila</button><button type="button" class="b" data-fai="unisci">Non è mia</button></div></div>` : ""}
+${N.length ? `<div class="riquadro"><h2>Novità per te</h2><ul class="notizie">${N.slice(0, 4).map((x) => `<li class="${x.letto ? "" : "nuova"}"><a href="${esc(x.link || "/io")}"><b>${esc(x.titolo)}</b><span>${esc(x.testo)}</span><small>${giorno(x.quando)}</small></a></li>`).join("")}</ul></div>` : ""}
+${p ? `<section class="pezzo-io"><h2>${W.scelte}</h2>${per.length ? mini(per) : `<p>${p.stile.length ? "Per ora non c’è niente del tuo stile: torna presto." : "Dicci cosa ti piace e scegliamo noi."}</p><button type="button" class="b" data-fai="stile">${W.stile}</button>`}</section>` : ""}
+<div class="${c.attive && c.punti ? "due " : ""}io-due">${c.attive && c.punti ? `<div><div class="damiera ${borse ? "di-cuori" : ""}" data-t role="img" aria-label="${c.punti} su ${c.soglia}">${Array.from({ length: borse ? 100 : 64 }, (_x, i) => `<i class="${(Math.floor(i / (borse ? 10 : 8)) + i) % 2 ? "n" : ""}"></i>`).join("")}</div>${c.mosse.length ? piega("mosse", `Come hai guadagnato ${borse ? "i cuori" : "le pedine"}`, c.mosse.map((m) => `<p>${m.n > 0 ? "+" : ""}${m.n}: ${esc(m.perche)}</p>`).join("")) : ""}</div>` : ""}
+<div class="riquadro elenco-o"><h2>I tuoi ordini</h2>${c.ordini.length ? c.ordini.map((o) => `<a href="/ordine/${o.t}"><span>${esc(o.numero)}<small>${giorno(o.quando)}, ${esc(o.stato.toLowerCase())}</small></span><span>${euro(o.totale)}</span></a>`).join("") : `<p>${p ? "Qui trovi gli ordini fatti dal tuo profilo." : "Qui trovi gli ordini fatti da questo telefono."}</p>`}</div></div>
+${ama.length ? `<section class="pezzo-io"><h2>${W.amate}</h2>${mini(ama)}${p ? `<div class="azioni"><button type="button" class="b" data-fai="condividi">${p.lista ? "Manda la tua lista" : "Condividi la lista"}</button>${p.lista ? '<button type="button" class="testo" data-fai="nascondi">Smetti di condividerla</button>' : ""}</div>` : ""}</section>` : ""}
+<section class="pezzo-io riquadro"><h2>Impostazioni</h2>${p ? impostazioni(c, p) : `<form data-f="nome" novalidate>${campo("nome", "Come ti chiami", 'autocomplete="given-name" maxlength="24"', c.nome)}${invia("Salva")}</form>${avvisi(c)}<button type="button" class="testo" data-fai="elimina-tessera">Elimina questa tessera</button>`}</section>`;
+  }
+  const avvisi = (c) => (puoAvvisi() ? `<p><button type="button" class="b" data-fai="avvisi" data-si="${c.avvisi ? "" : 1}">${c.avvisi ? "Spegni gli avvisi sul telefono" : "Accendi gli avvisi sul telefono"}</button></p>` : iOS && !inApp ? '<p>Per avere gli avvisi sul telefono, prima metti il negozio tra le tue app.</p><p><button type="button" class="b" data-installa>Mettilo tra le app</button></p>' : "");
+  function impostazioni(c, p) {
+    const i = c.indirizzo || {}, T = S.info?.telefoni || [];
+    return piega("dati", "Nome e indirizzo", `<form data-f="dati" novalidate><div class="campi">${campo("nome", "Come ti chiami", 'autocomplete="given-name" maxlength="24" required', c.nome, "meta")}${campo("telefono", "Telefono", 'type="tel" autocomplete="tel" maxlength="24"', p.telefono || i.telefono, "meta")}${campo("i_nome", "Nome sul pacco", 'autocomplete="name" maxlength="60"', i.nome)}${campo("i_indirizzo", "Via e numero", 'autocomplete="street-address" maxlength="120"', i.indirizzo)}${campo("i_citta", "Città", 'autocomplete="address-level2" maxlength="60"', i.citta, "citta")}${campo("i_cap", "CAP", 'inputmode="numeric" autocomplete="postal-code" maxlength="5"', i.cap, "mezzo")}${campo("i_prov", "Provincia", 'autocomplete="address-level1" maxlength="2" autocapitalize="characters"', i.prov, "mezzo")}</div>${invia("Salva", "primo")}</form>`)
+      + piega("stile", W.stile, `<form data-f="stile" novalidate>${gusti(p.stile)}${invia("Salva", "primo")}</form>`)
+      + piega("avvisi", "Avvisi", `<label class="spunta"><input type="checkbox" data-novita ${p.novita ? "checked" : ""}><span>${W.nuove}</span></label>${avvisi(c)}`)
+      + piega("accesso", "Email e password", `<form data-f="password" novalidate><h3>Cambia password</h3>${segreta("v", "vecchia", "Quella di adesso", "current-password")}${segreta("w", "nuova", "Quella nuova", "new-password", "Almeno 8 caratteri. Gli altri telefoni escono.")}${invia("Cambia")}</form><form data-f="email" novalidate><h3>Cambia email</h3><p>Adesso entri con ${esc(p.email)}.</p>${campo("email", "Email nuova", 'type="email" inputmode="email" autocomplete="email" maxlength="120" required')}${segreta("m", "password", "Password", "current-password")}${invia("Cambia")}</form><form data-f="codice" novalidate><h3>Codice di scorta nuovo</h3><p>Quello di prima smette di funzionare.</p>${segreta("k", "password", "Password", "current-password")}${invia("Dammi un codice nuovo")}</form>`)
+      + piega("telefoni", "I tuoi telefoni", `<ul class="telefoni">${T.map((t) => `<li><span>${esc(t.nome)}<small>${t.questo ? "È questo" : `Usato il ${giorno(t.vista)}`}</small></span>${t.questo ? "" : `<button type="button" class="b" data-fai="fuori-tel" data-id="${t.id}">Fallo uscire</button>`}</li>`).join("")}</ul>${T.length > 2 ? '<p><button type="button" class="b" data-fai="fuori-tel">Falli uscire tutti tranne questo</button></p>' : ""}`)
+      + piega("roba", "I tuoi dati", `<p><a class="b" href="/api/profilo/dati" download="i-miei-dati-${marca}.json">Scarica i miei dati</a></p><form data-f="tessera" novalidate><h3>Unisci una vecchia tessera</h3>${campo("tessera", "Codice della tessera", 'autocomplete="off" autocapitalize="characters" maxlength="12" required')}${campo("email", "Email di un tuo ordine", 'type="email" autocomplete="email" maxlength="120" required')}${invia("Unisci")}</form><form data-f="elimina" novalidate><h3>Elimina il profilo</h3><p>Spariscono ${borse ? "cuori" : "pedine"}, preferiti e dati. Gli ordini restano solo nei conti del negozio, come chiede la legge.</p>${segreta("x", "password", "Password", "current-password")}${invia("Elimina il profilo")}</form>`)
+      + '<p class="azioni"><button type="button" class="b" data-fai="esci">Esci</button></p>';
+  }
+  let giro = 0;
+  async function disegna(fuoco = false) {
+    const n = ++giro, c = tessera.ora, p = c?.profilo, dove = document.activeElement?.closest?.("#io details")?.dataset.d, html = S.passo === "codice" ? vCodice() : p?.provvisoria ? vProvvisoria(c) : S.passo === "stile" && p ? vStile(c) : (p ? "" : vFuori(c)) + (c ? await scheda(c) : ""); if (n !== giro || !el.isConnected) return;
+    h1.textContent = p && !S.passo ? `Ciao ${c.nome}` : "Il tuo profilo"; el.innerHTML = html; const d = $("[data-t]", el); if (d) requestAnimationFrame(() => riempi(d, Math.min(c.punti, d.children.length)));
+    if (fuoco) { const t = $("h2[tabindex]", el); scrollTo({ top: 0 }); t?.focus({ preventScroll: true }); } else if (dove) $(`details[data-d="${dove}"] > summary`, el)?.focus({ preventScroll: true });
+  }
+  async function notizie() { if (!tessera.ora) return; S.info = await api("GET", "/api/profilo").catch(() => null); if (el.isConnected && S.info && !S.passo && !el.contains(document.activeElement)) disegna(); }
+  async function cambiaFaccia(k) { await tessera.profilo("dati", { figura: k }); brindisi("Faccia nuova."); }
+  async function caricaFoto(b) { tessera.metti((await api("POST", "/api/profilo/foto", b)).cliente); }
+
+  /* ---------------- gesti ---------------- */
+  const MODULI = {
+    async crea(d) {
+      const r = await tessera.profilo("crea", { nome: d.nome, email: d.email, password: d.password, figura: S.figura, novita: d.novita === "on", sito: d.sito }); if (!r.codice) return; memo.set("con-profilo", 1); if (borse) window.DamaMusica?.riff("festa");
+      if (S.foto) await caricaFoto(S.foto).catch(() => brindisi("La foto non è salita: riprova dal profilo.")); S.codice = r.codice; S.passo = "codice"; disegna(true);
+    },
+    async entra(d) { await tessera.profilo("entra", { email: d.email, password: d.password }); dentro(); },
+    async nuova(d) { const r = await tessera.profilo("nuova", { email: d.email, codice: d.codice, password: d.password }); memo.set("campi", null); memo.set("con-profilo", 1); S.codice = r.codice; S.passo = "codice"; disegna(true); },
+    async recupera(d) { await tessera.fai({ azione: "recupera", tessera: d.tessera, email: d.email }); disegna(); brindisi("Eccola: è la tua tessera."); },
+    async nome(d) { await tessera.fai({ azione: "nome", nome: d.nome }); disegna(); brindisi("Salvato."); },
+    async dati(d) { await tessera.profilo("dati", { nome: d.nome, telefono: d.telefono, indirizzo: { nome: d.i_nome, indirizzo: d.i_indirizzo, citta: d.i_citta, cap: d.i_cap, prov: d.i_prov } }); memo.set("campi", null); disegna(); brindisi("Salvato."); },
+    async stile(d, f) { await tessera.profilo("dati", { stile: new FormData(f).getAll("stile") }); const primo = S.passo === "stile"; S.passo = ""; await disegna(primo); brindisi("Fatto: adesso scegliamo per te."); },
+    async password(d) { const pr = tessera.ora.profilo.provvisoria; await tessera.profilo("password", { vecchia: d.vecchia, nuova: d.nuova }); S.info = null; await disegna(pr); notizie(); brindisi("Password cambiata."); },
+    async email(d) { await tessera.profilo("email", { email: d.email, password: d.password }); disegna(); brindisi("Email cambiata."); },
+    async codice(d) { S.codice = (await tessera.profilo("codice", { password: d.password })).codice; S.passo = "codice"; S.dopo = true; disegna(true); },
+    async tessera(d) { await tessera.profilo("tessera", { tessera: d.tessera, email: d.email }); disegna(); brindisi("Tessera unita."); },
+    async elimina(d, f) { const b = $("button[type=submit]", f); if (!f.dataset.sicuro) { f.dataset.sicuro = 1; setTimeout(() => { b.textContent = "Sì, elimina tutto"; }, 0); throw Error("Tocca ancora per confermare: non si torna indietro."); } await tessera.profilo("elimina", { password: d.password }); svuota(); disegna(true); brindisi("Profilo eliminato."); },
+  };
+  const svuota = () => { for (const k of ["preferiti", "campi", "con-profilo"]) memo.set(k, null); S.info = null; S.passo = ""; S.modo = "crea"; S.bozza = {}; S.aperti.clear(); };
+  async function dentro() { memo.set("campi", null); memo.set("con-profilo", 1); S.bozza = {}; await disegna(true); notizie(); brindisi(`Ciao ${tessera.ora.nome}.`, cesto.quanti() ? "/carrello" : "", "Vai al carrello"); }
+  const FAI = {
+    mostra(b) { const i = b.previousElementSibling, si = i.type === "password"; i.type = si ? "text" : "password"; b.textContent = si ? "Nascondi" : "Mostra"; b.setAttribute("aria-pressed", si); },
+    persa() { S.modo = "persa"; disegna(); },
+    senza: async () => { await tessera.fai({ azione: "tessera" }); for (const k of memo.get("preferiti", []) || []) await tessera.fai({ azione: "preferito", k, si: true }).catch(() => {}); await disegna(); $(".tessera .qr", el)?.scrollIntoView({ block: "center", behavior: "smooth" }); },
+    posta: async (b) => { const f = b.closest("form"), m = f.email.value.trim(); if (!m) throw Error("Scrivi la tua email qui sopra."); await api("POST", "/api/profilo/recupera", { email: m }); brindisi("Se il profilo c’è, il codice arriva tra poco."); f.codice.focus(); },
+    avanti() { const primo = S.passo === "codice" && !S.dopo && !tessera.ora?.profilo?.stile.length; S.passo = primo ? "stile" : ""; S.codice = ""; S.dopo = false; disegna(true).then(notizie); },
+    "salva-codice": async () => { const t = `Codice di scorta di ${document.querySelector('meta[property="og:site_name"]')?.content || marca}: ${S.codice}\nServe per rientrare nel profilo se perdi la password.`; if (navigator.share) return navigator.share({ text: t }).catch(() => {}); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], { type: "text/plain;charset=utf-8" })); a.download = `codice-di-scorta-${marca}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); },
+    stile() { S.passo = "stile"; disegna(true); },
+    unisci: async (b) => { await tessera.profilo("unisci", { si: !!b.dataset.si }); disegna(); brindisi(b.dataset.si ? "Fatto: è tutto nel tuo profilo." : "Va bene, la lascio stare."); },
+    condividi: async () => { const l = tessera.ora.profilo.lista || (await tessera.profilo("lista", { si: true })).cliente.profilo.lista, u = `${location.origin}/lista/${l}`; disegna(); if (navigator.share) return navigator.share({ title: document.title, text: `I miei preferiti: ${u}` }).catch(() => {}); await navigator.clipboard.writeText(u); brindisi("Link copiato: mandalo a chi vuoi."); },
+    nascondi: async () => { await tessera.profilo("lista", { si: false }); disegna(); brindisi("Il link non si apre più."); },
+    avvisi: async (b) => {
+      if (!b.dataset.si) { await iscrizione(false); await tessera.fai({ azione: "avvisi-via" }); return disegna(); }
+      if ((await Notification.requestPermission()) !== "granted") throw Error("Gli avvisi sono spenti nelle impostazioni del telefono."); await tessera.fai({ azione: "avvisi", iscrizione: (await iscrizione(true)).toJSON() }); disegna(); brindisi("Avvisi accesi.");
+    },
+    "fuori-tel": async (b) => { await tessera.profilo("telefono", b.dataset.id ? { id: b.dataset.id } : { tutti: true }); S.info = await api("GET", "/api/profilo"); disegna(); brindisi("Fatto: lì non si entra più."); },
+    esci: async () => { const endpoint = await iscrizione(false).catch(() => ""); await tessera.profilo("esci", { endpoint }); svuota(); memo.set("con-profilo", 1); S.modo = "entra"; disegna(true); brindisi("A presto."); },
+    "elimina-tessera": async (b) => { if (!b.dataset.sicuro) { b.dataset.sicuro = 1; setTimeout(() => { b.textContent = `Perdi ${borse ? "i cuori" : "le pedine"}: tocca ancora per eliminarla`; }, 0); return; } await tessera.fai({ azione: "elimina" }); svuota(); disegna(true); brindisi("Tessera eliminata."); },
+    faccia() {
+      const p = tessera.ora.profilo, d = document.createElement("dialog"); d.className = "foglio"; d.innerHTML = `<h2>${W.scegli}</h2>${volti(p.volto.foto ? "" : p.volto.figura)}<p class="esito" role="alert"></p><div class="azioni"><button type="button" class="b" data-chiudi>Chiudi</button></div>`;
+      document.body.append(d); d.showModal(); d.onclose = () => d.remove(); d.onclick = (e) => { if (e.target === d || e.target.closest("[data-chiudi]")) d.close(); };
+      d.onchange = async (e) => { const es = $(".esito", d); es.textContent = "Un attimo."; es.classList.remove("male"); try { if (e.target.files) { if (!e.target.files[0]) return; await caricaFoto(await rimpicciolisci(e.target.files[0])); brindisi("Faccia nuova."); } else await cambiaFaccia(e.target.value); d.close(); disegna(); } catch (x) { es.textContent = x.message; es.classList.add("male"); } };
+    },
+  };
+  el.onclick = (e) => { const b = e.target.closest("button[data-fai]"), f = b && FAI[b.dataset.fai]; if (!f) return; if (["mostra", "persa", "avanti", "stile", "faccia"].includes(b.dataset.fai)) return f(b); conAttesa(b, "", () => f(b)); };
+  el.onsubmit = (e) => { const f = e.target, m = MODULI[f.dataset.f]; if (!m) return; e.preventDefault(); const es = $(".esito", f), manca = $$("[required]", f).find((x) => !x.value.trim()); if (manca) { es.textContent = `Manca: ${(manca.labels[0]?.firstChild.textContent || "un campo").trim().toLowerCase()}.`; es.classList.add("male"); manca.focus(); return; } conAttesa($("button[type=submit]", f), "Un attimo", () => m(Object.fromEntries(new FormData(f)), f), es); };
+  el.oninput = (e) => { const t = e.target; if (t.name === "i_prov") t.value = t.value.toUpperCase(); if (t.closest('form[data-f="crea"], form[data-f="entra"], form[data-f="nuova"]') && ["nome", "email", "novita"].includes(t.name)) { S.bozza[t.name] = t.type === "checkbox" ? t.checked : t.value; if (t.name === "nome") $("[data-ciao]", el).textContent = saluto(); } };
+  el.onchange = async (e) => {
+    const t = e.target; if (t.name === "modo") { S.modo = t.value; await disegna(); $(`input[name=modo][value=${t.value}]`, el)?.focus({ preventScroll: true }); }
+    else if (t.name === "figura") { S.figura = t.value; S.foto = null; S.url = ""; prova(); mia(false); }
+    else if ("fotoTua" in t.dataset && t.files[0]) { try { S.foto = await rimpicciolisci(t.files[0]); S.url = URL.createObjectURL(S.foto); $$("input[name=figura]", el).forEach((x) => { x.checked = false; }); prova(); mia(true); } catch (x) { brindisi(x.message); } }
+    else if ("novita" in t.dataset) tessera.profilo("dati", { novita: t.checked }).then(() => brindisi(t.checked ? "Ti avvisiamo noi." : "Va bene, niente novità.")).catch((x) => { t.checked = !t.checked; brindisi(x.message); });
+  };
+  const mia = (si) => { const l = $(".mia", el); if (l) { l.classList.toggle("si", si); $("span", l).textContent = si ? "Cambia foto" : "Usa una tua foto"; } };
+  const prova = () => { const v = $(".prova-t .volto", el); if (v) v.outerHTML = faccia(S.foto ? { img: S.url, tono: "bianco", foto: true } : FIG.find((x) => x.k === S.figura), "grande"); };
+  el.addEventListener("toggle", (e) => { const k = e.target.dataset?.d; if (k) e.target.open ? S.aperti.add(k) : S.aperti.delete(k); }, true);
+
+  await tessera.leggi(true); if (!el.isConnected) return; if (chiesta && tessera.ora?.profilo) await cambiaFaccia(chiesta).catch(() => {}); await disegna(); notizie();
+}

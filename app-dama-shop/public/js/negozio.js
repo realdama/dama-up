@@ -1,6 +1,6 @@
 /* Il negozio sul telefono. Le pagine le fa il server: qui ci sono i gesti, e il passaggio da una pagina all'altra senza ricaricare,
    così la musica non si ferma e l'app sembra un'app. Se qualcosa non va, il collegamento normale funziona lo stesso. */
-import { $, $$, api, borse, brindisi, cesto, conAttesa, disegnaConta, esc, euro, ic, letti, marca, memo, nomePunti, riempi, tessera } from "./comune.js";
+import { $, $$, api, borse, brindisi, cesto, conAttesa, disegnaConta, esc, euro, faccia, ic, letti, marca, memo, nomePunti, riempi, tessera } from "./comune.js";
 
 const dentro = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
 for (const x of ["gesturestart", "gesturechange"]) document.addEventListener(x, (e) => e.preventDefault(), { passive: false });
@@ -48,16 +48,23 @@ const PAGINE = {
     q.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.r) risp.push(b.dataset.r); else if ("torna" in b.dataset) risp.pop(); else if ("daccapo" in b.dataset) risp.length = 0; else return; mostra(); }; mostra(false);
   },
   "p-aiuto"() { const f = $("#messaggio"); f.onsubmit = (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(f)), es = $(".esito", f); conAttesa($("button[type=submit]", f), "Mando", async () => { await api("POST", "/api/messaggi", d); f.reset(); es.textContent = "Ricevuto. Ti rispondiamo al contatto che hai lasciato."; }, es); }; },
-  "p-carrello": () => import("./cassa.js").then((m) => m.avvia()), "p-io": () => import("./tessera.js").then((m) => m.avvia()), "p-ordine": () => import("./ordine.js").then((m) => m.avvia()), "p-sicuro": () => import("./sicuro.js").then((m) => m.avvia()),
+  "p-carrello": () => import("./cassa.js").then((m) => m.avvia()), "p-io": () => import("./profilo.js").then((m) => m.avvia()), "p-ordine": () => import("./ordine.js").then((m) => m.avvia()), "p-sicuro": () => import("./sicuro.js").then((m) => m.avvia()),
 };
 const SOPRA = { corona: '<path d="M176 96l12 46h84l12-46-28 20-26-34-26 34z" fill="#ffe11a" stroke="#1a0014" stroke-width="9" stroke-linejoin="round"/>', cuore: '<path d="M230 150s-44-26-44-56a25 25 0 0 1 44-15 25 25 0 0 1 44 15c0 30-44 56-44 56z" fill="#ff2a4d" stroke="#1a0014" stroke-width="9" stroke-linejoin="round"/>', stelle: '<g fill="#fff" stroke="#1a0014" stroke-width="7" stroke-linejoin="round"><path d="M230 60l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3z"/><path d="M130 150l8 17 18 2-14 13 4 18-16-9-16 9 4-18-14-13 18-2z"/><path d="M330 150l8 17 18 2-14 13 4 18-16-9-16 9 4-18-14-13 18-2z"/></g>', petali: '<g fill="#ff9be4" stroke="#1a0014" stroke-width="7"><ellipse cx="180" cy="110" rx="30" ry="17" transform="rotate(-24 180 110)"/><ellipse cx="238" cy="92" rx="30" ry="17" transform="rotate(12 238 92)"/><ellipse cx="292" cy="118" rx="30" ry="17" transform="rotate(38 292 118)"/></g>', niente: "" };
 
 /** l'asta delle borse si trascina anche con il mouse */
 function trascina(a) { let da = null, mosso = 0; a.onpointerdown = (e) => { if (e.pointerType === "mouse") { da = [e.clientX, a.scrollLeft]; mosso = 0; } }; const su = (e) => { if (!da) return; mosso = Math.abs(e.clientX - da[0]); if (mosso > 4) a.scrollLeft = da[1] - (e.clientX - da[0]); }, giu = () => { da = null; }; addEventListener("pointermove", su); addEventListener("pointerup", giu); fine(() => { removeEventListener("pointermove", su); removeEventListener("pointerup", giu); }); a.addEventListener("click", (e) => { if (mosso > 6) { e.preventDefault(); e.stopPropagation(); } }, true); a.ondragstart = (e) => e.preventDefault(); }
 
+/** chi è dentro vede la sua faccia nella barra e il suo nome nell'invito della pagina iniziale */
+function volto() {
+  const v = memo.get("volto"); for (const a of $$('.barra a[href="/io"], .cima .tasti a[href="/io"]')) { const s = $("svg, .volto", a); if (!s) continue; const mia = s.matches(".volto"); if (v && !(mia && $("img", s).getAttribute("src") === v.img)) s.outerHTML = faccia(v, "p"); else if (!v && mia) s.outerHTML = ic("persona", 24); }
+  const i = $("[data-invito]"); if (!i || !v || i.dataset.fatto) return; i.dataset.fatto = 1;
+  tessera.leggi().then((c) => { if (!c?.profilo || !i.isConnected) return; const n = c.preferiti.length, ha = [c.attive && c.punti && `${c.punti} ${c.punti === 1 ? "cuore" : "cuori"}`, n && `${n === 1 ? "una borsa" : `${n} borse`} tra i preferiti`].filter(Boolean); i.innerHTML = `<h2>Ciao ${esc(c.nome)}</h2><p>${ha.length ? `Hai ${ha.join(" e ")}.` : "Il tuo profilo è pronto: tocca il cuore sulle borse che ami."}</p><a class="b primo grande" href="/io">Apri il profilo</a>`; });
+}
+tessera.suCambio(volto);
 function cuori() { const l = memo.get("preferiti", []) || []; for (const b of $$("[data-cuore]")) b.setAttribute("aria-pressed", l.includes(b.dataset.cuore)); }
 function avvia() {
-  while (togli.length) togli.pop()(); disegnaConta(); cuori(); const r = $("[data-gruppo-riga]"); if (r && window.Gruppo && !r.firstChild) r.innerHTML = Gruppo.riga();
+  while (togli.length) togli.pop()(); disegnaConta(); cuori(); volto(); const r = $("[data-gruppo-riga]"); if (r && window.Gruppo && !r.firstChild) r.innerHTML = Gruppo.riga();
   for (const c of document.body.classList) if (PAGINE[c]) try { Promise.resolve(PAGINE[c]()).catch((e) => console.error(e)); } catch (e) { console.error(e); }
 }
 

@@ -8,7 +8,7 @@ import { MARCHE } from "./marche.ts";
 import { apri } from "./negozio.ts";
 import { pagine } from "./pagine.ts";
 
-export const VERSIONE = "1.2";
+export const VERSIONE = "1.3";
 const M = MARCHE[process.env.MARCA || ""];
 if (!M) { console.error("Manca MARCA: damessence, ilovebags o shop."); process.exit(1); }
 const DATI = process.env.DATA_DIR || "/data";
@@ -23,7 +23,7 @@ const B: any = base({
   attivazioneHash: process.env.ATTIVAZIONE_HASH, email: process.env.RESET_EMAIL, centraleKey: process.env.CENTRALE_KEY, vapidMail: "https://dama-group.up.railway.app", passaggi: 3000,
   sigla: M.k, gruppoChiave: process.env.GRUPPO_KEY, gruppoHash: process.env.GRUPPO_HASH,
   numeri: () => { const n = N.numeri(); return { ordini30: n.ordini30, daFare: n.daFare, prodotti: n.prodotti, inAttesa: n.attesa }; },
-  bella: () => { const n = N.numeri(); return { fa: [["Ordini negli ultimi 30 giorni", n.ordini30], ["Tessere", n.clienti], ["Prodotti in vetrina", n.prodotti]], oggi: [["In attesa dell’apertura", n.attesa]], fare: [["Ordini da preparare", n.daFare, "/gestione#ordini"], ["Messaggi da leggere", n.messaggi, "/gestione#messaggi"], ["Recessi da chiudere", n.recessi, "/gestione#ordini"]].filter((x) => x[1] as number > 0) as any }; },
+  bella: () => { const n = N.numeri(); return { fa: [["Ordini negli ultimi 30 giorni", n.ordini30], ["Profili dei clienti", n.profili], ["Prodotti in vetrina", n.prodotti]], oggi: [["In attesa dell’apertura", n.attesa]], fare: [["Ordini da preparare", n.daFare, "/gestione#ordini"], ["Messaggi da leggere", n.messaggi, "/gestione#messaggi"], ["Recessi da chiudere", n.recessi, "/gestione#ordini"]].filter((x) => x[1] as number > 0) as any }; },
   anomalia: aShield,
 });
 const N: any = apri(B, M, { stripe: process.env.STRIPE_KEY, stripeSegreto: process.env.STRIPE_WEBHOOK, resend: process.env.RESEND_KEY, mailDa: process.env.MAIL_DA, indirizzo: () => "https://" + String(B.insieme.indirizzi().vero || "").replace(/^https?:\/\//, "").replace(/\/$/, ""), anomalia: (t, d, l) => B.anomalia(t, d, l) });

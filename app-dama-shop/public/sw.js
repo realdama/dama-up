@@ -1,11 +1,11 @@
 /* Il negozio si apre anche senza rete e mostra gli avvisi. Versione e insegna le scrive il server. */
 const V = "__VERSIONE__", MARCA = "__MARCA__", CACHE = `${MARCA}-${V}`, Q = "?v=" + V, M = `/m/${MARCA}/`;
-const GUSCIO = ["/", "/negozio", "/carrello", "/io", "/404", "/css/negozio.css" + Q, `/css/${MARCA}.css${Q}`, "/js/negozio.js" + Q, "/js/comune.js", "/js/cassa.js", "/js/tessera.js", "/js/ordine.js", "/js/sicuro.js", "/js/motore.js", "/js/qr.js", "/js/__MUSICA__.js" + Q, "/js/installa.js" + Q, "/gruppo.js" + Q, "/gruppo.svg", M + "riga.webp" + Q, M + "insegna.webp" + Q, M + "icona-192.png" + Q, "/font/nunito.woff2", `/font/${{ damessence: "titan", ilovebags: "lilita" }[MARCA] || "bangers"}.woff2`];
+const GUSCIO = ["/", "/negozio", "/carrello", "/io", "/404", "/css/negozio.css" + Q, `/css/${MARCA}.css${Q}`, "/js/negozio.js" + Q, "/js/comune.js", "/js/cassa.js", "/js/profilo.js", "/js/ordine.js", "/js/sicuro.js", "/js/motore.js", "/js/qr.js", "/js/__MUSICA__.js" + Q, "/js/installa.js" + Q, "/gruppo.js" + Q, "/gruppo.svg", M + "riga.webp" + Q, M + "insegna.webp" + Q, M + "icona-192.png" + Q, "/font/nunito.woff2", `/font/${{ damessence: "titan", ilovebags: "lilita" }[MARCA] || "bangers"}.woff2`];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => Promise.all(GUSCIO.map((u) => c.add(new Request(u, { cache: "reload", headers: u.includes(".") ? {} : { Accept: "text/html" } })).catch(() => {})))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });
 /* pagine: prima la rete; se non c'è, l'ultima copia. Ordini e richieste al server non si salvano mai */
 async function pagina(r, u) {
-  const c = await caches.open(CACHE), salva = !/^\/(ordine|gestione|api)/.test(u.pathname) && !u.search;
+  const c = await caches.open(CACHE), salva = !/^\/(ordine|gestione|api|lista)/.test(u.pathname) && !u.search;
   try { const x = await fetch(r); if (x.ok && salva) c.put(u.pathname, x.clone()); return x; } catch { return (salva && (await c.match(u.pathname))) || (await c.match("/", { ignoreVary: true })) || Response.error(); }
 }
 async function pezzo(r, u) {
