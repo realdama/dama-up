@@ -9,6 +9,7 @@ export type Marca = {
   storia: { titolo: string; testo: string[] }; crea?: { titolo: string; riga: string; prezzo: number; colori: [string, string, string][]; profumi: [string, string][]; sopra: [string, string][] };
   cofanetto?: { titolo: string; riga: string; cat: string; pezzi: number; sconto: number }; pedine: { nome: string; soglia: number; valore: number };
   presto: string; faq: [string, string][];
+  /** la musica della marca: il file in public/js, al posto del rock di Dama Group */ musica?: string;
 };
 const p = (k: string, nome: string, cat: string, prezzo: number, peso: string, tono: string, tipo: Prodotto["tipo"], tag: string, riga: string, testo: string, mossa: string, x: Partial<Prodotto> = {}): Prodotto =>
   ({ k, slug: nome.toLowerCase().replace(/[^a-z0-9]+/g, "-"), nome, cat, prezzo, peso, tono, tipo, tag: tag.split(" "), riga, testo, mossa, ...x });
@@ -69,7 +70,7 @@ export const damessence: Marca = {
 };
 
 export const ilovebags: Marca = {
-  k: "ilovebags", nome: "I love Bags", prefisso: "LB", tinta: "#ffa8f0", voce: "I love Bags",
+  k: "ilovebags", nome: "I love Bags", prefisso: "LB", tinta: "#ffa8f0", voce: "I love Bags", musica: "musica-moda",
   slogan: "Una borsa per ogni mossa.", sotto: "Borse pop, ognuna con il suo carattere. Trova la tua.",
   descr: "I love Bags: borse, zaini e portafogli pop di Dama Group. Colori accesi, cuori in vista e una borsa per ogni occasione.",
   ripiano: "Dall’armadio",

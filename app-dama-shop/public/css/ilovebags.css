@@ -30,3 +30,10 @@
 @media (min-width: 640px) { .tre { grid-template-columns: repeat(3, minmax(0, 1fr)); } .occ { display: grid; justify-items: center; align-content: space-between; min-height: 330px; padding: 24px 16px 10px; font-size: 2rem; text-align: center; } .occ img { width: 82%; max-width: 250px; margin: 0; } .tenda { height: 60px; background-size: auto; } }
 @media (min-width: 900px) { .vetrina-b { order: 0; } .eroe .dentro { padding-block: 44px 64px; } .appesa { width: 270px; } }
 @media (hover: hover) { .appesa:hover { transform: rotate(-3deg); } .occ:hover { transform: translateY(-4px); } }
+
+/* con la musica accesa le borse dondolano a tempo, appese al gancio, e la nota batte il ritmo */
+@media (prefers-reduced-motion: no-preference) {
+  .balla .appesa { animation: dondola calc(var(--battito, 1s) * 2) ease-in-out infinite; } .balla .appesa:nth-child(even) { animation-delay: calc(var(--battito, 1s) * -1); } .balla .appesa:nth-child(3n) { animation-duration: calc(var(--battito, 1s) * 4); }
+  .tondo.suona svg { animation: nota calc(var(--battito, 1s) / 2) var(--esce) infinite; }
+}
+@keyframes dondola { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg); } } @keyframes nota { 0% { transform: scale(1.2); } 60%, 100% { transform: scale(1); } }

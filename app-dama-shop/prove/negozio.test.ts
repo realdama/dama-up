@@ -48,6 +48,12 @@ for (const k of ["damessence", "ilovebags", "shop"]) describe(MARCHE[k].nome, ()
     const m = (await N.chiama("GET", "/manifest.webmanifest")).j; expect(m.name).toBe(M.nome); expect(m.display).toBe("standalone"); expect(m.icons.length).toBeGreaterThanOrEqual(2);
     const s = await N.chiama("GET", "/sw.js"); expect(s.s).toBe(200); expect(s.t).not.toContain("__"); expect(s.t).toContain(k); expect(s.h.get("cache-control")).toBe("no-cache"); expect((await N.chiama("GET", "/sitemap.xml")).t).toContain("/p/"); expect((await N.chiama("GET", "/robots.txt")).t).toContain("/gestione");
   });
+  test("la musica: pop da passerella per I love Bags, rock per gli altri, e i brani si scaricano a pezzi", async () => {
+    const casa = (await N.chiama("GET", "/")).t, gest = (await N.chiama("GET", "/gestione")).t, sw = (await N.chiama("GET", "/sw.js")).t, file = k === "ilovebags" ? "musica-moda.js" : "musica.js";
+    for (const t of [casa, gest, sw]) expect(t).toContain(`/js/${file}`); expect(sw).not.toContain("__"); expect((await N.chiama("GET", "/js/" + file)).s).toBe(200);
+    for (const b of ["passerella", "vetrina", "aperitivo", "copertina"]) { const v = `/m/ilovebags/musica/${b}.m4a`, r = await N.chiama("GET", v, undefined, {}, { range: "bytes=0-1" }); expect(r.s).toBe(206); expect(r.h.get("content-type")).toBe("audio/mp4"); expect(r.h.get("content-range")).toMatch(/^bytes 0-1\/\d{7}$/); }
+    expect((await N.chiama("GET", "/m/ilovebags/musica/passerella.m4a", undefined, {}, { range: "bytes=99999999-" })).s).toBe(416); expect((await N.chiama("GET", "/m/ilovebags/musica/altro.m4a")).s).toBe(404);
+  });
   test("chiuso: si guarda ma non si compra, e si può lasciare l’email una volta", async () => {
     const c = await preventivo({ righe: [{ k: M.prodotti[0].k, n: 1 }], consegna: "spedizione" }, {}); expect(c.righe[0].errore).toBeTruthy();
     expect((await N.chiama("POST", "/api/ordini", { cliente: CLIENTE, righe: [{ k: M.prodotti[0].k, n: 1 }], accetto: true, pagamento: "bonifico" }, {})).s).toBe(409);

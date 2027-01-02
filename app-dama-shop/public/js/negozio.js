@@ -81,8 +81,8 @@ document.addEventListener("click", (e) => {
     if (a.pathname + a.search === location.pathname + location.search) { if (!a.hash) { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); } return; } e.preventDefault(); $("#brindisi").classList.remove("su"); naviga(a.href); return;
   }
   const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.metti) { const o = $("[data-quanti] output", b.closest(".cassa") || document.createElement("i")); cesto.metti(b.dataset.metti, o ? +o.textContent : 1); brindisi("Nel carrello.", "/carrello", "Vai al carrello"); vibra(); }
-  else if (b.dataset.cuore) { const k = b.dataset.cuore, si = b.getAttribute("aria-pressed") !== "true", l = (memo.get("preferiti", []) || []).filter((x) => x !== k); memo.set("preferiti", si ? [...l, k] : l); cuori(); vibra(); tessera.fai({ azione: "preferito", k, si }).then(cuori).catch(() => {}); }
+  if (b.dataset.metti) { const o = $("[data-quanti] output", b.closest(".cassa") || document.createElement("i")); cesto.metti(b.dataset.metti, o ? +o.textContent : 1); brindisi("Nel carrello.", "/carrello", "Vai al carrello"); vibra(); suono("carrello"); }
+  else if (b.dataset.cuore) { const k = b.dataset.cuore, si = b.getAttribute("aria-pressed") !== "true", l = (memo.get("preferiti", []) || []).filter((x) => x !== k); memo.set("preferiti", si ? [...l, k] : l); cuori(); vibra(); suono(si ? "cuore" : "via"); tessera.fai({ azione: "preferito", k, si }).then(cuori).catch(() => {}); }
   else if (b.closest("[data-quanti]")) { const q = b.closest("[data-quanti]"), o = $("output", q); o.textContent = Math.max(1, Math.min(20, +o.textContent + (b === q.lastElementChild ? 1 : -1))); }
   else if (b.dataset.copia) navigator.clipboard?.writeText(b.dataset.copia).then(() => brindisi("Copiato.")).catch(() => brindisi("Tieni premuto sul testo per copiarlo."));
   else if ("installa" in b.dataset) window.Installa?.apri();
@@ -92,11 +92,13 @@ document.addEventListener("submit", (e) => {
   else if (f.id === "trova-ordine") { e.preventDefault(); const m = String(new FormData(f).get("link")).match(/[a-f0-9]{32}/); if (m) naviga(`/ordine/${m[0]}#recesso`); else { const es = $(".esito", f); es.textContent = "Il link dell’ordine contiene un codice lungo: copialo intero."; es.classList.add("male"); } }
 });
 const vibra = () => { try { navigator.vibrate?.(12); } catch {} };
+/** due campanelle intonate con la musica che sta suonando (solo I love Bags) */
+const suono = (tipo) => { if (borse && window.DamaMusica) DamaMusica.riff(tipo); };
 
 /* ---------------- musica, gruppo, installazione, avvisi ---------------- */
 if (window.DamaMusica) {
-  /* sul sito la musica parte solo se la accendi; dentro l'app parte da sola come nelle altre app di Dama Group */
-  let scelta = null; try { scelta = localStorage.getItem("dama.musica"); } catch {} if (!dentro && !scelta) { DamaMusica.imposta({ riff: false }); DamaMusica.spegni(); memo.set("musica-sito", 1); } else if (dentro && memo.get("musica-sito")) { memo.set("musica-sito", null); DamaMusica.imposta({ riff: true }); DamaMusica.accendi(); }
+  /* I love Bags ha la sua musica pop e parte al primo tocco, sul sito e nell'app. Negli altri negozi sul sito parte solo se la accendi, nell'app parte da sola */
+  const subito = dentro || borse; let scelta = null; try { scelta = localStorage.getItem("dama.musica"); } catch {} if (!subito && !scelta) { DamaMusica.imposta({ riff: false }); DamaMusica.spegni(); memo.set("musica-sito", 1); } else if (subito && memo.get("musica-sito")) { memo.set("musica-sito", null); DamaMusica.imposta({ riff: true }); DamaMusica.accendi(); }
   DamaMusica.prepara({ app: marca, tasto: "#musica-tasto", dice: (t) => brindisi(t) });
 }
 const st = getComputedStyle(document.documentElement);
